@@ -7931,44 +7931,90 @@ MV.pecdeck={setup(){seatSetup(6);G.pk={};const fw=G.n.clone().setY(0).normalize(
       const over=V(k.C.x,ty,k.C.z);setTube(h.top,V(Sj.x,ty,Sj.z),over);setTube(h.arm,over,k.C.clone().add(V(0,.075,0)));h.link.visible=false;}
     G.stack.lift((1-s)*.24);}};
 
+/* ---------- pulley cable physics: rim tangent points, wrap arc, spinning sheave ---------- */
+const PUL_R=.047;
+function pulWheel(g){const w=new THREE.Group();
+  const tor=new THREE.Mesh(new THREE.TorusGeometry(.04,.013,10,28),M.gold);tor.castShadow=true;w.add(tor);
+  for(let i=0;i<3;i++){const sp=new THREE.Mesh(new THREE.CylinderGeometry(.0055,.0055,.076,8),M.alu);sp.rotation.z=i*Math.PI/3;w.add(sp);}
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,.052,12),M.black);hub.rotation.x=Math.PI/2;w.add(hub);
+  g.add(w);return w;}
+function pulSolve(info,A){const C=info.C,S=info.S(),r=PUL_R;
+  const u=nz(A.clone().sub(C)),v=nz(S.clone().sub(C));
+  let n=new THREE.Vector3().crossVectors(v,u);
+  if(n.lengthSq()<1e-9){n=new THREE.Vector3().crossVectors(u,WY);if(n.lengthSq()<1e-9)n=new THREE.Vector3(0,0,1);}
+  n.normalize();
+  const dA=Math.max(r+.02,A.distanceTo(C)),cA=Math.acos(Math.min(1,r/dA)),sA=Math.sin(cA);
+  const ew=new THREE.Vector3().crossVectors(n,u).normalize();
+  let offA=u.clone().multiplyScalar(Math.cos(cA)).addScaledVector(ew,sA);
+  {const alt=u.clone().multiplyScalar(Math.cos(cA)).addScaledVector(ew,-sA);
+   const sc=x=>x.dot(v)+(info.prevA?2*x.dot(info.prevA):0);
+   if(sc(alt)>sc(offA))offA=alt;}
+  const dS=Math.max(r+.02,S.distanceTo(C)),cS=Math.acos(Math.min(1,r/dS)),sS=Math.sin(cS);
+  const ewS=new THREE.Vector3().crossVectors(n,v).normalize();
+  let offS=v.clone().multiplyScalar(Math.cos(cS)).addScaledVector(ewS,sS);
+  {const alt=v.clone().multiplyScalar(Math.cos(cS)).addScaledVector(ewS,-sS);
+   const sc=x=>-x.dot(u)+(info.prevS?2*x.dot(info.prevS):0);
+   if(sc(alt)>sc(offS))offS=alt;}
+  const Tout=C.clone().addScaledVector(offA,r),Tin=C.clone().addScaledVector(offS,r);
+  let ax=n.clone();const tArr=Tin.clone().sub(S);
+  if(new THREE.Vector3().crossVectors(ax,offS).normalize().dot(tArr)<0)ax.negate();
+  let wrap=Math.atan2(new THREE.Vector3().crossVectors(offS,offA).normalize().dot(ax),offS.dot(offA));
+  if(wrap<0)wrap+=2*Math.PI;
+  const len=S.distanceTo(Tin)+r*wrap+Tout.distanceTo(A);
+  return {Tin,Tout,ax,wrap,offS,offA,len,S};}
+function pulLen(info,A){return pulSolve(info,A).len;}
+function drawPul(info,A){const g=pulSolve(info,A);info.prevA=g.offA;info.prevS=g.offS;
+  if(info.wheel){if(info.L0==null)info.L0=g.len;
+    const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),g.ax);
+    q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),(g.len-info.L0)/PUL_R));
+    if(info.parentQ)q.premultiply(info.parentQ);
+    info.wheel.quaternion.copy(q);}
+  if(info.segIn)setTube(info.segIn,g.S,g.Tin);
+  if(info.arc){let prev=null;const pt=new THREE.Vector3();
+    for(let i=0;i<=info.arc.length;i++){pt.copy(g.offS).applyAxisAngle(g.ax,g.wrap*i/info.arc.length).multiplyScalar(PUL_R).add(info.C);
+      if(prev)setTube(info.arc[i-1],prev,pt);prev=pt.clone();}}
+  return g;}
+function pulArcTubes(g){const a=[];for(let i=0;i<8;i++)a.push(tubeM(g,.0035,cableM,8));return a;}
+
 /* ---------- cable crossover station (two towers, adjustable pulleys) ---------- */
 const TWX=.32,TWZ=1.28;
-function standSetup(lean,stag){const d=cur.dims,sc=prof.scale,l=lean*D;
+function standSetup(lean,stag,phF){const d=cur.dims,sc=prof.scale,l=lean*D;
   const u=V(-Math.sin(l),Math.cos(l),0),n=V(-Math.cos(l),-Math.sin(l),0);
-  const x0=-.12,ph=d.ankleH+(d.thigh+d.shin)*.972;const P=V(x0+d.spine*Math.sin(l)*.42,ph,0);setTorso(P,u,n);
+  const x0=-.12,ph=d.ankleH+(d.thigh+d.shin)*(phF||.972);const P=V(x0+d.spine*Math.sin(l)*.42,ph,0);setTorso(P,u,n);
   const fz=d.hipW+.05;G.feet={L:V(x0-stag,d.ankleH,fz),R:V(x0+stag,d.ankleH,-fz)};G.toeDir={L:V(-1,0,.12),R:V(-1,0,-.3)};}
-function buildTowers(g,py){G.pul={};G.cab={};G.hnd={};G.stk={};
+function buildTowers(g,py){G.pul={};G.cab={};G.hnd={};G.stk={};G.pulI={};
   for(const sg of [1,-1]){const z=sg*TWZ;
     for(const dx of [-.19,.19])rbox(.08,2.36,.09,.02,M.white,TWX+dx,1.18,z,g);
     rbox(.5,.05,.5,.015,M.black,TWX,.025,z,g);
     G.stk[sg]=buildStack(g,V(TWX,0,z+sg*.02),-Math.PI/2,LOADI.stack);
     const rz=z-sg*.13;cyl(V(TWX-.02,.12,rz),V(TWX-.02,2.2,rz),.016,M.chrome,g,16);
     rbox(.1,.14,.08,.02,M.black,TWX-.02,py,rz,g);
-    const wh=new THREE.Mesh(new THREE.TorusGeometry(.04,.014,10,24),M.gold);wh.position.set(TWX-.06,py,rz-sg*.05);wh.rotation.y=Math.PI/2;wh.castShadow=true;g.add(wh);
-    G.pul[sg]=V(TWX-.06,py-.0,rz-sg*.06);
+    G.pul[sg]=V(TWX-.06,py,rz-sg*.06);
+    const wh=pulWheel(g);wh.position.copy(G.pul[sg]);
+    G.pulI[sg]={C:G.pul[sg],wheel:wh,arc:pulArcTubes(g),segIn:tubeM(g,.0035,cableM,8),ratio:1,S:()=>{const st=G.stk[sg];return V(TWX-.02,st.top+.2+st.mov.position.y,rz);}};
     G.cab[sg]=tubeM(g,.0035,cableM,8);
     G.hnd[sg]={grip:tubeM(g,.016,M.rubber,16),a:tubeM(g,.006,M.steel,8),b:tubeM(g,.006,M.steel,8)};}
   rbox(.12,.12,2*TWZ+.2,.03,M.white,TWX,2.36,0,g);rbox(.02,.02,2*TWZ,.006,M.gold,TWX-.062,2.36,0,g);
   try{badge(g,'PUTTCLUB','CABLE CROSSOVER',.6,.17,TWX-.065,2.36,0,-Math.PI/2);}catch(e){}}
 function drawCable(sg,k,live){const g=G.hnd[sg];
-  if(!k){const A=G.pul[sg].clone().add(V(0,-.16,0));setTube(G.cab[sg],G.pul[sg],A);setTube(g.grip,A.clone().add(V(0,-.05,-.06)),A.clone().add(V(0,-.05,.06)));setTube(g.a,A,A.clone().add(V(0,-.05,-.06)));setTube(g.b,A,A.clone().add(V(0,-.05,.06)));return 0;}
+  if(!k){const A=G.pul[sg].clone().add(V(0,-.16,0));if(G.pulI&&G.pulI[sg]){const gg=drawPul(G.pulI[sg],A);setTube(G.cab[sg],gg.Tout,A);}else setTube(G.cab[sg],G.pul[sg],A);setTube(g.grip,A.clone().add(V(0,-.05,-.06)),A.clone().add(V(0,-.05,.06)));setTube(g.a,A,A.clone().add(V(0,-.05,-.06)));setTube(g.b,A,A.clone().add(V(0,-.05,.06)));return 0;}
   const ax=new THREE.Vector3().crossVectors(k.f,k.palm).normalize(),A=k.C.clone().addScaledVector(k.palm,-.075);
   const e1=k.C.clone().addScaledVector(ax,-.065),e2=k.C.clone().addScaledVector(ax,.065);
-  setTube(g.grip,e1,e2);setTube(g.a,e1,A);setTube(g.b,e2,A);setTube(G.cab[sg],G.pul[sg],A);return G.pul[sg].distanceTo(A);}
+  setTube(g.grip,e1,e2);setTube(g.a,e1,A);setTube(g.b,e2,A);if(G.pulI&&G.pulI[sg]){const gg=drawPul(G.pulI[sg],A);setTube(G.cab[sg],gg.Tout,A);return gg.len;}setTube(G.cab[sg],G.pul[sg],A);return G.pul[sg].distanceTo(A);}
 function cableMod(cfg){return {
-  setup(){standSetup(cfg.lean,cfg.stag);const K=cfg.kap*D;G.arc={};
+  setup(){standSetup(cfg.lean,cfg.stag,cfg.phF);const K=cfg.kap*D;G.arc={};
     for(const sg of cfg.sides){const t=cfg.targets(sg);G.arc[sg]=arcSetup(sg,t.open,t.closed,K);}},
   pose(s){const o={P:G.P.clone(),up:G.u.clone(),fwd:G.n.clone(),feet:G.feet,toeDir:G.toeDir,kneePole:V(-1,.15,0),kneeOut:.12};const K={},B={};
     for(const sg of cfg.sides){K[sg]=arcK(G.arc[sg],s);B[sg]=G.arc[sg].Sj;}armsOut(o,K,B);
-    if(cfg.sides.length===1){const d=cur.dims,P=G.P,sg=1;o.hands.L=P.clone().addScaledVector(G.lat,d.hipW+.1).addScaledVector(G.u,.12).addScaledVector(G.n,.02);o.elbowPoles.L=G.lat.clone().addScaledVector(G.n,-.4);}
+    if(cfg.sides.length===1){const d=cur.dims,P=G.P,sg=1;o.hands.L=P.clone().addScaledVector(G.lat,d.hipW+.2).addScaledVector(G.u,0).addScaledVector(G.n,.09);o.elbowPoles.L=G.lat.clone().addScaledVector(G.n,-.4);}
     o.bar=(K[1]||K[-1]).C.clone();return o;},
   track(s){const sg=cfg.sides[0];return arcK(G.arc[sg],s).C;},
-  equip(){buildTowers(eqG,cfg.py);G.cab0={};for(const sg of cfg.sides)G.cab0[sg]=G.pul[sg].distanceTo(arcK(G.arc[sg],1).C);},
+  equip(){buildTowers(eqG,cfg.py);G.cab0={};for(const sg of cfg.sides){const k=arcK(G.arc[sg],1);G.cab0[sg]=(G.pulI&&G.pulI[sg])?pulSolve(G.pulI[sg],k.C.clone().addScaledVector(k.palm,-.075)).len:G.pul[sg].distanceTo(k.C);}},
   update(o,J,s){for(const sg of [1,-1]){const k=o.K[sg];const L=drawCable(sg,k);G.stk[sg].lift(k?.03+Math.max(0,L-G.cab0[sg]):0);}}};}
-MV.xhigh=cableMod({py:2.08,lean:17,stag:.2,kap:22,sides:[1,-1],targets:sg=>{const lat=G.lat.clone().multiplyScalar(sg);
+MV.xhigh=cableMod({py:2.08,lean:17,stag:.2,kap:22,phF:.94,sides:[1,-1],targets:sg=>{const lat=G.lat.clone().multiplyScalar(sg);
   return {open:lat.clone().multiplyScalar(.82).addScaledVector(G.u,.5).addScaledVector(G.n,-.12),closed:G.S.clone().addScaledVector(G.u,-cur.dims.spine*.98).addScaledVector(G.n,.34).addScaledVector(lat,.06)};}});
 MV.xlow=cableMod({py:.3,lean:6,stag:.18,kap:24,sides:[1,-1],targets:sg=>{const lat=G.lat.clone().multiplyScalar(sg);
-  return {open:lat.clone().multiplyScalar(.62).addScaledVector(G.u,-.76).addScaledVector(G.n,-.06),closed:G.S.clone().addScaledVector(G.u,-.06).addScaledVector(G.n,.4).addScaledVector(lat,.06)};}});
+  return {open:lat.clone().multiplyScalar(.62).addScaledVector(G.u,-.76).addScaledVector(G.n,-.06),closed:G.S.clone().addScaledVector(G.u,-.06).addScaledVector(G.n,.4).addScaledVector(lat,.11)};}});
 MV.x1=cableMod({py:1.36,lean:8,stag:.18,kap:20,sides:[-1],targets:sg=>{const lat=G.lat.clone().multiplyScalar(sg);
   return {open:lat.clone().multiplyScalar(.97).addScaledVector(G.n,-.2).addScaledVector(G.u,-.06),closed:G.S.clone().addScaledVector(G.n,.4).addScaledVector(G.u,-.05).addScaledVector(lat,-.12)};}});
 
@@ -8073,16 +8119,17 @@ function tower1(g,x,py,z=0){ // functional-trainer column facing +x (athlete sta
   rbox(.55,.05,.65,.015,M.black,x+.05,.025,z,g);rbox(.14,.1,.6,.02,M.white,x,2.3,z,g);rbox(.016,1.6,.012,.004,M.gold,x+.047,1.1,z+.25,g);
   const st=buildStack(g,V(x-.04,0,z),Math.PI/2,LOADI.stack);
   cyl(V(x+.11,.1,z),V(x+.11,2.22,z),.016,M.chrome,g,16);rbox(.08,.13,.1,.02,M.black,x+.11,py,z,g);
-  const wh=new THREE.Mesh(new THREE.TorusGeometry(.04,.014,10,24),M.gold);wh.position.set(x+.16,py,z);wh.castShadow=true;g.add(wh);
+  const pul=V(x+.18,py,z);const wh=pulWheel(g);wh.position.copy(pul);
   try{badge(g,'PUTTCLUB','FUNCTIONAL TRAINER',.34,.09,x+.047,2.05,z,Math.PI/2);}catch(e){}
-  return {pul:V(x+.18,py,z),st};}
+  const info={C:pul,wheel:wh,arc:pulArcTubes(g),segIn:tubeM(g,.0035,cableM,8),ratio:2,S:()=>V(x+.11,st.top+.2+st.mov.position.y,z)};
+  return {pul,st,info};}
 function ropeSet(g){return {c:tubeM(g,.0035,cableM,8),a:tubeM(g,.011,M.black,10),b:tubeM(g,.011,M.black,10),ka:mesh(new THREE.SphereGeometry(.02,10,8),M.black,0,0,0,g),kb:mesh(new THREE.SphereGeometry(.02,10,8),M.black,0,0,0,g)};}
-function drawRope(R,pul,A,ga,gb){setTube(R.c,pul,A);setTube(R.a,A,ga);setTube(R.b,A,gb);R.ka.position.copy(ga);R.kb.position.copy(gb);}
+function drawRope(R,pul,A,ga,gb,info){let L=pul.distanceTo(A);if(info){const gg=drawPul(info,A);setTube(R.c,gg.Tout,A);L=gg.len;}else setTube(R.c,pul,A);setTube(R.a,A,ga);setTube(R.b,A,gb);R.ka.position.copy(ga);R.kb.position.copy(gb);return L;}
 function handleSet(g){return {c:tubeM(g,.0035,cableM,8),grip:tubeM(g,.016,M.rubber,16),a:tubeM(g,.006,STEEL(),8),b:tubeM(g,.006,STEEL(),8)};}
-function drawHandle(H,pul,C,ax,away){const A=C.clone().addScaledVector(away,.075),e1=C.clone().addScaledVector(ax,-.065),e2=C.clone().addScaledVector(ax,.065);setTube(H.grip,e1,e2);setTube(H.a,e1,A);setTube(H.b,e2,A);setTube(H.c,pul,A);return pul.distanceTo(A);}
+function drawHandle(H,pul,C,ax,away,info){const A=C.clone().addScaledVector(away,.075),e1=C.clone().addScaledVector(ax,-.065),e2=C.clone().addScaledVector(ax,.065);setTube(H.grip,e1,e2);setTube(H.a,e1,A);setTube(H.b,e2,A);if(info){const gg=drawPul(info,A);setTube(H.c,gg.Tout,A);return gg.len;}setTube(H.c,pul,A);return pul.distanceTo(A);}
 function cableBar(g,len){const o={c:tubeM(g,.0035,cableM,8),bar:tubeM(g,.014,M.chrome,16),gl:tubeM(g,.017,M.rubber,16),gr:tubeM(g,.017,M.rubber,16),len};return o;}
-function drawCBar(B,pul,a,b,bend){const m=a.clone().add(b).multiplyScalar(.5),ax=nz(a.clone().sub(b)),h=B.len/2;
-  const ea=m.clone().addScaledVector(ax,h),eb=m.clone().addScaledVector(ax,-h);setTube(B.bar,ea,eb);setTube(B.gl,a.clone().addScaledVector(ax,-.06),a.clone().addScaledVector(ax,.06));setTube(B.gr,b.clone().addScaledVector(ax,-.06),b.clone().addScaledVector(ax,.06));setTube(B.c,pul,m);return pul.distanceTo(m);}
+function drawCBar(B,pul,a,b,bend,info){const m=a.clone().add(b).multiplyScalar(.5),ax=nz(a.clone().sub(b)),h=B.len/2;
+  const ea=m.clone().addScaledVector(ax,h),eb=m.clone().addScaledVector(ax,-h);setTube(B.bar,ea,eb);setTube(B.gl,a.clone().addScaledVector(ax,-.06),a.clone().addScaledVector(ax,.06));setTube(B.gr,b.clone().addScaledVector(ax,-.06),b.clone().addScaledVector(ax,.06));if(info){const gg=drawPul(info,m);setTube(B.c,gg.Tout,m);return gg.len;}setTube(B.c,pul,m);return pul.distanceTo(m);}
 const mkStack=(g,p,ry)=>buildStack(g,p,ry,LOADI.stack);
 
 /* ---------------- LEGS ---------------- */
@@ -8202,8 +8249,8 @@ MV.kickback=mod({trOff:0,
     const H=P.clone().addScaledVector(G.lat,-d.hipW),e=lerp(34,-14,s)*D,dir=V(Math.sin(e),-Math.cos(e),0),Ar=H.clone().addScaledVector(dir,legL()*.955);
     const o=O({feet:{L:V(P.x-.03,d.ankleH,d.hipW+.03),R:Ar},toeDir:{L:V(-1,0,.15),R:nz(vsum(dir,.4,FX,.6))},kneePole:FX.clone(),kneeOut:.05,toeFree:{R:true}});
     for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=V(this.Tx+.06,1.08,sg*.25);o.palm[sd]=ZZ.clone().multiplyScalar(-sg);o.elbowPoles[sd]=vsum(WY,-1,ZZ,sg*.3);}o.bar=Ar;o.ank=Ar;return o;},
-  equip(){const g=eqG;this.tw=tower1(g,this.Tx,.14);this.cab=tubeM(g,.0035,cableM,8);this.strap=new THREE.Mesh(new THREE.TorusGeometry(.055,.018,10,24),M.black);g.add(this.strap);this.L1=this.tw.pul.distanceTo(this.pose(1).ank);},
-  update(o){const A=o.ank;this.strap.position.copy(A);this.strap.rotation.set(Math.PI/2,0,0);setTube(this.cab,this.tw.pul,A.clone().add(V(-.03,-.02,0)));this.tw.st.lift(.02+Math.max(0,this.tw.pul.distanceTo(A)-this.L1));}});
+  equip(){const g=eqG;this.tw=tower1(g,this.Tx,.14);this.cab=tubeM(g,.0035,cableM,8);this.strap=new THREE.Mesh(new THREE.TorusGeometry(.055,.018,10,24),M.black);g.add(this.strap);this.L1=pulLen(this.tw.info,this.pose(1).ank.clone().add(V(-.03,-.02,0)));},
+  update(o){const A=o.ank;this.strap.position.copy(A);this.strap.rotation.set(Math.PI/2,0,0);const gg=drawPul(this.tw.info,A.clone().add(V(-.03,-.02,0)));setTube(this.cab,gg.Tout,A.clone().add(V(-.03,-.02,0)));this.tw.st.lift(.02+Math.max(0,(gg.len-this.L1)/2));}});
 
 /* ---------------- SHOULDERS ---------------- */
 MV.ohp=mod({trOff:.62,
@@ -8260,7 +8307,7 @@ MV.clateral=mod({trOff:0,
     const o=O(Object.assign({kneePole:FX.clone(),kneeOut:.08},st));const lat=G.lat.clone();
     const B=arcSetupD(-1,vsum(u,-1,lat,.38,n,.22),vsum(lat,-.95,n,.25,u,.08),12*D),k=arcK2(B,s,true);setArm(o,'R',k);o.kR=k;
     o.hands.L=vsum(P,1,lat,d.hipW+.1,u,.1,n,.02);o.elbowPoles.L=vsum(lat,1,n,-.4);delete o.palm.L;o.bar=k.C.clone();return o;},
-  equip(){buildTowers(eqG,.3);this.L1=G.pul[1].distanceTo(this.pose(1).kR.C);},
+  equip(){buildTowers(eqG,.3);const q=this.pose(1).kR;this.L1=pulLen(G.pulI[1],q.C.clone().addScaledVector(q.palm,-.075));},
   update(o){const k=o.kR,L=drawCable(1,k);drawCable(-1,null);G.stk[1].lift(.03+Math.max(0,L-this.L1));G.stk[-1].lift(0);}});
 MV.facepull=mod({trOff:0,
   setup(){this.Tx=-1.05;},
@@ -8270,9 +8317,9 @@ MV.facepull=mod({trOff:0,
       const du1=to,f1=to,du0=nz(vsum(lat,.92,n,-.18,u,.12)),f0=nz(vsum(u,.85,n,.35,lat,-.1));const t=1-s,du=slerpV2(du1,du0,t),f=slerpV2(f1,f0,t);
       const palm=perp(slerpV2(lat.clone().negate(),n,t),f),k=fk(sg,du,f,palm);setArm(o,sd,k);o['k'+sd]=k;}
     o.bar=o.kL.C.clone();o.pul=pul;return o;},
-  equip(){const g=eqG;this.tw=tower1(g,this.Tx,0);this.rope=ropeSet(g);const o1=this.pose(1);this.L1=o1.pul.distanceTo(o1.kL.C.clone().add(o1.kR.C).multiplyScalar(.5))-.16;},
+  equip(){const g=eqG;const o1=this.pose(1);this.tw=tower1(g,this.Tx,o1.pul.y);this.rope=ropeSet(g);this.L1=pulLen(this.tw.info,o1.kL.C.clone().add(o1.kR.C).multiplyScalar(.5).addScaledVector(nz(o1.pul.clone().sub(o1.kL.C.clone().add(o1.kR.C).multiplyScalar(.5))),.16));},
   update(o){const a=o.kL.C,b=o.kR.C,pul=o.pul,mid=a.clone().add(b).multiplyScalar(.5),A=mid.clone().addScaledVector(nz(pul.clone().sub(mid)),.16);
-    drawRope(this.rope,pul,A,a,b);this.tw.st.lift(.02+Math.max(0,pul.distanceTo(A)-this.L1));}});
+    const L=drawRope(this.rope,pul,A,a,b,this.tw.info);this.tw.st.lift(.02+Math.max(0,(L-this.L1)/2));}});
 MV.pike=mod({trOff:.5,
   setup(){const d=cur.dims,sc=prof.scale;this.A=V(-.62,d.foot*.88+.012,0);this.Lb=legL()*.99+.02;this.W0=null;},
   body(S){const d=cur.dims,Lb=this.Lb,sp=d.spine,A=this.A;const dx=S.x-A.x,dy=S.y-A.y,D2=Math.hypot(dx,dy);const a=(Lb*Lb-sp*sp+D2*D2)/(2*D2),h=Math.sqrt(Math.max(0,Lb*Lb-a*a));
@@ -8344,9 +8391,9 @@ MV.pulldown=mod({trOff:0,
     for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=vsum(C,1,G.lat,sg*g,u,-WDX()*.9,n,-PXX()*.9);o.palm[sd]=n.clone();o.elbowPoles[sd]=vsum(u,-.6,G.lat,sg*.9,n,-.25);}o.bar=C;return o;},
   equip(){const g=eqG,P=this.P,d=cur.dims;seatAt(g,P,WY,FX,0,.42);const K=P.clone().add(V(-d.thigh*.95,.11,0));for(const sg of [1,-1]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.2,20),M.leather);m.rotation.x=Math.PI/2;m.position.set(K.x,K.y+.04,sg*.14);g.add(m);}
     cyl(V(K.x,K.y+.04,0),V(P.x-.5,K.y+.04,0),.025,M.alu,g);const cx=P.x-.62;rbox(.12,2.45,.14,.03,M.white,cx,1.225,0,g);rbox(.7,.1,.12,.03,M.white,cx+.32,2.42,0,g);this.pul=V(P.x-.02,2.33,0);
-    const wh=new THREE.Mesh(new THREE.TorusGeometry(.045,.014,10,24),M.gold);wh.position.copy(this.pul).add(V(0,.03,0));g.add(wh);this.stk=mkStack(g,V(cx-.28,0,0),Math.PI/2);this.cb=cableBar(g,1.2);
-    try{badge(g,'PUTTCLUB','LAT PULLDOWN',.34,.1,cx+.065,1.55,0,Math.PI/2);}catch(e){}const o1=this.pose(1);this.L1=this.pul.distanceTo(o1.bar);},
-  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),L=drawCBar(this.cb,this.pul,a,b);this.stk.lift(.02+Math.max(0,L-this.L1));}});
+    const wh=pulWheel(g);wh.position.copy(this.pul).add(V(0,.03,0));this.stk=mkStack(g,V(cx-.28,0,0),Math.PI/2);this.cb=cableBar(g,1.2);this.info={C:this.pul.clone().add(V(0,.03,0)),wheel:wh,arc:pulArcTubes(g),segIn:tubeM(g,.0035,cableM,8),ratio:1,S:()=>V(cx-.28,this.stk.top+.2+this.stk.mov.position.y,0)};
+    try{badge(g,'PUTTCLUB','LAT PULLDOWN',.34,.1,cx+.065,1.55,0,Math.PI/2);}catch(e){}const o1=this.pose(1);this.L1=pulLen(this.info,o1.bar);},
+  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),L=drawCBar(this.cb,this.pul,a,b,0,this.info);this.stk.lift(.02+Math.max(0,L-this.L1));}});
 MV.crow=mod({trOff:0,
   setup(){const d=cur.dims;this.P=V(.45,.4,0);this.Ax=this.P.x-legL()*.86;},
   pose(s){const d=cur.dims,{u,n}=standUN(lerp(-6,24,s)*D),P=this.P.clone();setTorso(P,u,n);const fy=.3;
@@ -8355,9 +8402,9 @@ MV.crow=mod({trOff:0,
     for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=vsum(C,1,ZZ,sg*.06,FX,-WDX()*.9);o.palm[sd]=ZZ.clone().multiplyScalar(-sg);o.elbowPoles[sd]=vsum(WY,-.6,XX,.5,ZZ,sg*.35);}o.bar=C;return o;},
   equip(){const g=eqG,P=this.P;rbox(1.3,.07,.34,.03,M.leather,P.x+.25,P.y-.135,0,g);rbox(1.3,.25,.08,.02,M.alu,P.x+.25,(P.y-.17)/2,0,g);
     const fx=this.Ax-.085;const fp=rbox(.04,.34,.5,.02,M.black,fx,.32,0,g);fp.rotation.z=.4;cyl(V(fx-.05,.05,0),V(fx,.25,0),.03,M.alu,g);
-    const cx=fx-.4;rbox(.12,1.9,.14,.03,M.white,cx,.95,0,g);this.stk=mkStack(g,V(cx-.28,0,0),Math.PI/2);this.pul=V(cx+.1,.62,0);const wh=new THREE.Mesh(new THREE.TorusGeometry(.04,.014,10,24),M.gold);wh.position.copy(this.pul);g.add(wh);
-    this.h=handleSet(g);this.h.b.visible=true;try{badge(g,'PUTTCLUB','LOW ROW',.3,.09,cx+.065,1.5,0,Math.PI/2);}catch(e){}this.L1=this.pul.distanceTo(this.pose(1).bar);},
-  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),C=a.clone().add(b).multiplyScalar(.5);const L=drawHandle(this.h,this.pul,C,nz(a.clone().sub(b)),FX);this.stk.lift(.02+Math.max(0,L-this.L1));}});
+    const cx=fx-.4;rbox(.12,1.9,.14,.03,M.white,cx,.95,0,g);this.stk=mkStack(g,V(cx-.28,0,0),Math.PI/2);this.pul=V(cx+.1,.62,0);const wh=pulWheel(g);wh.position.copy(this.pul);
+    this.h=handleSet(g);this.h.b.visible=true;this.info={C:this.pul,wheel:wh,arc:pulArcTubes(g),segIn:tubeM(g,.0035,cableM,8),ratio:1,S:()=>V(cx-.28,this.stk.top+.2+this.stk.mov.position.y,0)};try{badge(g,'PUTTCLUB','LOW ROW',.3,.09,cx+.065,1.5,0,Math.PI/2);}catch(e){}this.L1=pulLen(this.info,this.pose(1).bar);},
+  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),C=a.clone().add(b).multiplyScalar(.5);const L=drawHandle(this.h,this.pul,C,nz(a.clone().sub(b)),FX,this.info);this.stk.lift(.02+Math.max(0,L-this.L1));}});
 MV.sapd=mod({trOff:0,
   setup(){this.Tx=-1.0;},
   dir(s){const a=nz(vsum(G.u,-1,G.n,.3)),b=nz(vsum(FX,.62,WY,.78));return slerpV2(a,b,Math.max(0,Math.min(1,s)));},
@@ -8370,8 +8417,8 @@ MV.sapd=mod({trOff:0,
     const o=O(Object.assign({kneePole:FX.clone(),kneeOut:.12},st)),dr=this.dir(sm(s)),pm=nz(this.dir(sm(s-.03)).sub(this.dir(sm(s+.03))));
     for(const [sd,sg] of [['L',1],['R',-1]]){const lat=G.lat.clone().multiplyScalar(sg),du=nz(vsum(dr,1,pm,-.06)),f=nz(vsum(dr,1,pm,.1));const k=fk(sg,du,f,perp(pm,f));setArm(o,sd,k);o['k'+sd]=k;}
     o.bar=o.kL.C.clone();return o;},
-  equip(){const g=eqG;this.tw=tower1(g,this.Tx,2.05);this.cb=cableBar(g,.62);const o1=this.pose(1);this.L1=this.tw.pul.distanceTo(o1.kL.C.clone().add(o1.kR.C).multiplyScalar(.5));},
-  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),L=drawCBar(this.cb,this.tw.pul,a,b);this.tw.st.lift(.02+Math.max(0,L-this.L1));}});
+  equip(){const g=eqG;this.tw=tower1(g,this.Tx,2.05);this.cb=cableBar(g,.62);const o1=this.pose(1);this.L1=pulLen(this.tw.info,o1.kL.C.clone().add(o1.kR.C).multiplyScalar(.5));},
+  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),L=drawCBar(this.cb,this.tw.pul,a,b,0,this.tw.info);this.tw.st.lift(.02+Math.max(0,(L-this.L1)/2));}});
 MV.pullup=mod({trOff:.5,
   setup(){const d=cur.dims;this.g=d.shW*1.62;const dz=this.g-d.shW;this.drop=Math.sqrt(Math.max(.02,Math.pow(armL()*.985,2)-dz*dz));
     this.HB=Math.max(2.22,.16+d.thigh*.94+d.shin*.55+d.spine+this.drop+WDX());},
@@ -8406,8 +8453,8 @@ function curlMod(cfg){return mod({trOff:cfg.bar?.5:.3,
     for(const [sd,sg] of [['L',1],['R',-1]]){const lat=G.lat.clone().multiplyScalar(sg),du=nz(vsum(u,-1,n,.07,lat,cfg.bar?.02:.07)),a=nz(new THREE.Vector3().crossVectors(du,n)),th=lerp(cfg.hammer?132:142,8,s)*D,f=rotV(du,a,th);
       const palm=cfg.hammer?lat.clone().negate():nz(new THREE.Vector3().crossVectors(a,f));const k=fk(sg,du,f,palm);setArm(o,sd,k);o['k'+sd]=k;}
     o.bar=o.kL.C.clone().setZ(0);return o;},
-  equip(){if(cfg.cable){const g=eqG;this.tw=tower1(g,this.Tx,.12);this.cb=cableBar(g,.5);const o1=this.pose(1);this.L1=this.tw.pul.distanceTo(o1.kL.C.clone().add(o1.kR.C).multiplyScalar(.5));}},
-  update(o,J){if(cfg.db){placeDB(J,o);return;}if(cfg.cable){const a=gC(J,o,'L'),b=gC(J,o,'R'),L=drawCBar(this.cb,this.tw.pul,a,b);this.tw.st.lift(.02+Math.max(0,L-this.L1));return;}putBar(J,o);}});}
+  equip(){if(cfg.cable){const g=eqG;this.tw=tower1(g,this.Tx,.12);this.cb=cableBar(g,.5);const o1=this.pose(1);this.L1=pulLen(this.tw.info,o1.kL.C.clone().add(o1.kR.C).multiplyScalar(.5));}},
+  update(o,J){if(cfg.db){placeDB(J,o);return;}if(cfg.cable){const a=gC(J,o,'L'),b=gC(J,o,'R'),L=drawCBar(this.cb,this.tw.pul,a,b,0,this.tw.info);this.tw.st.lift(.02+Math.max(0,(L-this.L1)/2));return;}putBar(J,o);}});}
 MV.bbcurl=curlMod({bar:true});MV.hammer=curlMod({db:true,hammer:true});MV.ccurl=curlMod({cable:true});
 MV.skull=mod({trOff:.5,
   setup(){const d=cur.dims;this.P=V(.30-d.spine-d.shZ*0,BENCH_TOP+prof.back,0);},
@@ -8449,8 +8496,8 @@ MV.pushdown=mod({trOff:0,
     for(const [sd,sg] of [['L',1],['R',-1]]){const lat=G.lat.clone().multiplyScalar(sg),du=nz(vsum(u,-1,n,.1,lat,.05)),a=nz(new THREE.Vector3().crossVectors(du,n)),f=nz(vsum(rotV(du,a,lerp(0,100,s)*D),1,lat,.3*(1-s)));
       const k=fk(sg,du,f,perp(lat.clone().negate(),f));setArm(o,sd,k);o['k'+sd]=k;}
     o.bar=o.kL.C.clone();return o;},
-  equip(){const g=eqG;this.tw=tower1(g,this.Tx,2.05);this.rope=ropeSet(g);const o1=this.pose(1);this.L1=this.tw.pul.distanceTo(o1.kL.C.clone().add(o1.kR.C).multiplyScalar(.5).add(V(0,.17,0)));},
-  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),A=a.clone().add(b).multiplyScalar(.5).add(V(0,.17,0));drawRope(this.rope,this.tw.pul,A,a,b);this.tw.st.lift(.02+Math.max(0,this.tw.pul.distanceTo(A)-this.L1));}});
+  equip(){const g=eqG;this.tw=tower1(g,this.Tx,2.05);this.rope=ropeSet(g);const o1=this.pose(1);this.L1=pulLen(this.tw.info,o1.kL.C.clone().add(o1.kR.C).multiplyScalar(.5).add(V(0,.17,0)));},
+  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),A=a.clone().add(b).multiplyScalar(.5).add(V(0,.17,0));const L=drawRope(this.rope,this.tw.pul,A,a,b,this.tw.info);this.tw.st.lift(.02+Math.max(0,(L-this.L1)/2));}});
 MV.benchdip=mod({trOff:.5,
   setup(){const d=cur.dims;this.bx=.32;this.W={1:V(this.bx-.06,.5,d.shW-.01),[-1]:V(this.bx-.06,.5,-(d.shW-.01))};const L=armL();
     this.St=V(this.bx-.2,.5+L*.95,0);this.Sb=V(this.bx-.24,.5+.1,0);const t=this.sol(0);this.Ax=t.P.x-Math.sqrt(Math.max(.05,Math.pow(legL()*.975,2)-Math.pow(t.P.y-d.ankleH,2)));},
@@ -8467,7 +8514,7 @@ MV.benchdip=mod({trOff:.5,
 function postFrame(wp){const SL=wp('Bip01_L_UpperArm'),SR=wp('Bip01_R_UpperArm'),M=SL.clone().add(SR).multiplyScalar(.5),lat=nz(SL.clone().sub(SR)),H=wp('Bip01_Head'),up=nz(H.clone().sub(M));
   const n=nz(new THREE.Vector3().crossVectors(lat,up)),u=nz(new THREE.Vector3().crossVectors(n,lat));return {SL,SR,M,lat,u,n,H,S:{L:SL,R:SR}};}
 /* functional-trainer column standing at (x,z) rotated by ry (local +x = the side the athlete works on) */
-function towerAt(g,x,z,py,ry){const tg=new THREE.Group();tg.position.set(x,0,z);tg.rotation.y=ry;g.add(tg);const t=tower1(tg,0,py);const p=t.pul;t.pul=V(x+p.x*Math.cos(ry)+p.z*Math.sin(ry),p.y,z-p.x*Math.sin(ry)+p.z*Math.cos(ry));return t;}
+function towerAt(g,x,z,py,ry){const tg=new THREE.Group();tg.position.set(x,0,z);tg.rotation.y=ry;g.add(tg);const t=tower1(tg,0,py);const p=t.pul;t.pul=V(x+p.x*Math.cos(ry)+p.z*Math.sin(ry),p.y,z-p.x*Math.sin(ry)+p.z*Math.cos(ry));if(t.info){const sLoc=t.info.S;t.info.C=t.pul;t.info.parentQ=new THREE.Quaternion().setFromAxisAngle(WY,-ry);t.info.S=()=>{const q=sLoc();return V(x+q.x*Math.cos(ry)+q.z*Math.sin(ry),q.y,z-q.x*Math.sin(ry)+q.z*Math.cos(ry));};t.info.arc.forEach(m=>g.add(m));g.add(t.info.segIn);}return t;}
 const pulAt=(x,z,py,ry)=>V(x+.18*Math.cos(ry),py,z-.18*Math.sin(ry));
 const altSg=()=>MVC%2?-1:1;
 function bwPlates(g){G.bwp=((LOADI&&LOADI.plates)||[]).map(kg=>{const p=plateMesh(kg);g.add(p);return p;});return G.bwp;}
@@ -8506,16 +8553,16 @@ MV.ccrunch=mod({trOff:0,
     const o=O({feet:{L:V(this.K.x+d.shin*.95,d.ankleH*.8,fz),R:V(this.K.x+d.shin*.95,d.ankleH*.8,-fz)},toeDir:{L:td,R:td},toeFree:true,kneePole:nz(V(-1,-1,0)),kneeOut:.04,spine:{flex:lerp(52,6,s)*D}});
     o.post=(r,wp)=>{const f=postFrame(wp);for(const [sd,g2] of [['L',1],['R',-1]]){o.hands[sd]=vsum(f.H,1,f.lat,g2*.1,f.n,.07,f.u,-.05);o.palm[sd]=f.lat.clone().multiplyScalar(-g2);o.elbowPoles[sd]=vsum(f.n,1,f.u,-.8,f.lat,g2*.3);}};
     o.bar=G.S.clone();return o;},
-  equip(){const g=eqG;mat(g,.05,0,1.3,.7);this.tw=tower1(g,this.Tx,2.05);this.rope=ropeSet(g);const o1=this.pose(1);this.L1=this.tw.pul.distanceTo(vsum(G.S,1,G.u,.12,G.n,.08));},
-  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),m=a.clone().add(b).multiplyScalar(.5),A=m.clone().addScaledVector(nz(this.tw.pul.clone().sub(m)),.16);drawRope(this.rope,this.tw.pul,A,a,b);this.tw.st.lift(.02+Math.max(0,this.tw.pul.distanceTo(A)-this.L1));}});
+  equip(){const g=eqG;mat(g,.05,0,1.3,.7);this.tw=tower1(g,this.Tx,2.05);this.rope=ropeSet(g);const o1=this.pose(1);this.L1=pulLen(this.tw.info,vsum(G.S,1,G.u,.12,G.n,.08).addScaledVector(nz(this.tw.pul.clone().sub(vsum(G.S,1,G.u,.12,G.n,.08))),.16));},
+  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),m=a.clone().add(b).multiplyScalar(.5),A=m.clone().addScaledVector(nz(this.tw.pul.clone().sub(m)),.16);const L=drawRope(this.rope,this.tw.pul,A,a,b,this.tw.info);this.tw.st.lift(.02+Math.max(0,(L-this.L1)/2));}});
 MV.pallof=mod({trOff:0,
   setup(){this.tx=-.42;this.tz=1.35;},
   pose(s){const d=cur.dims,{u,n}=standUN(5*D),P=V(.04,HIPY()*.955,0);setTorso(P,u,n);const st=stance(V(.04,d.ankleH,0),FX,d.hipW+.1,12*D);
     if(!this.pul)this.pul=pulAt(this.tx,this.tz,G.chest.y-.04,Math.PI/2);
     const o=O(Object.assign({kneePole:FX.clone(),kneeOut:.22},st)),C0=vsum(G.chest,1,FX,armL()*.86,WY,-.04),C1=vsum(G.chest,1,FX,.13,WY,-.04),C=C0.clone().lerp(C1,s);
     for(const [sd,g2] of [['L',1],['R',-1]]){o.hands[sd]=vsum(C,1,ZZ,g2*PXX()*.9,FX,-WDX()*.8,WY,-g2*.012);o.palm[sd]=ZZ.clone().multiplyScalar(-g2);o.elbowPoles[sd]=vsum(WY,-1,ZZ,g2*.35);}o.bar=C;return o;},
-  equip(){const g=eqG;this.pul=null;const o0=this.pose(0),o1=this.pose(1);this.tw=towerAt(g,this.tx,this.tz,this.pul.y,Math.PI/2);this.pul=this.tw.pul;this.h=handleSet(g);this.L1=Math.min(this.pul.distanceTo(o0.bar),this.pul.distanceTo(o1.bar));},
-  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),C=a.clone().add(b).multiplyScalar(.5);const L=drawHandle(this.h,this.pul,C,WY,nz(this.pul.clone().sub(C)));this.tw.st.lift(.08+Math.max(0,L-this.L1));}});
+  equip(){const g=eqG;this.pul=null;const o0=this.pose(0),o1=this.pose(1);this.tw=towerAt(g,this.tx,this.tz,this.pul.y,Math.PI/2);this.pul=this.tw.pul;this.h=handleSet(g);this.L1=Math.min(pulLen(this.tw.info,o0.bar.clone().addScaledVector(nz(this.pul.clone().sub(o0.bar)),.075)),pulLen(this.tw.info,o1.bar.clone().addScaledVector(nz(this.pul.clone().sub(o1.bar)),.075)));},
+  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),C=a.clone().add(b).multiplyScalar(.5);const L=drawHandle(this.h,this.pul,C,WY,nz(this.pul.clone().sub(C)),this.tw.info);this.tw.st.lift(.08+Math.max(0,(L-this.L1)/2));}});
 MV.plank=mod({trOff:0,
   setup(){const d=cur.dims;this.Sx=-.35;this.Sy=.05+d.uarm*.97;},
   pose(s){const d=cur.dims,Sy=this.Sy+.012*s,Ay=.1,Lt=legL()*.985+d.spine,th=Math.asin(Math.min(.9,(Sy-Ay)/Lt)),u=V(-Math.cos(th),Math.sin(th),0),n=V(-Math.sin(th),-Math.cos(th),0);
@@ -8581,8 +8628,8 @@ function chopMod(high){return mod({trOff:0,
     const C=C0.clone().lerp(C1,s).addScaledVector(FX,.16*Math.sin(Math.PI*s)),cd=nz(this.pul.clone().sub(C)),ax=nz(perp(WY,cd));
     const o=O(Object.assign({kneePole:FX.clone(),kneeOut:.25,spine:{twist:lerp(22,-26,s)*D}},st));
     for(const [sd,g2] of [['L',1],['R',-1]]){o.hands[sd]=vsum(C,1,ax,g2*.045*(high?1:-1),cd,-PXX());o.palm[sd]=cd.clone();o.elbowPoles[sd]=vsum(WY,-1,G.lat,g2*.4);}o.bar=C;return o;},
-  equip(){const g=eqG;this.tw=towerAt(g,this.tx,this.tz,this.py,-Math.PI/2);this.pul=this.tw.pul;this.h=handleSet(g);this.L1=Math.min(this.pul.distanceTo(this.pose(0).bar),this.pul.distanceTo(this.pose(1).bar));mat(g,0,0,1.4,1.1);},
-  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),C=a.clone().add(b).multiplyScalar(.5),L=drawHandle(this.h,this.pul,C,nz(a.clone().sub(b)),nz(this.pul.clone().sub(C)));this.tw.st.lift(.02+Math.max(0,L-this.L1));}});}
+  equip(){const g=eqG;this.tw=towerAt(g,this.tx,this.tz,this.py,-Math.PI/2);this.pul=this.tw.pul;this.h=handleSet(g);this.L1=Math.min(pulLen(this.tw.info,this.pose(0).bar.clone().addScaledVector(nz(this.pul.clone().sub(this.pose(0).bar)),.075)),pulLen(this.tw.info,this.pose(1).bar.clone().addScaledVector(nz(this.pul.clone().sub(this.pose(1).bar)),.075)));mat(g,0,0,1.4,1.1);},
+  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),C=a.clone().add(b).multiplyScalar(.5),L=drawHandle(this.h,this.pul,C,nz(a.clone().sub(b)),nz(this.pul.clone().sub(C)),this.tw.info);this.tw.st.lift(.02+Math.max(0,(L-this.L1)/2));}});}
 MV.chophi=chopMod(true);MV.choplo=chopMod(false);
 MV.tspine=mod({trOff:0,
   setup(){const d=cur.dims;this.Py=.055+d.thigh*.97;this.Sy=.045+armL()*.97;},
@@ -8918,7 +8965,7 @@ MV.kickback=mod({trOff:0,
       try{for(let k=0;k<8;k++){const t=k*Math.PI/4,dw=e1.clone().multiplyScalar(Math.cos(t)).addScaledVector(e2,Math.sin(t));const q=limbSurf('shin','R',.74,dw);pts.push(q);c.add(q);}c.multiplyScalar(1/8);}catch(e){c=A0.clone();pts=[];}
       let rin=.05;for(const q of pts){const v=q.clone().sub(c);v.addScaledVector(ax,-v.dot(ax));rin=Math.max(rin,v.length());}rin+=.016;
       this.strap.position.copy(c);const sc=rin/.046;this.strap.scale.set(sc,sc,1);this.strapR=rin;}const sd=nz(cur.bones.Bip01_R_Foot.getWorldPosition(new THREE.Vector3()).sub(cur.bones.Bip01_R_Calf.getWorldPosition(new THREE.Vector3())));this.strap.quaternion.setFromUnitVectors(V(0,0,1),sd);
-    this.ring.position.copy(a);setTube(this.cab,this.tw.pul,a);const L=this.tw.pul.distanceTo(a);if(this.L1==null||L<this.L1)this.L1=Math.min(L,this.L1==null?L:this.L1);this.tw.st.lift(.02+Math.max(0,L-this.L1));}});
+    this.ring.position.copy(a);const gg=drawPul(this.tw.info,a);setTube(this.cab,gg.Tout,a);const L=gg.len;if(this.L1==null||L<this.L1)this.L1=Math.min(L,this.L1==null?L:this.L1);this.tw.st.lift(.02+Math.max(0,(L-this.L1)/2));}});
 
 /* split squats: free hands hang by the sides (no hands-in-torso); with dumbbells the hang is wider so plates clear the front thigh */
 {const base=MV.bss,baseL=MV.lunge;for(const [m,isB] of [[base,true],[baseL,false]]){const p0=m.pose.bind(m);m.pose=function(s){const o=p0(s);const db=LOADI&&LOADI.db>0;
@@ -9716,9 +9763,21 @@ EXD.pc_press_incline_bb = {eq:'bb', useBar:1, mv:'pcpress', pht:'press', def:{m:
 EXD.pc_press_incline_db = {eq:'db', useDB:1, mv:'pcpressdb', pht:'press', def:{m:20,f:12,g:6,t:6}, cam:camOf('bench',{l:[-0.02,0.9,0],r:4.4,h:1.3,yaw:-42}), mus:{pec:1,deltA:.7,triceps:.6}, ang:35, ab:[30,80]};
 })();
 
+/* cable crossover angle variants — mid pulley + single-arm high/low (tangent-pulley core) */
+(function(){
+  MV.xmid=cableMod({py:1.45,lean:12,stag:.19,kap:22,phF:.94,sides:[1,-1],targets:sg=>{const lat=G.lat.clone().multiplyScalar(sg);
+    return {open:lat.clone().multiplyScalar(.84).addScaledVector(G.u,.1).addScaledVector(G.n,-.15),closed:G.S.clone().addScaledVector(G.u,-.22).addScaledVector(G.n,.38).addScaledVector(lat,.11)};}});
+  MV.x1hi=cableMod({py:2.02,lean:14,stag:.18,kap:20,sides:[-1],targets:sg=>{const lat=G.lat.clone().multiplyScalar(sg);
+    return {open:lat.clone().multiplyScalar(.82).addScaledVector(G.u,.38).addScaledVector(G.n,-.12),closed:G.S.clone().addScaledVector(G.u,-.6).addScaledVector(G.n,.36).addScaledVector(lat,.1)};}});
+  MV.x1lo=cableMod({py:.35,lean:6,stag:.18,kap:22,sides:[-1],targets:sg=>{const lat=G.lat.clone().multiplyScalar(sg);
+    return {open:lat.clone().multiplyScalar(.6).addScaledVector(G.u,-.78).addScaledVector(G.n,-.06),closed:G.S.clone().addScaledVector(G.u,.14).addScaledVector(G.n,.4).addScaledVector(lat,.05)};}});
+  EXD.cable_cross_mid={eq:'cable',mv:'xmid',pht:'fly',ang:0,sides:2,ab:[25,95],def:{m:12.5,f:7.5,g:5,t:5},cam:{l:[.05,1.2,0],r:5.6,h:1.75,yaw:-62}};
+  EXD.cable_fly_single_high={eq:'cable',mv:'x1hi',pht:'fly',ang:0,sides:1,ab:[35,100],def:{m:12.5,f:7.5,g:5,t:5},cam:{l:[.05,1.2,-.2],r:5.2,h:1.7,yaw:-50}};
+  EXD.cable_fly_single_low={eq:'cable',mv:'x1lo',pht:'fly',ang:0,sides:1,ab:[15,85],def:{m:12.5,f:7.5,g:5,t:5},cam:{l:[.05,1.2,-.2],r:5.2,h:1.7,yaw:-50}};
+})();
 /* late ?ex= selection for codes defined at the very end of s2 (mirrors the EXD2 block):
    without this, ?ex=pc_press_incline_bb would fall back to the default 'bench'. */
-if (EXD[QP.get('ex')] && EXK !== QP.get('ex') && /^(pc_press)/.test(QP.get('ex'))) {
+if (EXD[QP.get('ex')] && EXK !== QP.get('ex') && /^(pc_press|cable_cross_mid|cable_fly_single_high|cable_fly_single_low)/.test(QP.get('ex'))) {
   EXK = QP.get('ex'); EXN = EXD[EXK];
   try { LMOD = loadMods(EXN); } catch(e) {}
   try { setCam(); } catch(e) {}
