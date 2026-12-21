@@ -9641,7 +9641,7 @@ const PCP2 = (function(){
 (function(){
 const PCFIT = {
   m:{pu:0.03, pn:0.735, ax:-0.56, fz:0.38, kp:[-0.45,1,0.45]},
-  f:{pu:0.06, pn:0.7425, ax:-0.52, fz:0.34, kp:[-0.3,1,0.3]},
+  f:{pu:0.06, pn:0.7425, ax:-0.52, fz:0.34, kp:[-0.3,1,0.3], clear:0.022},
   g:{pu:0.03, pn:0.765, ax:-0.56, fz:0.38, kp:[-0.45,1,0.45]},
   t:{pu:0.03, pn:0.75,  ax:-0.56, fz:0.38, kp:[-0.45,1,0.45]}
 };
@@ -9654,7 +9654,7 @@ function pcFitFor(pk){
   const feetL = V(c.ax, d.ankleH, c.fz), feetR = V(c.ax, d.ankleH, -c.fz);
   const kpL = nz(V(c.kp[0], c.kp[1], Math.abs(c.kp[2]))), kpR = nz(V(c.kp[0], c.kp[1], -Math.abs(c.kp[2])));
   const ht = d.spine * 0.66, barR = barSpec().r;
-  const Cbot = P.clone().addScaledVector(u, ht).addScaledVector(n, FR(ht) + barR + 0.008);
+  const Cbot = P.clone().addScaledVector(u, ht).addScaledVector(n, FR(ht) + barR + 0.008 + (c.clear || 0));
   const pd = nz(vsum(n, 1.0, u, 0.22));
   setTorso(P, u, n);
   const Sh0 = G.S.clone();
