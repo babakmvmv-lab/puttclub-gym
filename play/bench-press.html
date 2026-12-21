@@ -8024,7 +8024,7 @@ function pushBody(y){const d=cur.dims,B=G.pu,sb=Math.max(-.9,Math.min(.9,(y-B.A.
 MV.push={setup(){const d=cur.dims,sc=prof.scale,dec=!!EXN.dec;const Lb=(d.thigh+d.shin)*.99+.02,Lt=Lb+d.spine;
     const box=dec?.42:0,A=V(dec?-.95:-.82,box+.012+d.foot*.88,0);G.pu={A,Lb,Lt,box};
     const yb=.07+prof.chestF+.02;const b=pushBody(yb);setTorso(b.P,b.u,b.n);
-    const hx=G.S.x-.09*sc,hz=d.shW+.12,la=G.lat.clone();G.pu.la=la;G.pu.W={1:V(hx,.052,0).addScaledVector(la,hz),[-1]:V(hx,.052,0).addScaledVector(la,-hz)};G.pu.yb=yb;
+    const hx=G.S.x-.09*sc,hz=EXN.narrow?d.shW*.45:d.shW+.12,la=G.lat.clone();G.pu.la=la;G.pu.W={1:V(hx,.052,0).addScaledVector(la,hz),[-1]:V(hx,.052,0).addScaledVector(la,-hz)};G.pu.yb=yb;
     let lo=yb,hi=yb+1.2;for(let i=0;i<40;i++){const m=(lo+hi)/2,bb=pushBody(m);setTorso(bb.P,bb.u,bb.n);if(SJ(1).distanceTo(G.pu.W[1])>(d.uarm+d.farm)*.985)hi=m;else lo=m;}
     G.pu.yt=lo;const b0=pushBody(lo);setTorso(b0.P,b0.u,b0.n);},
   pose(s){const d=cur.dims,y=lerp(G.pu.yt,G.pu.yb,s),b=pushBody(y);setTorso(b.P,b.u,b.n);
@@ -8041,7 +8041,7 @@ MV.push={setup(){const d=cur.dims,sc=prof.scale,dec=!!EXN.dec;const Lb=(d.thigh+
 
 /* ---------- parallel-bar dip (chest bias): forward lean 14°→32°, forearms ~vertical, upper arm to ~parallel at the bottom ---------- */
 MV.dip={setup(){const d=cur.dims;G.dp={HB:Math.round(prof.h*.69)/100,bz:d.shW+.075,bx:0};this.at(0);},
-  at(s){const d=cur.dims,B=G.dp,la=lerp(14,32,s)*D,u=V(-Math.sin(la),Math.cos(la),0),n=V(-Math.cos(la),-Math.sin(la),0);const K={},Sj={};
+  at(s){const d=cur.dims,B=G.dp,la=lerp(EXN.upright?-4:14,EXN.upright?2:32,s)*D,u=V(-Math.sin(la),Math.cos(la),0),n=V(-Math.cos(la),-Math.sin(la),0);const K={},Sj={};
     for(const sg of [1,-1]){const C=V(B.bx,B.HB,sg*B.bz),palm=V(0,0,-sg),f=V(-.16*s,-1,-sg*.1*s).normalize();
       const sc=prof.scale,W=C.clone().addScaledVector(f,-.068*sc).addScaledVector(palm,-(.026*sc+.016)),E=W.clone().addScaledVector(f,-d.farm);
       const ps=lerp(3,86,s)*D,dz=Math.max(-.9,Math.min(.9,(sg*d.shW-E.z)/d.uarm)),k=Math.sqrt(1-dz*dz);
@@ -8123,11 +8123,11 @@ function tower1(g,x,py,z=0){ // functional-trainer column facing +x (athlete sta
   try{badge(g,'PUTTCLUB','FUNCTIONAL TRAINER',.34,.09,x+.047,2.05,z,Math.PI/2);}catch(e){}
   const info={C:pul,wheel:wh,arc:pulArcTubes(g),segIn:tubeM(g,.0035,cableM,8),ratio:2,S:()=>V(x+.11,st.top+.2+st.mov.position.y,z)};
   return {pul,st,info};}
-function ropeSet(g){return {c:tubeM(g,.0035,cableM,8),a:tubeM(g,.011,M.black,10),b:tubeM(g,.011,M.black,10),ka:mesh(new THREE.SphereGeometry(.02,10,8),M.black,0,0,0,g),kb:mesh(new THREE.SphereGeometry(.02,10,8),M.black,0,0,0,g)};}
+function ropeSet(g){return {c:tubeM(g,.0035,cableM,8),a:tubeM(g,.014,M.black,10),b:tubeM(g,.014,M.black,10),ka:mesh(new THREE.SphereGeometry(.015,10,8),M.black,0,0,0,g),kb:mesh(new THREE.SphereGeometry(.015,10,8),M.black,0,0,0,g)};}
 function drawRope(R,pul,A,ga,gb,info){let L=pul.distanceTo(A);if(info){const gg=drawPul(info,A);setTube(R.c,gg.Tout,A);L=gg.len;}else setTube(R.c,pul,A);setTube(R.a,A,ga);setTube(R.b,A,gb);R.ka.position.copy(ga);R.kb.position.copy(gb);return L;}
 function handleSet(g){return {c:tubeM(g,.0035,cableM,8),grip:tubeM(g,.016,M.rubber,16),a:tubeM(g,.006,STEEL(),8),b:tubeM(g,.006,STEEL(),8)};}
-function drawHandle(H,pul,C,ax,away,info){const A=C.clone().addScaledVector(away,.075),e1=C.clone().addScaledVector(ax,-.065),e2=C.clone().addScaledVector(ax,.065);setTube(H.grip,e1,e2);setTube(H.a,e1,A);setTube(H.b,e2,A);if(info){const gg=drawPul(info,A);setTube(H.c,gg.Tout,A);return gg.len;}setTube(H.c,pul,A);return pul.distanceTo(A);}
-function cableBar(g,len){const o={c:tubeM(g,.0035,cableM,8),bar:tubeM(g,.014,M.chrome,16),gl:tubeM(g,.017,M.rubber,16),gr:tubeM(g,.017,M.rubber,16),len};return o;}
+function drawHandle(H,pul,C,ax,away,info,gl){const A=C.clone().addScaledVector(away,.075),e1=C.clone().addScaledVector(ax,-(gl||.065)),e2=C.clone().addScaledVector(ax,(gl||.065));setTube(H.grip,e1,e2);setTube(H.a,e1,A);setTube(H.b,e2,A);if(info){const gg=drawPul(info,A);setTube(H.c,gg.Tout,A);return gg.len;}setTube(H.c,pul,A);return pul.distanceTo(A);}
+function cableBar(g,len){const o={c:tubeM(g,.0035,cableM,8),bar:tubeM(g,.016,M.chrome,16),gl:tubeM(g,.0175,M.rubber,16),gr:tubeM(g,.0175,M.rubber,16),len};return o;}
 function drawCBar(B,pul,a,b,bend,info){const m=a.clone().add(b).multiplyScalar(.5),ax=nz(a.clone().sub(b)),h=B.len/2;
   const ea=m.clone().addScaledVector(ax,h),eb=m.clone().addScaledVector(ax,-h);setTube(B.bar,ea,eb);setTube(B.gl,a.clone().addScaledVector(ax,-.06),a.clone().addScaledVector(ax,.06));setTube(B.gr,b.clone().addScaledVector(ax,-.06),b.clone().addScaledVector(ax,.06));if(info){const gg=drawPul(info,m);setTube(B.c,gg.Tout,m);return gg.len;}setTube(B.c,pul,m);return pul.distanceTo(m);}
 const mkStack=(g,p,ry)=>buildStack(g,p,ry,LOADI.stack);
@@ -8385,15 +8385,15 @@ MV.mrow=mod({trOff:0,
   update(o,J,s){for(const [sd,sg] of [['L',1],['R',-1]]){const c=gC(J,o,sd),h=this.h[sg];setTube(h.g,c.clone().add(V(0,-.07,0)),c.clone().add(V(0,.07,0)));setTube(h.a,c.clone().add(V(0,.07,0)),V(this.P.x-.6,1.9,sg*.3));}this.stk.lift((1-s)*.28);}});
 MV.pulldown=mod({trOff:0,
   setup(){this.P=V(.12,.57,0);},
-  pose(s){const d=cur.dims,{u,n}=seatedFrame(this.P,13),g=d.shW*1.75,dz=g-d.shW,rv=Math.sqrt(Math.max(.02,Math.pow(armL()*.985+WDX()*.5,2)-dz*dz));
-    const C1=vsum(G.S,1,u,rv,n,.05),C0=vsum(G.S,1,n,prof.chestF+.06,u,.05),C=C0.clone().lerp(C1,s).addScaledVector(n,.06*Math.sin(Math.PI*s));const ax=this.P.x-d.thigh*.95;
+  pose(s){const d=cur.dims,{u,n}=seatedFrame(this.P,13),g=d.shW*(EXN.gw||1.75),dz=g-d.shW,rv=Math.sqrt(Math.max(.02,Math.pow(armL()*((EXN.gw&&EXN.gw<.8)?.8:.985)+WDX()*.5,2)-dz*dz));
+    const gwv=EXN.gw||1.75,C1=vsum(G.S,1,u,rv,n,(gwv<.8?.18:(gwv<1.3?.12:.05))),C0=vsum(G.S,1,n,prof.chestF+(gwv<.8?.3:(gwv<1.3?.18:.06)),u,(gwv<1.3?-.07:.05)),C=C0.clone().lerp(C1,s).addScaledVector(n,(gwv<1.3?.09:.06)*Math.sin(Math.PI*s));const ax=this.P.x-d.thigh*.95;
     const o=O({feet:{L:V(ax,d.ankleH,d.hipW+.08),R:V(ax,d.ankleH,-(d.hipW+.08))},toeDir:{L:V(-1,0,.25),R:V(-1,0,-.25)},kneePole:nz(V(-.5,1,0)),kneeOut:.2});
-    for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=vsum(C,1,G.lat,sg*g,u,-WDX()*.9,n,-PXX()*.9);o.palm[sd]=n.clone();o.elbowPoles[sd]=vsum(u,-.6,G.lat,sg*.9,n,-.25);}o.bar=C;return o;},
+    for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=vsum(C,1,G.lat,sg*g,u,-WDX()*.9,n,-PXX()*.9);o.palm[sd]=EXN.gp==='neu'?G.lat.clone().multiplyScalar(-sg):EXN.gp==='sup'?nz(vsum(n,-1,u,.4)):n.clone();o.elbowPoles[sd]=vsum(u,-.6,G.lat,sg*.9,n,-.25);if(EXN.gp==='sup')o.hands[sd].addScaledVector(n,.1);}o.bar=C;return o;},
   equip(){const g=eqG,P=this.P,d=cur.dims;seatAt(g,P,WY,FX,0,.42);const K=P.clone().add(V(-d.thigh*.95,.11,0));for(const sg of [1,-1]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.2,20),M.leather);m.rotation.x=Math.PI/2;m.position.set(K.x,K.y+.04,sg*.14);g.add(m);}
     cyl(V(K.x,K.y+.04,0),V(P.x-.5,K.y+.04,0),.025,M.alu,g);const cx=P.x-.62;rbox(.12,2.45,.14,.03,M.white,cx,1.225,0,g);rbox(.7,.1,.12,.03,M.white,cx+.32,2.42,0,g);this.pul=V(P.x-.02,2.33,0);
-    const wh=pulWheel(g);wh.position.copy(this.pul).add(V(0,.03,0));this.stk=mkStack(g,V(cx-.28,0,0),Math.PI/2);this.cb=cableBar(g,1.2);this.info={C:this.pul.clone().add(V(0,.03,0)),wheel:wh,arc:pulArcTubes(g),segIn:tubeM(g,.0035,cableM,8),ratio:1,S:()=>V(cx-.28,this.stk.top+.2+this.stk.mov.position.y,0)};
+    const wh=pulWheel(g);wh.position.copy(this.pul).add(V(0,.03,0));this.stk=mkStack(g,V(cx-.28,0,0),Math.PI/2);this.cb=(EXN.hnd==='v'||EXN.gp==='neu')?null:cableBar(g,1.2);this.hd=(EXN.hnd==='v'||EXN.gp==='neu')?handleSet(g):null;this.ng=EXN.gp==='neu'&&EXN.hnd!=='v'?{gL:tubeM(g,.016,M.rubber,16),gR:tubeM(g,.016,M.rubber,16),a:tubeM(g,.006,M.steel,8),b:tubeM(g,.006,M.steel,8)}:null;if(this.ng){this.hd.grip.visible=false;this.hd.a.visible=false;this.hd.b.visible=false;}this.info={C:this.pul.clone().add(V(0,.03,0)),wheel:wh,arc:pulArcTubes(g),segIn:tubeM(g,.0035,cableM,8),ratio:1,S:()=>V(cx-.28,this.stk.top+.2+this.stk.mov.position.y,0)};
     try{badge(g,'PUTTCLUB','LAT PULLDOWN',.34,.1,cx+.065,1.55,0,Math.PI/2);}catch(e){}const o1=this.pose(1);this.L1=pulLen(this.info,o1.bar);},
-  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),L=drawCBar(this.cb,this.pul,a,b,0,this.info);this.stk.lift(.02+Math.max(0,L-this.L1));}});
+  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R');let L;if(this.ng){const C=a.clone().add(b).multiplyScalar(.5),aw=nz(this.pul.clone().sub(C)),A=C.clone().addScaledVector(aw,.075);const tAx=(sd)=>{try{const j=J[sd],f=nz(j.wr.clone().sub(j.el));return nz(new THREE.Vector3().crossVectors(f,o.palm[sd]));}catch(e){return new THREE.Vector3(1,0,0);}};const ga=tAx('L'),gb=tAx('R');setTube(this.ng.gL,a.clone().addScaledVector(ga,-.065),a.clone().addScaledVector(ga,.065));setTube(this.ng.gR,b.clone().addScaledVector(gb,-.065),b.clone().addScaledVector(gb,.065));setTube(this.ng.a,a,A);setTube(this.ng.b,b,A);const gg=drawPul(this.info,A);setTube(this.hd.c,gg.Tout,A);L=gg.len;}else if(this.hd){const C=a.clone().add(b).multiplyScalar(.5);L=drawHandle(this.hd,this.pul,C,nz(a.clone().sub(b)),nz(this.pul.clone().sub(C)),this.info,a.distanceTo(b)/2);}else L=drawCBar(this.cb,this.pul,a,b,0,this.info);this.stk.lift(.02+Math.max(0,L-this.L1));}});
 MV.crow=mod({trOff:0,
   setup(){const d=cur.dims;this.P=V(.45,.4,0);this.Ax=this.P.x-legL()*.86;},
   pose(s){const d=cur.dims,{u,n}=standUN(lerp(-6,24,s)*D),P=this.P.clone();setTorso(P,u,n);const fy=.3;
@@ -8417,8 +8417,8 @@ MV.sapd=mod({trOff:0,
     const o=O(Object.assign({kneePole:FX.clone(),kneeOut:.12},st)),dr=this.dir(sm(s)),pm=nz(this.dir(sm(s-.03)).sub(this.dir(sm(s+.03))));
     for(const [sd,sg] of [['L',1],['R',-1]]){const lat=G.lat.clone().multiplyScalar(sg),du=nz(vsum(dr,1,pm,-.06)),f=nz(vsum(dr,1,pm,.1));const k=fk(sg,du,f,perp(pm,f));setArm(o,sd,k);o['k'+sd]=k;}
     o.bar=o.kL.C.clone();return o;},
-  equip(){const g=eqG;this.tw=tower1(g,this.Tx,2.05);this.cb=cableBar(g,.62);const o1=this.pose(1);this.L1=pulLen(this.tw.info,o1.kL.C.clone().add(o1.kR.C).multiplyScalar(.5));},
-  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),L=drawCBar(this.cb,this.tw.pul,a,b,0,this.tw.info);this.tw.st.lift(.02+Math.max(0,(L-this.L1)/2));}});
+  equip(){const g=eqG;this.tw=tower1(g,this.Tx,2.05);this.rope=EXN.rope?ropeSet(g):null;this.cb=EXN.rope?null:cableBar(g,.62);const o1=this.pose(1);const m1=o1.kL.C.clone().add(o1.kR.C).multiplyScalar(.5);this.L1=pulLen(this.tw.info,this.rope?m1.clone().addScaledVector(nz(this.tw.pul.clone().sub(m1)),.16):m1);},
+  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R');let L;if(this.rope){const m=a.clone().add(b).multiplyScalar(.5),A=m.clone().addScaledVector(nz(this.tw.pul.clone().sub(m)),.16);L=drawRope(this.rope,this.tw.pul,A,a,b,this.tw.info);}else L=drawCBar(this.cb,this.tw.pul,a,b,0,this.tw.info);this.tw.st.lift(.02+Math.max(0,(L-this.L1)/2));}});
 MV.pullup=mod({trOff:.5,
   setup(){const d=cur.dims;this.g=d.shW*1.62;const dz=this.g-d.shW;this.drop=Math.sqrt(Math.max(.02,Math.pow(armL()*.985,2)-dz*dz));
     this.HB=Math.max(2.22,.16+d.thigh*.94+d.shin*.55+d.spine+this.drop+WDX());},
@@ -8461,9 +8461,9 @@ MV.skull=mod({trOff:.5,
   pose(s){const d=cur.dims,u=XX.clone(),n=WY.clone();setTorso(this.P.clone(),u,n);const footX=this.P.x-.40*(d.thigh/.4),fz=d.hipW+.17;
     const o=O({feet:{L:V(footX,d.ankleH,fz),R:V(footX,d.ankleH,-fz)},toeDir:{L:V(-1,0,.4),R:V(-1,0,-.4)},kneePole:V(-.6,1,0),kneeOut:.5});
     for(const [sd,sg] of [['L',1],['R',-1]]){const lat=G.lat.clone().multiplyScalar(sg),du=nz(vsum(n,.96,u,.27,lat,-.08)),a=nz(new THREE.Vector3().crossVectors(du,u)),f=rotV(du,a,lerp(4,118,s)*D);
-      const palm=nz(new THREE.Vector3().crossVectors(a,f)).negate(),k=fk(sg,du,f,palm);setArm(o,sd,k);o['k'+sd]=k;}
+      const palm=EXN.neu?lat.clone().multiplyScalar(-sg):nz(new THREE.Vector3().crossVectors(a,f)).negate(),k=fk(sg,du,f,palm);setArm(o,sd,k);o['k'+sd]=k;}
     o.bar=o.kL.C.clone().setZ(0);return o;},
-  update(o,J){putBar(J,o);}});
+  update(o,J){if(EXN.db)placeDB(J,o);else putBar(J,o);}});
 MV.wrist=mod({trOff:.45,
   setup(){this.P=V(.32,.56,0);},
   hand(s){const w=lerp(45,-55,s)*D,a=V(0,0,-1);return {dir:rotV(FX,a,w),palm:rotV(WY,a,w)};},
@@ -8493,11 +8493,13 @@ MV.pushdown=mod({trOff:0,
   setup(){this.Tx=-.62;},
   pose(s){const d=cur.dims,{u,n}=standUN(10*D),P=V(.02,HIPY()*.99,0);setTorso(P,u,n);const st=stance(V(.02,d.ankleH,0),FX,d.hipW+.04,10*D,.08);
     const o=O(Object.assign({kneePole:FX.clone(),kneeOut:.1},st));
-    for(const [sd,sg] of [['L',1],['R',-1]]){const lat=G.lat.clone().multiplyScalar(sg),du=nz(vsum(u,-1,n,.1,lat,.05)),a=nz(new THREE.Vector3().crossVectors(du,n)),f=nz(vsum(rotV(du,a,lerp(0,100,s)*D),1,lat,.3*(1-s)));
-      const k=fk(sg,du,f,perp(lat.clone().negate(),f));setArm(o,sd,k);o['k'+sd]=k;}
+    for(const [sd,sg] of [['L',1],['R',-1]]){const lat=G.lat.clone().multiplyScalar(sg);
+      if(EXN.one&&sg===1){const k=fk(1,nz(vsum(u,-1,lat,.18,n,.05)),nz(vsum(u,-1,n,.3,lat,.05)),perp(lat.clone().negate(),nz(vsum(u,-1,n,.3,lat,.05))));setArm(o,sd,k);o['k'+sd]=k;o.free={L:true};continue;}
+      const du=nz(vsum(u,-1,n,.22,lat,.05)),a=nz(new THREE.Vector3().crossVectors(du,n)),f=nz(vsum(rotV(du,a,lerp(0,100,s)*D),1,lat,.3*(1-s),n,.5*(1-s)));
+      const k=fk(sg,du,f,EXN.sup?perp(lat.clone(),f):perp(lat.clone().negate(),f));setArm(o,sd,k);o['k'+sd]=k;}
     o.bar=o.kL.C.clone();return o;},
-  equip(){const g=eqG;this.tw=tower1(g,this.Tx,2.05);this.rope=ropeSet(g);const o1=this.pose(1);this.L1=pulLen(this.tw.info,o1.kL.C.clone().add(o1.kR.C).multiplyScalar(.5).add(V(0,.17,0)));},
-  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R'),A=a.clone().add(b).multiplyScalar(.5).add(V(0,.17,0));const L=drawRope(this.rope,this.tw.pul,A,a,b,this.tw.info);this.tw.st.lift(.02+Math.max(0,(L-this.L1)/2));}});
+  equip(){const g=eqG;this.tw=tower1(g,this.Tx,2.05);this.rope=(EXN.bar||EXN.cuff)?null:ropeSet(g);this.cb=EXN.bar?cableBar(g,.55):null;this.cab=EXN.cuff?tubeM(g,.0035,cableM,8):null;this.link=EXN.cuff?tubeM(g,.011,M.steel,10):null;this.cf=EXN.cuff?[1,-1].map(()=>{const m=new THREE.Mesh(new THREE.TorusGeometry(.045,.016,10,20),M.black);m.castShadow=true;g.add(m);return m;}):null;const o1=this.pose(1);let A1;if(EXN.one)A1=o1.kR.C.clone().addScaledVector(nz(this.tw.pul.clone().sub(o1.kR.C)),.1);else if(EXN.cuff||EXN.bar)A1=o1.kL.C.clone().add(o1.kR.C).multiplyScalar(.5);else A1=o1.kL.C.clone().add(o1.kR.C).multiplyScalar(.5).add(V(0,.17,0));this.L1=pulLen(this.tw.info,A1);},
+  update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R');if(EXN.sup||EXN.bar){for(const [gp,sd] of [[a,'L'],[b,'R']]){const j=J[sd];gp.addScaledVector(j.wr.clone().sub(j.el).normalize(),.008);}}let L;if(EXN.one){const A=b.clone().addScaledVector(nz(this.tw.pul.clone().sub(b)),.1);L=drawRope(this.rope,this.tw.pul,A,b,b.clone().add(V(0,-.03,0)),this.tw.info);}else if(EXN.bar)L=drawCBar(this.cb,this.tw.pul,a,b,0,this.tw.info);else if(EXN.cuff){const m=a.clone().add(b).multiplyScalar(.5);const gg=drawPul(this.tw.info,m);setTube(this.cab,gg.Tout,m);setTube(this.link,a,b);this.cf[0].position.copy(o.kL.W);this.cf[0].quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),o.kL.f);this.cf[1].position.copy(o.kR.W);this.cf[1].quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),o.kR.f);L=gg.len;}else{const A=a.clone().add(b).multiplyScalar(.5).add(V(0,.17,0));L=drawRope(this.rope,this.tw.pul,A,a,b,this.tw.info);}this.tw.st.lift(.02+Math.max(0,(L-this.L1)/2));}});
 MV.benchdip=mod({trOff:.5,
   setup(){const d=cur.dims;this.bx=.32;this.W={1:V(this.bx-.06,.5,d.shW-.01),[-1]:V(this.bx-.06,.5,-(d.shW-.01))};const L=armL();
     this.St=V(this.bx-.2,.5+L*.95,0);this.Sb=V(this.bx-.24,.5+.1,0);const t=this.sol(0);this.Ax=t.P.x-Math.sqrt(Math.max(.05,Math.pow(legL()*.975,2)-Math.pow(t.P.y-d.ankleH,2)));},
@@ -9775,9 +9777,48 @@ EXD.pc_press_incline_db = {eq:'db', useDB:1, mv:'pcpressdb', pht:'press', def:{m
   EXD.cable_fly_single_high={eq:'cable',mv:'x1hi',pht:'fly',ang:0,sides:1,ab:[35,100],def:{m:12.5,f:7.5,g:5,t:5},cam:{l:[.05,1.2,-.2],r:5.2,h:1.7,yaw:-50}};
   EXD.cable_fly_single_low={eq:'cable',mv:'x1lo',pht:'fly',ang:0,sides:1,ab:[15,85],def:{m:12.5,f:7.5,g:5,t:5},cam:{l:[.05,1.2,-.2],r:5.2,h:1.7,yaw:-50}};
 })();
+/*B1TAIL*/
+/* B1 cable batch — new modules + EXD codes (tangent-pulley core) */
+(function(){
+  // ---- lat pulldown grip variants (MV.pulldown + EXN.gw/gp/hnd) ----
+  const PDDEF=dfk(55,35,25,20), PDCAM=()=>camOf('seat',{l:[0,1.3,0],r:5.0,yaw:-40});
+  const PDMUS={lats:1,biceps:.6,traps:.45,deltP:.45,forearm:.45,pec:.2,abs:.25};
+  EXD.wide_grip_lat_pulldown={eq:'machine',mv:'pulldown',pht:'pull',gw:2.15,def:PDDEF,cam:PDCAM(),mus:PDMUS};
+  EXD.medium_grip_lat_pulldown={eq:'machine',mv:'pulldown',pht:'pull',gw:1.4,def:PDDEF,cam:PDCAM(),mus:PDMUS};
+  EXD.close_pronated_lat_pulldown={eq:'machine',mv:'pulldown',pht:'pull',gw:1.02,def:dfk(50,30,20,15),cam:PDCAM(),mus:PDMUS};
+  EXD.neutral_grip_lat_pulldown={eq:'machine',mv:'pulldown',pht:'pull',gw:1.15,gp:'neu',hnd:'v',def:dfk(50,30,20,15),cam:PDCAM(),mus:PDMUS};
+  EXD.medium_neutral_grip_pulldown={eq:'machine',mv:'pulldown',pht:'pull',gw:1.35,gp:'neu',def:PDDEF,cam:PDCAM(),mus:PDMUS};
+  EXD.wide_neutral_grip_pulldown={eq:'machine',mv:'pulldown',pht:'pull',gw:1.85,gp:'neu',def:PDDEF,cam:PDCAM(),mus:PDMUS};
+  EXD.v_handle_lat_pulldown={eq:'machine',mv:'pulldown',pht:'pull',gw:.68,gp:'neu',hnd:'v',def:dfk(45,30,20,15),cam:PDCAM(),mus:PDMUS};
+  EXD.underhand_lat_pulldown={eq:'machine',mv:'pulldown',pht:'pull',gw:1.3,gp:'sup',def:dfk(50,30,20,15),cam:PDCAM(),mus:PDMUS};
+  EXD.assisted_pullup_neutral_pulldown={eq:'machine',mv:'pulldown',pht:'pull',gw:1.35,gp:'neu',def:PDDEF,cam:PDCAM(),mus:PDMUS};
+  // ---- straight-arm rope pulldown (sapd + EXN.rope) ----
+  EXD.rope_straight_arm_pulldown={eq:'cable',mv:'sapd',pht:'pull',rope:1,def:dfk(20,12.5,10,7.5),cam:camOf('cable',{l:[-.3,1.25,0],yaw:-20}),mus:{lats:1,triceps:.4,pec:.3,abs:.45,serratus:.4,deltP:.35}};
+  // ---- pushdown variants (MV.pushdown + EXN.bar/sup/cuff/one) ----
+  const PD2DEF=dfk(25,15,10,7.5), PD2CAM=()=>camOf('cable',{l:[-.2,1.1,0],yaw:-30});
+  const PD2MUS={triceps:1,forearm:.35,abs:.25,lats:.2};
+  EXD.straight_bar_pushdown={eq:'cable',mv:'pushdown',pht:'gen',bar:1,def:PD2DEF,cam:PD2CAM(),mus:PD2MUS};
+  EXD.supinated_cable_triceps_pushdown={eq:'cable',mv:'pushdown',pht:'gen',sup:1,def:PD2DEF,cam:PD2CAM(),mus:PD2MUS};
+  EXD.cuff_cable_triceps_extension={eq:'cable',mv:'pushdown',pht:'gen',cuff:1,def:PD2DEF,cam:PD2CAM(),mus:PD2MUS};
+  EXD.single_arm_triceps_pushdown={eq:'cable',mv:'pushdown',pht:'gen',one:1,def:dfk(15,10,7.5,5),cam:PD2CAM(),mus:PD2MUS};
+  EXD.cable_triceps_pushdown_unspecified={eq:'cable',mv:'pushdown',pht:'gen',def:PD2DEF,cam:PD2CAM(),mus:PD2MUS};
+  // ---- lying DB extensions (MV.skull + EXN.db/neu) ----
+  EXD.lying_dumbbell_tricep_extension={eq:'db',useDB:1,flatBench:1,mv:'skull',db:1,pht:'press',def:dfk(12,8,5,4),cam:camOf('bench',{l:[.25,.85,0],yaw:-26}),mus:{triceps:1,deltP:.2,lats:.25,forearm:.35,pec:.2}};
+  EXD.neutral_lying_dumbbell_triceps_extension={eq:'db',useDB:1,flatBench:1,mv:'skull',db:1,neu:1,pht:'press',def:dfk(12,8,5,4),cam:camOf('bench',{l:[.25,.85,0],yaw:-26}),mus:{triceps:1,deltP:.2,lats:.25,forearm:.35,pec:.2}};
+  // ---- bodyweight triceps (dip upright / narrow push) ----
+  EXD.dips_triceps_version={eq:'bw',mv:'dip',upright:1,pht:'dip',ang:0,ab:[10,50],def:0,cam:{l:[0,1.2,0],r:4.7,h:1.7,yaw:-55},mus:{triceps:1,deltA:.45,pec:.35}};
+  EXD.push_ups_close_triceps_position={eq:'bw',mv:'push',narrow:1,pht:'push',ang:0,ab:[30,55],def:0,cam:{l:[.05,.35,0],r:3.9,h:1.25,yaw:-18},mus:{triceps:1,pec:.7,deltA:.4}};
+  EXD.body_tricep_press={eq:'bw',mv:'push',narrow:1,pht:'push',ang:0,ab:[30,55],def:0,cam:{l:[.05,.35,0],r:3.9,h:1.25,yaw:-18},mus:{triceps:1,pec:.6,deltA:.4}};
+  // ---- aliases (existing modules, own atlas-linked codes) ----
+  EXD.cable_crossover={eq:'cable',mv:'xhigh',pht:'fly',ang:0,sides:2,ab:[20,100],def:{m:15,f:7.5,g:5,t:5},cam:{l:[.05,1.2,0],r:5.6,h:1.75,yaw:-62}};
+  EXD.low_cable_crossover={eq:'cable',mv:'xlow',pht:'fly',ang:0,sides:2,ab:[10,80],def:{m:12.5,f:7.5,g:5,t:5},cam:{l:[.05,1.15,0],r:5.6,h:1.7,yaw:-62}};
+  EXD.cable_woodchop={eq:'cable',mv:'chophi',pht:'rot',def:dfk(20,12.5,7.5,5),cam:camOf('cable',{l:[-.3,1.35,0],yaw:-35})};
+  for(const k in EXD){const e=EXD[k];if(e.ab===undefined)e.ab=[30,80];}
+})();
+/*/B1TAIL*/
 /* late ?ex= selection for codes defined at the very end of s2 (mirrors the EXD2 block):
    without this, ?ex=pc_press_incline_bb would fall back to the default 'bench'. */
-if (EXD[QP.get('ex')] && EXK !== QP.get('ex') && /^(pc_press|cable_cross_mid|cable_fly_single_high|cable_fly_single_low)/.test(QP.get('ex'))) {
+if (EXD[QP.get('ex')] && EXK !== QP.get('ex') && /^(pc_press|cable_cross_mid|cable_fly_single_high|cable_fly_single_low|wide_grip_lat_pulldown|medium_grip_lat_pulldown|close_pronated_lat_pulldown|neutral_grip_lat_pulldown|medium_neutral_grip_pulldown|wide_neutral_grip_pulldown|v_handle_lat_pulldown|underhand_lat_pulldown|assisted_pullup_neutral_pulldown|rope_straight_arm_pulldown|straight_bar_pushdown|supinated_cable_triceps_pushdown|cuff_cable_triceps_extension|single_arm_triceps_pushdown|cable_triceps_pushdown_unspecified|lying_dumbbell_tricep_extension|neutral_lying_dumbbell_triceps_extension|dips_triceps_version|push_ups_close_triceps_position|body_tricep_press|cable_crossover|low_cable_crossover|cable_woodchop)/.test(QP.get('ex'))) {
   EXK = QP.get('ex'); EXN = EXD[EXK];
   try { LMOD = loadMods(EXN); } catch(e) {}
   try { setCam(); } catch(e) {}
