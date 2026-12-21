@@ -1,0 +1,1613 @@
+/* PuttClub Gym — Admin Panel (PCAdmin): staff-only, RPC-only via public.gym_api, isolated from member handlers. */
+(()=>{
+'use strict';
+/* 18 gym.* nodes — exact order of gym.access_nodes() and exact Persian labels of ACCESS_TREE in academy sub.js (do not edit sub.js). */
+const GYM_TREE=[
+ {id:'gym',t:'باشگاه پات کلاب',lv:0},
+ {id:'gym.summary',t:'خلاصه',lv:1,tab:true},
+ {id:'gym.summary.rings',t:'حلقه‌های هفته (تمرین، حجم، ریکاوری)',lv:2},
+ {id:'gym.summary.next',t:'تمرین امروز / جلسهٔ بعدی',lv:2},
+ {id:'gym.summary.metrics',t:'معیارها (رکورد، حجم، آمادگی، بار تمرینی)',lv:2},
+ {id:'gym.summary.trends',t:'روندها',lv:2},
+ {id:'gym.summary.awards',t:'جوایز',lv:2},
+ {id:'gym.train',t:'تمرین',lv:1,tab:true},
+ {id:'gym.train.program',t:'برنامهٔ هفتگی مربی',lv:2},
+ {id:'gym.train.session',t:'ثبت جلسه و ست‌ها',lv:2},
+ {id:'gym.train.timer',t:'تایمر استراحت',lv:2},
+ {id:'gym.player',t:'نمایش سه‌بعدی',lv:1},
+ {id:'gym.player.form',t:'فرم صحیح حرکت (سه‌بعدی)',lv:2},
+ {id:'gym.player.anatomy',t:'نمای آناتومی عضلات',lv:2},
+ {id:'gym.progress',t:'پیشرفت',lv:1,tab:true},
+ {id:'gym.progress.meas',t:'اندازه‌های بدن',lv:2},
+ {id:'gym.progress.strength',t:'قدرت و سابقهٔ جلسات',lv:2},
+ {id:'gym.progress.muscles',t:'عضلات و ریکاوری',lv:2}
+];
+const GYM_IDS=GYM_TREE.map(n=>n.id);
+const PLANS=['trial','starter','professional','business','enterprise'];
+const PLAN_LBL={trial:'آزمایشی (Trial)',starter:'Starter',professional:'Professional',business:'Business',enterprise:'Enterprise'};
+const PLABEL=typeof PLAN_FA!=='undefined'?Object.assign({},PLAN_FA,{trial:'آزمایشی'}):{trial:'آزمایشی',starter:'Starter',professional:'Professional',business:'Business',enterprise:'Enterprise'};
+const AUD_LBL={m:'آقا · بزرگسال',f:'خانم · بزرگسال',g:'دختر · نوجوان',t:'پسر · نوجوان'};
+const AUD_SHORT={m:'مردان',f:'بانوان',g:'دختران نوجوان',t:'پسران نوجوان'};
+const WDL_A=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+const WDS_A=['ش','ی','د','س','چ','پ','ج'];
+const CATS_A=[['chest','سینه'],['back','پشت'],['shoulders','سرشانه'],['arms','بازو'],['legs','پا و باسن'],['core','شکم و پهلو'],['golf','توان چرخشی گلف']];
+const CAT_FA=Object.fromEntries(CATS_A);
+const NAVS=[
+ ['dash','داشبورد','▦'],['members','اعضا','◉'],['plans','ماتریس دسترسی','⚿'],['programs','برنامه‌ها','▤'],['assign','تخصیص برنامه','⇄']
+];
+
+const ST={
+ open:false,view:'dash',dashReq:0,
+ stats:null,statsDays:28,statsLoading:false,statsErr:'',
+ members:null,membersLoading:false,membersErr:'',membersReq:0,
+ mq:'',fProg:'',fAcc:'',fSub:'',fGender:'',
+ sel:new Set(),
+ meta:null,metaLoading:false,metaErr:'',selPlan:'professional',planDraft:{},planDirty:false,plAll:false,
+ progs:null,progsLoading:false,progsErr:'',pq:'',pType:'all',pAud:'all',
+ ed:null,edBusy:false,edCurDay:0,
+ mCur:null,mDraft:null,mLoading:false,mReq:0,
+ asProg:'',asAud:{m:true,f:true,g:true,t:true},asQ:'',asSel:new Set(),asStart:'',asNote:'',asBusy:false,asTouchedSel:false,
+ pickerCat:'all',pickerQ:'',
+ modals:[],confirmCb:null,mReqTag:0,
+ p3:null
+};
+
+/* ---------- tiny safe helpers ---------- */
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const FA_DIG=['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+function faStr(s){return String(s).replace(/\d/g,d=>FA_DIG[+d]);}
+function FN(v,d){if(v==null||v===''||isNaN(+v))return '۰';try{return Number(v).toLocaleString('fa-IR',{maximumFractionDigits:d||0,minimumFractionDigits:0});}catch(e){return String(v);}}
+function clNum(v,a,b,def){let n=parseFloat(v);if(!isFinite(n))n=def!=null?def:a;return Math.min(b,Math.max(a,n));}
+function clInt(v,a,b,def){let n=parseInt(v,10);if(!isFinite(n))n=def!=null?def:a;return Math.min(b,Math.max(a,n));}
+function fmtD(iso){if(!iso)return '—';try{const d=new Date(String(iso).length<=10?String(iso).slice(0,10)+'T12:00:00':iso);if(isNaN(d))return String(iso).slice(0,10);return new Intl.DateTimeFormat('fa-IR',{year:'numeric',month:'short',day:'numeric'}).format(d);}catch(e){return String(iso).slice(0,10);}}
+function fmtDT(iso){if(!iso)return '—';try{const d=new Date(iso);if(isNaN(d))return '—';return new Intl.DateTimeFormat('fa-IR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);}catch(e){return String(iso).slice(0,16);}}
+function todayStr(){try{return new Date().toLocaleDateString('en-CA');}catch(e){return new Date().toISOString().slice(0,10);}}
+function ssGet(k){try{return sessionStorage.getItem(k);}catch(e){return null;}}
+function ssSet(k,v){try{sessionStorage.setItem(k,v);}catch(e){}}
+function isStaff(){return typeof S!=='undefined'&&!!(S&&S.prof&&S.prof.acc&&S.prof.acc.staff);}
+function ageSafe(b){try{if(typeof ageOf==='function')return ageOf(b);}catch(e){}if(!b)return null;const d=new Date(b);if(isNaN(d))return null;const n=new Date();let a=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))a--;return a;}
+function isFem(g){return /زن|خانم|دختر|f/i.test(g||'');}
+function pkGroup(m){const fem=isFem(m&&m.gender);const ag=ageSafe(m&&m.birth);const teen=ag!=null&&ag<18;return fem?(teen?'g':'f'):(teen?'t':'m');}
+function initials(name,uname){const s=String(name||'').trim();if(s){const p=s.split(/\s+/);return (p[0][0]+(p.length>1?p[1][0]:'')).slice(0,3);}return String(uname||'?').slice(0,1).toUpperCase();}
+function exName(x){const e=(typeof EX!=='undefined')&&(EX&&EX[x]);return (e&&e.name)||x||'';}
+function exAll(){
+ const src=(typeof LIBX!=='undefined'&&LIBX)?LIBX:((typeof EX!=='undefined'&&EX)?EX:{});
+ const keys=Object.keys(src);
+ const out=keys.map(k=>({code:k,e:(typeof EX!=='undefined'&&EX[k])||src[k]||{},cat:src[k].cat||(EX[k]&&EX[k].cat)||'chest',sort:(src[k].sort||0)}));
+ return out.sort((a,b)=>((a.sort||0)-(b.sort||0))||String(a.e.name||'').localeCompare(String(b.e.name||''),'fa'));
+}
+function progItems(d){
+ if(typeof dayItems==='function'){try{return dayItems(d).filter(x=>x&&x.ex);}catch(e){}}
+ if(!d)return[];
+ if(Array.isArray(d.items)&&d.items.length)return d.items.filter(x=>x&&x.ex);
+ return d.ex?[{ex:d.ex,sets:d.sets||3,reps:d.reps||8,kg:d.kg==null?0:d.kg,rpe:d.rpe||'',tempo:d.tempo||'',rest:d.rest==null?90:d.rest,note:d.note||''}]:[];
+}
+function defKgSafe(x,aud){
+ const k=['m','f','g','t'].includes(aud)?aud:'m',pick=(o)=>o[k]!=null?o[k]:o.m;
+ const e=(typeof EX!=='undefined'&&EX&&EX[x])||{};
+ if(e.def&&typeof e.def==='object')return pick(e.def);
+ let q=e.q||'';if(!q){try{if(typeof eqKey==='function')q=eqKey(x);}catch(err){}}
+ if(!q)q=/^db_/.test(x)?'db':/^smith/.test(x)?'smith':/^machine_/.test(x)?'stack':/^cable_/.test(x)?'cable':/^(pushup|dip)/.test(x)?'bw':'bb';
+ const fly=/fly/.test(x);
+ const T8={machine_press:{m:45,f:25,g:15,t:15},machine_fly:{m:35,f:20,g:10,t:10},cable_cross_high:{m:15,f:7.5,g:5,t:5},cable_cross_low:{m:12.5,f:7.5,g:5,t:5},cable_fly_single:{m:12.5,f:7.5,g:5,t:5}};
+ if(q==='bw')return 0;
+ if(T8[x])return pick(T8[x]);
+ if(q==='ball')return pick({m:6,f:4,g:3,t:3});
+ if(q==='pl')return pick({m:30,f:15,g:10,t:10});
+ if(q==='bwdb')return pick({m:10,f:5,g:2.5,t:2.5});
+ const T={bb:{m:70,f:35,g:15,t:15},smith:{m:60,f:30,g:15,t:15},db:{m:22.5,f:10,g:6,t:6},db1:{m:20,f:10,g:8,t:8},fly:{m:14,f:6,g:4,t:4},stack:{m:45,f:25,g:15,t:15},cable:{m:20,f:10,g:6,t:6}};
+ return pick(T[fly?'fly':q]||T.bb);
+}
+function musNormSafe(c){if(typeof musNorm==='function'){try{return musNorm(c);}catch(e){}}const m={chest:'pec',delt:'deltA',tri:'triceps'};return m[c]||c;}
+function musLabelSafe(c){if(typeof musFa==='function'){try{const v=musFa(c);if(v&&v!==c||/[\u0600-\u06FF]/.test(v))return v;}catch(e){}}const alt={pec:'سینه‌ای بزرگ',deltA:'دلتوئید قدامی',triceps:'سه‌سر بازو'};return alt[c]||c;}
+function musGroups(x){
+ const e=(typeof EX!=='undefined'&&EX&&EX[x])||{},raw=Array.isArray(e.mus)?e.mus:[];
+ const map={};
+ raw.forEach(m=>{
+   let code,fa,w;
+   if(Array.isArray(m)){fa=m[0];code=m[1];w=parseFloat(m[2]);if(!isFinite(w)||w<=0)w=1;}
+   else{code=m;fa='';w=1;}
+   if(!code)return;
+   const nc=musNormSafe(code);
+   if(!map[nc])map[nc]={code:nc,fa:musLabelSafe(nc)||fa||nc,w:0};
+   map[nc].w+=w;
+ });
+ return Object.values(map).sort((a,b)=>b.w-a.w);
+}
+function musTagsHTML(x,max){const g=musGroups(x);return (max?g.slice(0,max):g).map(t=>`<span class="aa-mtag">${E(t.fa)}</span>`).join('');}
+const MUS20_FALLBACK=[['pec','سینه‌ای بزرگ'],['deltA','دلتوئید قدامی'],['deltL','دلتوئید میانی'],['deltP','دلتوئید خلفی'],['triceps','سه‌سر بازو'],['biceps','دوسر بازو'],['forearm','ساعد و مچ'],['abs','شکم مستقیم'],['oblique','شکم مورب'],['serratus','دندانه‌ای قدامی'],['lats','عضلهٔ پهن پشت (لت)'],['traps','ذوزنقه'],['erector','ستون فقرات و کمر'],['cuff','یقهٔ چرخانندهٔ شانه'],['glutes','سرینی (باسن)'],['quads','چهارسر ران'],['hams','همسترینگ'],['calves','ساق پا'],['adductor','نزدیک‌کننده‌های ران'],['tibialis','ساق جلویی']];
+function mus20List(){
+ const base=(typeof PC_MUS!=='undefined'&&Array.isArray(PC_MUS)&&PC_MUS.length===20)?PC_MUS.map(m=>[m.id,m.fa||m.id]):MUS20_FALLBACK;
+ return base.slice(0,20).map(([code,fa])=>({code,fa}));
+}
+function mus20Summary(mus,days){
+ const by={};mus20List().forEach(m=>{by[m.code]=Object.assign({},m,{s:0,vol:0});});
+ (Array.isArray(mus)?mus:[]).forEach(m=>{
+   const code=musNormSafe(m.code||''),b=by[code];
+   if(b){b.s+=(+m.sets_eq||0);b.vol+=(+m.vol||0);}
+ });
+ const arr=Object.keys(by).map(k=>by[k]);
+ const maxS=Math.max(1,...arr.map(x=>x.s));
+ const d=Math.max(1,+days||28);
+ arr.forEach(x=>{x.wk=Math.round(x.s*70/d)/10;});
+ const total=arr.reduce((a,x)=>a+x.s,0);
+ const zero=total>0?arr.filter(x=>x.s<=0).map(x=>x.fa):[];
+ const low=total>0?arr.filter(x=>x.s>0&&x.wk<4).map(x=>x.fa):[];
+ return {arr,maxS,total,zero,low};
+}
+function shortList(arr,max){
+ max=max||8;
+ return arr.length>max?arr.slice(0,max).join('، ')+' و '+(arr.length-max)+' مورد دیگر':arr.join('، ');
+}
+function csvCell(v){
+ let s=String(v==null?'':v).replace(/[\r\n]+/g,' ').trim();
+ if(typeof v==='string'&&/^[=+\-@]/.test(s))s="'"+s;
+ return '"'+s.replace(/"/g,'""')+'"';
+}
+function downloadCSV(file,rows){
+ const txt=rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+ const blob=new Blob(['\uFEFF'+txt],{type:'text/csv;charset=utf-8;'});
+ const u=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=u;a.download=file;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>{try{URL.revokeObjectURL(u);}catch(e){}},1500);
+}
+function exportMembersCSV(){
+ if(!isStaff())return;
+ const list=filteredMembers();
+ const rows=[['نام','نام کاربری','ایمیل','پلن اشتراک','وضعیت اشتراک','مجاز به باشگاه','حالت مجوز دستی','برنامهٔ فعال','کد برنامه','پایبندی ۲۸ روز (٪)','جلسات ۷ روز','جلسات ۲۸ روز','ست‌های ۲۸ روز','حجم ۲۸ روز (kg)','آخرین تمرین','آخرین وزن (kg)']];
+ list.forEach(m=>{
+   const sub=m.sub||{},ma=m.maccess||{},acc=m.access||{};
+   rows.push([m.name||m.username,m.username,m.email||'',sub.plan||'',sub.status||(m.sub?'':'بدون اشتراک'),acc.allowed?'بله':'خیر',ma.gym_override||'inherit',m.program||'',m.program_code||'',m.adh_28d!=null?m.adh_28d:'',m.sessions_7d||0,m.sessions_28d||0,m.sets_28d||0,m.vol_28d||0,m.last_workout?fmtD(m.last_workout):'',m.weight!=null?m.weight:'']);
+ });
+ downloadCSV('puttclub-gym-members.csv',rows);
+ toast('خروجی CSV برای '+FN(list.length)+' عضو ساخته شد ✓');
+}
+function exportDashCSV(){
+ if(!isStaff())return;
+ const s=ST.stats;if(!s){toast('آمار هنوز بارگذاری نشده است.',true);return;}
+ const k=s.kpi||{},days=s.days||ST.statsDays||28;
+ const m20=mus20Summary(s.mus,days);
+ const rows=[['گزارش باشگاه PuttClub Gym — بازه',' '+days+' روز'],[],['شاخص کلیدی','مقدار'],
+   ['کل حساب‌های عضو',k.users_total||0],['دارای دسترسی فعلی',k.allowed_now||0],['تخصیص‌های فعال',k.assigned_now||0],
+   ['برنامه‌های فعال',k.programs_active||0],['قالب‌های فعال',k.programs_tpl||0],['جلسات در بازه',k.sessions||0],['جلسات در بازهٔ قبل',k.sessions_prev||0],
+   ['اعضای فعال در بازه',k.active_users||0],['حجم تمرینی (kg)',k.vol||0],['ست‌های انجام‌شده',k.sets||0],['تعداد اندازه‌گیری‌ها',k.meas||0],[],['روند روزانه'],['تاریخ','جلسات واقعی','اعضای فعال','حجم (kg)','جلسات برنامه']];
+ (Array.isArray(s.series)?s.series:[]).forEach(x=>rows.push([x.d||'',x.sessions||0,x.users||0,x.vol||0,x.plan||0]));
+ rows.push([],['روند هفتگی'],['هفته','جلسات','حجم (kg)']);
+ (Array.isArray(s.weekly)?s.weekly:[]).forEach(x=>rows.push([x.wk||'',x.sessions||0,x.vol||0]));
+ rows.push([],['تعادل ۲۰ گروه عضلانی استاندارد'],['گروه عضلانی','کد','ست معادل در بازه','ست معادل در هفته','حجم وزن‌دهی‌شده (kg)']);
+ m20.arr.forEach(x=>rows.push([x.fa,x.code,Math.round(x.s*10)/10,x.wk,Math.round(x.vol)]));
+ rows.push([],['حرکات پرکاربرد و بهترین e1RM'],['حرکت','کد','ست','کاربران','جلسات','حجم (kg)','بهترین e1RM (kg)']);
+ (Array.isArray(s.top_ex)?s.top_ex:[]).forEach(t=>rows.push([t.name||exName(t.ex),t.ex,t.sets||0,t.users||0,t.sessions||0,t.vol||0,t.best_e1rm||0]));
+ rows.push([],['توزیع برنامه‌های تخصیص‌یافته'],['برنامه','کد برنامه','تعداد اعضا']);
+ (Array.isArray(s.prog_dist)?s.prog_dist:[]).forEach(x=>rows.push([x.name||'',x.code||'',x.cnt||0]));
+ downloadCSV('puttclub-gym-report-'+days+'d.csv',rows);
+ toast('فایل CSV گزارش دانلود شد (سازگار با اکسل فارسی) ✓');
+}
+function printReport(){if(!isStaff())return;try{window.print();}catch(e){toast('چاپ در این مرورگر پشتیبانی نمی‌شود.',true);}}
+
+
+/* Exact server precedence helpers: ov_apply / feats_out from gym schema */
+function cleanSparse(obj){const o={};for(const id of GYM_IDS)if(obj&&typeof obj[id]==='boolean')o[id]=obj[id];return o;}
+function ovApply(base,ov){
+ const m=Object.assign({},base||{});
+ if(!ov||typeof ov!=='object')return m;
+ for(const node of GYM_IDS){
+   const v=ov[node];
+   if(v===true){const p=node.split('.');for(let i=1;i<=p.length;i++)m[p.slice(0,i).join('.')]=true;}
+   else if(v===false)m[node]=false;
+ }
+ return m;
+}
+function featsOut(m){
+ const out={};
+ for(const node of GYM_IDS){
+   const p=node.split('.');let on=true;
+   for(let i=1;i<=p.length;i++){if(m&&m[p.slice(0,i).join('.')]===false){on=false;break;}}
+   out[node]=on;
+ }
+ return out;
+}
+function baseFor(plan){
+ const b=(ST.meta&&ST.meta.base)||{};
+ const o=Object.assign({},(b&&typeof b[plan]==='object'&&b[plan])||(b&&typeof b.professional==='object'&&b.professional)||b||{});
+ return o;
+}
+function baseFeatOn(plan,id){const b=baseFor(plan);const p=id.split('.');for(let i=1;i<=p.length;i++)if(b[p.slice(0,i).join('.')]===false)return false;return true;}
+
+async function call(action,payload){
+ if(typeof rpc!=='function')throw new Error('ارتباط با سرور در دسترس نیست.');
+ const j=await rpc(action,payload||{});
+ if(!j||j.ok!==true){const e=new Error((j&&(j.msg||j.err))||('خطا در درخواست '+action));e.data=j;throw e;}
+ return j;
+}
+
+/* ---------- toast / modal stack / confirm ---------- */
+function toast(msg,isErr){
+ const host=document.getElementById('aaToastHost');if(!host)return;
+ while(host.children.length>=(window.innerWidth<=640?2:3))host.firstElementChild.remove();
+ const d=document.createElement('div');d.className='aa-toast'+(isErr?' err':'');d.textContent=msg;host.appendChild(d);
+ setTimeout(()=>{try{d.remove();}catch(e){}},isErr?5200:3400);
+}
+function openModal(id,title,sub,body,foot,size){
+ const old=ST.modals.findIndex(m=>m.id===id);
+ const m={id,title,sub:sub||'',body:body||'',foot:foot||'',size:size||''};
+ if(old>=0)ST.modals[old]=m;else ST.modals.push(m);
+ renderModals();
+}
+function setModalBody(id,body,foot){
+ const m=ST.modals.find(x=>x.id===id);if(!m)return;m.body=body;if(foot!=null)m.foot=foot;renderModals();
+}
+function updateModal(id,patch){const m=ST.modals.find(x=>x.id===id);if(!m)return;Object.assign(m,patch);renderModals();}
+function closeModal(id){
+ const idx=id==null?ST.modals.length-1:ST.modals.findIndex(m=>m.id===id);
+ if(idx<0)return;
+ const wasConfirm=ST.modals[idx].isConfirm;ST.modals.splice(idx,1);
+ if(wasConfirm&&ST.confirmCb){const cb=ST.confirmCb;ST.confirmCb=null;cb(false);}
+ renderModals();
+}
+function closeTopModal(){if(ST.modals.length)closeModal(ST.modals[ST.modals.length-1].id);}
+function renderModals(){
+ const host=document.getElementById('aaModalHost');if(!host)return;
+ host.innerHTML=ST.modals.map((m,i)=>{
+   const z=90+i*6;
+   return `<div class="aa-modal-bk" data-mid="${E(m.id)}" style="z-index:${z}"><div class="aa-modal ${m.size||''}" role="dialog" aria-modal="true">
+    <div class="aa-mhead"><div><h2>${m.title}</h2>${m.sub?`<p>${m.sub}</p>`:''}</div><button class="aa-btn sm" data-aa="mclose" data-id="${E(m.id)}" aria-label="بستن">✕</button></div>
+    <div class="aa-mbody" id="aamb_${E(m.id)}">${m.body}</div>
+    ${m.foot?`<div class="aa-mfoot">${m.foot}</div>`:''}
+   </div></div>`;
+ }).join('');
+}
+function confirmBox(title,text,okLabel,danger){
+ return new Promise(res=>{
+   ST.confirmCb=res;
+   const id='confirm_'+Date.now();
+   const m={id,isConfirm:true,size:'narrow',title:E(title),sub:'',
+    body:`<div style="font-size:14px;line-height:1.9;color:var(--aa-t1)">${E(text)}</div>`,
+    foot:`<div class="row"></div><div class="row"><button class="aa-btn" data-aa="cno">انصراف</button><button class="aa-btn ${danger?'aa-btn-danger':'aa-btn-gold'}" data-aa="cok">${E(okLabel||'تایید')}</button></div>`};
+   ST.modals.push(m);renderModals();
+ });
+}
+
+/* ---------- shell open / close / member-view switch ---------- */
+function mountShell(){
+ let el=document.getElementById('adminApp');
+ if(!el){
+   el=document.createElement('div');el.id='adminApp';el.setAttribute('dir','rtl');
+   document.body.appendChild(el);
+ }
+ if(el.dataset.mounted!=='1'){
+   el.innerHTML=`<aside class="aa-side">
+     <div class="aa-brand"><div class="aa-brand-mark">P</div><div><b>PuttClub Gym</b><small>پنل مدیریت باشگاه پات کلاب</small></div></div>
+     <nav class="aa-nav" id="aaNavDesk"></nav>
+     <div class="aa-side-foot">
+       <button class="aa-btn aa-btn-out" data-aa="memberview" style="width:100%">⇄ نمای اعضا (اپ عضو)</button>
+       <div class="aa-me-card"><span class="aa-ava" id="aaSideAva"></span><div class="tx"><b id="aaSideName">—</b><small>مدیر باشگاه (staff)</small></div></div>
+       <button class="aa-btn sm" data-aa="logout" style="width:100%">خروج از حساب</button>
+     </div>
+   </aside>
+   <div class="aa-main">
+     <div class="aa-topbar">
+       <div><h1 id="aaPageTitle">داشبورد</h1><p id="aaPageSub"></p></div>
+       <div class="aa-top-actions">
+         <button class="aa-btn sm aa-hide-sm" data-aa="refresh">↻ بروزرسانی</button>
+         <button class="aa-btn sm aa-btn-out" data-aa="memberview">نمای اعضا</button>
+       </div>
+     </div>
+     <div class="aa-mtabs" id="aaNavMob"></div>
+     <div class="aa-view-wrap"><div id="aaView" class="aa-scroll"></div></div>
+   </div>
+   <div id="aaModalHost"></div>
+   <div id="aaToastHost"></div>`;
+   el.dataset.mounted='1';
+ }
+ ST.open=true;el.classList.remove('aa-hide');
+ const fab=document.getElementById('staffFab');if(fab)fab.remove();
+ updateChrome();
+}
+function closeAdminToMember(){
+ ST.open=false;
+ const el=document.getElementById('adminApp');if(el)el.classList.add('aa-hide');
+ close3D();
+ ssSet('pcgym.adm.view','member');
+ if(isStaff()){
+   let fab=document.getElementById('staffFab');
+   if(!fab){fab=document.createElement('button');fab.id='staffFab';fab.setAttribute('type','button');fab.setAttribute('data-aa','open');document.body.appendChild(fab);}
+   fab.innerHTML='⚙ بازگشت به مدیریت';
+ }
+}
+function cleanupDOM(){
+ ST.open=false;
+ ['adminApp','admin3d','staffFab'].forEach(id=>{const x=document.getElementById(id);if(x)x.remove();});
+ ST.modals=[];ST.ed=null;ST.mCur=null;ST.mDraft=null;
+}
+
+function updateChrome(){
+ const titles={dash:['داشبورد و آمار باشگاه','مرور شاخص‌های کلیدی، جلسات، حجم تمرین و توزیع عضلات'],
+  members:['مدیریت اعضا و دسترسی','جستجو، فیلتر، مشاهدهٔ جزئیات و کنترل دسترسی اعضا بدون تغییر اشتراک آکادمی'],
+  plans:['ماتریس دسترسی پلن‌ها','پیش‌فرض‌های امکانات باشگاه (۱۸ گره gym.*) برای پلن‌های آکادمی'],
+  programs:['برنامه‌ها و قالب‌های تمرینی','ساخت، ویرایش، کپی و آرشیو برنامه‌های چندحرکتی؛ بدون حذف سابقه'],
+  assign:['تخصیص برنامه به اعضا','تخصیص تکی و گروهی بر اساس گروه مخاطب (جنسیت و سن)']};
+ const t=titles[ST.view]||['مدیریت',''];
+ const e1=document.getElementById('aaPageTitle'),e2=document.getElementById('aaPageSub');if(e1)e1.textContent=t[0];if(e2)e2.textContent=t[1];
+ const nb=document.getElementById('aaNavDesk'),nm=document.getElementById('aaNavMob');
+ const navHtml=NAVS.map(([k,l,ic])=>`<button class="${ST.view===k?'on':''}" data-aa="nav" data-v="${k}"><span class="aa-ni">${ic}</span><span>${l}</span>${k==='members'&&ST.members?`<span class="aa-nc num">${FN(ST.members.length)}</span>`:''}</button>`).join('');
+ if(nb)nb.innerHTML=navHtml;
+ if(nm)nm.innerHTML=NAVS.map(([k,l])=>`<button class="${ST.view===k?'on':''}" data-aa="nav" data-v="${k}">${l}</button>`).join('');
+ const an=document.getElementById('aaSideName'),av=document.getElementById('aaSideAva');
+ if(an)an.textContent=(S.prof&&S.prof.name)||(S.prof&&S.prof.user)||'مدیر';
+ if(av)av.textContent=initials((S.prof&&S.prof.name)||'',(S.prof&&S.prof.user)||'A');
+}
+function renderView(){
+ const v=document.getElementById('aaView');if(!v)return;
+ updateChrome();
+ if(ST.view==='dash')v.innerHTML=vDash();
+ else if(ST.view==='members')v.innerHTML=vMembers();
+ else if(ST.view==='plans')v.innerHTML=vPlans();
+ else if(ST.view==='programs')v.innerHTML=vPrograms();
+ else if(ST.view==='assign')v.innerHTML=vAssign();
+}
+
+function goView(v){
+ if(!isStaff())return;
+ ST.view=v;
+ if(!ST.open)mountShell();else{ST.open=true;const el=document.getElementById('adminApp');if(el)el.classList.remove('aa-hide');const fab=document.getElementById('staffFab');if(fab)fab.remove();}
+ ssSet('pcgym.adm.view','admin');
+ renderView();
+ ensureForView(v,false);
+}
+function ensureForView(v,force){
+ if(v==='dash'){if(force||!ST.stats||ST.statsDays!==ST._askedDays)loadStats(force||!ST.stats);}
+ if(v==='members'){if(force||!ST.members)loadMembers(force);if(force||!ST.progs)loadProgs(force);}
+ if(v==='plans'){if(force||!ST.meta)loadMeta(force);}
+ if(v==='programs'){if(force||!ST.progs)loadProgs(force);}
+ if(v==='assign'){if(force||!ST.members)loadMembers(force);if(force||!ST.progs)loadProgs(force);}
+}
+
+function openAdmin(){
+ if(!isStaff())return false;
+ ssSet('pcgym.adm.view','admin');
+ mountShell();
+ renderView();
+ ensureForView(ST.view,false);
+ return true;
+}
+
+/* ---------- data loaders ---------- */
+async function loadStats(force){
+ if(ST.statsLoading)return;ST.statsLoading=true;ST.statsErr='';
+ const days=[7,28,90].includes(+ST.statsDays)?+ST.statsDays:28;ST._askedDays=days;
+ if(ST.view==='dash'&&!ST.stats)renderView();
+ try{ST.stats=await call('admin_stats',{days});ST.statsDays=days;}
+ catch(e){ST.statsErr=e.message||'خطا';}
+ finally{ST.statsLoading=false;if(ST.open&&ST.view==='dash')renderView();}
+}
+async function loadMembers(force){
+ if(ST.membersLoading)return;ST.membersLoading=true;ST.membersErr='';const tk=++ST.membersReq;
+ if(ST.view==='members'&&!ST.members)renderView();
+ try{const j=await call('admin_members');if(tk!==ST.membersReq)return;ST.members=Array.isArray(j.members)?j.members:[];}
+ catch(e){ST.membersErr=e.message||'خطا';}
+ finally{ST.membersLoading=false;
+   if(ST.open&&ST.view==='members'){if(document.getElementById('aaMemberListWrap')){renderMemberListOnly();updateNavCountsOnly();}else renderView();}
+   else if(ST.open&&ST.view==='assign')renderView();
+   updateChrome();
+ }}
+function updateNavCountsOnly(){updateChrome();}
+async function loadProgs(force){
+ if(ST.progsLoading)return;ST.progsLoading=true;ST.progsErr='';
+ if(ST.open&&(ST.view==='programs'||ST.view==='assign')&&!ST.progs)renderView();
+ try{const j=await call('programs');ST.progs=Array.isArray(j.programs)?j.programs:[];}
+ catch(e){ST.progsErr=e.message||'خطا';}
+ finally{ST.progsLoading=false;if(ST.open&&(ST.view==='programs'||ST.view==='assign'))renderView();}
+}
+async function loadMeta(force){
+ if(ST.metaLoading)return;ST.metaLoading=true;ST.metaErr='';
+ if(ST.view==='plans'&&!ST.meta)renderView();
+ try{const j=await call('access_meta');ST.meta=j;
+   if(!PLANS.includes(ST.selPlan))ST.selPlan='professional';
+   ST.planDraft=cleanSparse((j.plan_access||{})[ST.selPlan]||{});ST.planDirty=false;
+ }catch(e){ST.metaErr=e.message||'خطا';}
+ finally{ST.metaLoading=false;if(ST.open&&ST.view==='plans')renderView();}
+}
+
+/* ---------- 3D preview modal on document.body at z120 (admin's own, not member openPlayer) ---------- */
+function p3Url(o){
+ const ex=encodeURIComponent(o.ex||'bench'),p=['m','f','g','t'].includes(o.p)?o.p:'m';
+ let u='play/bench-press.html?embed=1&ex='+ex+'&p='+p;
+ const kg=parseFloat(o.kg);if(kg>0&&kg<500)u+='&kg='+encodeURIComponent(kg);
+ return u;
+}
+function open3D(o){
+ if(!isStaff())return;
+ o=o||{};ST.p3={ex:o.ex||'bench',kg:o.kg==null?0:o.kg,p:['m','f','g','t'].includes(o.p)?o.p:(o.aud||'m')};
+ render3D();
+}
+function render3D(){
+ if(!ST.p3)return;
+ let el=document.getElementById('admin3d');
+ if(!el){el=document.createElement('div');el.id='admin3d';document.body.appendChild(el);}
+ const x=ST.p3,e=(typeof EX!=='undefined'&&EX[ST.p3.ex])||{name:ST.p3.ex,eq:''};
+ el.innerHTML=`<div class="aa3-bk"></div><div class="aa3-box">
+  <div class="aa3-hd">
+   <div><b>${E(e.name||ST.p3.ex)}</b><small>${E(e.eq||'')} · پیش‌نمایش سه‌بعدی مدیر ${ST.p3.kg>0?'· وزنهٔ '+FN(ST.p3.kg,1)+' کیلوگرم':'· بدون وزنهٔ اضافه (وزن بدن / پیش‌فرض مدل)'}</small></div>
+   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+    <div class="aa3-pills">${['m','f','g','t'].map(k=>`<button type="button" class="${ST.p3.p===k?'on':''}" data-aa="p3aud" data-v="${k}">${E(AUD_LBL[k])}</button>`).join('')}</div>
+    <button type="button" class="aa3-close" data-aa="p3close" aria-label="بستن پیش‌نمایش">✕</button>
+   </div>
+  </div>
+  <div class="aa3-tags">${musGroups(ST.p3.ex).map(t=>`<span class="aa3-tag">${E(t.fa)}</span>`).join('')}</div>
+  <div class="aa3-framewrap"><iframe src="${E(p3Url({ex:ST.p3.ex,p:ST.p3.p,kg:ST.p3.kg}))}" allow="fullscreen" title="پیش‌نمایش سه‌بعدی حرکت"></iframe></div>
+ </div>`;
+}
+function close3D(){const el=document.getElementById('admin3d');if(el)el.remove();ST.p3=null;}
+
+/* ================= DASHBOARD ================= */
+function vDash(){
+ const dayBtns=[7,28,90].map(d=>`<button class="${ST.statsDays===d?'on':''}" data-aa="days" data-v="${d}">${FN(d)} روز</button>`).join('');
+ if(!ST.stats){
+   if(ST.statsLoading)return `<div class="aa-card-hd"><h3>شاخص‌های باشگاه</h3><div class="aa-seg">${dayBtns}</div></div><span class="aa-spin"></span>`;
+   return `<div class="aa-empty">${E(ST.statsErr||'آمار هنوز بارگذاری نشده است.')}<div style="margin-top:12px"><button class="aa-btn aa-btn-out" data-aa="refresh">تلاش دوباره</button></div></div>`;
+ }
+ const s=ST.stats,k=s.kpi||{},ser=Array.isArray(s.series)?s.series:[],wk=Array.isArray(s.weekly)?s.weekly:[],
+   top=Array.isArray(s.top_ex)?s.top_ex:[],mus=Array.isArray(s.mus)?s.mus:[],pd=Array.isArray(s.prog_dist)?s.prog_dist:[],rec=Array.isArray(s.recent)?s.recent:[];
+ const delta=(a,b)=>{a=+a||0;b=+b||0;if(!b)return a>0?'<span class="up">جدید</span>':'بدون تغییر';const p=Math.round((a-b)/b*100);return p===0?'بدون تغییر':`<span class="${p>0?'up':'dn'}" dir="ltr">${p>0?'+':''}${faStr(p)}٪</span>`;};
+ const maxWk=Math.max(1,...wk.map(w=>+w.sessions||0));
+ const maxMus=Math.max(1,...mus.map(m=>+m.sets_eq||0));
+ const maxS=Math.max(1,...ser.map(x=>Math.max(+x.sessions||0,+x.plan||0)));
+ const W=860,H=210,padL=14,padB=26,padT=14;
+ const bw=ser.length?((W-padL*2)/ser.length)*0.62:4;
+ const slotW=(W-padL*2)/Math.max(1,ser.length);
+ const bars=ser.map((x,i)=>{
+   const cx=padL+slotW*i+slotW/2,h1=(+x.sessions||0)/maxS*(H-padB-padT);
+   const d=x.d||'';
+   return `<rect x="${(cx-bw/2).toFixed(1)}" y="${(H-padB-h1).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,h1).toFixed(1)}" rx="3" fill="#E9C46A" opacity=".9"><title>${E(d)} — ${FN(x.sessions)} جلسه واقعی (${FN(x.users)} عضو)</title></rect>`;
+ }).join('');
+ const planPts=ser.map((x,i)=>(padL+slotW*i+slotW/2).toFixed(1)+','+(H-padB-(+x.plan||0)/maxS*(H-padB-padT)).toFixed(1)).join(' ');
+ const planDots=ser.map((x,i)=>{const cx=padL+slotW*i+slotW/2,cy=H-padB-(+x.plan||0)/maxS*(H-padB-padT);return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.6" fill="#121218" stroke="#74DE45" stroke-width="1.8"><title>جلسات طبق برنامه در ${E(x.d||'')} : ${FN(x.plan)}</title></circle>`;}).join('');
+ const dayLabels=ser.map((x,i)=>{if(!(ser.length<=7||i%Math.ceil(ser.length/12)===0))return '';const cx=padL+slotW*i+slotW/2;return `<text x="${cx.toFixed(1)}" y="${H-7}" text-anchor="middle" font-size="10" fill="rgba(235,235,245,.55)">${E(String(x.d||'').slice(5))}</text>`;}).join('');
+ const maxVol=Math.max(1,...ser.map(x=>+x.vol||0)),VH=160;
+ const volDayLabels=ser.map((x,i)=>{if(!(ser.length<=7||i%Math.ceil(ser.length/12)===0))return '';const cx=padL+slotW*i+slotW/2;return `<text x="${cx.toFixed(1)}" y="154" text-anchor="middle" font-size="10" fill="rgba(235,235,245,.55)">${E(String(x.d||'').slice(5))}</text>`;}).join('');
+ const volBars=ser.map((x,i)=>{const cx=padL+slotW*i+slotW/2,vh=(+x.vol||0)/maxVol*(VH-36);return `<rect x="${(cx-bw/2).toFixed(1)}" y="${(VH-24-vh).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,vh).toFixed(1)}" rx="3" fill="rgba(233,196,106,.45)"><title>${E(x.d||'')} — حجم ${FN(x.vol)} kg</title></rect>`;}).join('');
+ const e1Top=(Array.isArray(top)?top:[]).slice().sort((a,b)=>(+b.best_e1rm||0)-(+a.best_e1rm||0)).slice(0,6);
+ const m20=mus20Summary(s.mus,s.days||ST.statsDays||28);
+ const ACT_FA={program_save:'ذخیرهٔ برنامه',program_duplicate:'کپی برنامه',program_archive:'آرشیو برنامه',program_restore:'بازگردانی برنامه',assign:'تخصیص تکی',assign_bulk:'تخصیص گروهی',unassign:'لغو تخصیص',plan_access_save:'تنظیم دسترسی پلن',member_access_save:'تنظیم دسترسی عضو'};
+ return `
+ <div class="aa-card-hd" style="margin-bottom:12px;flex-wrap:wrap"><h3>تصویر کلی باشگاه <small>نرخ حضور از داده‌های واقعی تمرین</small></h3><div class="aa-noprint" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div class="aa-seg">${dayBtns}</div><button type="button" class="aa-btn sm aa-btn-out" data-aa="csvDash">خروجی CSV گزارش</button><button type="button" class="aa-btn sm aa-btn-out" data-aa="printRep">چاپ / PDF</button></div></div>
+ <div class="aa-kpis six">
+  <div class="aa-kpi gold"><div class="k">جلسات تمرینی در بازه</div><div class="v num">${FN(k.sessions)}</div><div class="s">دورهٔ قبل: ${FN(k.sessions_prev)} · ${delta(k.sessions,k.sessions_prev)}</div></div>
+  <div class="aa-kpi"><div class="k">اعضای فعال در بازه</div><div class="v num">${FN(k.active_users)}<small>/ ${FN(k.users_total)}</small></div><div class="s">تمرین کرده از کل حساب‌ها</div></div>
+  <div class="aa-kpi"><div class="k">حجم تمرینی (kg)</div><div class="v num">${FN(k.vol)}</div><div class="s">دورهٔ قبل: ${FN(k.vol_prev)} · ${delta(k.vol,k.vol_prev)}</div></div>
+  <div class="aa-kpi"><div class="k">ست‌های انجام‌شده</div><div class="v num">${FN(k.sets)}</div><div class="s">برنامهٔ اجرایی بازه: ${FN(k.plan_sessions)} جلسه</div></div>
+  <div class="aa-kpi"><div class="k">دارای دسترسی فعلی</div><div class="v num">${FN(k.allowed_now)}<small>/ ${FN(k.users_total)}</small></div><div class="s">مجاز به ورود به باشگاه</div></div>
+  <div class="aa-kpi"><div class="k">تخصیص‌های فعال</div><div class="v num">${FN(k.assigned_now)}</div><div class="s">${FN(k.programs_active)} برنامهٔ فعال (${FN(k.programs_tpl)} قالب) · ${FN(k.meas)} اندازه‌گیری</div></div>
+ </div>
+ <div class="aa-dash-grid">
+  <div class="aa-card">
+   <div class="aa-card-hd"><h3>روند روزانهٔ جلسات <small>ستون طلایی: جلسات واقعی · خط سبز: جلسات برنامه‌ریزی‌شده</small></h3></div>
+   <div class="aa-chart-box"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="نمودار جلسات روزانه">
+    <line x1="${padL}" y1="${H-padB}" x2="${W-padL}" y2="${H-padB}" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+    <line x1="${padL}" y1="${H-padB-(H-padB-padT)*.5}" x2="${W-padL}" y2="${H-padB-(H-padB-padT)*.5}" stroke="rgba(255,255,255,.06)" stroke-dasharray="3 4"/>
+    <text x="${padL+4}" y="${H-padB-4}" font-size="10" fill="rgba(235,235,245,.4)">۰</text>
+    ${bars}
+    ${ser.length?`<polyline points="${planPts}" fill="none" stroke="#74DE45" stroke-width="2" stroke-linejoin="round" opacity=".85"/>`:''}
+    ${planDots}${dayLabels}
+   </svg></div>
+  </div>
+  <div class="aa-card">
+   <div class="aa-card-hd"><h3>۱۲ هفتهٔ اخیر <small>جلسات هفتگی از شنبه</small></h3></div>
+   ${wk.length?`<div style="display:grid;grid-template-columns:repeat(${wk.length},minmax(0,1fr));gap:6px;align-items:end;height:210px;padding-top:10px">${wk.map((w,i)=>`<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px" title="${E(w.wk)} — ${FN(w.sessions)} جلسه، حجم ${FN(w.vol)} کیلو">
+     <span style="font-size:10px;color:var(--aa-gold2)" class="num">${FN(w.sessions)}</span>
+     <div style="width:100%;max-width:30px;height:${Math.max(4,Math.round((+w.sessions||0)/maxWk*140))}px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#FBE3A0,#B48A2C)"></div>
+     <span style="font-size:9.5px;color:var(--aa-t3)" dir="ltr">${E(String(w.wk||'').slice(5))}</span></div>`).join('')}</div>`:'<div class="aa-empty">دادهٔ هفتگی نیست.</div>'}
+  </div>
+ </div>
+ <div class="aa-dash-grid">
+  <div class="aa-card">
+   <div class="aa-card-hd"><h3>روند حجم تمرینی روزانه <small>مجموع وزنه×تکرار هر روز (کیلوگرم) · ست‌های وزن بدن بدون افزایش حجم</small></h3></div>
+   ${ser.length?`<div class="aa-chart-box"><svg viewBox="0 0 860 160" preserveAspectRatio="none" role="img" aria-label="نمودار حجم روزانه">
+    <line x1="14" y1="136" x2="846" y2="136" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+    ${volBars}${volDayLabels}
+   </svg></div>`:'<div class="aa-muted">دادهٔ حجمی نیست.</div>'}
+  </div>
+  <div class="aa-card">
+   <div class="aa-card-hd"><h3>برترین رکوردهای قدرتی e1RM <small>بیشترین ۱RM تخمینی هر حرکت در بازه</small></h3></div>
+   ${e1Top.length&&e1Top[0]&&+e1Top[0].best_e1rm>0?`<div>${e1Top.filter(x=>+x.best_e1rm>0).map(t=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700">${E(t.name||exName(t.ex))}</span><span class="num" style="color:var(--aa-gold2);font-weight:800;white-space:nowrap">${FN(t.best_e1rm,1)} <small style="color:var(--aa-t3);font-weight:400">kg</small></span></div>`).join('')}</div>`:'<div class="aa-muted">رکوردی برای وزنه‌های بیش از صفر در این بازه ثبت نشده است.</div>'}
+  </div>
+ </div>
+ <div class="aa-dash-grid2">
+  <div class="aa-card">
+   <div class="aa-card-hd"><h3>تعادل عضلات — ۲۰ گروه استاندارد <small>یکپارچه‌سازی کدهای هم‌معنی (مثل chest/pec، delt/deltA، tri/triceps)</small></h3></div>
+   <div class="aa-mus20">${m20.arr.map(x=>`<div class="aa-mus20row${x.s<=0&&m20.total>0?' low':''}" title="${E(x.fa)} — ست معادل: ${FN(x.s,1)} · حجم وزن‌دهی‌شده: ${FN(x.vol)} kg"><span class="lbl">${E(x.fa)}</span><div class="tr"><i style="width:${x.s>0?Math.max(4,Math.round(x.s/m20.maxS*100)):0}%"></i></div><span class="vl num">${FN(x.s,1)}</span></div>`).join('')}</div>
+   ${m20.total>0?`<div class="aa-mus-note">پوشش این بازه: <b>${FN(m20.arr.length-m20.zero.length)} از ۲۰</b> گروه عضلانی تمرین کرده‌اند.</div>`:'<div class="aa-mus-note">در این بازه دادهٔ تمرینی ثبت نشده است.</div>'}
+   ${m20.zero.length?`<div class="aa-mus-note warn"><b>هشدار کمبود — بدون تمرین در بازه (${FN(m20.zero.length)} گروه):</b> ${E(shortList(m20.zero,8))}</div>`:''}
+   ${m20.low.length?`<div class="aa-mus-note"><b>نیازمند تقویت</b> (زیر ۴ ست معادل در هفته): ${E(shortList(m20.low,8))}</div>`:''}
+  </div>
+  <div class="aa-card">
+   <div class="aa-card-hd"><h3>پرکاربردترین حرکات در تمرین <small>تا ۲۰ حرکت پرتمرین در بازه</small></h3></div>
+   ${top.length?`<div>
+     <div style="display:grid;grid-template-columns:minmax(110px,1fr) 52px 62px 72px 48px;gap:8px;font-size:11px;color:var(--aa-t3);padding-bottom:8px;border-bottom:1px solid var(--aa-bd);align-items:center"><span>حرکت</span><span>ست</span><span>کاربران</span><span class="ltr" style="text-align:right">۱RM</span><span></span></div>
+     ${top.slice(0,10).map(t=>`<div style="display:grid;grid-template-columns:minmax(110px,1fr) 52px 62px 72px 48px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px">
+       <span style="font-weight:700;min-width:0">${E(t.name||exName(t.ex))}<small style="display:block;color:var(--aa-t3);font-size:10.5px">حجم ${FN(t.vol)} kg · ${FN(t.sessions)} جلسه</small></span>
+       <span class="num">${FN(t.sets)}</span><span class="num">${FN(t.users)}</span><span class="num">${FN(t.best_e1rm)}</span>
+       <button type="button" class="aa-btn xs" style="padding:5px 8px;font-size:11px;text-align:center" data-aa="p3" data-ex="${E(t.ex)}" data-p="m" data-kg="0" title="پیش‌نمایش سه‌بعدی">3D</button></div>`).join('')}
+   </div>`:'<div class="aa-empty">هنوز تمرینی برای رتبه‌بندی ثبت نشده است.</div>'}
+  </div>
+ </div>
+ <div class="aa-dash-grid2">
+  <div class="aa-card">
+   <div class="aa-card-hd"><h3>برنامه‌های تخصیص‌داده‌شده <small>تعداد اعضای دارای تخصیص فعال</small></h3><button class="aa-btn sm" data-aa="nav" data-v="programs">همهٔ برنامه‌ها</button></div>
+   ${pd.length?pd.map(p=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+     <div><b style="font-size:13px">${E(p.name)}</b> <span class="ltr aa-dim" style="font-size:11px">${E(p.code)}</span></div>
+     <div style="display:flex;align-items:center;gap:8px"><span class="aa-pill gold num">${FN(p.cnt)} عضو</span><button class="aa-btn xs" data-aa="viewProgMembers" data-code="${E(p.code)}">مشاهده</button></div></div>`).join(''):'<div class="aa-muted">هنوز برنامهٔ فعال تخصیص‌داده‌شده‌ای نیست.</div>'}
+  </div>
+  <div class="aa-card">
+   <div class="aa-card-hd"><h3>آخرین فعالیت‌های مدیریتی <small>ثبت در ممیزی سرور</small></h3></div>
+   ${rec.length?`<ul class="aa-history">${rec.slice(0,8).map(r=>`<li><div><b>${E(ACT_FA[r.action]||r.action)}</b> ${r.target?`<span class="ltr aa-dim">${E(String(r.target).slice(0,28))}</span>`:''}<small style="display:block;color:var(--aa-t3);font-size:11px">توسط ${E(r.actor_name||'مدیر')}</small></div><span class="aa-dim num">${fmtDT(r.at)}</span></li>`).join('')}</ul>`:'<div class="aa-muted">هنوز رکوردی در ممیزی ثبت نشده است.</div>'}
+  </div>
+ </div>`;
+}
+
+/* ================= MEMBERS ================= */
+function subStatusPill(m){
+ const a=m.access||{},s=m.sub;
+ if(a.staff||m.role==='admin')return '<span class="aa-pill gold">مدیر (staff)</span>';
+ if(s&&s.status)return `<span class="aa-pill ${s.status==='active'?'grn':s.status==='trial'?'blu':s.status==='past_due'?'org':''}" style="font-size:11px">${E(PLABEL[s.plan]||s.plan||'اشتراک')} · ${E(s.status)}</span>`;
+ return '<span class="aa-pill">بدون اشتراک</span>';
+}
+function accBadge(m){
+ const a=m.access||{},ma=m.maccess||{};
+ if(a.staff)return '<span class="aa-pill grn">مجاز (مدیر)</span>';
+ if(a.allowed)return `<span class="aa-pill grn">مجاز ✓</span>${ma.gym_override==='allow'?' <span class="aa-pill gold" title="ورود دستی">دستی</span>':''}`;
+ if(a.reason==='admin_blocked'||ma.gym_override==='block')return '<span class="aa-pill red">مسدود مدیر</span>';
+ if(a.reason==='expired')return '<span class="aa-pill org">منقضی</span>';
+ return '<span class="aa-pill red">بدون دسترسی</span>';
+}
+function filteredMembers(){
+ const q=ST.mq.trim().toLowerCase(),all=ST.members||[];
+ return all.filter(m=>{
+   const ma=m.maccess||{},a=m.access||{};
+   if(q){const hay=((m.name||'')+' '+(m.username||'')+' '+(m.email||'')+' '+(m.program||'')+' '+(m.program_code||'')).toLowerCase();if(!hay.includes(q))return false;}
+   if(ST.fProg==='none'){if(m.program_code)return false;}
+   else if(ST.fProg){if(m.program_code!==ST.fProg)return false;}
+   if(ST.fAcc==='allowed'&&!a.allowed)return false;
+   if(ST.fAcc==='denied'&&a.allowed)return false;
+   if(ST.fAcc==='block'&&ma.gym_override!=='block')return false;
+   if(ST.fAcc==='allow'&&ma.gym_override!=='allow')return false;
+   if(ST.fAcc==='inherit'&&ma.gym_override&&ma.gym_override!=='inherit')return false;
+   if(ST.fSub==='no_sub'){if(m.sub)return false;}
+   else if(ST.fSub==='active'){if(!m.sub||m.sub.status!=='active')return false;}
+   else if(ST.fSub==='trial'){if(!m.sub||m.sub.status!=='trial')return false;}
+   else if(ST.fSub==='past_due'){if(!m.sub||m.sub.status!=='past_due')return false;}
+   else if(ST.fSub==='expired'){const end=m.sub&&m.sub.end?Date.parse(m.sub.end):NaN;if(!(m.sub&&(a.reason==='expired'||a.sub_expired||(isFinite(end)&&end<Date.now()))))return false;}
+   if(ST.fGender==='m'&&isFem(m.gender))return false;
+   if(ST.fGender==='f'&&!isFem(m.gender))return false;
+   return true;
+ });
+}
+function optsHtml(list,cur){return list.map(([v,l])=>`<option value="${E(v)}"${String(cur)===String(v)?' selected':''}>${E(l)}</option>`).join('');}
+function vMembers(){
+ const codes=[...new Set([...(ST.progs||[]).map(p=>p.code),...(ST.members||[]).map(m=>m.program_code).filter(Boolean)].filter(Boolean))];
+ const codeName=c=>{const p=(ST.progs||[]).find(z=>z.code===c);return p?p.name:c;};
+ return `
+ <div class="aa-fbar">
+  <div class="aa-fgrp grow"><label>جستجو در اعضا</label><input data-af="mq" value="${E(ST.mq)}" placeholder="نام، نام کاربری، ایمیل یا نام برنامه…"></div>
+  <div class="aa-fgrp"><label>فیلتر برنامه</label><select data-af="fProg">${optsHtml([['','همهٔ برنامه‌ها'],['none','بدون برنامهٔ تخصیص‌شده']].concat(codes.map(c=>[c,codeName(c)])),ST.fProg)}</select></div>
+  <div class="aa-fgrp"><label>فیلتر دسترسی باشگاه</label><select data-af="fAcc">${optsHtml([['','همه'],['allowed','مجاز به ورود'],['denied','بدون دسترسی'],['allow','دارای مجوز دستی (allow)'],['block','مسدودشده توسط مدیر (block)'],['inherit','بدون override (inherit)']],ST.fAcc)}</select></div>
+  <div class="aa-fgrp"><label>فیلتر وضعیت اشتراک</label><select data-af="fSub">${optsHtml([['','همه'],['active','اشتراک active'],['trial','دوره trial'],['past_due','وضعیت past_due'],['expired','منقضی‌شده'],['no_sub','بدون اشتراک ثبت‌شده']],ST.fSub)}</select></div>
+  <div class="aa-fgrp" style="min-width:120px"><label>فیلتر جنسیت</label><select data-af="fGender">${optsHtml([['','همه'],['m','مرد / آقا'],['f','زن / خانم']],ST.fGender)}</select></div>
+  <div class="aa-fgrp" style="flex:1 1 100%"><button type="button" class="aa-btn aa-btn-out" style="width:100%" data-aa="csvMembers">خروجی CSV از اعضای فیلترشده</button></div>
+ </div>
+ <div id="aaBulkBarHost">${bulkBarHTML()}</div>
+ <div id="aaMemberListWrap">${memberListHTML()}</div>`;
+}
+function bulkBarHTML(){
+ const n=ST.sel.size;
+ if(!n)return `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:0 2px 10px"><span class="aa-muted" id="aaMCount">${FN(filteredMembers().length)} عضو از ${FN((ST.members||[]).length)} حساب</span><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="aa-btn sm" data-aa="selFiltered">انتخاب همهٔ فیلترشده‌ها</button><button class="aa-btn sm aa-btn-out" data-aa="openBulkAssignFromFilter">تخصیص گروهی بر اساس فیلترهای فعلی</button></div></div>`;
+ return `<div class="aa-bulkbar"><div class="row"><b style="color:var(--aa-gold2)">${FN(n)} عضو انتخاب شده</b><button class="aa-btn xs" data-aa="selClear">لغو انتخاب</button></div>
+ <div class="row"><button class="aa-btn sm aa-btn-gold" data-aa="selAssign">تخصیص برنامه به انتخاب‌شده‌ها</button><button class="aa-btn sm aa-btn-danger" data-aa="selUnassign">لغو تخصیص برنامهٔ انتخاب‌شده‌ها</button></div></div>`;
+}
+function memberListHTML(){
+ const fm=filteredMembers();
+ if(ST.membersLoading&&!ST.members)return `<span class="aa-spin"></span>`;
+ if(ST.membersErr&&!ST.members)return `<div class="aa-empty">${E(ST.membersErr)} <div style="margin-top:10px"><button class="aa-btn" data-aa="refresh">تلاش دوباره</button></div></div>`;
+ if(!fm.length)return `<div class="aa-empty">هیچ عضوی با این فیلترها پیدا نشد.</div>`;
+ const fmCodes=new Set(fm.map(m=>m.username));
+ let selVis=0;ST.sel.forEach(u=>{if(fmCodes.has(u))selVis++;});
+ const allChecked=fm.length>0&&selVis===fm.length;
+ return `<div class="aa-list-card">
+  <div class="aa-lhead">
+   <div><input type="checkbox" data-af="selPage" aria-label="انتخاب همهٔ این فهرست"${allChecked?' checked':''}></div>
+   <div>عضو</div><div>اشتراک آکادمی</div><div>دسترسی باشگاه</div><div>برنامهٔ فعال</div><div>۲۸ روز اخیر</div><div>عملیات</div>
+  </div>
+  ${fm.map(m=>{const ma=m.maccess||{},s=ST.sel.has(m.username);
+   const adh=m.adh_28d==null?null:Math.max(0,Math.min(100,+m.adh_28d||0));
+   return `<div class="aa-mrow"${s?' style="background:rgba(233,196,106,.045)"':''}>
+    <div><input type="checkbox" data-af="selOne" data-u="${E(m.username)}"${s?' checked':''} aria-label="انتخاب ${E(m.name||m.username)}"></div>
+    <div class="aa-mcell"><div class="aa-person"><span class="aa-ava">${E(initials(m.name,m.username))}</span><div class="tx"><b>${E(m.name||m.username)}</b><small>@${E(m.username)}</small></div></div></div>
+    <div class="aa-mcell">${subStatusPill(m)}${m.sub&&m.sub.end?`<div class="aa-dim" style="margin-top:3px">تا ${fmtD(m.sub.end)}</div>`:''}</div>
+    <div class="aa-mcell">${accBadge(m)}${ma.feats_count?`<div class="aa-dim" style="margin-top:3px">${FN(ma.feats_count)} override بخش</div>`:''}</div>
+    <div class="aa-mcell"><b style="font-size:12px;font-weight:700">${E(m.program||'— (پیش‌فرض گروه)')}</b>${m.program_start?`<div class="aa-dim">از ${fmtD(m.program_start)}</div>`:''}</div>
+    <div class="aa-mcell"><div style="font-size:12px" class="num">${FN(m.sessions_28d||0)} جلسه · ${FN(m.vol_28d||0)} kg</div>${adh!=null?`<div class="aa-adh" style="margin-top:4px"><div class="aa-bar-track"><i style="width:${adh}%"></i></div><span class="aa-dim num">${FN(adh)}٪</span></div>`:`<div class="aa-dim">آخرین: ${m.last_workout?fmtD(m.last_workout):'—'}</div>`}</div>
+    <div class="aa-mcell"><button class="aa-btn sm aa-btn-out" data-aa="mopen" data-u="${E(m.username)}">جزئیات و دسترسی</button></div>
+   </div>`;}).join('')}
+ </div>
+ <div class="aa-muted" style="margin-top:10px;font-size:12px">نمایش ${FN(fm.length)} از ${FN((ST.members||[]).length)} حساب · اطلاعات اشتراک فقط خواندنی است و تغییر دسترسی از طریق مکانیزم مستقل باشگاه انجام می‌شود.</div>`;
+}
+function renderMemberListOnly(){
+ const w=document.getElementById('aaMemberListWrap');if(w)w.innerHTML=memberListHTML();
+ const b=document.getElementById('aaBulkBarHost');if(b)b.innerHTML=bulkBarHTML();
+ const cnt=document.getElementById('aaMCount');if(cnt)cnt.textContent=FN(filteredMembers().length)+' عضو از '+FN((ST.members||[]).length)+' حساب';
+}
+function renderBulkBarOnly(){const b=document.getElementById('aaBulkBarHost');if(b)b.innerHTML=bulkBarHTML();}
+
+/* ---------- member detail + gym access editing ---------- */
+function mDraftFrom(r){
+ const ma=r.maccess||{};
+ return {gym_override:['inherit','allow','block'].includes(ma.gym_override)?ma.gym_override:'inherit',
+  grant_until:ma.grant_until?String(ma.grant_until).slice(0,10):'',
+  note:ma.note||'',feats:cleanSparse(ma.feats),resetFlag:false};
+}
+async function openMember(u){
+ if(!isStaff()||!u)return;
+ const tag=++ST.mReqTag;ST.mCur=null;ST.mDraft=null;ST.mSaving=false;
+ openModal('memberModal','در حال بارگذاری…',E(u),'<span class="aa-spin"></span>','','wide');
+ try{
+  const pr=call('admin_member',{username:u});
+  const mr=ST.meta?Promise.resolve(ST.meta):call('access_meta');
+  const [r,m] = await Promise.all([pr,mr.then(x=>{if(x&&x.ok===true&&!ST.meta)ST.meta=x;return x;}).catch(()=>null)]);
+  if(tag!==ST.mReqTag||!ST.modals.some(x=>x.id==='memberModal'))return;
+  ST.mCur=r;ST.mDraft=mDraftFrom(r);
+  const p=r.profile||{};
+  updateModal('memberModal',{title:E(p.name||u),sub:'@'+E(u)+(p.email?' · '+E(p.email):'')+' · دسترسی و تخصیص بدون تغییر اشتراک آکادمی',
+   body:vMemberModalBody(),foot:memberFootHTML()});
+ }catch(e){
+  if(tag!==ST.mReqTag)return;
+  setModalBody('memberModal',`<div class="aa-empty">${E(e.message||'بارگذاری انجام نشد')}<div style="margin-top:12px"><button class="aa-btn aa-btn-out" data-aa="mRetry" data-u="${E(u)}">تلاش دوباره</button></div></div>`,'');
+ }
+}
+function memberFootHTML(){
+ if(!ST.mCur||!ST.mDraft)return '';
+ return `<div class="row"><button class="aa-btn aa-btn-gold" data-aa="mSaveAcc"${ST.mSaving?' disabled':''}>${ST.mSaving?'در حال ذخیره…':'ذخیرهٔ تنظیمات دسترسی'}</button><button class="aa-btn aa-btn-out" data-aa="mOpenAssign" data-u="${E(ST.mCur.username)}">تخصیص برنامه</button></div>
+ <div class="row"><button class="aa-btn" data-aa="mclose" data-id="memberModal">بستن</button></div>`;
+}
+function mfeatBoxHTML(){
+ const r=ST.mCur,d=ST.mDraft;if(!r||!d)return '';
+ const planKey=r.access&&r.access.plan||r.maccess&&r.maccess.plan||(r.sub&&r.sub.plan)||'trial';
+ const planM=ovApply(baseFor(planKey),(ST.meta&&ST.meta.plan_access&&ST.meta.plan_access[planKey])||{});
+ const eff=featsOut(ovApply(planM,d.feats));
+ const srvF=(r.access&&r.access.feats)||{};
+ const cnt=Object.keys(cleanSparse(d.feats)).length;
+ return `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+   <span class="aa-muted">${cnt?`<b style="color:var(--aa-gold2)">${FN(cnt)}</b> مقدار صریح در overrides عضو (سایر کلیدها ارث می‌شوند)`:'همهٔ ۱۸ بخش در حالت ارث از پلن/پایه (هیچ استثنای اختصاصی برای عضو ذخیره نشده)'}</span>
+   ${cnt?'<button class="aa-btn xs" data-aa="mResetFeats">پاک کردن همهٔ استثناهای عضو</button>':''}
+ </div>
+ <div class="aa-ftree">
+  ${GYM_TREE.map(n=>{
+    const mode=d.feats[n.id]===true?'on':d.feats[n.id]===false?'off':'inherit';
+    const ind=n.lv===2?34:n.lv===1?12:0;
+    const diff=eff[n.id]!==srvF[n.id];
+    return `<div class="aa-frow d${n.lv}${eff[n.id]?'':' off'}">
+     <div class="aa-flabel" style="margin-inline-start:${ind}px"><b>${E(n.t)}</b><small>${n.id}</small></div>
+     <div class="aa-fside" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <span class="aa-pill ${eff[n.id]?'grn':'red'}" title="پیش‌نمایش وضعیت نهایی بعد از ذخیره">${eff[n.id]?'فعال':'غیرفعال'}</span>
+      ${srvF[n.id]!=null?`<span class="aa-dim" style="font-size:10.5px">${eff[n.id]===srvF[n.id]?'(ذخیره‌شده)':`(سرور الان: ${srvF[n.id]?'فعال':'خاموش'})`}</span>`:''}
+     </div>
+     <div class="aa-ftri-wrap"><div class="aa-tri">
+      <button type="button" class="${mode==='inherit'?'on oni':''}" data-aa="mfset" data-id="${n.id}" data-v="inherit">ارث</button>
+      <button type="button" class="${mode==='on'?'on on1':''}" data-aa="mfset" data-id="${n.id}" data-v="on">فعال</button>
+      <button type="button" class="${mode==='off'?'on on0':''}" data-aa="mfset" data-id="${n.id}" data-v="off">خاموش</button>
+     </div></div>
+    </div>`;}).join('')}
+ </div>
+ <div class="aa-muted" style="margin-top:8px;font-size:11.5px">ستون «فعال/غیرفعال» پیش‌نمایش نتیجهٔ نهایی است (ترکیب پایهٔ پلن + تنظیمات پلن + استثناهای همین عضو با منطق والدین سرور). علامت «(سرور الان…)» یعنی تغییری دارید که هنوز ذخیره نشده است.</div>`;
+}
+function vMemberModalBody(){
+ const r=ST.mCur,d=ST.mDraft;if(!r)return '';
+ const p=r.profile||{},s=r.sub||null,a=r.access||{},asg=r.assigned||null;
+ const reasonFa=typeof REASON!=='undefined'?(REASON[a.reason]||''):'';
+ const ws=Array.isArray(r.workouts)?r.workouts:[],ms=Array.isArray(r.meas)?r.meas:[],hist=Array.isArray(r.history)?r.history:[];
+ const sessMap={};
+ ws.forEach(w=>{
+   const k=w.date||'';if(!k)return;
+   if(!sessMap[k])sessMap[k]={date:k,day:w.day,nsets:0,vol:0,e1rm:0,items:[]};
+   const g=sessMap[k];
+   g.nsets+=(+w.nsets||0);g.vol+=(+w.vol||0);g.e1rm=Math.max(g.e1rm,+w.e1rm||0);
+   g.items.push({ex:w.ex,nsets:+w.nsets||0,vol:+w.vol||0,e1rm:+w.e1rm||0,sets:Array.isArray(w.sets)?w.sets:[],note:w.note||''});
+ });
+ const sessions=Object.values(sessMap).sort((x,y)=>x.date<y.date?-1:1);
+ const setBrief=arr=>{
+   const st=(arr||[]).filter(s=>s&&s.done!==false&&(+s.reps>0||+s.kg>0)),src=st.length?st:(arr||[]).slice(0,12);
+   return src.map(s=>{const kg=+s.kg||0,rp=+s.reps||0;return kg>0?FN(kg,1)+'kg×'+FN(rp):FN(rp)+' تکرار (وزن بدن)';}).join(' · ')||'—';
+ };
+ const lastM=ms.length?ms[ms.length-1]:null;
+ return `
+ <div class="aa-jump">
+  <button data-aa="mJump" data-v="aaSecAcc">دسترسی ورود</button>
+  <button data-aa="mJump" data-v="aaSecMatrix">۱۸ امکان باشگاه</button>
+  <button data-aa="mJump" data-v="aaSecSub">اشتراک (خواندنی)</button>
+  <button data-aa="mJump" data-v="aaSecProg">برنامه و تخصیص</button>
+  <button data-aa="mJump" data-v="aaSecHist">تمرینات و اندازه‌ها</button>
+ </div>
+ <div class="aa-card aa-anchor" id="aaSecTop" style="margin-bottom:14px;padding:14px 16px">
+  <div class="aa-person" style="flex-wrap:wrap"><span class="aa-ava" style="width:46px;height:46px;font-size:17px">${E(initials(p.name,p.username||r.username))}</span>
+   <div class="tx"><b style="font-size:16px">${E(p.name||r.username)}</b><small>@ ${E(p.username||r.username)}</small></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto">${p.role==='admin'?'<span class="aa-pill gold">نقش admin</span>':''}${p.active===false?'<span class="aa-pill red">حساب غیرفعال</span>':'<span class="aa-pill grn">حساب فعال</span>'}</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;color:var(--aa-t2)">
+   ${p.gender?`<span>جنسیت: <b style="color:var(--aa-t1)">${E(p.gender)}</b></span>`:''}
+   ${p.birth?`<span>تولد: <b style="color:var(--aa-t1)">${fmtD(p.birth)}</b></span>`:''}
+   ${p.hcp!=null?`<span>هندیکپ: <b style="color:var(--aa-t1)">${E(p.hcp)}</b></span>`:''}
+   ${p.email?`<span class="ltr">${E(p.email)}</span>`:''}
+  </div>
+ </div>
+
+ <div class="aa-card aa-anchor" id="aaSecAcc" style="margin-bottom:14px">
+  <div class="aa-card-hd"><h3>دسترسی به اپ باشگاه (مستقل از اشتراک آکادمی)</h3><div>${accBadge({access:a,maccess:d,role:p.role})}</div></div>
+  ${a.staff||p.role==='admin'?'<div class="aa-okbox" style="margin-bottom:12px">این حساب در نقش مدیر (staff) است؛ سمت سرور دسترسی مدیر بدون نیاز به اشتراک برقرار می‌شود.</div>':''}
+  <div class="aa-muted" style="margin-bottom:10px">وضعیت فعلی سرور: <b>${a.allowed?'مجاز':'غیرمجاز'}</b>${a.reason?` · ${E(reasonFa||a.reason)}`:''}${a.grant_until?` · اعتبار مجوز تا ${fmtD(a.grant_until)}`:''}</div>
+  <label class="aa-muted" style="display:block;margin-bottom:7px;font-weight:700">حالت دسترسی عضو (gym_override)</label>
+  <div class="aa-ovseg">
+   <label class="aa-ovopt"><input type="radio" name="aaOvMode" value="inherit" data-af="ovMode"${d.gym_override==='inherit'?' checked':''}><span><b>ارث از اشتراک (inherit)</b><small>ورود بر اساس اشتراک فعال آکادمی و دسترسی باشگاه در پلن تعیین می‌شود.</small></span></label>
+   <label class="aa-ovopt ov-allow"><input type="radio" name="aaOvMode" value="allow" data-af="ovMode"${d.gym_override==='allow'?' checked':''}><span><b>اجازهٔ ورود دستی (allow)</b><small>حتی بدون اشتراک فعال هم بتواند وارد اپ باشگاه شود (با امکان تاریخ اعتبار).</small></span></label>
+   <label class="aa-ovopt ov-block"><input type="radio" name="aaOvMode" value="block" data-af="ovMode"${d.gym_override==='block'?' checked':''}><span><b>مسدودسازی (block)</b><small>حتی با اشتراک فعال هم ورود به باشگاه برای او بسته می‌شود.</small></span></label>
+  </div>
+  <div class="aa-fgrid" style="margin-top:12px">
+   <div><label class="aa-muted" style="display:block;margin-bottom:5px">تاریخ اعتبار مجوز دستی (grant_until — اختیاری)</label>
+    <div style="display:flex;gap:6px;align-items:center"><input type="date" data-af="mGrant" value="${E(d.grant_until)}" style="flex:1"><button type="button" class="aa-btn sm" data-aa="mClearGrant" style="white-space:nowrap">پاک کردن</button></div></div>
+   <div><label class="aa-muted" style="display:block;margin-bottom:5px">یادداشت مدیریتی (note)</label><input type="text" data-af="mNote" maxlength="500" value="${E(d.note)}" placeholder="دلیل تغییر دسترسی…"></div>
+  </div>
+  <div id="aaAccMiniInfo" style="margin-top:8px;font-size:11.5px;color:var(--aa-t3)">نکته: تاریخ اعتبار فقط با حالت «اجازهٔ ورود دستی (allow)» اعمال می‌شود. اگر تاریخ را خالی بگذارید و ذخیره کنید، تاریخ اعتبار قبلی پاک می‌شود.</div>
+ </div>
+
+ <div class="aa-card aa-anchor" id="aaSecMatrix" style="margin-bottom:14px">
+  <div class="aa-card-hd"><h3>امکانات باشگاه برای این عضو <small>۱۸ گره gym.* — فقط تغییرات انتخابی ذخیره می‌شوند (sparse)</small></h3></div>
+  <div class="aa-muted" style="margin-bottom:11px;line-height:1.85">«ارث» = بدون کلید در feats عضو، پس تنظیمات پلن و پیش‌فرض سراسری عضو را کنترل می‌کند. «خاموش» این بخش (و در اجرای اپ، زیرمجموعه‌هایش را در صورت روشن نبودن مستقل) محدود می‌کند و خاموش بودن والد در سرور تمام زیرمجموعه‌ها را خاموش می‌کند.</div>
+  <div id="aaMfeatBox">${mfeatBoxHTML()}</div>
+ </div>
+
+ <div class="aa-card aa-anchor" id="aaSecSub" style="margin-bottom:14px">
+  <div class="aa-card-hd"><h3>اشتراک آکادمی <small>فقط خواندنی — این پنل اشتراک‌ها را تغییر نمی‌دهد</small></h3></div>
+  ${s?`<div style="display:flex;flex-wrap:wrap;gap:10px 22px;font-size:13px">
+    <span>پلن: <b style="color:var(--aa-gold2)">${E(PLABEL[s.plan]||s.plan||'—')}</b></span>
+    <span>وضعیت: <b>${E(s.status||'—')}</b></span>
+    ${s.start?`<span>شروع: <b>${fmtD(s.start)}</b></span>`:''}
+    ${s.end?`<span>پایان: <b>${fmtD(s.end)}</b></span>`:''}
+  </div>`:'<div class="aa-muted">اشتراکی در سوابق آکادمی برای این کاربر ثبت نشده است.</div>'}
+ </div>
+
+ <div class="aa-card aa-anchor" id="aaSecProg" style="margin-bottom:14px">
+  <div class="aa-card-hd"><h3>برنامهٔ تمرینی تخصیص‌یافته</h3><div style="display:flex;gap:7px"><button class="aa-btn sm aa-btn-out" data-aa="mOpenAssign" data-u="${E(r.username)}">تخصیص / تغییر برنامه</button>${asg?`<button class="aa-btn sm aa-btn-danger" data-aa="mUnassign" data-u="${E(r.username)}">لغو تخصیص</button>`:''}</div></div>
+  ${asg?`<div>
+    <div><b style="font-size:15px">${E(asg.name)}</b> <span class="aa-pill gold">${FN(asg.weeks||8)} هفته</span> <span class="aa-pill">${E(AUD_LBL[asg.audience]||'همهٔ گروه‌ها')}</span></div>
+    <div class="aa-muted" style="margin-top:5px">تاریخ شروع تخصیص: ${fmtD(asg.start)}${asg.end?' · پایان: '+fmtD(asg.end):''} · کد: <span class="ltr">${E(asg.code)}</span></div>
+    ${asg.coach_note?`<div class="aa-okbox" style="margin-top:8px">یادداشت مربی: ${E(asg.coach_note)}</div>`:''}
+    <div class="aa-days-mini" style="margin-top:10px">${WDS_A.map((w,i)=>{const n=progItems((asg.days||{})[i]).length;return `<div class="${n?'':'off'}"><b>${w}</b><span>${n?FN(n):'—'}</span></div>`;}).join('')}</div>
+  </div>`:'<div class="aa-muted">برنامهٔ اختصاصی‌ای برای او تخصیص داده نشده است؛ در اپ، برنامهٔ قالب پیش‌فرض متناسب گروهش را می‌بیند.</div>'}
+  ${hist.length?`<div style="margin-top:12px"><div class="aa-dim" style="margin-bottom:6px">سابقهٔ تخصیص‌ها (۱۵ مورد اخیر)</div><ul class="aa-history">${hist.slice(0,6).map(h=>`<li><div><b>${E(h.program_name)}</b> <span class="aa-dim ltr">${E(h.code)}</span></div><div>${h.active?'<span class="aa-pill grn">فعال</span>':'<span class="aa-pill">غیرفعال</span>'}<span class="aa-dim" style="margin-right:6px">${fmtD(h.start)}</span></div></li>`).join('')}</ul></div>`:''}
+ </div>
+
+ <div class="aa-card aa-anchor" id="aaSecHist" style="margin-bottom:6px">
+  <div class="aa-card-hd"><h3>تمرینات و اندازه‌های اخیر <small>جلسات گروه‌بندی‌شده بر اساس زمان شروع مشترک</small></h3></div>
+  ${sessions.length?`<div>${sessions.slice(-10).reverse().map(g=>`<div class="aa-sessbox">
+    <div class="aa-sesshd"><b>${fmtDT(g.date)}${g.day!=null&&WDL_A[+g.day]?' · '+E(WDL_A[+g.day]):''}</b><span class="num" style="color:var(--aa-gold2);font-size:11.5px">${FN(g.items.length)} حرکت · ${FN(g.nsets)} ست · ${FN(g.vol)} kg${g.e1rm>0?' · e1RM '+FN(g.e1rm,1):''}</span></div>
+    ${g.items.map(it=>`<div class="aa-sessrow"><div style="font-weight:700">${E(exName(it.ex))}<small style="display:block;font-weight:400;color:var(--aa-t3);font-size:11px">${FN(it.nsets)} ست${it.e1rm>0?' · e1RM '+FN(it.e1rm,1)+' kg':''}${it.note?' · '+E(it.note):''}</small></div><div class="aa-settxt">${E(setBrief(it.sets))}</div></div>`).join('')}
+   </div>`).join('')}</div>`:'<div class="aa-muted">هنوز تمرینی از این عضو ثبت نشده است.</div>'}
+  <div style="margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)">
+   <div class="aa-muted" style="font-size:12px">تعداد اندازه‌گیری‌ها: <b class="num">${FN(ms.length)}</b>${lastM&&lastM.weight?` · آخرین وزن: <b class="num">${FN(lastM.weight,1)} kg</b> (${fmtD(lastM.date)})`:''}</div>
+   ${(()=>{const wm=ms.filter(m=>m&&+m.weight>0).slice(-12);if(wm.length<2)return '';const lo=Math.min(...wm.map(m=>+m.weight))-1,hi=Math.max(...wm.map(m=>+m.weight))+1,sp=wm.map((m,i)=>((12+i*276/Math.max(1,wm.length-1)).toFixed(1))+','+(64-(+m.weight-lo)/Math.max(0.1,hi-lo)*52).toFixed(1)).join(' ');return `<div style="margin-top:6px"><svg viewBox="0 0 300 72" style="width:100%;max-width:340px;height:72px" role="img" aria-label="روند وزن"><polyline points="${sp}" fill="none" stroke="#E9C46A" stroke-width="2"/><text x="8" y="68" font-size="10" fill="rgba(235,235,245,.5)">${E(fmtD(wm[0].date))}</text><text x="292" y="68" text-anchor="end" font-size="10" fill="rgba(235,235,245,.5)">${E(fmtD(wm[wm.length-1].date))}</text></svg></div>`;})()}
+   ${ms.length?`<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${ms.slice(-5).reverse().map(m=>`<span class="aa-pill" style="font-size:11px">${fmtD(m.date)}${m.weight?' · '+FN(m.weight,1)+'kg':''}${m.waist?' · کمر '+FN(m.waist,1):''}</span>`).join('')}</div>`:''}
+  </div>
+ </div>`;
+}
+function refreshMfeatBox(){const el=document.getElementById('aaMfeatBox');if(el)el.innerHTML=mfeatBoxHTML();}
+
+async function saveMemberAccess(){
+ if(!ST.mCur||!ST.mDraft||ST.mSaving)return;
+ const u=ST.mCur.username,scope=document.getElementById('aamb_memberModal')||document;
+ const chk=scope.querySelector('input[name="aaOvMode"]:checked');
+ let mode=chk?chk.value:(ST.mDraft.gym_override||'inherit');
+ if(!['inherit','allow','block'].includes(mode))mode='inherit';
+ const guEl=scope.querySelector('[data-af="mGrant"]'),nEl=scope.querySelector('[data-af="mNote"]');
+ const gu=guEl?String(guEl.value||'').trim():ST.mDraft.grant_until;
+ const note=nEl?String(nEl.value||'').slice(0,500):ST.mDraft.note;
+ const feats=cleanSparse(ST.mDraft.feats);
+ ST.mDraft.gym_override=mode;ST.mDraft.grant_until=gu;ST.mDraft.note=note;
+ const pl={username:u,gym_override:mode,grant_until:gu,feats:feats,note:note};
+ if(ST.mDraft.resetFlag)pl.reset_feats=true;
+ ST.mSaving=true;updateModal('memberModal',{foot:memberFootHTML()});
+ try{
+  await call('member_access_save',pl);
+  toast('تنظیمات دسترسی عضو ذخیره شد ✓');
+  const fresh=await call('admin_member',{username:u});
+  ST.mCur=fresh;ST.mDraft=mDraftFrom(fresh);
+  updateModal('memberModal',{title:E((fresh.profile&&fresh.profile.name)||u),body:vMemberModalBody(),foot:memberFootHTML()});
+  ST.membersLoading=false;loadMembers(true);
+ }catch(e){
+  toast(e.message||'ذخیره دسترسی انجام نشد',true);
+  updateModal('memberModal',{foot:memberFootHTML()});
+ }finally{ST.mSaving=false;}
+}
+
+/* ================= PLANS ACCESS MATRIX ================= */
+function planMatrixHTML(){
+ if(!ST.meta)return '<span class="aa-spin"></span>';
+ const pf=ST.planDraft,m=ovApply(baseFor(ST.selPlan),pf),eff=featsOut(m);
+ return `<div class="aa-ftree">${GYM_TREE.map(n=>{
+   const mode=pf[n.id]===true?'on':pf[n.id]===false?'off':'inherit';
+   const bOn=baseFeatOn(ST.selPlan,n.id);
+   const ind=n.lv===2?34:n.lv===1?12:0;
+   return `<div class="aa-frow d${n.lv}${eff[n.id]?'':' off'}" data-pnode="${n.id}">
+    <div class="aa-flabel" style="margin-inline-start:${ind}px"><b>${E(n.t)}</b><small>${n.id}${n.tab?' · تب اصلی':''}</small></div>
+    <div class="aa-fside" style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+     <span class="aa-pill" style="font-size:10.5px">پایه آکادمی: ${bOn?'روشن':'خاموش'}</span>
+     <span class="aa-pill ${eff[n.id]?'grn':'red'}">${eff[n.id]?'فعال':'خاموش'}</span>
+    </div>
+    <div class="aa-ftri-wrap"><div class="aa-tri">
+     <button type="button" class="${mode==='inherit'?'on oni':''}" data-aa="plFeat" data-id="${n.id}" data-v="inherit">ارث</button>
+     <button type="button" class="${mode==='on'?'on on1':''}" data-aa="plFeat" data-id="${n.id}" data-v="on">فعال</button>
+     <button type="button" class="${mode==='off'?'on on0':''}" data-aa="plFeat" data-id="${n.id}" data-v="off">خاموش</button>
+    </div></div>
+   </div>`;}).join('')}</div>`;
+}
+function vPlans(){
+ const tabBtns=PLANS.map(p=>`<button type="button" class="${ST.selPlan===p?'on':''}" style="padding:9px 15px;border-radius:11px;font-weight:750;font-size:13px;${ST.selPlan===p?'background:rgba(233,196,106,.18);color:var(--aa-gold2);box-shadow:inset 0 0 0 1px rgba(233,196,106,.4)':'background:rgba(255,255,255,.03);color:var(--aa-t2)'}" data-aa="plSel" data-v="${p}">${E(PLAN_LBL[p])}</button>`).join('');
+ return `<div class="aa-card" style="margin-bottom:14px">
+  <div class="aa-card-hd" style="margin-bottom:10px"><h3>پیش‌فرض دسترسی پلن‌ها <small>۱۸ گره باشگاه — ذخیره در gym.plan_access (فقط باشگاه)</small></h3></div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${tabBtns}</div>
+  <div class="aa-muted" style="line-height:1.9">ترتیب اثرگذاری سمت سرور: <b>ماتریس پایهٔ پلن آکادمی</b> (ga_plan_features — فقط نمایش؛ تغییر آن فقط از پنل مدیریت آکادمی) ← <b>تنظیمات این جدول برای باشگاه</b> (gym.plan_access) ← <b>استثناهای هر عضو</b>. کلید غایب در feats به معنای «ارث از پایه» است، و خاموش بودن والد در نتیجهٔ سرور زیرمجموعه‌هایش را هم خاموش می‌کند.</div>
+ </div>
+ ${ST.metaErr&&!ST.meta?`<div class="aa-empty">${E(ST.metaErr)} <div style="margin-top:10px"><button class="aa-btn" data-aa="refresh">تلاش دوباره</button></div></div>`:''}
+ <div class="aa-card">
+  <div class="aa-card-hd">
+   <h3>گره‌های پلن «${E(PLAN_LBL[ST.selPlan]||ST.selPlan)}» ${ST.planDirty?'<span class="aa-pill org">ذخیره‌نشده</span>':'<span class="aa-pill grn">ذخیره‌شده</span>'}</h3>
+   <label style="display:inline-flex;align-items:center;gap:7px;font-size:12px;cursor:pointer;color:var(--aa-t1)"><input type="checkbox" data-af="plAll"${ST.plAll?' checked':''}> اعمال روی هر ۵ پلن با هم</label>
+  </div>
+  <div id="aaPlanMatrixWrap">${planMatrixHTML()}</div>
+  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:16px">
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="aa-btn" data-aa="plReset">بازگردانی به آخرین ذخیره</button>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="aa-btn aa-btn-gold" data-aa="plSave">ذخیرهٔ ماتریس پلن</button>
+   </div>
+  </div>
+ </div>`;
+}
+async function savePlanMatrix(){
+ if(!ST.meta||ST.savingPlan)return;
+ const feats=cleanSparse(ST.planDraft),all=!!ST.plAll;
+ if(all){
+   const ok=await confirmBox('اعمال روی هر ۵ پلن','این ماتریس به عنوان override باشگاهی برای هر ۵ پلن (trial، starter، professional، business، enterprise) یکسان ذخیره می‌شود. پایهٔ آکادمی (ga_plan_features) دست‌نخورده می‌ماند. ادامه می‌دهید؟','ذخیره برای هر ۵ پلن');
+   if(!ok)return;
+ }
+ ST.savingPlan=true;
+ try{
+  const pl=all?{all_plans:true,feats}:{plan:ST.selPlan,feats};
+  const j=await call('plan_access_save',pl);
+  ST.meta.plan_access=j.plan_access||ST.meta.plan_access||{};
+  ST.planDraft=cleanSparse((ST.meta.plan_access||{})[ST.selPlan]||{});ST.planDirty=false;ST.plAll=false;
+  toast(all?'ماتریس برای هر ۵ پلن ذخیره شد ✓':'ماتریس دسترسی پلن «'+(PLABEL[ST.selPlan]||ST.selPlan)+'» ذخیره شد ✓');
+  if(ST.view==='plans')renderView();
+ }catch(e){toast(e.message||'ذخیره انجام نشد',true);}
+ finally{ST.savingPlan=false;}
+}
+
+/* ================= PROGRAMS LIBRARY ================= */
+function progListHTML(){
+ const q=ST.pq.trim().toLowerCase();
+ let list=(ST.progs||[]).slice();
+ if(ST.pType==='tpl')list=list.filter(p=>p.template);
+ else if(ST.pType==='custom')list=list.filter(p=>!p.template);
+ else if(ST.pType==='arch')list=list.filter(p=>!p.active);
+ if(ST.pType!=='arch'){/* «همه» includes archived clearly marked; tpl/custom also clear */}
+ if(ST.pAud!=='all')list=list.filter(p=>p.audience===ST.pAud);
+ if(q)list=list.filter(p=>((p.name||'')+' '+(p.code||'')+' '+(p.lvl||'')+' '+(p.desc||'')).toLowerCase().includes(q));
+ if(ST.progsLoading&&!ST.progs)return `<span class="aa-spin"></span>`;
+ if(ST.progsErr&&!ST.progs)return `<div class="aa-empty">${E(ST.progsErr)} <div style="margin-top:10px"><button class="aa-btn" data-aa="refresh">تلاش دوباره</button></div></div>`;
+ const pills=[['all','همه'],['tpl','قالب‌های پیش‌فرض'],['custom','برنامه‌های سفارشی'],['arch','آرشیوشده']];
+ return `<div class="aa-card-hd" style="margin-bottom:12px"><div style="display:flex;gap:7px;flex-wrap:wrap">${pills.map(([v,l])=>`<button class="aa-btn sm ${ST.pType===v?'aa-btn-out':''}" data-aa="pType" data-v="${v}" style="${ST.pType===v?'border-color:rgba(233,196,106,.7)':''}">${l}</button>`).join('')}</div><span class="aa-muted">${FN(list.length)} برنامه</span></div>
+ ${list.length?`<div class="aa-pgrid">${list.map(p=>{
+   const days=p.days||{},totItems=Object.keys(days).reduce((a,k)=>a+progItems(days[k]).length,0);
+   return `<div class="aa-pcard${p.active===false?' arch':''}" data-pcard="${E(p.code)}">
+    <div class="aa-pcard-hd"><div><h3>${E(p.name)}</h3><div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">
+     <span class="aa-pill ltr" style="direction:ltr">${E(p.code)}</span>
+     ${p.template?`<span class="aa-pill gold">قالب پیش‌فرض ${E(AUD_LBL[p.audience]||'')}</span>`:'<span class="aa-pill blu">سفارشی</span>'}
+     ${p.active===false?'<span class="aa-pill red">آرشیوشده</span>':''}
+    </div></div></div>
+    <div class="aa-muted" style="font-size:12px">${E(AUD_LBL[p.audience]||'بدون گروه مخاطب ثابت')}${p.lvl?' · سطح: '+E(p.lvl):''} · ${FN(p.weeks||8)} هفته · میله ${FN(p.bar==null?20:p.bar,1)} کیلو</div>
+    <div class="aa-days-mini">${WDS_A.map((w,i)=>{const its=progItems(days[i]),n=its.length;const dt=days[i]&&days[i].t?days[i].t:WDL_A[i];const nm=its.map(it=>exName(it.ex)).join('، ');return `<div class="${n?'':'off'}" title="${E(dt)}${nm?': '+E(nm):''}"><b>${w}</b><span>${n?FN(n):'—'}</span></div>`;}).join('')}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px">
+     <span class="aa-muted">${FN(totItems)} حرکت در هفته</span>
+     <span class="aa-pill ${p.assigned_count?'grn':''}" >${FN(p.assigned_count||0)} تخصیص فعال</span>
+    </div>
+    ${p.guard?'<div class="aa-warn" style="padding:5px 10px;font-size:11px">گاردریل نوجوان فعال است (guard)</div>':''}
+    <div class="aa-pacts">
+     <button class="aa-btn sm aa-btn-out" data-aa="progEdit" data-id="${E(p.id)}">ویرایش</button>
+     <button class="aa-btn sm" data-aa="progToAssign" data-code="${E(p.code)}"${p.active?'':' disabled title="برنامهٔ آرشیوشده قابل تخصیص نیست"'}>تخصیص</button>
+     <button class="aa-btn sm" data-aa="progDup" data-id="${E(p.id)}">کپی</button>
+     ${p.active===false?`<button class="aa-btn sm aa-btn-green" data-aa="progArch" data-id="${E(p.id)}" data-v="1">بازگردانی</button>`:`<button class="aa-btn sm aa-btn-danger" data-aa="progArch" data-id="${E(p.id)}" data-v="0">آرشیو</button>`}
+    </div>
+   </div>`;}).join('')}</div>`:`<div class="aa-empty">برنامه‌ای با این مشخصات پیدا نشد. با دکمهٔ «برنامهٔ جدید» یک برنامه بسازید.</div>`}`;
+}
+function renderProgListOnly(){const w=document.getElementById('aaProgListWrap');if(w)w.innerHTML=progListHTML();}
+function vPrograms(){
+ const pTop=ST.progsLoading&&!ST.progs;
+ return `<div class="aa-fbar" style="align-items:center">
+  <div class="aa-fgrp grow"><label>جستجو در برنامه‌ها و قالب‌ها</label><input data-af="pq" value="${E(ST.pq)}" placeholder="نام، کد یا توضیح برنامه…"></div>
+  <div class="aa-fgrp" style="min-width:190px"><label>گروه مخاطب (برای برنامه‌های غیرقالب هم ممکن است خالی باشد)</label><select data-af="pAud">${optsHtml([['all','همهٔ گروه‌ها'],['m','آقا · بزرگسال'],['f','خانم · بزرگسال'],['g','دختر · نوجوان'],['t','پسر · نوجوان']],ST.pAud)}</select></div>
+  <div style="margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="aa-btn" data-aa="refresh">↻ بروزرسانی</button><button class="aa-btn aa-btn-gold" data-aa="progNew">+ برنامهٔ جدید</button></div>
+ </div>
+ <div id="aaProgListWrap">${progListHTML()}</div>`;
+}
+
+/* ================= PROGRAM BUILDER / EDITOR ================= */
+function normEdItem(it,aud){
+ it=it||{};const ex=it.ex||'bench';
+ return {ex,sets:clInt(it.sets,1,20,3),reps:clInt(it.reps,1,100,10),
+  kg:it.kg!=null&&it.kg!==''?clNum(it.kg,0,500,0):defKgSafe(ex,aud||'m'),
+  rest:it.rest!=null?clInt(it.rest,0,900,90):90,rpe:String(it.rpe||'').slice(0,20),tempo:String(it.tempo||'').slice(0,20),note:String(it.note||'').slice(0,300)};
+}
+function edDraftFrom(p,keepWd){
+ const aud=['m','f','g','t'].includes(p.audience)?p.audience:'';
+ const days={};
+ for(let wd=0;wd<7;wd++){
+   const d=p.days&&p.days[wd],its=progItems(d).map(x=>normEdItem(x,aud||'m'));
+   if(its.length||(d&&d.t))days[wd]={t:String((d&&d.t)||WDL_A[wd]),items:its};
+ }
+ const wds=Object.keys(days).map(Number);
+ const wd=keepWd!=null?clInt(keepWd,0,6,0):(wds.length?wds[0]:0);
+ return {id:p.id||null,code:p.code||'',name:p.name||'',lvl:p.lvl||'',audience:aud,weeks:clInt(p.weeks,1,52,8),bar:p.bar!=null?clNum(p.bar,0,50,20):20,
+  guard:!!p.guard,template:!!p.template,active:p.active!==false,desc:p.desc||'',days,wd};
+}
+function ensureEdDay(wd){if(!ST.ed)return null;if(!ST.ed.days[wd])ST.ed.days[wd]={t:WDL_A[wd],items:[]};if(!ST.ed.days[wd].t)ST.ed.days[wd].t=WDL_A[wd];if(!Array.isArray(ST.ed.days[wd].items))ST.ed.days[wd].items=[];return ST.ed.days[wd];}
+function openProgEditor(p,opts){
+ if(!isStaff())return;
+ opts=opts||{};
+ let ed;
+ if(p){ed=edDraftFrom(p);}
+ else{
+   const aud=['m','f','g','t'].includes(ST.pAud)?ST.pAud:'m';
+   ed=edDraftFrom({name:'',lvl:'',audience:aud,weeks:8,bar:20,guard:aud==='g'||aud==='t',template:false,active:true,desc:'',days:{}},0);
+   ed.id=null;ed.code='';
+ }
+ ST.ed=ed;ST.edDirty=false;ST.edSaving=false;
+ openModal('progEd',p?'ویرایش برنامه':'ساخت برنامهٔ جدید',
+  (ed.code?'کد: '+E(ed.code)+' · ':'')+'چند حرکت در هر روز؛ ساختار روزهای شنبه تا جمعه',
+  edBodyHTML(),edFootHTML(),'wide');
+}
+function tplWarnHTML(){
+ const ed=ST.ed;if(!ed)return '';
+ if(!ed.template)return '';
+ return `<div class="aa-warn" style="margin-top:8px"><b>هشدار قالب پیش‌فرض:</b> ذخیره با تیک «قالب پیش‌فرض» برای گروه «${E(AUD_LBL[ed.audience]||'— گروه انتخاب نشده — سرور خطا می‌دهد —')}» باعث می‌شود قالب‌های پیش‌فرض قبلیِ این گروه از حالت قالب (is_template) خارج شوند و گروه مخاطبشان خالی شود (برنامه‌ها حذف نمی‌شوند). فقط وقتی قصد تعویض قالب رسمی آکادمی را دارید آن را ذخیره کنید.</div>`;
+}
+function edBodyHTML(){
+ const ed=ST.ed;if(!ed)return '';
+ return `<div class="aa-fgrid" style="margin-bottom:16px">
+  <div><label class="aa-muted" style="display:block;margin-bottom:4px">نام برنامه *</label><input id="aaEdName" data-af="edName" maxlength="120" value="${E(ed.name)}" placeholder="مثلاً قدرت و توان گلف — فاز ۱"></div>
+  <div><label class="aa-muted" style="display:block;margin-bottom:4px">سطح (lvl)</label><input data-af="edLvl" maxlength="80" value="${E(ed.lvl)}" placeholder="مثلاً متوسط / پیشرفته"></div>
+  <div><label class="aa-muted" style="display:block;margin-bottom:4px">گروه مخاطب (audience)</label><select data-af="edAud" id="aaEdAud">${optsHtml([['m',AUD_LBL.m],['f',AUD_LBL.f],['g',AUD_LBL.g],['t',AUD_LBL.t],['','بدون گروه ثابت (فقط برنامه غیرقالب)']],ed.audience||'')}</select></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+   <div><label class="aa-muted" style="display:block;margin-bottom:4px">تعداد هفته (۱ تا ۵۲)</label><input type="number" min="1" max="52" data-af="edWeeks" value="${E(ed.weeks)}"></div>
+   <div><label class="aa-muted" style="display:block;margin-bottom:4px">وزن میله kg (۰ تا ۵۰)</label><input type="number" step="2.5" min="0" max="50" data-af="edBar" value="${E(ed.bar)}"></div>
+  </div>
+  <div class="full"><label class="aa-muted" style="display:block;margin-bottom:4px">توضیح برنامه (desc)</label><textarea data-af="edDesc" rows="2" maxlength="1000" placeholder="هدف برنامه، نحوهٔ پیشرفت وزنه و توضیحات برای مربی/ورزشکار…">${E(ed.desc)}</textarea></div>
+  <div class="full" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:4px 0">
+   <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px"><input type="checkbox" data-af="edGuard"${ed.guard?' checked':''}> گاردریل نوجوان (guard)</label>
+   <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px"><input type="checkbox" data-af="edTpl" id="aaEdTpl"${ed.template?' checked':''}> قالب پیش‌فرض این گروه (template)</label>
+   <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px"><input type="checkbox" data-af="edActive"${ed.active?' checked':''}> برنامه فعال باشد</label>
+  </div>
+  <div class="full" id="aaTplWarnBox">${tplWarnHTML()}</div>
+ </div>
+ <div class="aa-card-hd" style="margin-bottom:6px"><h3 style="font-size:15px">جلسات هفتگی <small>شاخص روز هفته مطابق اپ: ۰=شنبه تا ۶=جمعه</small></h3><span class="aa-dim">حداکثر ۲۱ حرکت در هر روز</span></div>
+ <div id="aaEdDayWrap">${dayBoxHTML()}</div>`;
+}
+function dayTabsHTML(){
+ const ed=ST.ed;
+ return `<div class="aa-wdtabs" id="aaEdWdtabs">${WDL_A.map((nm,i)=>{const n=(ed.days[i]&&ed.days[i].items)?ed.days[i].items.length:0;return `<button type="button" class="aa-wdtab ${ed.wd===i?'on':''} ${n?'has':''}" data-aa="edWd" data-v="${i}">${nm}<span class="cnt num">${FN(n)}</span></button>`;}).join('')}</div>`;
+}
+function exSelectHTML(it,gi){
+ const all=exAll(),cats=new Set();
+ const byCat={};
+ all.forEach(o=>{(byCat[o.cat]=byCat[o.cat]||[]).push(o);cats.add(o.cat);});
+ const catOrder=CATS_A.map(c=>c[0]).concat([...cats].filter(c=>!CATS_A.some(cc=>cc[0]===c)));
+ let found=false;
+ const groups=catOrder.map(cid=>{
+   const arr=byCat[cid]||[];if(!arr.length)return '';
+   return `<optgroup label="${E(CAT_FA[cid]||cid)}">${arr.map(o=>{if(o.code===it.ex)found=true;return `<option value="${E(o.code)}"${o.code===it.ex?' selected':''}>${E(o.e.name||o.code)}</option>`;}).join('')}</optgroup>`;
+ }).join('');
+ const extra=!found?`<option value="${E(it.ex)}" selected>${E(exName(it.ex)||it.ex)}</option>`:'';
+ return `<select data-af="itEx" data-gi="${gi}" aria-label="حرکت">${extra}${groups}</select>`;
+}
+function dayBoxHTML(){
+ const ed=ST.ed;if(!ed)return '';
+ const d=ensureEdDay(ed.wd),items=d.items;
+ const daySumSets=items.reduce((a,it)=>a+(+it.sets||0),0);
+ return `${dayTabsHTML()}
+ <div class="aa-card" style="padding:14px;background:#121218">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+   <div style="flex:1;min-width:230px"><label class="aa-muted" style="display:block;margin-bottom:4px;font-size:12px">عنوان روز ${WDL_A[ed.wd]} (متن روز در برنامه — title)</label><input data-af="edDayTitle" maxlength="80" value="${E(d.t)}" placeholder="مثلاً بالاتنه قدرتی A"></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+    <button type="button" class="aa-btn xs" data-aa="edDefaultKgs" title="اعمال پیش‌وزنه پیش‌فرض متناسب گروه مخاطب بر روی حرکات این روز">تنظیم پیش‌وزنه‌های «${E(AUD_LBL[ed.audience]||'مردان')}»</button>
+    <span style="display:inline-flex;gap:4px;align-items:center;flex-wrap:nowrap"><select id="aaEdCopyTo" aria-label="روز مقصد کپی" style="padding:5px 8px;font-size:12px">${optsHtml(WDL_A.map((w,i)=>[i,'روز '+w]).filter(o=>+o[0]!==ed.wd),(ed.wd+1)%7)}</select><button type="button" class="aa-btn xs" data-aa="edCopyDay" title="کپی همهٔ حرکات و تنظیمات این روز به روز انتخاب‌شده">کپی به روز دیگر</button></span>
+    ${items.length?'<button type="button" class="aa-btn xs aa-btn-danger" data-aa="edClearDay">پاک کردن حرکات این روز</button>':''}
+   </div>
+  </div>
+  <div class="aa-muted" style="font-size:12px;margin-bottom:10px">${items.length?`${FN(items.length)} حرکت · مجموع ${FN(daySumSets)} ست در این روز · برای جابه‌جایی ترتیب حرکات از ↑ و ↓ استفاده کنید.`:'این روز در حال حاضر حرکتی ندارد و هنگام ذخیره به عنوان روز تمرینی ثبت نمی‌شود. با «+ افزودن حرکت» شروع کنید.'}</div>
+  <div id="aaEdItems">${edItemsHTML()}</div>
+  <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+   <button type="button" class="aa-btn aa-btn-out" data-aa="exPickOpen"${items.length>=21?' disabled':''}>+ افزودن حرکت از کتابخانه (۷۹ حرکت)</button>
+   <span class="aa-dim num">${FN(items.length)} از ${FN(21)} حرکت</span>
+  </div>
+ </div>`;
+}
+function edItemsHTML(){
+ const ed=ST.ed,items=ed.days[ed.wd].items;
+ if(!items.length)return '<div class="aa-empty" style="padding:24px 12px">هنوز حرکتی اضافه نشده است.</div>';
+ return items.map((it,gi)=>{
+  const e=(typeof EX!=='undefined'&&EX&&EX[it.ex])||{};
+  const tim=/plank|hold|carry/.test(it.ex||'');
+  return `<div class="aa-item" data-item="${gi}">
+   <div class="aa-item-top">
+    <span class="aa-item-num num">${FN(gi+1)}</span>
+    <div class="aa-item-exwrap">${exSelectHTML(it,gi)}</div>
+    <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+     <button type="button" class="aa-btn sm aa-btn-out" data-aa="p3Item" data-gi="${gi}" title="پیش‌نمایش سه‌بعدی این حرکت">نمایش 3D</button>
+     <button type="button" class="aa-btn sm" data-aa="itMove" data-gi="${gi}" data-dir="-1"${gi===0?' disabled':''} title="انتقال به بالا">↑</button>
+     <button type="button" class="aa-btn sm" data-aa="itMove" data-gi="${gi}" data-dir="1"${gi===items.length-1?' disabled':''} title="انتقال به پایین">↓</button>
+     <button type="button" class="aa-btn sm aa-btn-danger" data-aa="itDel" data-gi="${gi}" title="حذف این حرکت از روز">حذف</button>
+    </div>
+   </div>
+   <div class="aa-igrid">
+    <label>ست (۱ تا ۲۰)<input type="number" min="1" max="20" data-af="itSets" data-gi="${gi}" value="${E(it.sets)}"></label>
+    <label>${tim?'ثانیه (تکرار)':'تکرار'}<input type="number" min="1" max="100" data-af="itReps" data-gi="${gi}" value="${E(it.reps)}"></label>
+    <label>وزنه kg (۰ تا ۵۰۰)<input type="number" step="0.5" min="0" max="500" data-af="itKg" data-gi="${gi}" value="${E(it.kg)}"></label>
+    <label>استراحت (ثانیه)<input type="number" min="0" max="900" step="5" data-af="itRest" data-gi="${gi}" value="${E(it.rest)}"></label>
+    <label>RPE (اختیاری)<input type="text" maxlength="20" data-af="itRpe" data-gi="${gi}" value="${E(it.rpe)}" placeholder="۷"></label>
+    <label>تمپو (اختیاری)<input type="text" maxlength="20" data-af="itTempo" data-gi="${gi}" value="${E(it.tempo)}" placeholder="3-1-1"></label>
+   </div>
+   <div class="aa-mtags">${musTagsHTML(it.ex)}${it.kg===0?'<span class="aa-dim" style="font-size:11px;margin-right:4px">kg=0 (وزن بدن / بدون وزنهٔ اضافه)</span>':''}${e.eq?`<span class="aa-dim" style="font-size:11px;margin-right:6px">تجهیز: ${E(e.eq)}</span>`:''}</div>
+   <div class="aa-inote"><input type="text" maxlength="300" data-af="itNote" data-gi="${gi}" value="${E(it.note)}" placeholder="یادداشت حرکت (اختیاری، حداکثر ۳۰۰ نویسه)…"></div>
+  </div>`;}).join('');
+}
+function refreshEdDay(){
+ if(!ST.modals.some(m=>m.id==='progEd'))return;
+ const w=document.getElementById('aaEdDayWrap');if(w)w.innerHTML=dayBoxHTML();
+ ST.edDirty=true;
+}
+function edFootHTML(){
+ return `<div class="row"><button type="button" class="aa-btn aa-btn-gold" data-aa="edSave"${ST.edSaving?' disabled':''}>${ST.edSaving?'در حال ذخیره…':'ذخیرهٔ برنامه'}</button><button type="button" class="aa-btn aa-btn-out" data-aa="edSaveClose"${ST.edSaving?' disabled':''}>ذخیره و بستن</button></div>
+ <div class="row"><button type="button" class="aa-btn" data-aa="mclose" data-id="progEd">بستن بدون ذخیرهٔ بیشتر</button></div>`;
+}
+function syncEdInputs(scope){
+ const ed=ST.ed;if(!ed)return;
+ scope=scope||document.getElementById('aamb_progEd')||document;
+ const g=s=>scope.querySelector(`[data-af="${s}"]`);
+ if(g('edName'))ed.name=g('edName').value;
+ if(g('edLvl'))ed.lvl=g('edLvl').value;
+ if(g('edAud'))ed.audience=g('edAud').value;
+ if(g('edWeeks'))ed.weeks=g('edWeeks').value;
+ if(g('edBar'))ed.bar=g('edBar').value;
+ if(g('edDesc'))ed.desc=g('edDesc').value;
+ if(g('edGuard'))ed.guard=!!g('edGuard').checked;
+ if(g('edTpl'))ed.template=!!g('edTpl').checked;
+ if(g('edActive'))ed.active=!!g('edActive').checked;
+ const dt=scope.querySelector('[data-af="edDayTitle"]');if(dt){const d=ensureEdDay(ed.wd);d.t=dt.value;}
+ // item inputs (if day items box is in DOM)
+ scope.querySelectorAll('[data-gi]').forEach(inp=>{
+   const gi=+inp.dataset.gi,it=(ed.days[ed.wd]&&ed.days[ed.wd].items)?ed.days[ed.wd].items[gi]:null;if(!it)return;
+   const f=inp.dataset.af;
+   if(f==='itEx')it.ex=inp.value;
+   else if(f==='itSets')it.sets=inp.value;
+   else if(f==='itReps')it.reps=inp.value;
+   else if(f==='itKg')it.kg=inp.value;
+   else if(f==='itRest')it.rest=inp.value;
+   else if(f==='itRpe')it.rpe=inp.value;
+   else if(f==='itTempo')it.tempo=inp.value;
+   else if(f==='itNote')it.note=inp.value;
+ });
+}
+function buildProgramPayload(){
+ const ed=ST.ed,days={};
+ for(let wd=0;wd<7;wd++){
+   const d=ed.days[wd];if(!d||!Array.isArray(d.items)||!d.items.length)continue;
+   days[String(wd)]={t:String(d.t||'').trim().slice(0,80)||WDL_A[wd],items:d.items.map(it=>({
+     ex:it.ex,sets:clInt(it.sets,1,20,3),reps:clInt(it.reps,1,100,10),kg:clNum(it.kg,0,500,0),
+     rest:clInt(it.rest,0,900,90),rpe:String(it.rpe||'').slice(0,20),tempo:String(it.tempo||'').slice(0,20),note:String(it.note||'').slice(0,300)}))};
+ }
+ const pl={name:String(ed.name||'').trim().slice(0,120),lvl:String(ed.lvl||'').slice(0,80),desc:String(ed.desc||'').slice(0,1000),
+   audience:['m','f','g','t'].includes(ed.audience)?ed.audience:null,
+   weeks:clInt(ed.weeks,1,52,8),bar:clNum(ed.bar,0,50,20),
+   guard:!!ed.guard,template:!!ed.template,active:ed.active!==false,days};
+ if(ed.id&&/^[0-9a-f-]{36}$/i.test(ed.id))pl.id=ed.id;
+ else if(ed.code&&/^[a-z0-9_]{2,40}$/.test(ed.code))pl.code=ed.code;
+ return pl;
+}
+async function saveProgram(closeAfter){
+ if(!ST.ed||ST.edSaving)return false;
+ syncEdInputs();
+ const ed=ST.ed;
+ if(!ed.name||!String(ed.name).trim()){toast('نام برنامه را وارد کنید.',true);const n=document.getElementById('aaEdName');if(n)n.focus();return false;}
+ if(ed.template&&!['m','f','g','t'].includes(ed.audience)){toast('برای قالب پیش‌فرض باید گروه مخاطب (آقا، خانم، دختر یا پسر نوجوان) را انتخاب کنید.',true);const s=document.getElementById('aaEdAud');if(s)s.focus();return false;}
+ for(let wd=0;wd<7;wd++){
+   const d=ed.days[wd];if(!d||!d.items||!d.items.length)continue;
+   if(d.items.length>21){toast(`در روز «${WDL_A[wd]}» بیش از ۲۱ حرکت قرار دارد.`,true);ed.wd=wd;refreshEdDay();return false;}
+   for(const it of d.items){if(!(typeof EX!=='undefined'&&EX[it.ex])){toast('یکی از حرکات انتخاب‌شده معتبر نیست.',true);ed.wd=wd;refreshEdDay();return false;}}
+ }
+ const pl=buildProgramPayload();
+ ST.edSaving=true;updateModal('progEd',{foot:edFootHTML()});
+ try{
+  const j=await call('program_save',pl);
+  const p=j.program||null;
+  if(p){
+   const keepWd=ST.ed.wd;
+   ST.ed=edDraftFrom(p,keepWd);
+  }else if(pl.id||ST.ed.id){ST.ed.id=ST.ed.id||(p&&p.id);}
+  if(p&&ST.ed){ST.ed.id=p.id;ST.ed.code=p.code;}
+  ST.edDirty=false;ST.edSaving=false;
+  toast('برنامه ذخیره شد ✓');
+  loadProgs(true);
+  if(closeAfter){closeModal('progEd');ST.ed=null;}
+  else updateModal('progEd',{title:ST.ed?'ویرایش برنامه':'برنامه',sub:(ST.ed&&ST.ed.code?'کد: '+E(ST.ed.code)+' · ':'')+'جزئیات روزها و حرکات پس از ذخیره بروزرسانی شد',body:edBodyHTML(),foot:edFootHTML()});
+  return true;
+ }catch(e){
+  ST.edSaving=false;updateModal('progEd',{foot:edFootHTML()});
+  toast(e.message||'ذخیره برنامه انجام نشد',true);return false;
+ }
+}
+
+/* Exercise picker modal (sits above editor modal in stack) */
+function exPickCardsHTML(){
+ const q=ST.pickerQ.trim().toLowerCase(),aud=(ST.ed&&ST.ed.audience)||'m';
+ const list=exAll().filter(o=>{
+   if(ST.pickerCat!=='all'&&o.cat!==ST.pickerCat)return false;
+   if(q){const h=((o.e.name||'')+' '+(o.e.en||'')+' '+o.code+' '+(o.e.eq||'')).toLowerCase();if(!h.includes(q))return false;}
+   return true;
+ });
+ return `<div class="aa-muted" style="margin-top:8px;font-size:12px">${FN(list.length)} حرکت با نمایش سه‌بعدی · پیش‌وزنهٔ پیشنهادی گروه «${E(AUD_LBL[aud]||AUD_LBL.m)}»</div>
+ <div class="aa-pickgrid">${list.map(o=>{
+   const kg=defKgSafe(o.code,aud);
+   return `<div class="aa-pickcard"><div><b>${E(o.e.name||o.code)}</b><div class="aa-dim" style="direction:ltr;text-align:right;font-size:10.5px">${E(o.e.en||'')}</div></div>
+    <div class="aa-mtags" style="margin-top:0">${musTagsHTML(o.code,3)}</div>
+    <div style="font-size:11.5px;color:var(--aa-t2)" class="num">${E(o.e.eq||CAT_FA[o.cat]||'')} · ${kg>0?'پیش‌وزنه '+FN(kg,1)+' کیلو':'وزن بدن / بدون وزنه'}</div>
+    <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px">
+     <button type="button" class="aa-btn xs aa-btn-gold" style="flex:1" data-aa="pkAdd" data-ex="${E(o.code)}">+ افزودن</button>
+     <button type="button" class="aa-btn xs" data-aa="p3" data-ex="${E(o.code)}" data-p="${E(aud)}" data-kg="${kg}">3D</button>
+    </div></div>`;}).join('')}</div>`;
+}
+function exPickerHTML(){
+ const pills=[['all','همه']].concat(CATS_A).map(([k,l])=>`<button type="button" class="${ST.pickerCat===k?'on':''}" data-aa="pkCat" data-v="${k}">${l}</button>`).join('');
+ return `<input data-af="pkQ" value="${E(ST.pickerQ)}" placeholder="جستجوی نام حرکت، نام انگلیسی یا تجهیز (مثلاً پرس، اسکوات، db…)" style="margin-bottom:6px">
+ <div class="aa-catpills" id="exPickPills">${pills}</div>
+ <div id="exPickGridWrap">${exPickCardsHTML()}</div>`;
+}
+function renderExPickGrid(){
+ const w=document.getElementById('exPickGridWrap');if(w)w.innerHTML=exPickCardsHTML();
+ const ps=document.getElementById('exPickPills');if(ps)ps.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===ST.pickerCat));
+}
+function openExPicker(){
+ if(!ST.ed)return;
+ if(ST.ed.days[ST.ed.wd]&&ST.ed.days[ST.ed.wd].items.length>=21){toast('در هر روز حداکثر ۲۱ حرکت مجاز است.',true);return;}
+ ST.pickerQ='';ST.pickerCat='all';
+ openModal('exPick','انتخاب حرکت از کتابخانه','برای روز '+WDL_A[ST.ed.wd]+' — گروه مخاطب برنامه: '+E(AUD_LBL[ST.ed.audience]||'آقا · بزرگسال'),exPickerHTML(),'<div class="row"></div><div class="row"><button class="aa-btn" data-aa="mclose" data-id="exPick">پایان انتخاب و بازگشت به برنامه</button></div>','wide');
+}
+function addExToDay(code){
+ if(!ST.ed||!code)return;
+ if(!(typeof EX!=='undefined'&&EX[code])){toast('حرکت یافت نشد.',true);return;}
+ const d=ensureEdDay(ST.ed.wd);
+ if(d.items.length>=21){toast('در هر روز حداکثر ۲۱ حرکت مجاز است.',true);return;}
+ const tim=/plank|hold|carry/.test(code);
+ d.items.push({ex:code,sets:3,reps:tim?30:10,kg:defKgSafe(code,ST.ed.audience||'m'),rest:90,rpe:'',tempo:'',note:''});
+ ST.edDirty=true;
+ closeModal('exPick');
+ refreshEdDay();
+}
+
+/* Program archive / restore / duplicate */
+async function archiveProgram(id,activeBool){
+ const p=(ST.progs||[]).find(x=>String(x.id)===String(id));if(!p)return;
+ if(activeBool){
+  try{await call('program_archive',{id:p.id,active:true});toast('برنامه از آرشیو خارج شد و فعال شد ✓');loadProgs(true);}
+  catch(e){toast(e.message||'بازگردانی انجام نشد',true);}
+  return;
+ }
+ const ok=await confirmBox('آرشیو برنامه؟','«'+p.name+'» آرشیو می‌شود. برنامه حذف نمی‌شود و سابقه و تخصیص‌های موجود حفظ می‌مانند (تخصیص‌های فعلی عضویت عوض نمی‌شود)، اما امکان تخصیص جدید این برنامه تا بازگردانی آن نیست.','بله، آرشیو شود');
+ if(!ok)return;
+ try{await call('program_archive',{id:p.id,active:false});toast('برنامه آرشیو شد ✓');loadProgs(true);}
+ catch(e){toast(e.message||'آرشیو انجام نشد',true);}
+}
+async function duplicateProgram(id){
+ try{const j=await call('program_duplicate',{id});const cp=(j&&(j.program||j));toast('کپی برنامه ساخته شد: '+((cp&&cp.name)||'نسخهٔ جدید'));loadProgs(true);}
+ catch(e){toast(e.message||'کپی برنامه انجام نشد',true);}
+}
+
+/* ================= ASSIGNMENTS ================= */
+function memberGroup(m){return pkGroup(m);} // 'm' | 'f' | 'g' | 't' using gender + birth age
+function audFilteredMembers(){
+ const g=ST.asAud,q=(ST.asQ||'').trim().toLowerCase();
+ return (ST.members||[]).filter(m=>{
+   const grp=memberGroup(m);if(!g[grp])return false;
+   if(q){const h=((m.name||'')+' '+(m.username||'')).toLowerCase();if(!h.includes(q))return false;}
+   return true;
+ });
+}
+function asCounts(){
+ const g={m:0,f:0,g:0,t:0};(ST.members||[]).forEach(m=>{const k=memberGroup(m);if(g[k]!=null)g[k]++;});return g;
+}
+function vAssign(){
+ const active=(ST.progs||[]).filter(p=>p.active);
+ if(!ST.asProg||!active.some(p=>p.code===ST.asProg)){const cp=active.find(p=>!p.template)||active[0];ST.asProg=cp?cp.code:'';}
+ const p=active.find(x=>x.code===ST.asProg)||null,counts=asCounts();
+ const fgrp=m=>`<label class="aa-cklbl"><input type="checkbox" data-af="asAud" value="${m[0]}"${ST.asAud[m[0]]?' checked':''}><span>${m[1]} <span class="aa-dim num">(${FN(counts[m[0]])})</span></span></label>`;
+ const progOpts=active.length?optsHtml(active.map(x=>[x.code,x.name+' ('+FN(Object.keys(x.days||{}).length)+' روز)']),ST.asProg):'<option value="">هیچ برنامهٔ فعالی نیست</option>';
+ return `<div class="aa-asgrid">
+  <div style="display:flex;flex-direction:column;gap:14px">
+   <div class="aa-card">
+    <div class="aa-card-hd"><h3>۱) برنامهٔ مقصد</h3></div>
+    ${active.length?`<select data-af="asProg" style="margin-bottom:10px">${progOpts}</select>`:'<div class="aa-muted" style="margin-bottom:8px">برنامهٔ فعالی وجود ندارد؛ از بخش «برنامه‌ها» بسازید یا برنامهٔ آرشیوی را بازگردانید.</div>'}
+    ${p?`<div style="font-size:12.5px;color:var(--aa-t2);line-height:1.9">
+      <div><b style="color:var(--aa-t1)">${E(p.name)}</b></div>
+      <div>کد برنامه (مقدار program ارسالی به سرور): <span class="ltr aa-pill gold">${E(p.code)}</span></div>
+      <div>گروه مخاطب ثبت‌شده: ${E(AUD_LBL[p.audience]||'بدون گروه ثابت')} · ${FN(p.weeks)} هفته</div>
+      <div>تخصیص‌های فعال فعلی این برنامه: ${FN(p.assigned_count||0)}</div>
+      <div style="margin-top:6px"><button class="aa-btn xs" data-aa="viewProgMembers" data-code="${E(p.code)}">مشاهده اعضای این برنامه</button></div>
+    </div>`:''}
+    <div class="aa-fgrid" style="margin-top:12px;grid-template-columns:1fr">
+     <div><label class="aa-muted" style="display:block;margin-bottom:4px;font-size:12px">تاریخ شروع برنامه (start)</label><input type="date" data-af="asStart" value="${E(ST.asStart||todayStr())}"></div>
+     <div><label class="aa-muted" style="display:block;margin-bottom:4px;font-size:12px">یادداشت مربی برای تخصیص (note — اختیاری)</label><input type="text" data-af="asNote" maxlength="500" value="${E(ST.asNote)}" placeholder="مثلاً شروع از هفتهٔ آینده"></div>
+    </div>
+   </div>
+   <div class="aa-card">
+    <div class="aa-card-hd"><h3>۲) مخاطبان مجاز برای این برنامه</h3></div>
+    <div class="aa-muted" style="font-size:12px;margin-bottom:10px;line-height:1.8">فیلتر گروه مخاطب سمت مرورگر بر اساس <b>جنسیت (gender)</b> و <b>سن از تاریخ تولد (birth)</b> روی فهرست admin_members اعمال می‌شود و فقط نام کاربری‌های منطبق در آرایه usernames به سرور ارسال می‌شوند.</div>
+    <div class="aa-audchecks">
+     ${fgrp(['m','آقا (بزرگسال)'])}${fgrp(['f','خانم (بزرگسال)'])}${fgrp(['g','دختر (زیر ۱۸)'])}${fgrp(['t','پسر (زیر ۱۸)'])}
+    </div>
+    <div style="margin-top:10px"><input data-af="asQ" value="${E(ST.asQ)}" placeholder="جستجو در کاندیداها (نام یا نام کاربری)…"></div>
+    ${p&&p.audience?`<div style="margin-top:9px"><button class="aa-btn xs aa-btn-out" data-aa="asOnlyProgAud" data-v="${E(p.audience)}">فقط گروه مخاطب «${E(AUD_LBL[p.audience]||p.audience)}»</button></div>`:''}
+   </div>
+  </div>
+  <div class="aa-card" style="padding:0;overflow:hidden">
+   <div style="padding:15px 16px;border-bottom:1px solid var(--aa-bd)">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+     <h3 style="margin:0;font-size:15px">۳) انتخاب اعضا و تخصیص</h3>
+     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="aa-btn xs" data-aa="asPickFiltered">انتخاب همهٔ کاندیداهای فیلتر</button><button class="aa-btn xs" data-aa="asSelClear">لغو انتخاب</button></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+     <span id="aaAsCountLbl" class="aa-muted"></span>
+     <button class="aa-btn aa-btn-gold" id="aaAsBulkGoBtn" data-aa="asBulkGo">تخصیص برنامه به انتخاب‌شده‌ها</button>
+    </div>
+   </div>
+   <div id="aaAsListWrap">${asListHTML()}</div>
+  </div>
+ </div>`;
+}
+function asListHTML(){
+ const cand=audFilteredMembers();
+ if(ST.membersLoading&&!ST.members)return '<span class="aa-spin"></span>';
+ if(ST.membersErr&&!ST.members)return `<div class="aa-empty" style="margin:14px">${E(ST.membersErr)}</div>`;
+ const rows=cand.length?cand.slice(0,500).map(m=>{
+   const grp=memberGroup(m),on=ST.asSel.has(m.username);
+   return `<div class="aa-arow" style="${on?'background:rgba(233,196,106,.05)':''}">
+    <div><input type="checkbox" data-af="asOne" data-u="${E(m.username)}"${on?' checked':''} aria-label="انتخاب ${E(m.name||m.username)}"></div>
+    <div class="aa-person"><span class="aa-ava" style="width:32px;height:32px;font-size:12px">${E(initials(m.name,m.username))}</span><div class="tx"><b>${E(m.name||m.username)}</b><small>@${E(m.username)}</small></div></div>
+    <div class="aa-hide-sm"><span class="aa-pill">${E(AUD_SHORT[grp]||grp)}</span></div>
+    <div style="font-size:12px;color:var(--aa-t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${E(m.program||'')}">${E(m.program||'بدون برنامهٔ اختصاصی')}</div>
+   </div>`;}).join(''):'<div class="aa-empty" style="margin:14px">هیچ کاندیدایی با فیلتر گروه مخاطب انتخاب‌شده مطابقت ندارد.</div>';
+ return `<div style="max-height:560px;overflow-y:auto">${rows}</div>`;
+}
+function updateAsLabels(){
+ const cand=audFilteredMembers(),selN=[...ST.asSel].filter(u=>cand.some(m=>m.username===u)).length;
+ const l=document.getElementById('aaAsCountLbl'),b=document.getElementById('aaAsBulkGoBtn');
+ if(l)l.textContent=`${FN(selN)} نفر انتخاب‌شده از ${FN(cand.length)} کاندیدای این فیلتر`;
+ if(b){b.disabled=selN===0||!ST.asProg||ST.asBusy;b.textContent=ST.asBusy?'در حال ارسال…':`تخصیص به ${FN(selN)} عضو انتخاب‌شده`;}
+}
+function renderAsListOnly(){
+ const w=document.getElementById('aaAsListWrap');if(w){w.innerHTML=asListHTML();}
+ updateAsLabels();
+}
+async function execAssignBulk(code,usernames,start,note){
+ const list=Array.from(new Set((usernames||[]).filter(Boolean)));
+ if(!code){toast('ابتدا یک برنامهٔ فعال انتخاب کنید.',true);return null;}
+ if(!list.length){toast('هیچ عضوی انتخاب نشده است.',true);return null;}
+ const p=(ST.progs||[]).find(x=>x.code===code);
+ if(p&&!p.active){toast('برنامهٔ انتخاب‌شده فعال نیست.',true);return null;}
+ const pl={program:String(code),usernames:list};
+ if(/^\d{4}-\d{2}-\d{2}$/.test(String(start||'')))pl.start=String(start);
+ pl.note=String(note||'').slice(0,500);
+ try{
+  const j=await call('assign_bulk',pl);
+  toast(`برنامه به ${FN(j.count!=null?j.count:list.length)} عضو تخصیص داده شد ✓`);
+  loadMembers(true);loadProgs(true);
+  return j;
+ }catch(e){toast(e.message||'تخصیص برنامه انجام نشد',true);return null;}
+}
+
+/* Single-member assignment modal (assign with username + program CODE) */
+async function openAssignOne(username,defCode){
+ if(!isStaff())return;
+ ST.a1={u:username,code:defCode||'',start:todayStr(),note:''};
+ const pick=()=>{const active=(ST.progs||[]).filter(p=>p.active);if(!active.some(p=>p.code===ST.a1.code))ST.a1.code=(active.find(p=>!p.template)||active[0]||{}).code||'';return active;};
+ renderAssignOneModal(pick());
+ if(!ST.progs){await loadProgs(true);if(ST.a1&&ST.a1.u===username&&ST.modals.some(m=>m.id==='asgOne'))renderAssignOneModal(pick());}
+}
+function renderAssignOneModal(active){
+ const a=ST.a1;if(!a)return;
+ const opts=active.length?optsHtml(active.map(p=>[p.code,p.name+(p.template?' (قالب پیش‌فرض)':'')]),a.code):'<option value="">برنامهٔ فعالی موجود نیست</option>';
+ openModal('asgOne','تخصیص برنامه به یک عضو','نام کاربری: @'+E(a.u),
+  `${ST.progs?'':'<div class="aa-muted" style="margin-bottom:8px">در حال دریافت فهرست برنامه‌ها…</div>'}
+   <div class="aa-fgrid" style="grid-template-columns:1fr">
+    <div><label class="aa-muted" style="display:block;margin-bottom:4px">برنامهٔ فعال (ارسال به صورت کد program به سرور)</label><select data-af="asg1Code" id="aaA1Code">${opts}</select></div>
+    <div><label class="aa-muted" style="display:block;margin-bottom:4px">تاریخ شروع (start)</label><input type="date" id="aaA1Start" value="${E(a.start)}"></div>
+    <div><label class="aa-muted" style="display:block;margin-bottom:4px">یادداشت مربی (note)</label><input type="text" id="aaA1Note" maxlength="500" value="${E(a.note)}" placeholder="یادداشت اختیاری…"></div>
+   </div>`,
+  `<div class="row"></div><div class="row"><button class="aa-btn" data-aa="mclose" data-id="asgOne">انصراف</button><button class="aa-btn aa-btn-gold" data-aa="asg1Save" data-u="${E(a.u)}"${a.code?'':' disabled'}>تخصیص این برنامه</button></div>`);
+}
+async function saveAssignOne(){
+ const a=ST.a1;if(!a||a.busy)return;
+ const sel=document.getElementById('aaA1Code'),st=document.getElementById('aaA1Start'),nt=document.getElementById('aaA1Note');
+ const code=sel?sel.value:a.code;if(!code){toast('یک برنامهٔ فعال انتخاب کنید.',true);return;}
+ const pl={program:String(code),username:String(a.u)};
+ if(st&&/^\d{4}-\d{2}-\d{2}$/.test(st.value))pl.start=st.value;
+ if(nt&&nt.value.trim())pl.note=nt.value.trim().slice(0,500);
+ a.busy=true;
+ try{
+  await call('assign',pl);
+  toast('برنامه با موفقیت تخصیص داده شد ✓');
+  closeModal('asgOne');
+  loadMembers(true);loadProgs(true);
+  if(ST.mCur&&ST.mCur.username===a.u&&ST.modals.some(m=>m.id==='memberModal')){
+    const r=await call('admin_member',{username:a.u});ST.mCur=r;
+    updateModal('memberModal',{body:vMemberModalBody(),foot:memberFootHTML()});
+  }
+ }catch(e){toast(e.message||'تخصیص برنامه انجام نشد',true);}finally{a.busy=false;}
+}
+
+/* Bulk assign modal for an explicit username list (e.g. from members selection) */
+async function openBulkAssignModal(usernames,defCode){
+ if(!isStaff())return;
+ const list=Array.from(new Set((usernames||[]).filter(Boolean)));
+ if(!list.length){toast('هیچ عضوی برای تخصیص انتخاب نشده است.',true);return;}
+ ST.bg={users:list,code:defCode||'',busy:false};
+ renderBulkAssignModal();
+ if(!ST.progs&&!ST.progsLoading)await loadProgs(true);
+ if(ST.bg&&ST.bg.users.length===list.length&&ST.modals.some(m=>m.id==='asgBulk'))renderBulkAssignModal();
+}
+function renderBulkAssignModal(){
+ const bg=ST.bg;if(!bg)return;
+ const active=(ST.progs||[]).filter(p=>p.active);
+ const code=active.some(p=>p.code===bg.code)?bg.code:((active.find(p=>!p.template)||active[0]||{}).code||'');
+ bg.code=code;
+ const cust=active.filter(p=>!p.template),tpls=active.filter(p=>p.template);
+ const opts=`<optgroup label="برنامه‌های سفارشی فعال">${cust.map(p=>`<option value="${E(p.code)}"${p.code===code?' selected':''}>${E(p.name)}</option>`).join('')}</optgroup>`+
+   (tpls.length?`<optgroup label="قالب‌های پیش‌فرض فعال">${tpls.map(p=>`<option value="${E(p.code)}"${p.code===code?' selected':''}>${E(p.name)}</option>`).join('')}</optgroup>`:'');
+ openModal('asgBulk','تخصیص گروهی برنامه',`${FN(bg.users.length)} نام کاربری انتخاب‌شده (فیلتر کاندیداها در سمت مرورگر انجام شده است)`,
+  `<div style="margin-bottom:10px" class="aa-muted">در حال ارسال به صورت <span class="ltr">assign_bulk</span> با آرایهٔ صریح `+'usernames'+` انجام می‌شود؛ بدون تغییر اشتراک آکادمی.</div>
+   <div class="aa-fgrid" style="grid-template-columns:1fr">
+    <div><label class="aa-muted" style="display:block;margin-bottom:4px">برنامهٔ فعال</label><select id="aaBgCode">${active.length?opts:'<option value="">برنامهٔ فعالی وجود ندارد</option>'}</select></div>
+    <div><label class="aa-muted" style="display:block;margin-bottom:4px">تاریخ شروع</label><input type="date" id="aaBgStart" value="${E(todayStr())}"></div>
+    <div><label class="aa-muted" style="display:block;margin-bottom:4px">یادداشت مربی</label><input type="text" id="aaBgNote" maxlength="500" placeholder="یادداشت اختیاری برای همهٔ این تخصیص‌ها"></div>
+   </div>`,
+  `<div class="row"></div><div class="row"><button class="aa-btn" data-aa="mclose" data-id="asgBulk">انصراف</button><button class="aa-btn aa-btn-gold" data-aa="bgSave"${code?'':' disabled'}>تخصیص به ${FN(bg.users.length)} عضو</button></div>`);
+}
+async function saveBulkModal(){
+ const bg=ST.bg;if(!bg||bg.busy)return;
+ const sel=document.getElementById('aaBgCode'),st=document.getElementById('aaBgStart'),nt=document.getElementById('aaBgNote');
+ const code=sel?sel.value:bg.code;if(!code){toast('برنامه را انتخاب کنید.',true);return;}
+ const pl={program:String(code),usernames:bg.users.slice()};
+ if(st&&/^\d{4}-\d{2}-\d{2}$/.test(st.value))pl.start=st.value;
+ if(nt&&nt.value.trim())pl.note=nt.value.trim().slice(0,500);
+ bg.busy=true;
+ try{
+  const j=await call('assign_bulk',pl);
+  toast(`برنامه به ${FN(j.count!=null?j.count:bg.users.length)} عضو تخصیص داده شد ✓`);
+  closeModal('asgBulk');ST.sel.clear();ST.asSel.clear();
+  loadMembers(true);loadProgs(true);if(ST.open&&ST.view==='members')renderMemberListOnly();
+ }catch(e){toast(e.message||'تخصیص گروهی انجام نشد',true);}finally{bg.busy=false;}
+}
+async function unassignUsers(usernames){
+ const list=Array.from(new Set((usernames||[]).filter(Boolean)));
+ if(!list.length)return;
+ const ok=await confirmBox('لغو تخصیص برنامه',`تخصیص فعال برنامه برای ${FN(list.length)} عضو غیرفعال شود؟ برنامه در کتابخانه باقی می‌ماند و سوابق تمرینی اعضا حذف نمی‌شود. پس از لغو، در اپ از قالب پیش‌فرض گروه خود استفاده می‌کنند.`,'لغو تخصیص',true);
+ if(!ok)return;
+ try{
+  await call('unassign',list.length===1?{username:list[0]}:{usernames:list});
+  toast('تخصیص فعال لغو شد ✓');
+  loadMembers(true);loadProgs(true);
+  ST.sel.clear();renderMemberListOnly();
+  if(list.length===1&&ST.mCur&&ST.mCur.username===list[0]&&ST.modals.some(m=>m.id==='memberModal')){
+    const r=await call('admin_member',{username:list[0]});ST.mCur=r;updateModal('memberModal',{body:vMemberModalBody(),foot:memberFootHTML()});
+  }
+ }catch(e){toast(e.message||'لغو تخصیص انجام نشد',true);}
+}
+
+/* ================= EVENT DELEGATION (admin-only attributes data-aa / data-af) ================= */
+function inAdminCtx(node){
+ if(!node||!node.closest)return false;
+ return !!(node.closest('#adminApp')||node.closest('#admin3d')||node.closest('#staffFab'));
+}
+
+document.addEventListener('click',e=>{
+ const t=e.target;if(!t)return;
+ // 3D modal backdrop (own element on body z120)
+ if(t.classList&&t.classList.contains('aa3-bk')){close3D();return;}
+ if(!inAdminCtx(t))return;
+ // modal backdrop (only direct click on backdrop surface)
+ if(t.classList&&t.classList.contains('aa-modal-bk')){closeModal(t.dataset.mid);return;}
+ const b=t.closest('[data-aa]');if(!b||!inAdminCtx(b))return;
+ e.preventDefault();
+ const act=b.dataset.aa,v=b.dataset.v;
+ switch(act){
+  case 'open':openAdmin();break;
+  case 'nav':goView(v);break;
+  case 'memberview':closeAdminToMember();break;
+  case 'logout':close3D();if(typeof signOut==='function')signOut();break;
+  case 'refresh':ensureForView(ST.view,true);if(ST.view==='dash')loadStats(true);break;
+  case 'days':ST.statsDays=[7,28,90].includes(+v)?+v:28;loadStats(true);break;
+  case 'mclose':closeModal(b.dataset.id);break;
+  case 'cok':{const id=(ST.modals[ST.modals.length-1]||{}).id;const cb=ST.confirmCb;ST.confirmCb=null;if(id)closeModal(id);if(cb)cb(true);}break;
+  case 'cno':{const cb=ST.confirmCb;ST.confirmCb=null;const m=ST.modals[ST.modals.length-1];if(m)closeModal(m.id);if(cb)cb(false);}break;
+  /* members */
+  case 'mopen':openMember(b.dataset.u);break;
+  case 'mRetry':openMember(b.dataset.u);break;
+  case 'mJump':{const el=document.getElementById(v);if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'});}break;
+  case 'selClear':ST.sel.clear();renderMemberListOnly();break;
+  case 'selFiltered':filteredMembers().forEach(m=>ST.sel.add(m.username));renderMemberListOnly();break;
+  case 'selAssign':openBulkAssignModal([...ST.sel]);break;
+  case 'openBulkAssignFromFilter':openBulkAssignModal(filteredMembers().map(m=>m.username));break;
+  case 'selUnassign':unassignUsers([...ST.sel]);break;
+  case 'viewProgMembers':ST.mq='';ST.fAcc='';ST.fSub='';ST.fGender='';ST.fProg=b.dataset.code||'';goView('members');break;
+  /* member modal access */
+  case 'mClearGrant':{const sc=document.getElementById('aamb_memberModal'),i=sc&&sc.querySelector('[data-af="mGrant"]');if(i)i.value='';if(ST.mDraft)ST.mDraft.grant_until='';}break;
+  case 'mfset':{if(!ST.mDraft)break;ST.mDraft.resetFlag=false;const id=b.dataset.id;if(!GYM_IDS.includes(id))break;if(v==='inherit')delete ST.mDraft.feats[id];else ST.mDraft.feats[id]=(v==='on');refreshMfeatBox();}break;
+  case 'mResetFeats':if(ST.mDraft){ST.mDraft.feats={};ST.mDraft.resetFlag=true;refreshMfeatBox();}break;
+  case 'mSaveAcc':saveMemberAccess();break;
+  case 'mOpenAssign':openAssignOne(b.dataset.u||(ST.mCur&&ST.mCur.username));break;
+  case 'mUnassign':unassignUsers([b.dataset.u||(ST.mCur&&ST.mCur.username)]);break;
+  /* plans */
+  case 'plSel':{
+    if(v===ST.selPlan||!PLANS.includes(v))break;
+    const sw=()=>{ST.selPlan=v;ST.planDraft=cleanSparse((ST.meta&&ST.meta.plan_access&&ST.meta.plan_access[v])||{});ST.planDirty=false;if(ST.view==='plans')renderView();};
+    if(ST.planDirty){confirmBox('تغییرات ذخیره‌نشده','ماتریس پلن قبلی تغییر کرده اما هنوز ذخیره نشده است. بدون ذخیره به پلن دیگر بروید؟','بدون ذخیره برو').then(ok=>{if(ok)sw();});}
+    else sw();
+    break;}
+  case 'plFeat':{const id=b.dataset.id;if(!GYM_IDS.includes(id))break;if(v==='inherit')delete ST.planDraft[id];else ST.planDraft[id]=(v==='on');ST.planDirty=true;renderView();}break;
+  case 'plReset':if(ST.meta){ST.planDraft=cleanSparse((ST.meta.plan_access||{})[ST.selPlan]||{});ST.planDirty=false;renderView();}break;
+  case 'plSave':savePlanMatrix();break;
+  /* programs */
+  case 'pType':ST.pType=v||'all';renderProgListOnly();break;
+  case 'progNew':openProgEditor(null);break;
+  case 'progEdit':{const p=(ST.progs||[]).find(x=>String(x.id)===String(b.dataset.id));if(p)openProgEditor(p);else toast('برنامه در حافظه نیست؛ بروزرسانی کنید.',true);}break;
+  case 'progDup':duplicateProgram(b.dataset.id);break;
+  case 'progArch':archiveProgram(b.dataset.id,v==='1');break;
+  case 'progToAssign':{
+    ST.asProg=b.dataset.code||'';
+    const p=(ST.progs||[]).find(x=>x.code===ST.asProg);
+    if(p&&p.audience&&['m','f','g','t'].includes(p.audience))ST.asAud={m:false,f:false,g:false,t:false,[p.audience]:true};
+    ST.asSel.clear();goView('assign');break;}
+  /* editor */
+  case 'edWd':syncEdInputs();if(ST.ed){ST.ed.wd=clInt(v,0,6,0);refreshEdDay();}break;
+  case 'edDefaultKgs':{if(!ST.ed)break;syncEdInputs();const d=ensureEdDay(ST.ed.wd),aud=ST.ed.audience||'m';d.items.forEach(it=>{it.kg=defKgSafe(it.ex,aud);});refreshEdDay();toast('پیش‌وزنه‌های این روز برای گروه «'+(AUD_LBL[aud]||aud)+'» اعمال شد');}break;
+  case 'edClearDay':{if(!ST.ed)break;const d=ensureEdDay(ST.ed.wd);if(!d.items.length)break;confirmBox('پاک کردن حرکات روز','همهٔ حرکات این روز از پیش‌نویس برنامه حذف شوند؟ (حرکات در کتابخانه باقی می‌مانند)','پاک شوند',true).then(ok=>{if(!ok)return;ST.ed.days[ST.ed.wd].items=[];refreshEdDay();});}break;
+  case 'edCopyDay':{
+    if(!ST.ed)break;
+    syncEdInputs();
+    const sel=document.getElementById('aaEdCopyTo'),from=ST.ed.wd,to=sel?clInt(sel.value,0,6,-1):-1;
+    if(to<0||to>6||to===from){toast('یک روز مقصد متفاوت را انتخاب کنید.',true);break;}
+    const src=ST.ed.days[from];
+    if(!src||!Array.isArray(src.items)||!src.items.length){toast('روز فعلی حرکتی برای کپی ندارد.',true);break;}
+    const doCopy=()=>{
+      const items=src.items.map(it=>Object.assign({},it));
+      ST.ed.days[to]={t:String(src.t||WDL_A[to]).slice(0,80),items};
+      ST.edDirty=true;ST.ed.wd=to;refreshEdDay();
+      toast('روز «'+WDL_A[from]+'» به «'+WDL_A[to]+'» کپی شد — برای اعمال نهایی ذخیره کنید.');
+    };
+    const dst=ST.ed.days[to];
+    if(dst&&Array.isArray(dst.items)&&dst.items.length){
+      confirmBox('جایگزینی روز مقصد','روز «'+WDL_A[to]+'» هم‌اکنون '+FN(dst.items.length)+' حرکت دارد. حرکات این روز با کپی روز «'+WDL_A[from]+'» جایگزین شوند؟','جایگزین و کپی کن',false).then(ok=>{if(ok)doCopy();});
+    }else doCopy();
+    break;
+  }
+  case 'itMove':{if(!ST.ed)break;syncEdInputs();const gi=+b.dataset.gi,dir=+b.dataset.dir||0,arr=ST.ed.days[ST.ed.wd].items,j=gi+dir;if(gi>=0&&j>=0&&gi<arr.length&&j<arr.length){const tmp=arr[gi];arr[gi]=arr[j];arr[j]=tmp;refreshEdDay();}}break;
+  case 'itDel':{if(!ST.ed)break;syncEdInputs();const gi=+b.dataset.gi,arr=ST.ed.days[ST.ed.wd].items;if(arr[gi]){arr.splice(gi,1);refreshEdDay();}}break;
+  case 'p3Item':{if(!ST.ed)break;syncEdInputs();const it=ST.ed.days[ST.ed.wd].items[+b.dataset.gi];if(it)open3D({ex:it.ex,kg:+it.kg||0,p:ST.ed.audience||'m'});}break;
+  case 'exPickOpen':syncEdInputs();openExPicker();break;
+  case 'pkCat':ST.pickerCat=v||'all';renderExPickGrid();break;
+  case 'pkAdd':addExToDay(b.dataset.ex);break;
+  case 'edSave':saveProgram(false);break;
+  case 'edSaveClose':saveProgram(true);break;
+  /* assignments */
+  case 'asPickFiltered':audFilteredMembers().forEach(m=>ST.asSel.add(m.username));renderAsListOnly();break;
+  case 'asSelClear':ST.asSel.clear();renderAsListOnly();break;
+  case 'asOnlyProgAud':{ST.asAud={m:false,f:false,g:false,t:false};ST.asAud[v]=true;document.querySelectorAll('#adminApp input[data-af="asAud"]').forEach(i=>{i.checked=!!ST.asAud[i.value];});renderAsListOnly();}break;
+  case 'asBulkGo':{
+    ST.asBusy=true;updateAsLabels();
+    execAssignBulk(ST.asProg,[...ST.asSel],ST.asStart,ST.asNote).finally(()=>{ST.asBusy=false;if(ST.view==='assign')updateAsLabels();});
+    break;}
+  case 'asg1Save':saveAssignOne();break;
+  case 'bgSave':saveBulkModal();break;
+  /* reports */
+  case 'csvDash':exportDashCSV();break;
+  case 'csvMembers':exportMembersCSV();break;
+  case 'printRep':printReport();break;
+  /* 3D */
+  case 'p3':open3D({ex:b.dataset.ex||'bench',kg:+b.dataset.kg||0,p:b.dataset.p||b.dataset.aud||'m'});break;
+  case 'p3aud':if(ST.p3){ST.p3.p=['m','f','g','t'].includes(v)?v:'m';render3D();}break;
+  case 'p3close':close3D();break;
+ }
+});
+
+document.addEventListener('input',e=>{
+ const t=e.target;if(!t||!t.dataset||!t.dataset.af||!inAdminCtx(t))return;
+ const f=t.dataset.af,val=t.value;
+ switch(f){
+  case 'mq':ST.mq=val;renderMemberListOnly();break;
+  case 'pq':ST.pq=val;renderProgListOnly();break;
+  case 'asQ':ST.asQ=val;renderAsListOnly();break;
+  case 'asStart':ST.asStart=val;break;
+  case 'asNote':ST.asNote=val;break;
+  case 'pkQ':ST.pickerQ=val;renderExPickGrid();break;
+  case 'mGrant':if(ST.mDraft)ST.mDraft.grant_until=val;break;
+  case 'mNote':if(ST.mDraft)ST.mDraft.note=val;break;
+  case 'edName':if(ST.ed)ST.ed.name=val;ST.edDirty=true;break;
+  case 'edLvl':if(ST.ed)ST.ed.lvl=val;break;
+  case 'edWeeks':if(ST.ed)ST.ed.weeks=val;break;
+  case 'edBar':if(ST.ed)ST.ed.bar=val;break;
+  case 'edDesc':if(ST.ed)ST.ed.desc=val;break;
+  case 'edDayTitle':if(ST.ed){const d=ensureEdDay(ST.ed.wd);d.t=val;ST.edDirty=true;}break;
+  case 'itSets':case 'itReps':case 'itKg':case 'itRest':case 'itRpe':case 'itTempo':case 'itNote':{
+    if(!ST.ed)break;const d=ST.ed.days[ST.ed.wd],it=d&&d.items&&d.items[+t.dataset.gi];if(!it)break;
+    const map={itSets:'sets',itReps:'reps',itKg:'kg',itRest:'rest',itRpe:'rpe',itTempo:'tempo',itNote:'note'};
+    it[map[f]]=val;ST.edDirty=true;break;}
+ }
+});
+
+document.addEventListener('change',e=>{
+ const t=e.target;if(!t||!inAdminCtx(t))return;
+ if(t.name==='aaOvMode'){if(ST.mDraft)ST.mDraft.gym_override=t.value;return;}
+ const f=t.dataset.af,v=t.value;
+ switch(f){
+  case 'fProg':ST.fProg=v;renderMemberListOnly();break;
+  case 'fAcc':ST.fAcc=v;renderMemberListOnly();break;
+  case 'fSub':ST.fSub=v;renderMemberListOnly();break;
+  case 'fGender':ST.fGender=v;renderMemberListOnly();break;
+  case 'selOne':{if(t.checked)ST.sel.add(t.dataset.u);else ST.sel.delete(t.dataset.u);const r=t.closest('.aa-mrow');if(r)r.style.background=t.checked?'rgba(233,196,106,.045)':'';renderBulkBarOnly();break;}
+  case 'selPage':{const fm=filteredMembers();fm.forEach(m=>{if(t.checked)ST.sel.add(m.username);else ST.sel.delete(m.username);});renderMemberListOnly();break;}
+  case 'pAud':ST.pAud=v;renderProgListOnly();break;
+  case 'plAll':ST.plAll=!!t.checked;break;
+  case 'ovMode':if(ST.mDraft)ST.mDraft.gym_override=v;break;
+  case 'mGrant':if(ST.mDraft)ST.mDraft.grant_until=v;break;
+  case 'edAud':if(ST.ed){ST.ed.audience=v;const w=document.getElementById('aaTplWarnBox');if(w)w.innerHTML=tplWarnHTML();refreshEdDay();}break;
+  case 'edGuard':if(ST.ed)ST.ed.guard=!!t.checked;break;
+  case 'edTpl':if(ST.ed){ST.ed.template=!!t.checked;const w=document.getElementById('aaTplWarnBox');if(w)w.innerHTML=tplWarnHTML();}break;
+  case 'edActive':if(ST.ed)ST.ed.active=!!t.checked;break;
+  case 'itEx':{if(!ST.ed)break;syncEdInputs();const it=ST.ed.days[ST.ed.wd].items[+t.dataset.gi];if(it){it.ex=v;it.kg=defKgSafe(v,ST.ed.audience||'m');refreshEdDay();}break;}
+  case 'asAud':ST.asAud[v]=!!t.checked;renderAsListOnly();break;
+  case 'asOne':{if(t.checked)ST.asSel.add(t.dataset.u);else ST.asSel.delete(t.dataset.u);const r=t.closest('.aa-arow');if(r)r.style.background=t.checked?'rgba(233,196,106,.05)':'';updateAsLabels();break;}
+  case 'asProg':ST.asProg=v;{const p=(ST.progs||[]).find(x=>x.code===v);if(p&&p.audience&&['m','f','g','t'].includes(p.audience))ST.asAud={m:false,f:false,g:false,t:false,[p.audience]:true};}if(ST.view==='assign')renderView();break;
+  case 'asStart':ST.asStart=v;break;
+ }
+});
+
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||!isStaff())return;
+ if(ST.p3){e.preventDefault();e.stopPropagation();close3D();}
+ else if(ST.open&&ST.modals.length){e.preventDefault();e.stopPropagation();closeTopModal();}
+});
+
+/* Lifecycle hooks from member app */
+window.PCAdmin={
+ openAdmin(){return openAdmin();},
+ closeAdmin(){closeAdminToMember();},
+ onEnter(){
+  if(!isStaff()){if(document.getElementById('adminApp')||document.getElementById('staffFab'))cleanupDOM();return;}
+  if(ssGet('pcgym.adm.view')==='member')closeAdminToMember();
+  else openAdmin();
+ },
+ onRefresh(){
+  if(!isStaff())return;
+  if(!ST.open&&ssGet('pcgym.adm.view')==='member')closeAdminToMember();
+ },
+ onSignOut(){cleanupDOM();ST.sel.clear();ST.asSel.clear();},
+ // read-only pure helpers (used by tests & diagnostics)
+ util:{GYM_TREE,GYM_IDS,ovApply,featsOut,cleanSparse,musGroups,defKgSafe,p3Url,isStaff}
+};
+})();

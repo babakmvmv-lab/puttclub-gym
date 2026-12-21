@@ -50,15 +50,20 @@ function loadInfo(x,kg){
   const got=bar+2*pl.reduce((a,b)=>a+b,0);
   return {q,bar,pl,short:bn,txt:`${bn} ${nf(bar)} + هر طرف ${pl.map(nf1).join(' + ')}`+(Math.abs(got-kg)>.01?` (نزدیک‌ترین: ${nf1(got)} کیلو)`:'')};
 }
-function defKg(x){
-  const P=plan();for(const d of Object.values(P.days||{}))if(d.ex===x&&d.kg)return d.kg;
-  const k=pk(),q=eqKey(x),fly=/fly/.test(x);if(EX[x]&&EX[x].def)return EX[x].def[k]??EX[x].def.m;
+function defKgFor(x,k){k=k||'m';const P=plan();if(k===pk())for(const d of Object.values((P&&P.days)||{})){const hit=dayItems(d).find(it=>it.ex===x);if(hit&&hit.kg)return hit.kg;}
+  if(EX[x]&&EX[x].def)return EX[x].def[k]!=null?EX[x].def[k]:EX[x].def.m;
+  const q=EX[x]&&EX[x].q?EX[x].q:eqKey(x),fly=/fly/.test(x);
   const T8={machine_press:{m:45,f:25,g:15,t:15},machine_fly:{m:35,f:20,g:10,t:10},cable_cross_high:{m:15,f:7.5,g:5,t:5},cable_cross_low:{m:12.5,f:7.5,g:5,t:5},cable_fly_single:{m:12.5,f:7.5,g:5,t:5}};
-  if(q==='bw')return 0;if(T8[x])return T8[x][k]||T8[x].m;
-  const T={bb:{m:70,f:35,g:15,t:15},smith:{m:60,f:30,g:15,t:15},db:{m:22.5,f:10,g:6,t:6},fly:{m:14,f:6,g:4,t:4}};
-  return T[fly?'fly':q][k]||T[fly?'fly':q].m;
+  if(q==='bw')return 0;if(T8[x])return T8[x][k]!=null?T8[x][k]:T8[x].m;
+  if(q==='ball')return {m:6,f:4,g:3,t:3}[k]!=null?{m:6,f:4,g:3,t:3}[k]:5;
+  if(q==='pl')return {m:30,f:15,g:10,t:10}[k]!=null?{m:30,f:15,g:10,t:10}[k]:20;
+  if(q==='bwdb')return {m:10,f:5,g:2.5,t:2.5}[k]!=null?{m:10,f:5,g:2.5,t:2.5}[k]:5;
+  const T={bb:{m:70,f:35,g:15,t:15},smith:{m:60,f:30,g:15,t:15},db:{m:22.5,f:10,g:6,t:6},db1:{m:20,f:10,g:8,t:8},fly:{m:14,f:6,g:4,t:4},stack:{m:45,f:25,g:15,t:15},cable:{m:20,f:10,g:6,t:6}};
+  const tt=T[fly?'fly':q]||T.bb;return tt[k]!=null?tt[k]:tt.m;
 }
-function inPlan(x){return Object.values(plan().days||{}).some(d=>d.ex===x);}
+function defKg(x){return defKgFor(x,pk());}
+function inPlan(x){return Object.values((plan()&&plan().days)||{}).some(d=>dayItems(d).some(it=>it.ex===x));}
+
 
 /* train tab block: category grid */
 function vLibrary(){
@@ -96,7 +101,7 @@ function openEx(x){
   lxPaint();
 }
 /* session → player: the weight of the current set */
-function sessCtx(){const A=S.data.active;if(!A)return {};const d=plan().days[A.day]||{},s=A.sets.find(z=>!z.done)||A.sets[0]||{};return {ex:A.ex,kg:s.kg||d.kg,reps:s.reps||d.reps};}
+function sessCtx(gi){const A=S.data.active,P=plan(),D=(P&&P.days)||{};if(A){if(A.exs&&A.exs.length){const it=A.exs[clamp(gi||0,0,A.exs.length-1)]||A.exs[0],s=it.sets.find(z=>!z.done)||it.sets[0]||{};return {ex:it.ex,kg:s.kg||it.kgTarget||0,reps:s.reps||it.repsTarget||0};}const d=D[A.day]||{},s=(A.sets||[]).find(z=>!z.done)||(A.sets||[])[0]||{};return {ex:A.ex||d.ex||'bench',kg:s.kg||d.kg||0,reps:s.reps||d.reps||10};}const dd=D[S.day]||D[0]||{},it=dayItems(dd)[0]||{ex:'bench',kg:0,reps:10};return {ex:it.ex,kg:it.kg||0,reps:it.reps||10};}
 Object.assign(ACT,{
   lbcat:a=>openLib(a.dataset.c),
   lbex:a=>openEx(a.dataset.x),
