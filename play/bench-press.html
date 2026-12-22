@@ -8730,6 +8730,14 @@ const EXD2={
  leg_extension:{eq:'machine',mv:'legext',pht:'gen',def:dfk(40,25,15,15),cam:camOf('seat',{yaw:-28}),mus:{quads:1,tibialis:.15}},
  leg_curl:{eq:'machine',mv:'legcurl',pht:'gen',def:dfk(35,20,15,12.5),cam:camOf('seat',{yaw:-28}),mus:{hams:1,calves:.35,glutes:.15}},
  calf_raise_machine:{eq:'machine',mv:'calf',pht:'gen',def:dfk(60,40,25,20),cam:camOf('st',{l:[0,.8,0],yaw:-24}),mus:{calves:1,tibialis:.15,quads:.15,traps:.2}},
+ leg_curl_lying:{eq:'machine',mv:'legcurlL',pht:'gen',def:dfk(35,20,15,12.5),cam:camOf('seat',{yaw:-28}),mus:{hams:1,calves:.35,glutes:.15}},
+ leg_curl_standing:{eq:'machine',mv:'legcurlS',pht:'gen',def:dfk(30,20,15,12.5),cam:camOf('st',{yaw:-24}),mus:{hams:1,calves:.3,glutes:.1}},
+ calf_raise_seated:{eq:'machine',mv:'calfS',pht:'gen',def:dfk(50,35,25,20),cam:camOf('seat',{yaw:-28}),mus:{calves:1,tibialis:.15,quads:.1}},
+ hip_abduction:{eq:'machine',mv:'hipAB',pht:'gen',def:dfk(50,35,25,20),cam:camOf('seat',{yaw:-28}),mus:{glutes:1,adductor:.25,abs:.2}},
+ hip_adduction:{eq:'machine',mv:'hipAB',pht:'gen',def:dfk(50,35,25,20),cam:camOf('seat',{yaw:-28}),mus:{adductor:1,glutes:.2,quads:.15}},
+ hack_squat:{eq:'machine',mv:'hack',pht:'squat',def:dfk(80,50,35,25),cam:camOf('seat',{l:[-.1,.8,0],yaw:-28}),mus:{quads:1,glutes:.7,hams:.4,calves:.25}},
+ walking_lunge:{eq:'db',useDB:1,mv:'walklunge',pht:'squat',def:dfk(16,12,8,8),cam:camOf('stS'),mus:{quads:1,glutes:.8,hams:.4,adductor:.4,calves:.3,forearm:.3,abs:.25}},
+ farmer_walk:{eq:'db',useDB:1,mv:'walklunge',pht:'gen',farmer:1,def:dfk(24,20,16,12),cam:camOf('stS'),mus:{traps:.6,forearm:.8,glutes:.5,quads:.4,calves:.3,abs:.4}},
  cable_kickback:{eq:'cable',mv:'kickback',pht:'gen',def:dfk(15,10,5,5),cam:camOf('cable',{yaw:-14}),mus:{glutes:1,hams:.45,erector:.3,abs:.25,quads:.2}},
  bulgarian_split_squat:{eq:'bw',bwDB:1,mv:'bss',pht:'squat',def:0,cam:camOf('stS'),mus:{quads:1,glutes:.9,adductor:.5,hams:.35,calves:.25,abs:.25}},
  glute_bridge:{eq:'bw',mv:'bridge',pht:'gen',def:0,cam:camOf('floor',{yaw:-18}),mus:{glutes:1,hams:.55,erector:.3,quads:.25,abs:.2}},
@@ -8927,23 +8935,42 @@ MV.goblet=mod({trOff:0,
   equip(){dbG[1].visible=false;},
   update(o){const g=dbG[0];g.visible=true;g.position.copy(o.gob.C);g.quaternion.setFromUnitVectors(V(1,0,0),o.gob.ax);dbG[1].visible=false;}});
 
-/* standing calf raise machine: balls of the feet on the block edge, heels drop ≈20° below the block (stretch) and rise to
-   ≈35° plantarflexion; knees straight, torso vertical, shoulder pads resting on the traps, hands on the yoke handles */
+/* standing calf raise machine: balls of the feet on the block edge (measured pivot B), heels drop ~20° below the
+   block (stretch) and rise to ~36° plantarflexion; knees straight; shoulder pads rest on the traps, hands on the
+   hanging side handles of the moving yoke; stack in the rear column */
 MV.calf=mod({trOff:0,
-  setup(){const d=cur.dims;this.fl=cur.bones?cur.bones.Bip01_L_Foot.position.length()*0+d.foot*.92:d.foot*.92;
-    this.Hb=Math.max(.15,this.fl*Math.sin(21*D)+(d.ankleH||.1)+.03-(d.toeH||.03));this.T=V(-.05,this.Hb+(d.toeH||.03),0);},
-  ank(s,sg){const d=cur.dims,g=lerp(-36,20,s)*D,td=V(-Math.cos(g),Math.sin(g),0);return {A:this.T.clone().addScaledVector(td,-this.fl).setZ(sg*(d.hipW+.03)),td};},
+  setup(){const d=cur.dims,sc=prof.scale;this.Hb=Math.max(.13,.165*sc);this.Tx=-.02;
+    this.bf=d.foot*.52;this.ah=Math.max(.04,(d.ankleH||.1)-(d.toeH||.035));},
+  ank(s,sg){const d=cur.dims,phi=lerp(-20,36,s)*D,B=V(this.Tx-.01,this.Hb+(d.toeH||.035)*.55,sg*(d.hipW+.03));
+    const off=V(this.bf*Math.cos(phi)-this.ah*Math.sin(phi),this.bf*Math.sin(phi)+this.ah*Math.cos(phi),0);
+    return {A:B.clone().add(off),B,td:rotV(V(-1,0,0),ZZ,phi)};},
   pose(s){const d=cur.dims,a=this.ank(s,1),b=this.ank(s,-1),P=V(a.A.x+.015,a.A.y+legL()*.996,0);setTorso(P,WY.clone(),FX.clone());
-    const o=O({feet:{L:a.A,R:b.A},toeDir:{L:a.td,R:b.td},toeFree:true,toeFlat:true,kneePole:FX.clone(),kneeOut:.05,footSup:{y:this.Hb,ball:true}});/* E4: standing surface for the muscle engine (block top, ball of the foot) */
-    const pz=d.shW+.0,py=G.S.y+.13;this.padY=py;
-    for(const [sd,sg] of [['L',1],['R',-1]]){const C=V(G.S.x-.3,G.S.y+.04,sg*(pz+.05));o.hands[sd]=wristFor(C,nz(V(-1,.25,0)),V(0,0,-sg));o.palm[sd]=V(0,0,-sg);o.palm[sd]=ZZ.clone().multiplyScalar(-sg);o.elbowPoles[sd]=vsum(WY,-1,FX,.3,ZZ,sg*.5);}
-    o.bar=G.S.clone();o.cy=P.y;o.yoke=V(G.S.x,py,0);return o;},
-  equip(){const g=eqG,d=cur.dims;rbox(.37,this.Hb,.62,.02,M.rubber,this.T.x-.16,this.Hb/2,0,g);rbox(.006,.012,.6,.002,M.gold,this.T.x+.026,this.Hb-.012,0,g);
-    const y0=this.pose(0),y1=this.pose(1);this.y1=y1.cy;
-    rbox(.12,2.25,.14,.03,M.white,.62,1.125,0,g);this.stk=mkStack(g,V(.95,0,0),-Math.PI/2);this.yoke=new THREE.Group();g.add(this.yoke);
-    const sw=d.shW;for(const sg of [1,-1]){const pd=rbox(.2,.075,.13,.035,M.leather,0,0,sg*(sw*.62),this.yoke);handleAt(this.yoke,V(-.3,-.09,sg*(sw+.05)),V(0,1,0),V(-.08,-.0,sg*sw*.62),.13,.018);}
-    rbox(.06,.05,2*sw+.12,.015,M.alu,.2,-.01,0,this.yoke);for(const sg of [1,-1])rbox(.22,.04,.04,.01,M.alu,.1,-.01,sg*sw*.62,this.yoke);rbox(.45,.06,.06,.015,M.alu,.44,-.01,0,this.yoke);try{badge(g,'PUTTCLUB','CALF RAISE',.3,.09,.557,1.55,0,-Math.PI/2);}catch(e){}},
-  update(o){const sy=o.yoke.y+BK(cur.dims.spine)*0;this.yoke.position.set(o.yoke.x,o.yoke.y+.0,0);this.stk.lift(o.cy-this.y1);}});
+    const o=O({feet:{L:a.A,R:b.A},toeDir:{L:a.td,R:b.td},toeFree:true,kneePole:FX.clone(),kneeOut:.05,footSup:{y:this.Hb,ball:true}});
+    const py=G.S.y+.045;this.padY=py;
+    for(const [sd,sg] of [['L',1],['R',-1]]){const C=V(G.S.x+.01,G.S.y-.3,sg*(d.shW+.09));
+      o.hands[sd]=wristFor(C,nz(C.clone().sub(SJ(sg))),V(0,0,-sg));o.palm[sd]=V(0,0,-sg);
+      o.elbowPoles[sd]=vsum(XX,.4,WY,-.8,ZZ,sg*.4);}
+    o.bar=G.S.clone();o.cy=P.y;o.yokeY=py;o.yokeX=G.S.x;return o;},
+  equip(){const g=eqG,d=cur.dims;
+    /* toe block: balls on the front edge (x=Tx), heels hang off behind it */
+    rbox(.36,this.Hb,.58,.015,M.rubber,this.Tx-.1,this.Hb/2,0,g);
+    rbox(.006,.013,.58,.002,M.gold,this.Tx+.005,this.Hb-.005,0,g);
+    rbox(.4,.03,.62,.008,M.black,this.Tx-.1,.015,0,g);
+    /* rear column + stack */
+    rbox(.14,2.05,.18,.03,M.white,.58,1.02,0,g);rbox(.4,.07,.56,.015,M.black,.58,.035,0,g);
+    const sz=-(d.hipW+.16);this.stk=mkStack(g,V(.58,0,sz),0);
+    rbox(.12,1.7,.1,.02,M.white,.58,.85,sz+.3,g);rbox(.12,1.7,.1,.02,M.white,.58,.85,sz-.3,g);
+    try{badge(g,'PUTTCLUB','CALF RAISE',.3,.09,.58,1.62,.1,0);}catch(e){}
+    /* moving yoke: shoulder pads on the traps, arms back to the column, hanging side handles */
+    const y1=this.pose(1);this.y1=y1.cy;
+    this.yoke=new THREE.Group();g.add(this.yoke);
+    const sw=d.shW;
+    for(const sg of[1,-1]){rbox(.26,.07,.16,.03,M.leather,0,0,sg*(sw*.55),this.yoke);
+      rbox(.2,.045,.05,.008,M.alu,.16,-.005,sg*(sw*.55),this.yoke);
+      handleAt(this.yoke,V(.01,-.32,sg*(sw+.09)),V(0,1,0),V(.01,-.1,sg*(sw+.09)),.17,.016);}
+    rbox(.52,.05,.07,.01,M.alu,.3,-.02,0,this.yoke);
+    rbox(.07,.1,2*sw+.1,.012,M.alu,.16,-.01,0,this.yoke);},
+  update(o){this.yoke.position.set(o.yokeX,o.yokeY,0);this.stk.lift(Math.max(0,o.cy-this.y1));}});
 
 /* ---------- seated-machine kit ---------- */
 /* lowest posed body point (pelvis / thighs / lower spine) inside an x-z box: seats are fitted to the real posed glutes */
@@ -8969,47 +8996,404 @@ function sideGripBuild(g,P,seatY,fix){for(const sg of [1,-1]){const q=sideGrip(s
 /* foot flat on a plane: plane normal nn (from foot toward the plate), up-in-plane t; returns toe joint target */
 function toeOnPlane(A,nn,t){const d=cur.dims,dh=Math.max(0,(d.ankleH||.1)-(d.toeH||.03)),fl=Math.sqrt(Math.max(.01,d.foot*d.foot-dh*dh));return A.clone().addScaledVector(t,fl).addScaledVector(nn,dh);}
 
-/* seated leg press: reclined 38°, sled along dir; soles flat on the plate (plate = ankle + dir·ankleH); knee 165°→90°;
-   stack + column at the side (never behind the head); grips at the hands */
+/* seated leg press 45°: plate-loaded sled on two inclined rails, treaded footplate, padded seat/back unit,
+   static release handles beside the seat at seated-shoulder height (neutral palm), safety stops, plate horns.
+   Soles stay flat on the plate (toeOnPlane); fx foot/stance/depth preserved. */
 MV.legpress=mod({trOff:0,
-  setup(){const d=cur.dims;this.P=V(.38,.62,0);this.dir=nz(V(-1,.3,0));this.fxFoot=fxOn()?FXO.foot:null;this.fxStance=fxOn()?FXO.stance:null;this.upP=perp(WY,this.dir);const kn=a=>Math.sqrt(d.thigh*d.thigh+d.shin*d.shin-2*d.thigh*d.shin*Math.cos(a));this.d0=kn(162*D);this.d1=kn(88*D);this.fr=seatedFrame(this.P,38);this.sy=seatTop(this.P);fitSeat(this,[this.P.x-.2,this.P.x+.1,-.15,.15]);seatedFrame(this.P,38);this.grip={L:sideGrip(1,this.P,this.sy).C,R:sideGrip(-1,this.P,this.sy).C};},
+  setup(){const d=cur.dims;this.P=V(.38,.62,0);this.dir=nz(V(-1,1,0)); /* 45° sled axis */
+    this.fxFoot=fxOn()?FXO.foot:null;this.fxStance=fxOn()?FXO.stance:null;this.upP=perp(WY,this.dir);
+    const kn=a=>Math.sqrt(d.thigh*d.thigh+d.shin*d.shin-2*d.thigh*d.shin*Math.cos(a));
+    this.d0=kn(162*D);this.d1=kn(90*D);this.fr=seatedFrame(this.P,40);this.sy=seatTop(this.P);
+    fitSeat(this,[this.P.x-.2,this.P.x+.1,-.15,.15]);seatedFrame(this.P,40);},
   dist(s){return lerp(this.d0,this.d1,s*fxDepth());},
   Ps(s){return this.P.clone().add(V(0,-seatDrop(this,s),0));},
-  A(s,sg){const d=cur.dims,lat=this.fxStance==='wide'?Math.min(.25,d.hipW*2.4):this.fxStance==='narrow'?d.hipW*.7:d.hipW+.06,fo=this.fxFoot==='high'?.09:this.fxFoot==='low'?-.09:0;return vsum(this.Ps(s),1,this.dir,this.dist(s)-(d.ankleH||.1)*.15,ZZ,sg*lat).addScaledVector(this.upP||WY,fo);},
-  pose(s){seatedFrame(this.Ps(s),38);const up=perp(WY,this.dir),o=O({feet:{},toeDir:{},toeFree:true,kneePole:nz(V(-.2,1,0)),kneeOut:.3});
-    for(const [sd,sg] of [['L',1],['R',-1]]){const A=this.A(s,sg);o.feet[sd]=A;const T=toeOnPlane(A,this.dir,nz(vsum(up,1,ZZ,sg*(this.fxStance==='wide'?.3:this.fxStance==='narrow'?.05:.12))));o.toeDir[sd]=nz(T.clone().sub(A));}
-    sideGripPose(o,this.P,this.sy,this.grip);o.bar=this.A(s,1);o.seat={y:this.sy,box:[this.P.x-.2,this.P.x+.1,-.15,.15]};return o;},
-  plateC(s){return this.A(s,1).setZ(0).addScaledVector(this.dir,(cur.dims.ankleH||.1)+.022);},
-  equip(){const g=eqG,P=this.P,{u,n}=seatedFrame(P,38);seat2(g,P,u,n,.75,.46,-.05,this.sy);rbox(1.9,.06,.14,.02,M.black,P.x-.55,.03,0,g);sideGripBuild(g,P,this.sy,this.grip);
-    const a=this.plateC(1),b=this.plateC(0);for(const z of [-.2,.2])cyl(a.clone().addScaledVector(this.dir,.1).setZ(z).add(V(0,-.16,0)),b.clone().addScaledVector(this.dir,.35).setZ(z).add(V(0,-.16,0)),.022,M.chrome,g,14);
-    const e=b.clone().addScaledVector(this.dir,.35).add(V(0,-.16,0));cyl(V(e.x,.05,0),V(e.x,e.y,0),.035,M.white,g);
-    this.plate=new THREE.Group();g.add(this.plate);rbox(.04,.52,.56,.02,M.black,0,0,0,this.plate);rbox(.01,.5,.012,.004,M.gold,-.021,0,.26,this.plate);rbox(.01,.012,.5,.004,M.gold,-.021,.24,0,this.plate);
-    const sz=-(cur.dims.hipW+.62);this.stk=mkStack(g,V(P.x-.2,0,sz),0);rbox(.14,1.55,.12,.03,M.white,P.x-.2,.775,sz+.2,g);try{badge(g,'PUTTCLUB','LEG PRESS',.32,.09,P.x-.2,1.25,sz+.27,0);}catch(e){}},
-  update(o,J,s){const c=this.plateC(s);this.plate.position.copy(c);this.plate.rotation.set(0,0,Math.atan2(this.dir.y,this.dir.x)+Math.PI);this.stk.lift((this.d0-this.dist(s))*.7);}});
+  A(s,sg){const d=cur.dims,lat=this.fxStance==='wide'?Math.min(.25,d.hipW*2.4):this.fxStance==='narrow'?d.hipW*.7:d.hipW+.06;
+    const fo=this.fxFoot==='high'?.09:this.fxFoot==='low'?-.09:0;
+    return vsum(this.Ps(s),1,this.dir,this.dist(s)-(d.ankleH||.1)*.15,ZZ,sg*lat).addScaledVector(this.upP,fo);},
+  gripC(sg){const d=cur.dims,S=SJ(sg);return V(S.x-.08,S.y-.2,sg*(d.hipW+.3));},
+  pose(s){const d=cur.dims;seatedFrame(this.Ps(s),40);const o=O({feet:{},toeDir:{},toeFree:true,kneePole:nz(V(-.2,1,0)),kneeOut:.3});
+    for(const [sd,sg] of [['L',1],['R',-1]]){const A=this.A(s,sg);o.feet[sd]=A;
+      const T=toeOnPlane(A,this.dir,nz(vsum(this.upP,1,ZZ,sg*(this.fxStance==='wide'?.3:this.fxStance==='narrow'?.05:.12))));o.toeDir[sd]=nz(T.clone().sub(A));}
+    for(const [sd,sg] of [['L',1],['R',-1]]){const C=this.gripC(sg);
+      o.hands[sd]=wristFor(C,nz(C.clone().sub(SJ(sg))),V(0,0,-sg));o.palm[sd]=V(0,0,-sg);
+      o.elbowPoles[sd]=vsum(XX,.3,WY,-.7,ZZ,sg*.6);}
+    o.bar=this.A(s,1);o.seat={y:this.sy,box:[this.P.x-.2,this.P.x+.1,-.15,.15]};return o;},
+  plateC(s){return this.A(s,1).setZ(0).addScaledVector(this.dir,(cur.dims.ankleH||.1)+.03);},
+  equip(){const g=eqG,P=this.P,d=cur.dims,{u,n}=seatedFrame(P,40),dir=this.dir;
+    seat2(g,P,u,n,.78,.5,-.05,this.sy);
+    /* base frame: longitudinal beams, cross members, foot pads */
+    for(const sg of[1,-1]){rbox(2.5,.09,.1,.015,M.white,-.25,.075,sg*.44,g);rbox(.52,.05,.18,.01,M.black,-1.35,.025,sg*.44,g);rbox(.52,.05,.18,.01,M.black,.85,.025,sg*.44,g);}
+    for(const x of[-1.35,.85])rbox(.08,.07,.98,.012,M.white,x,.07,0,g);
+    /* seat support column + adjustment rail under the seat */
+    rbox(.3,.44,.3,.02,M.white,P.x+.1,this.sy/2-.03,0,g);rbox(.46,.035,.2,.01,M.alu,P.x+.02,this.sy+.015,0,g);
+    try{badge(g,'PUTTCLUB','LEG PRESS 45',.36,.1,P.x+.1,.3,.155,0);}catch(e){}
+    /* inclined rails (45°) with chrome wear strips, end caps, safety stops */
+    const r0=this.plateC(1).addScaledVector(dir,-.5).setZ(0),r1=this.plateC(0).addScaledVector(dir,.5).setZ(0),railLen=r0.distanceTo(r1);
+    const rg=new THREE.Group();rg.position.copy(r0);rg.rotation.z=Math.atan2(dir.y,dir.x);g.add(rg);
+    for(const sg of[1,-1]){rbox(railLen,.12,.09,.012,M.white,railLen/2,0,sg*.3,rg);rbox(railLen,.013,.05,.003,M.chrome,railLen/2,.066,sg*.3,rg);
+      rbox(.05,.16,.11,.008,M.alu,.32,0,sg*.3,rg); /* safety stop block (deep end) */
+      const pin=mesh(new THREE.CylinderGeometry(.02,.02,.2,14),M.gold,.32,.12,sg*.3,rg);pin.rotation.x=Math.PI/2;}
+    cyl(r0.clone().setZ(.3),r0.clone().setZ(-.3),.025,M.alu,g,12);
+    /* rail supports: short legs at the low (seat) end, tall A-struts at the high end */
+    for(const sg of[1,-1]){cyl(V(r0.x,.08,sg*.3),r0.clone().setZ(sg*.3).add(V(0,-.03,0)),.032,M.white,g,14);
+      cyl(V(r1.x-.28,.08,sg*.3),r1.clone().setZ(sg*.3).add(V(0,-.03,0)),.032,M.white,g,14);
+      cyl(V(r1.x-.62,.08,sg*.44),V(r1.x-.28,.5,sg*.3),.026,M.white,g,12);}
+    /* sled (moving): footplate with tread, carriage cheeks on the rails, plate horns + plates */
+    this.sled=new THREE.Group();g.add(this.sled);
+    const zz=new THREE.Vector3().crossVectors(dir,this.upP).normalize();
+    this.sled.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(dir.clone(),this.upP.clone(),zz));
+    const sl=this.sled;
+    rbox(.05,.52,.68,.014,M.black,0,0,0,sl); /* footplate */
+    for(let i=0;i<5;i++)rbox(.008,.016,.64,.003,M.alu,-.028,-.22+i*.11,0,sl); /* tread strips */
+    rbox(.006,.02,.66,.003,M.gold,-.028,.245,0,sl);rbox(.006,.02,.66,.003,M.gold,-.028,-.245,0,sl);
+    rbox(.006,.48,.02,.003,M.gold,-.028,0,.325,sl);rbox(.006,.48,.02,.003,M.gold,-.028,0,-.325,sl);
+    for(const sg of[1,-1]){rbox(.2,.24,.06,.012,M.white,.12,-.04,sg*.3,sl); /* carriage cheeks */
+      const rol=mesh(new THREE.CylinderGeometry(.045,.045,.05,16),M.rubber,.16,-.1,sg*.3,sl);rol.rotation.x=Math.PI/2;
+      const rol2=mesh(new THREE.CylinderGeometry(.045,.045,.05,16),M.rubber,.2,.08,sg*.3,sl);rol2.rotation.x=Math.PI/2;}
+    rbox(.1,.09,.66,.01,M.white,.15,-.14,0,sl); /* lower crossbeam */
+    const horn=mesh(new THREE.CylinderGeometry(.024,.024,1.3,14),M.chrome,.17,-.26,0,sl);horn.rotation.x=Math.PI/2;
+    for(const sg of[1,-1])for(const [r,w,zo] of [[.185,.04,.46],[.15,.035,.52]]){
+      const pl=mesh(new THREE.CylinderGeometry(r,r,w,30),M.rubber,.17,-.26,sg*zo,sl);pl.rotation.x=Math.PI/2;
+      const hub=mesh(new THREE.CylinderGeometry(.05,.05,w+.014,16),M.alu,.17,-.26,sg*zo,sl);hub.rotation.x=Math.PI/2;}
+    /* static release handles beside the seat at seated-shoulder height */
+    seatedFrame(P,40);
+    for(const sg of[1,-1]){const C=this.gripC(sg);
+      cyl(V(C.x+.09,.1,C.z),V(C.x+.09,C.y,C.z),.026,M.white,g,14);
+      cyl(V(C.x+.09,.1,C.z),V(P.x+.12,.1,C.z),.02,M.alu,g,12);
+      handleAt(g,C,XX,V(C.x+.09,C.y,C.z),.15,.016);}},
+  update(o,J,s){this.sled.position.copy(this.plateC(s));}});
+
 
 /* leg extension / seated leg curl: machine pivot = knee joint; shin pad on the measured shin surface (front for
    extension, back for curl); curl thigh pad on top of the thighs above the knees; grips beside the seat */
+/* leg extension / seated leg curl (professional): pivot axle exactly on the measured knee axis (stub axles +
+   cheek plates both sides), twin lever arms to a wide shin roller fitted on the measured shin surface, curl gets
+   a thigh roller + front chest handles (not side grips), selectorized stack in a rear frame with shroud badge. */
 function kneeMachine2(curl){return mod({trOff:0,
-  setup(){const d=cur.dims;this.rec=curl?14:8;this.P=V(.3,.62,0);this.fr=seatedFrame(this.P,this.rec);this.sy=seatTop(this.P);
+  setup(){const d=cur.dims;this.rec=curl?12:8;this.P=V(.3,.62,0);this.fr=seatedFrame(this.P,this.rec);this.sy=seatTop(this.P);
     /* thigh rests on the seat: knee joint at seat height + thigh back radius */
     const pr=cur.cal&&cur.cal.limb&&cur.cal.limb.thigh,rb=pr?pr.at(.95)[1]:.06;this.K=V(this.P.x-d.thigh*.985,this.sy+rb+.004,0);
-    const dy=this.P.y-this.K.y;this.K.x=this.P.x-Math.sqrt(Math.max(.01,d.thigh*d.thigh*.97-dy*dy));fitSeat(this,[this.P.x-.15,this.P.x+.05,-.12,.12]);},
+    const dy=this.P.y-this.K.y;this.K.x=this.P.x-Math.sqrt(Math.max(.01,d.thigh*d.thigh*.97-dy*dy));fitSeat(this,[this.P.x-.15,this.P.x+.05,-.12,.12]);
+    seatedFrame(this.P,this.rec);
+    if(curl)this.chestC=vsum(G.S,1,G.n,(prof.chestF||.1)+.17,G.u,-.16);},
   th(s){return (curl?lerp(98,6,s):lerp(6,90,s))*D;},
   A(s,sg){const d=cur.dims,t=this.th(s);return vsum(this.K,1,V(-Math.cos(t),-Math.sin(t),0),d.shin*.985,ZZ,sg*d.hipW*.9);},
-  pose(s){seatedFrame(this.P,this.rec);const t=this.th(s),td=nz(V(-Math.sin(t)-.25*Math.cos(t),Math.cos(t)-.25*Math.sin(t),0));
-    const o=O({feet:{L:this.A(s,1),R:this.A(s,-1)},toeDir:{L:td,R:td},toeFree:true,kneePole:WY.clone(),kneeOut:.04});sideGripPose(o,this.P,this.sy);
+  pose(s){seatedFrame(this.P,this.rec);const d=cur.dims,t=this.th(s),td=nz(V(-Math.sin(t)-.25*Math.cos(t),Math.cos(t)-.25*Math.sin(t),0));
+    const o=O({feet:{L:this.A(s,1),R:this.A(s,-1)},toeDir:{L:td,R:td},toeFree:true,kneePole:WY.clone(),kneeOut:.04});
+    if(curl){const C0=vsum(G.S,1,G.n,(prof.chestF||.1)+.17,G.u,-.16);
+      for(const [sd,sg] of [['L',1],['R',-1]]){const C=C0.clone().addScaledVector(G.lat,sg*.155);
+        o.hands[sd]=C;o.handO=o.handO||{};o.handO[sd]={dir:G.lat.clone(),palm:nz(vsum(WY,-.55,G.n,-.75))};
+        o.elbowPoles[sd]=vsum(XX,.35,WY,-.75,G.lat,sg*.35);}}
+    else sideGripPose(o,this.P,this.sy);
     o.bar=this.A(s,1);o.seat={y:this.sy,box:[this.P.x-.15,this.P.x+.05,-.12,.12]};return o;},
-  equip(){const g=eqG,P=this.P,{u,n}=seatedFrame(P,this.rec),d=cur.dims;const sl=P.x-this.K.x-.12;seat2(g,P,u,n,.68,sl+.12,-(sl/2)+.06,this.sy);sideGripBuild(g,P,this.sy);
-    const pz=-(d.hipW+.26);mesh(new THREE.CylinderGeometry(.06,.06,.08,24),M.gold,this.K.x,this.K.y,pz,g).rotation.x=Math.PI/2;
-    rbox(.14,1.6,.12,.03,M.white,P.x+.15,.8,pz-.12,g);this.stk=mkStack(g,V(P.x+.15,0,pz-.32),0);cyl(V(this.K.x,this.K.y,pz),V(P.x+.15,this.K.y,pz),.032,M.white,g);
-    this.lev=tubeM(g,.03,M.white);this.pad=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.44,20),M.leather);this.pad.rotation.x=Math.PI/2;this.pad.castShadow=true;g.add(this.pad);this.pz=pz;
-    if(curl){this.tp=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.46,20),M.leather);this.tp.rotation.x=Math.PI/2;g.add(this.tp);this.tpa=tubeM(g,.02,M.alu);}
-    try{badge(g,'PUTTCLUB',curl?'LEG CURL':'LEG EXTENSION',.32,.09,P.x+.15,1.3,pz-.05,0);}catch(e){}},
-  update(o,J,s){const t=this.th(s),sd=V(-Math.cos(t),-Math.sin(t),0),fr=V(-Math.sin(t),Math.cos(t),0),dirW=curl?fr.clone().negate():fr;
+  equip(){const g=eqG,P=this.P,{u,n}=seatedFrame(P,this.rec),d=cur.dims,K=this.K;
+    /* base frame */
+    for(const sg of[1,-1]){rbox(1.45,.07,.09,.012,M.white,P.x+.08,.06,sg*.32,g);rbox(.4,.04,.16,.008,M.black,P.x-.5,.02,sg*.32,g);rbox(.4,.04,.16,.008,M.black,P.x+.65,.02,sg*.32,g);}
+    rbox(.08,.06,.72,.01,M.white,P.x+.62,.06,0,g);
+    const sl=P.x-K.x-.1;seat2(g,P,u,n,curl?.62:.72,sl+.14,-(sl/2)+.05,this.sy);
+    /* rear stack frame + stack + top cap */
+    const sx=P.x+.58;
+    for(const sg of[1,-1])rbox(.09,1.62,.09,.012,M.white,sx,.81,sg*.27,g);
+    rbox(.16,.07,.66,.015,M.white,sx,1.66,0,g);rbox(.3,.05,.6,.01,M.black,sx,.04,0,g);
+    this.stk=mkStack(g,V(sx,0,0),0);
+    try{badge(g,'PUTTCLUB',curl?'LEG CURL':'LEG EXTENSION',.34,.1,sx,1.38,.325,0);}catch(e){}
+    /* pivot: stub axles both sides (on the knee axis) + cheek plates down to the base frame */
+    for(const sg of[1,-1]){const ax=mesh(new THREE.CylinderGeometry(.055,.055,.11,20),M.gold,K.x,K.y,sg*(d.hipW+.17),g);ax.rotation.x=Math.PI/2;
+      rbox(.1,Math.max(.18,K.y-.1),.03,.01,M.white,K.x,(K.y-.1)/2+.04,sg*(d.hipW+.21),g);
+      cyl(V(K.x-.05,.1,sg*(d.hipW+.21)),V(K.x,K.y-.04,sg*(d.hipW+.21)),.02,M.alu,g,12);}
+    cyl(V(K.x,K.y,-(d.hipW+.21)),V(K.x,K.y,d.hipW+.21),.018,M.chrome,g,12); /* pivot shaft under the seat front edge */
+    /* shin roller group: wide pad + end caps + through axle */
+    this.padG=new THREE.Group();g.add(this.padG);
+    const pad=new THREE.Mesh(new THREE.CylinderGeometry(.052,.052,.5,22),M.leather);pad.rotation.x=Math.PI/2;pad.castShadow=true;this.padG.add(pad);
+    for(const sg of[1,-1]){const cap=mesh(new THREE.CylinderGeometry(.056,.056,.018,20),M.alu,0,0,sg*.255,this.padG);cap.rotation.x=Math.PI/2;}
+    const pax=mesh(new THREE.CylinderGeometry(.016,.016,.72,12),M.chrome,0,0,0,this.padG);pax.rotation.x=Math.PI/2;
+    this.lev={L:tubeM(g,.026,M.white),R:tubeM(g,.026,M.white)};
+    if(curl){this.tp=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.46,20),M.leather);this.tp.rotation.x=Math.PI/2;this.tp.castShadow=true;g.add(this.tp);
+      this.tpa={L:tubeM(g,.018,M.alu),R:tubeM(g,.018,M.alu)};
+      /* front chest-handle frame: posts from the front base beam + grab bar + chest pad */
+      const C0=this.chestC;
+      for(const sg of[1,-1]){cyl(V(C0.x+.1,.08,sg*.19),V(C0.x+.06,C0.y+.02,sg*.19),.024,M.white,g,14);
+        cyl(V(C0.x+.1,.08,sg*.19),V(P.x-.3,.08,sg*.3),.02,M.alu,g,12);}
+      gripBar(g,C0.clone().addScaledVector(ZZ,-.2),C0.clone().addScaledVector(ZZ,.2),.017);
+      const cp=rbox(.06,.34,.42,.025,M.leather,C0.x+.09,C0.y-.24,0,g);}
+    else{sideGripBuild(g,P,this.sy);
+      /* footrest bar under the feet at rest */
+      const fr2=rbox(.16,.035,.44,.01,M.rubber,K.x-.18,.13,0,g);fr2.rotation.z=.5;}},
+  update(o,J,s){const t=this.th(s),d=cur.dims,sd=V(-Math.cos(t),-Math.sin(t),0),fr=V(-Math.sin(t),Math.cos(t),0),dirW=curl?fr.clone().negate():fr;
     let c;try{c=limbSurf('shin','L',.86,dirW).addScaledVector(dirW,.052).setZ(0);}catch(e){c=this.A(s,1).setZ(0).addScaledVector(sd,-.05).addScaledVector(dirW,.1);}
-    this.pad.position.copy(c);lever(this.lev,V(this.K.x,this.K.y,this.pz),c.clone().setZ(this.pz));this.stk.lift((curl?s:1-s)*.24);
-    if(curl){let q;try{q=limbSurf('thigh','L',.8,WY).add(V(0,.058,0)).setZ(0);}catch(e){q=this.K.clone().add(V(.12,.13,0));}this.tp.position.copy(q);lever(this.tpa,q.clone().setZ(this.pz),V(q.x,q.y,this.pz-.0001).add(V(.15,.1,0)));}}});}
+    this.padG.position.copy(c);
+    for(const [sd2,sg] of [['L',1],['R',-1]])setTube(this.lev[sd2],V(this.K.x,this.K.y,sg*(d.hipW+.21)),c.clone().setZ(sg*(d.hipW+.21)));
+    this.stk.lift((curl?s:1-s)*.24);
+    if(curl){let q;try{q=limbSurf('thigh','L',.8,WY).add(V(0,.06,0)).setZ(0);}catch(e){q=this.K.clone().add(V(.12,.13,0));}
+      this.tp.position.copy(q);
+      for(const [sd2,sg] of [['L',1],['R',-1]])setTube(this.tpa[sd2],V(this.K.x,this.K.y,sg*(d.hipW+.21)),q.clone().setZ(sg*(d.hipW+.21)));}}});}
 MV.legext=kneeMachine2(false);MV.legcurl=kneeMachine2(true);
+
+
+/* lying leg curl: prone on the bench, knee-axis pivot at the bench end, roller behind the lower shins,
+   under-bench handles at the head end, stack tower at the head-end side */
+MV.legcurlL=mod({trOff:0,
+  setup(){const d=cur.dims;this.P=V(.05,.47,0);this.bt=.47;
+    const rb=(cur.cal&&cur.cal.limb&&cur.cal.limb.thigh)?cur.cal.limb.thigh.at(.9)[1]:.065;
+    this.K=V(this.P.x+d.thigh*.96,this.bt+rb*.35,0);},
+  th(s){return lerp(4,112,s)*D;},
+  sdir(s){const a=this.th(s);return V(-Math.sin(a),-Math.cos(a),0);},
+  pose(s){const d=cur.dims;setTorso(this.P,FX.clone(),V(0,-1,0));
+    const sd0=this.sdir(s),A1=this.K.clone().addScaledVector(sd0,d.shin*.98);
+    const o=O({feet:{},toeDir:{},toeFree:true,kneePole:V(0,-1,0),kneeOut:.04});
+    for(const [sd,sg] of [['L',1],['R',-1]]){const A=A1.clone();A.z=sg*d.hipW*.88;o.feet[sd]=A;
+      o.toeDir[sd]=nz(vsum(sd0,1,V(0,-.35,0)));}
+    for(const [sd,sg] of [['L',1],['R',-1]]){const C=V(-.5,.27,sg*.2);
+      o.hands[sd]=wristFor(C,nz(C.clone().sub(SJ(sg))),V(0,1,0));o.palm[sd]=V(0,1,0);
+      o.elbowPoles[sd]=vsum(XX,.3,WY,-.8,ZZ,sg*.4);}
+    o.bar=A1.clone();return o;},
+  equip(){const g=eqG,d=cur.dims,K=this.K;
+    /* bench: long pad, head bump, two leg frames, stretcher */
+    rbox(1.26,.07,.34,.028,M.leather,-.2,this.bt-.035,0,g);
+    rbox(.3,.045,.3,.018,M.leather,-.72,this.bt+.01,0,g);
+    for(const lx of[-.62,.28]){for(const sg of[1,-1])rbox(.07,this.bt-.08,.07,.012,M.white,lx,(this.bt-.08)/2,sg*.13,g);
+      rbox(.09,.05,.4,.01,M.black,lx,.025,0,g);}
+    rbox(1.0,.05,.05,.008,M.alu,-.17,.14,0,g);
+    /* lower frame beams */
+    for(const sg of[1,-1])rbox(1.5,.06,.08,.01,M.white,-.1,.05,sg*.3,g);
+    /* knee pivot at the bench end: discs + cheek plates from the end frame */
+    for(const sg of[1,-1]){const disc=mesh(new THREE.CylinderGeometry(.055,.055,.1,20),M.gold,K.x,K.y,sg*(d.hipW+.15),g);disc.rotation.x=Math.PI/2;
+      rbox(.08,Math.max(.16,K.y-.08),.03,.01,M.white,K.x-.03,(K.y-.08)/2+.03,sg*(d.hipW+.19),g);}
+    /* shin roller group + twin lever arms */
+    this.padG=new THREE.Group();g.add(this.padG);
+    const pad=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.46,22),M.leather);pad.rotation.x=Math.PI/2;pad.castShadow=true;this.padG.add(pad);
+    for(const sg of[1,-1]){const cap=mesh(new THREE.CylinderGeometry(.054,.054,.018,20),M.alu,0,0,sg*.235,this.padG);cap.rotation.x=Math.PI/2;}
+    const pax=mesh(new THREE.CylinderGeometry(.016,.016,.68,12),M.chrome,0,0,0,this.padG);pax.rotation.x=Math.PI/2;
+    this.lev={L:tubeM(g,.024,M.white),R:tubeM(g,.024,M.white)};
+    /* under-bench handles at the head end */
+    for(const sg of[1,-1]){const C=V(-.5,.27,sg*.2);handleAt(g,C,XX,null,.13,.015);
+      cyl(C.clone().add(V(-.055,0,0)),V(C.x-.055,this.bt-.08,C.z),.014,M.alu,g,10);
+      cyl(C.clone().add(V(.055,0,0)),V(C.x+.055,this.bt-.08,C.z),.014,M.alu,g,10);}
+    /* stack tower at the head-end side */
+    const sx=-.68,sz=-(d.hipW+.3);
+    for(const dz of[-.2,.2])rbox(.09,1.5,.09,.012,M.white,sx,.75,sz+dz,g);
+    rbox(.16,.07,.62,.015,M.white,sx,1.54,sz,g);
+    this.stk=mkStack(g,V(sx,0,sz),0);
+    try{badge(g,'PUTTCLUB','LYING LEG CURL',.36,.1,-.2,.2,.185,0);}catch(e){}},
+  update(o,J,s){const d=cur.dims,dir=this.sdir(s),pb=V(-dir.y,dir.x,0);
+    const c=this.K.clone().addScaledVector(dir,d.shin*.74).addScaledVector(pb,.108);c.z=0;
+    this.padG.position.copy(c);
+    for(const [sd,sg] of [['L',1],['R',-1]])setTube(this.lev[sd],V(this.K.x,this.K.y,sg*(d.hipW+.19)),c.clone().setZ(sg*(d.hipW+.19)));
+    this.stk.lift(s*.24);}});
+
+/* standing leg curl: single-leg machine — chest pad + front handles, working-leg knee pivot on the side frame,
+   roller behind the lower shin, rear stack post */
+MV.legcurlS=mod({trOff:0,
+  setup(){const d=cur.dims;this.P=V(.02,d.ankleH+legL()*.985,0);
+    setTorso(this.P,WY.clone(),FX.clone());
+    const H=this.P.clone().addScaledVector(G.lat,d.hipW);this.KL=H.clone().add(V(0,-d.thigh,0));
+    this.handC={};for(const [sd,sg] of [['L',1],['R',-1]])this.handC[sd]=vsum(G.S,1,G.n,(prof.chestF||.1)+.3,G.u,-.22,G.lat,sg*d.shW*.8);},
+  th(s){return lerp(6,118,s)*D;},
+  pose(s){const d=cur.dims;setTorso(this.P,WY.clone(),FX.clone());
+    const a=this.th(s),dir=V(Math.sin(a),-Math.cos(a),0),A=this.KL.clone().addScaledVector(dir,d.shin*.98);
+    const o=O({feet:{L:A,R:V(this.P.x-.02,d.ankleH,-(d.hipW+.02))},
+      toeDir:{L:nz(vsum(dir,1,V(0,-.3,0))),R:V(-1,0,.18)},toeFree:{L:true},kneePole:FX.clone(),kneeOut:.06});
+    for(const [sd,sg] of [['L',1],['R',-1]]){const C=this.handC[sd];
+      o.hands[sd]=wristFor(C,nz(C.clone().sub(SJ(sg))),V(0,0,-sg));o.palm[sd]=V(0,0,-sg);
+      o.elbowPoles[sd]=vsum(WY,-1,G.lat,sg*.4,FX,.3);}
+    o.bar=A.clone();return o;},
+  equip(){const g=eqG,d=cur.dims,K=this.KL;
+    /* base platform */
+    rbox(1.25,.05,.62,.012,M.black,.02,.025,0,g);rbox(.5,.03,.4,.008,M.rubber,-.02,.055,-(d.hipW+.02),g);
+    /* front column with chest pad + handles */
+    const CC=this.handC.L.clone().add(this.handC.R).multiplyScalar(.5);
+    rbox(.11,1.5,.3,.025,M.white,CC.x-.16,.75,0,g);
+    rbox(.45,.06,.5,.012,M.black,CC.x-.16,.03,0,g);
+    const cpd=rbox(.07,.52,.46,.025,M.leather,CC.x+.1,CC.y+.06,0,g);cpd.rotation.z=.12;cyl(V(CC.x-.12,CC.y+.2,0),V(CC.x+.07,CC.y+.16,0),.022,M.alu,g,12);
+    for(const sg of[1,-1]){handleAt(g,this.handC[sg>0?'L':'R'],WY,null,.16,.016);
+      cyl(this.handC[sg>0?'L':'R'].clone().add(V(0,.09,0)),V(CC.x-.1,this.handC[sg>0?'L':'R'].y+.16,sg*d.shW*.4),.016,M.alu,g,12);}
+    /* rear post with stack */
+    rbox(.12,1.35,.14,.025,M.white,.5,.68,0,g);rbox(.34,.06,.5,.012,M.black,.5,.03,0,g);
+    const sz=-(d.hipW+.22);this.stk=mkStack(g,V(.5,0,sz),0);
+    try{badge(g,'PUTTCLUB','STANDING LEG CURL',.38,.1,.5,.95,.078,0);}catch(e){}
+    /* working-leg pivot: side frame plate + disc at the knee axis */
+    rbox(.12,Math.max(.18,K.y-.06),.035,.01,M.white,K.x+.01,(K.y-.06)/2+.02,d.hipW+.17,g);
+    const disc=mesh(new THREE.CylinderGeometry(.055,.055,.09,20),M.gold,K.x,K.y,d.hipW+.14,g);disc.rotation.x=Math.PI/2;
+    cyl(V(K.x,K.y,d.hipW+.14),V(.5,K.y,sz+.1),.02,M.alu,g,12);
+    /* roller behind the working shin + lever arm */
+    this.padG=new THREE.Group();g.add(this.padG);
+    const pad=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.2,20),M.leather);pad.rotation.x=Math.PI/2;pad.castShadow=true;this.padG.add(pad);
+    const pax=mesh(new THREE.CylinderGeometry(.015,.015,.34,12),M.chrome,0,0,.06,this.padG);pax.rotation.x=Math.PI/2;
+    this.lev=tubeM(g,.024,M.white);},
+  update(o,J,s){const d=cur.dims,a=this.th(s),dir=V(Math.sin(a),-Math.cos(a),0),pb=V(-dir.y,dir.x,0);
+    const c=this.KL.clone().addScaledVector(dir,d.shin*.72).addScaledVector(pb,.1);c.z=d.hipW*.95;
+    this.padG.position.copy(c);
+    setTube(this.lev,V(this.KL.x,this.KL.y,d.hipW+.14),c.clone().setZ(d.hipW+.14));
+    this.stk.lift(s*.22);}});
+
+/* seated calf raise: soleus — knee pads over the distal thighs, balls on the angled platform edge,
+   heels drop/rise; side seat handles; rear stack */
+MV.calfS=mod({trOff:0,
+  setup(){const d=cur.dims;this.P=V(.3,.62,0);this.rec=8;this.fr=seatedFrame(this.P,this.rec);this.sy=seatTop(this.P);
+    const pr=cur.cal&&cur.cal.limb&&cur.cal.limb.thigh,rb=pr?pr.at(.95)[1]:.06;
+    this.K=V(this.P.x-d.thigh*.985,this.sy+rb+.004,0);
+    const dy=this.P.y-this.K.y;this.K.x=this.P.x-Math.sqrt(Math.max(.01,d.thigh*d.thigh*.97-dy*dy));
+    fitSeat(this,[this.P.x-.15,this.P.x+.05,-.12,.12]);seatedFrame(this.P,this.rec);
+    this.Hb=.15*prof.scale;this.bf=d.foot*.52;this.ah=Math.max(.04,(d.ankleH||.1)-(d.toeH||.035));},
+  ank(s,sg){const d=cur.dims,phi=lerp(-14,38,s)*D,B=V(this.K.x-.11,this.Hb+(d.toeH||.035)*.55,sg*d.hipW*.85);
+    const off=V(this.bf*Math.cos(phi)-this.ah*Math.sin(phi),this.bf*Math.sin(phi)+this.ah*Math.cos(phi),0);
+    return {A:B.clone().add(off),td:rotV(V(-1,0,0),ZZ,phi)};},
+  pose(s){seatedFrame(this.P,this.rec);const a=this.ank(s,1),b=this.ank(s,-1);
+    const o=O({feet:{L:a.A,R:b.A},toeDir:{L:a.td,R:b.td},toeFree:true,kneePole:nz(V(-1,.15,0)),kneeOut:.08});
+    sideGripPose(o,this.P,this.sy);o.bar=a.A.clone();o.seat={y:this.sy,box:[this.P.x-.15,this.P.x+.05,-.12,.12]};return o;},
+  equip(){const g=eqG,P=this.P,{u,n}=seatedFrame(P,this.rec),d=cur.dims;
+    seat2(g,P,u,n,.62,.5,-.04,this.sy);sideGripBuild(g,P,this.sy);
+    /* base + front frame holding the knee pads */
+    for(const sg of[1,-1])rbox(1.1,.06,.08,.01,M.white,P.x-.05,.05,sg*.32,g);
+    rbox(.08,.05,.7,.01,M.white,P.x-d.thigh-.2,.05,0,g);
+    for(const sg of[1,-1]){const px=this.K.x+.06,py=this.K.y+.17;
+      cyl(V(px+.08,.08,sg*d.hipW*.85),V(px+.08,py-.02,sg*d.hipW*.85),.026,M.white,g,14);
+      const kp=rbox(.3,.06,.18,.025,M.leather,px,py,sg*d.hipW*.85,g);
+      rbox(.34,.03,.2,.01,M.white,px+.02,py+.045,sg*d.hipW*.85,g);}
+    /* angled foot platform: balls at the top edge (B), heels drop behind/below */
+    const pg=new THREE.Group();pg.position.set(this.K.x-.14,this.Hb-.02,0);pg.rotation.z=-.42;g.add(pg);
+    rbox(.44,.045,.54,.01,M.black,0,0,0,pg);
+    for(let i=0;i<4;i++)rbox(.014,.008,.5,.002,M.alu,-.16+i*.1,.026,0,pg);
+    rbox(.4,.1,.5,.012,M.white,this.K.x-.16,.05,0,g);
+    /* rear stack */
+    const sx=P.x+.55,sz=-(d.hipW+.24);
+    for(const dz of[-.18,.18])rbox(.09,1.45,.09,.012,M.white,sx,.72,sz+dz,g);
+    rbox(.15,.06,.56,.012,M.white,sx,1.48,sz,g);
+    this.stk=mkStack(g,V(sx,0,sz),0);
+    try{badge(g,'PUTTCLUB','SEATED CALF',.32,.09,sx,1.2,sz+.42,0);}catch(e){}},
+  update(o,J,s){this.stk.lift(s*.22);}});
+
+/* hip abduction / adduction dual machine: seated, pads on the outer (abduction) or inner (adduction) thighs,
+   lever arms pivot about the vertical axis through the pelvis; front side handles beside the seat */
+MV.hipAB=mod({trOff:0,
+  setup(){const d=cur.dims;this.P=V(.3,.62,0);this.rec=10;this.fr=seatedFrame(this.P,this.rec);this.sy=seatTop(this.P);
+    this.abd=EXK==='hip_abduction';fitSeat(this,[this.P.x-.12,this.P.x+.08,-.2,.2]);seatedFrame(this.P,this.rec);},
+  yaw(s){return (this.abd?lerp(7,37,s):lerp(30,9,s))*D;},
+  pose(s){const d=cur.dims;seatedFrame(this.P,this.rec);const yw=this.yaw(s);
+    const o=O({feet:{},toeDir:{},toeFree:true,kneePole:FX.clone(),kneeOut:.1});
+    for(const [sd,sg] of [['L',1],['R',-1]]){
+      const H=vsum(this.P,1,G.lat,sg*d.hipW,G.n,.02);
+      const td=rotV(FX,WY,sg*yw),K=H.clone().addScaledVector(td,d.thigh*.99);
+      const A=K.clone().add(V(0,-d.shin*.99,0));
+      o.feet[sd]=A;o.toeDir[sd]=nz(vsum(td,1,V(0,-.1,0)));}
+    sideGripPose(o,this.P,this.sy);o.bar=o.feet.L.clone();
+    o.seat={y:this.sy,box:[this.P.x-.12,this.P.x+.08,-.2,.2]};return o;},
+  equip(){const g=eqG,P=this.P,d=cur.dims,{u,n}=seatedFrame(P,this.rec);
+    seat2(g,P,u,n,.55,.48,-.04,this.sy);sideGripBuild(g,P,this.sy);
+    /* base + low foot platform */
+    rbox(1.6,.05,.95,.015,M.black,P.x-.3,.025,0,g);
+    rbox(.6,.05,.72,.01,M.rubber,P.x-d.thigh-.08,.045,0,g);
+    /* pivot column behind the seat (vertical axis through the pelvis) */
+    cyl(V(P.x+.3,.08,0),V(P.x+.3,P.y+.12,0),.045,M.white,g,16);
+    rbox(.34,.06,.44,.012,M.white,P.x+.3,.05,0,g);
+    const arm0=V(P.x+.3,.14,0);
+    this.arm0=arm0;
+    this.padG={L:new THREE.Group(),R:new THREE.Group()};g.add(this.padG.L,this.padG.R);
+    for(const sd of['L','R']){const pg=this.padG[sd];
+      rbox(.36,.17,.055,.02,M.leather,0,0,0,pg);
+      rbox(.3,.11,.03,.008,M.alu,0,0,this.abd?-.045:.045,pg);}
+    this.lev={L:tubeM(g,.024,M.white),R:tubeM(g,.024,M.white)};
+    /* rear stack in frame */
+    const sx=P.x+.55,sz=-(d.hipW+.3);
+    for(const dz of[-.18,.18])rbox(.09,1.4,.09,.012,M.white,sx,.7,sz+dz,g);
+    rbox(.15,.06,.56,.012,M.white,sx,1.43,sz,g);
+    this.stk=mkStack(g,V(sx,0,sz),0);
+    try{badge(g,'PUTTCLUB',this.abd?'HIP ABDUCTION':'HIP ADDUCTION',.38,.09,sx,1.15,sz+.42,0);}catch(e){}},
+  update(o,J,s){const d=cur.dims,yw=this.yaw(s);
+    for(const [sd,sg] of [['L',1],['R',-1]]){
+      const H=vsum(this.P,1,ZZ,sg*d.hipW,this.fr.n,.02);
+      const td=rotV(FX,WY,sg*yw);
+      let side=perp(ZZ,td).normalize().multiplyScalar(sg);
+      const radV=(cur.cal&&cur.cal.limb&&cur.cal.limb.thigh)?cur.cal.limb.thigh.at(.6)[1]:.075;
+      const pc=H.clone().addScaledVector(td,d.thigh*.6).addScaledVector(side,(this.abd?1:-1)*(radV+.062));
+      const pg=this.padG[sd];pg.position.copy(pc);pg.rotation.y=sg*yw-Math.PI;
+      setTube(this.lev[sd],this.arm0.clone().add(V(0,0,sg*d.hipW*.55)),pc.clone().addScaledVector(side,(this.abd?1:-1)*-.05));}
+    this.stk.lift((this.abd?s:1-s)*.24);}});
+
+/* hack squat: sled machine — body slides along the 45° axis on a moving back/shoulder-pad sled, feet fixed
+   on the angled platform, handles beside the shoulders on the sled, plate horns on the sled sides */
+MV.hack=mod({trOff:0,
+  setup(){const d=cur.dims;this.dirU=nz(V(.5,1,0));this.u=this.dirU.clone();
+    this.n=V(-this.dirU.y,this.dirU.x,0);
+    this.Ax=-.30;this.ay=.13+(d.ankleH||.1);this.Hd=V(.08,.52,0);this.T=.36*prof.scale;},
+  Ps(s){return this.Hd.clone().addScaledVector(this.dirU,this.T*s);},
+  pose(s){const d=cur.dims,P=this.Ps(s);setTorso(P,this.u,this.n);
+    const o=O({P,feet:{},toeDir:{},toeFree:true,kneePole:nz(V(-1,.35,0)),kneeOut:.35});
+    for(const [sd,sg] of [['L',1],['R',-1]]){o.feet[sd]=V(this.Ax,this.ay,sg*d.hipW*.92);
+      o.toeDir[sd]=nz(vsum(FX,1,WY,.28,ZZ,sg*.12));}
+    for(const [sd,sg] of [['L',1],['R',-1]]){
+      const C=P.clone().addScaledVector(this.u,d.spine*.8).addScaledVector(this.n,.02);C.z=sg*(d.shW+.14);
+      o.hands[sd]=wristFor(C,nz(C.clone().sub(SJ(sg))),V(0,0,-sg));o.palm[sd]=V(0,0,-sg);
+      o.elbowPoles[sd]=vsum(XX,.3,WY,-.7,ZZ,sg*.5);}
+    o.bar=P.clone();return o;},
+  equip(){const g=eqG,d=cur.dims,P=this.Ps(0),u=this.u,n=this.n;
+    /* foot platform: angled plate with tread on a base block */
+    const plat=new THREE.Group();plat.position.set(this.Ax-.04,.13,0);plat.rotation.z=.26;g.add(plat);
+    rbox(.48,.045,.64,.01,M.black,0,0,0,plat);
+    for(let i=0;i<5;i++)rbox(.016,.008,.6,.002,M.alu,-.18+i*.09,.025,0,plat);
+    rbox(.52,.12,.72,.012,M.white,this.Ax-.02,.06,0,g);
+    /* rails along the sled axis */
+    const rA=P.clone().addScaledVector(u,-.45).addScaledVector(n,.17).setZ(0);
+    const rB=P.clone().addScaledVector(u,this.T+.32).addScaledVector(n,.17).setZ(0);
+    const rl=rA.distanceTo(rB),rg=new THREE.Group();rg.position.copy(rA);rg.rotation.z=Math.atan2(u.y,u.x);g.add(rg);
+    for(const sg of[1,-1]){rbox(rl,.11,.08,.012,M.white,rl/2,0,sg*.34,rg);rbox(rl,.013,.05,.003,M.chrome,rl/2,.062,sg*.34,rg);
+      rbox(.06,.17,.12,.008,M.alu,.4,0,sg*.34,rg);
+      const pin=mesh(new THREE.CylinderGeometry(.02,.02,.22,14),M.gold,.4,.13,sg*.34,rg);pin.rotation.x=Math.PI/2;}
+    /* rail supports: front pair at the low end, tall rear struts at the high end */
+    for(const sg of[1,-1]){cyl(V(rA.x,.06,sg*.34),rA.clone().setZ(sg*.34).add(V(0,-.03,0)),.032,M.white,g,14);
+      cyl(V(rB.x+.3,.06,sg*.34),rB.clone().setZ(sg*.34).add(V(0,-.03,0)),.032,M.white,g,14);
+      cyl(V(rB.x+.62,.06,sg*.44),V(rB.x+.3,.45,sg*.34),.026,M.white,g,12);
+      rbox(.3,.04,.16,.008,M.black,rA.x,.02,sg*.34,g);rbox(.3,.04,.16,.008,M.black,rB.x+.3,.02,sg*.34,g);}
+    cyl(rA.clone().setZ(.34),rA.clone().setZ(-.34),.022,M.alu,g,12);
+    /* moving sled: back pad + shoulder pads + handles + cheeks + plate horns (local +Y along torso, +X behind) */
+    this.sled=new THREE.Group();this.sled.rotation.z=Math.atan2(u.y,u.x)-Math.PI/2;g.add(this.sled);
+    const sl=this.sled,sp=d.spine,bo=(prof.back||.12)+.045;
+    rbox(.07,sp*.92,.5,.025,M.leather,bo,sp*.42,0,sl);
+    rbox(.05,sp*.7,.44,.012,M.white,bo+.055,sp*.42,0,sl);
+    for(const sg of[1,-1]){
+      rbox(.17,.1,.18,.03,M.leather,bo*.5,sp*.86,sg*(d.shW*.62),sl);
+      handleAt(sl,V(-.02,sp*.8,sg*(d.shW+.14)),XX,null,.13,.016);
+      cyl(V(.04,sp*.8,sg*(d.shW+.14)),V(bo+.05,sp*.5,sg*(d.shW*.3)),.016,M.alu,sl,12);
+      rbox(.24,.34,.05,.012,M.white,.06,.12,sg*.36,sl);
+      const horn=mesh(new THREE.CylinderGeometry(.024,.024,.36,14),M.chrome,-.14,-.1,sg*.52,sl);horn.rotation.x=Math.PI/2;
+      for(const [r,w,zo] of [[.2,.04,.46],[.165,.035,.53]]){
+        const pl=mesh(new THREE.CylinderGeometry(r,r,w,30),M.rubber,-.14,-.1,sg*zo,sl);pl.rotation.x=Math.PI/2;
+        const hub=mesh(new THREE.CylinderGeometry(.05,.05,w+.014,16),M.alu,-.14,-.1,sg*zo,sl);hub.rotation.x=Math.PI/2;}}
+    try{badge(sl,'PUTTCLUB','HACK SQUAT',.3,.09,bo+.085,sp*.42,-(d.hipW+.3),-Math.PI/2);}catch(e){}},
+  update(o,J,s){this.sled.position.copy(this.Ps(s));}});
+
+/* walking lunge (treadmill): root stays centred, stance foot travels backward with the belt, swing foot steps
+   through; belt stripes scroll continuously (MVC+s). Same module serves farmer_walk (minimal dip). */
+MV.walklunge=mod({trOff:0,
+  setup(){const d=cur.dims,sc=prof.scale;this.S=.60*sc;this.farmer=!!EXN.farmer;
+    this.topY=d.ankleH+legL()*.97;},
+  pose(s){const d=cur.dims,S=this.S;
+    const k=s*2,u=k-Math.floor(k),step=((MVC||0)*2+Math.floor(k))&1;
+    const stance=step===0?'L':'R',swing=step===0?'R':'L';
+    const dip=(this.farmer?.1:1)*Math.pow(Math.sin(Math.PI*Math.min(1,u*1.05)),.9);
+    const depth=(this.farmer?.035:.30*prof.scale)*dip;
+    const lean=this.farmer?3*D:(9+5*Math.sin(Math.PI*u))*D;
+    const P=V(0,this.topY-depth,0);
+    setTorso(P,rotV(WY,ZZ,lean),rotV(FX,ZZ,lean));
+    const xStance=-S/2+S*u,swE=u*u*(3-2*u),xSwing=S/2-S*swE;
+    const ySwing=d.ankleH+Math.sin(Math.PI*u)*(this.farmer?.07:.17)*prof.scale;
+    const foot={};foot[stance]=V(xStance,d.ankleH,(stance==='L'?1:-1)*(d.hipW+.02));
+    foot[swing]=V(xSwing,ySwing,(swing==='L'?1:-1)*(d.hipW+.02));
+    const o=O({P,feet:{L:foot.L,R:foot.R},toeDir:{},toeFree:{[swing]:true},kneePole:FX.clone(),kneeOut:.1,noGuard:true});
+    o.toeDir[stance]=nz(vsum(FX,1,V(0,-Math.max(0,u-.55)*1.5,0)));
+    o.toeDir[swing]=nz(vsum(FX,1,V(0,-.35+Math.sin(Math.PI*u)*.3,0)));
+    for(const [sd,sg] of [['L',1],['R',-1]])setArm(o,sd,hangK(sg,this.farmer?.13:.17,.02));
+    o.bar=P.clone();this.scroll=((MVC||0)*2+k)*S;return o;},
+  equip(){const g=eqG,d=cur.dims;
+    rbox(3.4,.03,.95,.012,M.rubber,0,.015,0,g);
+    rbox(3.4,.012,.09,.004,M.alu,0,.014,.5,g);rbox(3.4,.012,.09,.004,M.alu,0,.014,-.5,g);
+    this.stripes=[];
+    for(let i=0;i<12;i++)this.stripes.push(rbox(.055,.008,.82,.003,M.alu,-1.65+i*.3,.032,0,g));
+    rbox(.5,.15,.92,.03,M.white,-1.75,.085,0,g);
+    rbox(.44,.018,.8,.006,M.gold,-1.75,.165,0,g);
+    try{badge(g,'PUTTCLUB',this.farmer?'FARMER WALK':'WALKING LUNGE',.36,.09,-1.75,.09,.47,0);}catch(e){}},
+  update(o,J){try{placeDB(J,o);}catch(e){}const sc=(o.scroll!=null?o.scroll:(this.scroll||0));
+    for(let i=0;i<this.stripes.length;i++)this.stripes[i].position.x=-1.65+((i*.3+sc)%3.6);}});
 
 /* cable glute kickback: hands on the tower grips at a natural reach, torso hinged ~30°, working-leg hip 30° flexion →
    15° extension; ankle cuff on the front of the ankle, low pulley at shin height so the cable runs clear of the foot */

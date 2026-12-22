@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.0.0'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.3.0'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -44,7 +44,7 @@ const MF=[['height','قد','cm'],['weight','وزن','kg'],['neck','گردن','cm
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 const S={sess:LS.get('pcgym.session',null),prof:LS.get('pcgym.profile',null),srv:LS.get('pcgym.srv',null),boot:null,data:null,tab:'summary',seg:'meas',mi:-1,day:wIdx(new Date()),skin:'fig'};
 function dataKey(){return 'pcgym.data.'+(S.prof?S.prof.user:'_');}
-function loadData(){S.data=Object.assign({v:1,logs:[],meas:[],active:null,start:null,pk:null,set:{sound:true,vib:true}},LS.get(dataKey(),{}));
+function loadData(){S.data=Object.assign({v:1,logs:[],meas:[],active:null,start:null,pk:null,set:{sound:true,vib:true,fx:{}}},LS.get(dataKey(),{}));
   /* دادهٔ نمونه/نمایشی دیگر وجود ندارد؛ باقی‌ماندهٔ نسخه‌های قبلی پاک می‌شود (فقط رکوردهای s=true) */
   if(S.data.logs.some(l=>l.s)||S.data.meas.some(m=>m.s)){S.data.logs=S.data.logs.filter(l=>!l.s);S.data.meas=S.data.meas.filter(m=>!m.s);S.mi=-1;}
   delete S.data.sample;delete S.data.seeded;
@@ -137,7 +137,7 @@ function mergeServer(j){const D=S.data;if(!D||!j)return;const q=SYNC.q();
   const by=(a,b)=>a.date<b.date?-1:1;
   D.logs=(j.workouts||[]).filter(w=>!pend.has(w.id)).concat(D.logs.filter(l=>l.s||pend.has(l.id))).filter(l=>!del.has(l.id)).sort(by);
   D.meas=(j.meas||[]).filter(m=>!pend.has(m.id)).concat(D.meas.filter(m=>m.s||pend.has(m.id))).filter(m=>!del.has(m.id)).sort(by);
-  const st=j.settings||{};if(st.sound!=null)D.set.sound=!!st.sound;if(st.vib!=null)D.set.vib=!!st.vib;if(st.character)D.pk=st.character;
+  const st=j.settings||{};if(st.sound!=null)D.set.sound=!!st.sound;if(st.vib!=null)D.set.vib=!!st.vib;if(st.character)D.pk=st.character;if(st.fx_defaults&&typeof st.fx_defaults==='object')D.set.fx=st.fx_defaults;
   if(S.mi>=D.meas.length)S.mi=-1;saveData();SYNC.flush();}
 const wPayload=l=>{const p={id:l.id,date:l.date,day:l.day,ex:l.ex,dur:l.dur||0,sets:l.sets,pid:l.pid&&/^[0-9a-f-]{36}$/i.test(l.pid)?l.pid:null};if(l.note)p.note=String(l.note).slice(0,500);return p;};
 let refreshing=false,lastRefresh=0;
@@ -451,6 +451,20 @@ function vMe(){
    <div class="chars">${['m','f','t','g'].map(c=>`<button data-act="char" data-c="${c}" class="${c===k?'on':''}"><img src="${AU(`assets/char_${c}.webp`)}" alt="" loading="lazy">${CHAR[c].split(' · ')[0]}<br><small style="font-weight:500;opacity:.7">${CHAR[c].split(' · ')[1]}</small></button>`).join('')}</div></div></div>
   <div class="sec"><h3>مشخصات</h3><div class="list">${p.acc?row('اشتراک',p.acc.staff?'مدیر · دسترسی کامل':esc(PLAN_FA[p.acc.plan]||p.acc.plan||'—')+(p.acc.end?' · تا '+fmtDM.format(new Date(String(p.acc.end).slice(0,10)+'T12:00:00')):'')):''}${row('سن',p.age!=null?nf(p.age)+' سال':'—')}${row('جنسیت',esc(p.gender||'—'))}${row('قد',last&&last.height?nf1(last.height)+' cm':'—')}${row('وزن',last&&last.weight?nf1(last.weight)+' kg':'—')}</div></div>
   <div class="sec"><h3>تنظیمات</h3><div class="list">${tg('tsound','صدای پایان استراحت',S.data.set.sound)}${tg('tvib','لرزش',S.data.set.vib,'در دستگاه‌های پشتیبانی‌شده')}</div></div>
+  ${(()=>{const fx=(S.data.set&&S.data.set.fx)||{};const sel=(id,cur,opts)=>`<select id="${id}" class="fxsel" style="width:100%;padding:10px;border-radius:10px;background:var(--card,var(--bg));color:inherit;border:1px solid var(--line,rgba(255,255,255,.15))">${opts.map(o=>`<option value="${o[0]}"${String(cur)==String(o[0])?' selected':''}>${o[1]}</option>`).join('')}</select>`;
+  const tmpl=fx.tempo?fx.tempo.join(','):'';
+  return `<div class="sec"><h3>پیش‌فرض اجرای من</h3><div class="card">
+   <div class="mc" style="margin:0 0 10px;line-height:1.9">این تنظیمات وقتی اعمال می‌شوند که مربی برای همان حرکت، دستور اختصاصی جداگانه‌ای نداده باشد؛ دستور اختصاصی هر حرکت همیشه اول است و «پیش‌فرض حرکت» یعنی رفتار استاندارد خود مدل سه‌بعدی.</div>
+   <div style="display:grid;gap:10px">
+    <label style="display:block;font-size:13px">عرض دست (فقط حرکات هالتر)<div style="margin-top:4px">${sel('fxd-grip',fx.grip==null?'':fx.grip,[['','پیش‌فرض حرکت'],['1','جمع (۱٫۰)'],['1.4','متوسط (۱٫۴)'],['1.55','استاندارد (۱٫۵۵)'],['1.9','باز (۱٫۹)']])}</div></label>
+    <label style="display:block;font-size:13px">دامنهٔ حرکت<div style="margin-top:4px">${sel('fxd-depth',fx.depth==null?'':fx.depth,[['','کامل (پیش‌فرض)'],['1','کامل'],['0.8','۸۰٪ مسیر'],['0.65','۶۵٪ مسیر'],['0.5','۵۰٪ مسیر']])}</div></label>
+    <label style="display:block;font-size:13px">محل پا روی صفحه (پرس پا)<div style="margin-top:4px">${sel('fxd-foot',fx.foot||'',[['','پیش‌فرض (وسط)'],['high','بالا'],['mid','وسط'],['low','پایین']])}</div></label>
+    <label style="display:block;font-size:13px">فاصلهٔ پاها (پرس پا)<div style="margin-top:4px">${sel('fxd-stance',fx.stance||'',[['','پیش‌فرض (معمولی)'],['narrow','باریک'],['normal','معمولی'],['wide','باز']])}</div></label>
+    <label style="display:block;font-size:13px">تمپوی نمایش حرکت<div style="margin-top:4px">${sel('fxd-tempo',tmpl,[['','پیش‌فرض حرکت'],['3,1,1,0','کند و کنترل‌شده (۳-۱-۱-۰)'],['2,0,2,0','استاندارد (۲-۰-۲-۰)'],['2,1,1,1','با مکث کامل (۲-۱-۱-۱)'],['1,0,1,0','سریع (۱-۰-۱-۰)']])}</div></label>
+    <label style="display:block;font-size:13px">یادداشت اجرای من<input id="fxd-note" type="text" maxlength="300" value="${esc(fx.note||'')}" placeholder="مثلاً: زانوی چپ همیشه کمی جلوتر…" style="margin-top:4px;width:100%;padding:10px;border-radius:10px;background:var(--card,var(--bg));color:inherit;border:1px solid var(--line,rgba(255,255,255,.15))"></label>
+   </div>
+   <button class="btn-gold" data-act="fxsave" style="width:100%;margin-top:12px">ذخیرهٔ پیش‌فرض‌های اجرا</button>
+  </div></div>`;})()}
   <div class="sec"><h3>همگام‌سازی</h3><div class="card"><div class="mc sync" id="syncst" style="margin:0;line-height:1.9">${esc(syncText())}</div></div></div>
   ${standalone?'':`<div class="sec"><h3>نصب روی گوشی</h3><div class="card"><div class="mc" style="margin:0;line-height:2">آیفون: در Safari دکمهٔ «اشتراک‌گذاری» ← «Add to Home Screen».<br>اندروید: منوی مرورگر ← «نصب برنامه».</div></div></div>`}
   ${p.acc&&p.acc.staff?`<div class="sec"><button class="btn-gold" style="width:100%" data-act="goadmin">ورود به پنل مدیریت باشگاه</button></div>`:''}
@@ -658,18 +672,19 @@ async function openPlayer(o){
   o=o||{};const X=o.ex&&EX[o.ex]?o.ex:'bench',XN=EX[X].name;
   if(!can('gym.player.form')){toast('نمایش سه‌بعدی در اشتراک شما فعال نیست');return;}
   const pl=$('#player'),k=pk(),key=pwKey(k);
+  const FXM=Object.assign({},(S.data.set&&S.data.set.fx)||{},o.fx||{}); /* item fx wins over user defaults */
   const top=`<div class="top"><button class="gbtn" data-act="closeplayer" aria-label="بستن">${IC.x}</button><div class="tt">${XN}<small>${CHAR[k]}${o.kg?` · ${nf1(o.kg)} کیلو`:''}</small></div><span style="width:40px"></span></div>`;
   let cw=null;try{cw=PW.f&&PW.ready&&PW.key===key&&PW.f.parentNode===pl?PW.f.contentWindow:null;}catch(e){cw=null;}
   if(cw&&cw.__bp&&cw.__bp.setEx){ /* warm: instant open — same iframe, just switch exercise/fx inside */
     plUI(top);pl.classList.add('on');PW.f.classList.add('rd');pwFreeze(false);
-    try{cw.postMessage({t:'pcfx',ex:X,fx:o.fx||{}},'*');}catch(e){}
+    try{cw.postMessage({t:'pcfx',ex:X,fx:FXM},'*');}catch(e){}
     setTimeout(()=>{try{cw.__bp.setEx(X,o.kg,o.reps);}catch(e){}},40); /* after the fx message so guard warm-up bakes with the right fx */
     return;
   }
   /* cold path (first open / package not ready): loading UI, then mount — this frame becomes the warm one */
   plUI(`<div class="ld" id="pld"><img class="bg" src="${AU(`assets/hero_${k}.webp`)}" alt=""><div class="c"><svg width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="32" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle id="pring" cx="37" cy="37" r="32" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 37 37)" style="transition:stroke-dashoffset .3s"/><image href="${AU(`assets/emblem.webp`)}" x="21" y="21" width="32" height="32"/></svg><b>در حال ورود به PuttClub Gym</b><span id="ptxt">آماده‌سازی صحنهٔ سه‌بعدی…</span></div></div>`+top);
   pl.classList.add('on');
-  const qs='embed=1&p='+k+(can('gym.player.anatomy')?'':'&mus=0')+'&ex='+X+(o.kg?'&kg='+o.kg:'')+(o.reps?'&reps='+o.reps:'')+'&bar='+(plan().bar||20)+fxQS(o.fx);let src='play/bench-press.html?'+qs;
+  const qs='embed=1&p='+k+(can('gym.player.anatomy')?'':'&mus=0')+'&ex='+X+(o.kg?'&kg='+o.kg:'')+(o.reps?'&reps='+o.reps:'')+'&bar='+(plan().bar||20)+fxQS(FXM);let src='play/bench-press.html?'+qs;
   const pu=await pkPurl();
   if(pu){src=pu+'#'+qs;playerWarm=true;}
   else{try{const r=await fetch(AU('play/bench-press.html'),{cache:'default'});if(r.body&&r.body.getReader){const rd=r.body.getReader();let got=0;for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;const f=Math.min(.99,got/PLAYER_BYTES);const pr=$('#pring');if(!pr)return;pr.style.strokeDashoffset=201*(1-f);$('#ptxt').textContent=fa(Math.round(f*100))+'٪ · بار اول کمی طول می‌کشد';}}else await r.blob();playerWarm=true;}catch(e){}}
@@ -713,6 +728,14 @@ const ACT={
  skin:a=>{S.skin=a.dataset.s;drawStage();$$('.mtog button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.skin));},
  char:a=>{S.data.pk=a.dataset.c;saveData();SYNC.add('settings_save',{character:a.dataset.c});render('me');toast('کاراکتر تغییر کرد: '+CHAR[a.dataset.c]);},
  tsound:()=>{S.data.set.sound=!S.data.set.sound;saveData();SYNC.add('settings_save',{sound:S.data.set.sound});render('me');},tvib:()=>{S.data.set.vib=!S.data.set.vib;saveData();SYNC.add('settings_save',{vib:S.data.set.vib});render('me');},
+fxsave:()=>{const g=id=>{const e=document.getElementById(id);return e?e.value:'';};const fx={};
+ const gr=parseFloat(g('fxd-grip'));if(isFinite(gr))fx.grip=Math.min(2.2,Math.max(.7,gr));
+ const dp=parseFloat(g('fxd-depth'));if(isFinite(dp))fx.depth=Math.min(1,Math.max(.4,dp));
+ if(['high','mid','low'].includes(g('fxd-foot')))fx.foot=g('fxd-foot');
+ if(['narrow','normal','wide'].includes(g('fxd-stance')))fx.stance=g('fxd-stance');
+ const tp=g('fxd-tempo');if(tp){const a=tp.split(',').map(Number);if(a.length===4&&a.every(n=>isFinite(n)))fx.tempo=a.map(n=>Math.min(10,Math.max(0,n)));}
+ const nt=g('fxd-note').trim();if(nt)fx.note=nt.slice(0,300);
+ S.data.set.fx=fx;saveData();SYNC.add('settings_save',{fx_defaults:fx});toast('پیش‌فرض‌های اجرا ذخیره شد ✓');render('me');},
  logout:()=>{if(confirm('از حساب خارج می‌شوید؟'))signOut();},goadmin:()=>{if(window.PCAdmin)window.PCAdmin.openAdmin();}};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const f=ACT[a.dataset.act];if(f){e.preventDefault();f(a,e);}});
 document.addEventListener('input',setInput);

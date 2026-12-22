@@ -32,6 +32,27 @@ const WDL_A=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چها�
 const WDS_A=['ش','ی','د','س','چ','پ','ج'];
 const CATS_A=[['chest','سینه'],['back','پشت'],['shoulders','سرشانه'],['arms','بازو'],['legs','پا و باسن'],['core','شکم و پهلو'],['golf','توان چرخشی گلف']];
 const CAT_FA=Object.fromEntries(CATS_A);
+/* ---------- member equipment profile (Phase 4) ---------- */
+const EQCATS_A=['هالتر','هالتر EZ','دمبل','سیم‌کش بالا و پایین','کراس‌اور سیم‌کش','اسمیت','پرس پا','هک اسکوات','جلوپا','پشت‌پا','ساق','داخل/خارج ران','پرس سینه دستگاه','فلای پک‌دک','دستگاه‌های وزنه‌خانه‌دار','پول‌آپ کمکی','هایپر ۴۵ درجه','دستگاه صفحه‌ای','بارفیکس','پارالل','نیمکت','لندماین','مدیسین‌بال','ایستگاه خلبانی','صفحه وزنه'];
+function eqCatOf(eq){
+ const e=String(eq||'');
+ const R=[['ایستگاه خلبانی','ایستگاه خلبانی'],['بارفیکس','بارفیکس'],['پارالل','پارالل'],['لندماین','لندماین'],['مدیسین','مدیسین‌بال'],['صفحهٔ وزنه','صفحه وزنه'],['پول‌آپ کمکی','پول‌آپ کمکی'],['هایپر','هایپر ۴۵ درجه'],['اسمیت','اسمیت'],['پک‌دک','فلای پک‌دک'],['پرس پا','پرس پا'],['هک اسکوات','هک اسکوات'],['جلوپا','جلوپا'],['پشت‌پا','پشت‌پا'],['ساق','ساق'],['داخل ران','داخل/خارج ران'],['خارج ران','داخل/خارج ران'],['پرس سینه نشسته','پرس سینه دستگاه'],['دستگاه صفحه‌ای','دستگاه صفحه‌ای'],['کراس‌اور','کراس‌اور سیم‌کش'],['سیم‌کش','سیم‌کش بالا و پایین'],['دستگاه وزنه‌خانه‌دار','دستگاه‌های وزنه‌خانه‌دار'],['هالتر EZ','هالتر EZ'],['هالتر','هالتر'],['دمبل','دمبل'],['نیمکت','نیمکت']];
+ for(const [k,v] of R)if(e.indexOf(k)>=0)return v;
+ return null; /* weight of body / mat — always available */
+}
+function exLibOf(code){return ((typeof EX!=='undefined'&&EX&&EX[code])||(typeof LIBX!=='undefined'&&LIBX&&LIBX[code])||{});}
+function exEqCat(code){return eqCatOf(exLibOf(code).eq||'');}
+function eqMissingList(codes,set){
+ if(!set||!set.length)return [];
+ const seen={},out=[];
+ (codes||[]).forEach(code=>{const c=exEqCat(code);if(c&&!set.includes(c)&&!seen[code]){seen[code]=1;out.push({code,cat:c});}});
+ return out;
+}
+function eqSubstitute(code,set){
+ const e=exLibOf(code),k=e.mus&&e.mus[0]&&e.mus[0][1];if(!k)return [];
+ return exAll().filter(o=>o.code!==code&&o.e.mus&&o.e.mus[0]&&o.e.mus[0][1]===k&&(!exEqCat(o.code)||set.includes(exEqCat(o.code))))
+   .slice(0,2).map(o=>o.e.name||o.code);
+}
 const NAVS=[
  ['dash','داشبورد','▦'],['members','اعضا','◉'],['plans','ماتریس دسترسی','⚿'],['programs','برنامه‌ها','▤'],['exercises','حرکات','🏋'],['assign','تخصیص برنامه','⇄']
 ];
@@ -868,6 +889,7 @@ function vMemberModalBody(){
   <button data-aa="mJump" data-v="aaSecMatrix">۱۸ امکان باشگاه</button>
   <button data-aa="mJump" data-v="aaSecSub">اشتراک (خواندنی)</button>
   <button data-aa="mJump" data-v="aaSecProg">برنامه و تخصیص</button>
+  <button data-aa="mJump" data-v="aaSecEq">تجهیزات عضو</button>
   <button data-aa="mJump" data-v="aaSecHist">تمرینات و اندازه‌ها</button>
  </div>
  <div class="aa-card aa-anchor" id="aaSecTop" style="margin-bottom:14px;padding:14px 16px">
@@ -918,7 +940,7 @@ function vMemberModalBody(){
  </div>
 
  <div class="aa-card aa-anchor" id="aaSecProg" style="margin-bottom:14px">
-  <div class="aa-card-hd"><h3>برنامهٔ تمرینی تخصیص‌یافته</h3><div style="display:flex;gap:7px"><button class="aa-btn sm aa-btn-out" data-aa="mOpenAssign" data-u="${E(r.username)}">تخصیص / تغییر برنامه</button>${asg?`<button class="aa-btn sm aa-btn-danger" data-aa="mUnassign" data-u="${E(r.username)}">لغو تخصیص</button>`:''}</div></div>
+  <div class="aa-card-hd"><h3>برنامهٔ تمرینی تخصیص‌یافته</h3><div style="display:flex;gap:7px"><button class="aa-btn sm aa-btn-out" data-aa="mOpenAssign" data-u="${E(r.username)}">تخصیص / تغییر برنامه</button>${asg?`<button class="aa-btn sm aa-btn-out" data-aa="mEditProg" data-u="${E(r.username)}">ویرایش برنامهٔ عضو</button><button class="aa-btn sm aa-btn-danger" data-aa="mUnassign" data-u="${E(r.username)}">لغو تخصیص</button>`:''}</div></div>
   ${asg?`<div>
     <div><b style="font-size:15px">${E(asg.name)}</b> <span class="aa-pill gold">${FN(asg.weeks||8)} هفته</span> <span class="aa-pill">${E(AUD_LBL[asg.audience]||'همهٔ گروه‌ها')}</span></div>
     <div class="aa-muted" style="margin-top:5px">تاریخ شروع تخصیص: ${fmtD(asg.start)}${asg.end?' · پایان: '+fmtD(asg.end):''} · کد: <span class="ltr">${E(asg.code)}</span></div>
@@ -926,6 +948,13 @@ function vMemberModalBody(){
     <div class="aa-days-mini" style="margin-top:10px">${WDS_A.map((w,i)=>{const n=progItems((asg.days||{})[i]).length;return `<div class="${n?'':'off'}"><b>${w}</b><span>${n?FN(n):'—'}</span></div>`;}).join('')}</div>
   </div>`:'<div class="aa-muted">برنامهٔ اختصاصی‌ای برای او تخصیص داده نشده است؛ در اپ، برنامهٔ قالب پیش‌فرض متناسب گروهش را می‌بیند.</div>'}
   ${hist.length?`<div style="margin-top:12px"><div class="aa-dim" style="margin-bottom:6px">سابقهٔ تخصیص‌ها (۱۵ مورد اخیر)</div><ul class="aa-history">${hist.slice(0,6).map(h=>`<li><div><b>${E(h.program_name)}</b> <span class="aa-dim ltr">${E(h.code)}</span></div><div>${h.active?'<span class="aa-pill grn">فعال</span>':'<span class="aa-pill">غیرفعال</span>'}<span class="aa-dim" style="margin-right:6px">${fmtD(h.start)}</span></div></li>`).join('')}</ul></div>`:''}
+ </div>
+
+ <div class="aa-card aa-anchor" id="aaSecEq" style="margin-bottom:14px">
+  <div class="aa-card-hd"><h3>تجهیزات در دسترس عضو</h3><button class="aa-btn sm aa-btn-gold" data-aa="mEqSave" data-u="${E(r.username)}">ذخیرهٔ تجهیزات</button></div>
+  <div class="aa-muted" style="margin-bottom:10px;line-height:1.85">چک‌لیست تجهیزاتی که این عضو واقعاً دارد (باشگاه یا خانه). در ویرایشگر برنامهٔ او و هنگام تخصیص، حرکت‌هایی که تجهیزشان در این فهرست نیست با هشدار و پیشنهاد جایگزین مشخص می‌شوند. حرکات وزن بدن همیشه در دسترس حساب می‌شوند. اگر هیچ موردی تیک نخورده باشد هشداری نمایش داده نمی‌شود (پروفایل ثبت‌نشده).</div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px 18px">${EQCATS_A.map(c=>`<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" data-af="eqCat" value="${E(c)}"${(Array.isArray(r.equipment)&&r.equipment.includes(c))?' checked':''}> ${E(c)}</label>`).join('')}</div>
+  ${Array.isArray(r.equipment)&&r.equipment.length?`<div class="aa-dim" style="margin-top:8px;font-size:11.5px">${FN(r.equipment.length)} مورد ثبت شده است.</div>`:'<div class="aa-dim" style="margin-top:8px;font-size:11.5px">هنوز پروفایل تجهیزات برای این عضو ثبت نشده است.</div>'}
  </div>
 
  <div class="aa-card aa-anchor" id="aaSecHist" style="margin-bottom:6px">
@@ -1046,14 +1075,14 @@ function progListHTML(){
  if(q)list=list.filter(p=>((p.name||'')+' '+(p.code||'')+' '+(p.lvl||'')+' '+(p.desc||'')).toLowerCase().includes(q));
  if(ST.progsLoading&&!ST.progs)return `<span class="aa-spin"></span>`;
  if(ST.progsErr&&!ST.progs)return `<div class="aa-empty">${E(ST.progsErr)} <div style="margin-top:10px"><button class="aa-btn" data-aa="refresh">تلاش دوباره</button></div></div>`;
- const pills=[['all','همه'],['tpl','قالب‌های پیش‌فرض'],['custom','برنامه‌های سفارشی'],['arch','آرشیوشده']];
+ const pills=[['all','همه'],['tpl','قالب‌های کتابخانه‌ای'],['custom','برنامه‌های سفارشی'],['arch','آرشیوشده']];
  return `<div class="aa-card-hd" style="margin-bottom:12px"><div style="display:flex;gap:7px;flex-wrap:wrap">${pills.map(([v,l])=>`<button class="aa-btn sm ${ST.pType===v?'aa-btn-out':''}" data-aa="pType" data-v="${v}" style="${ST.pType===v?'border-color:rgba(233,196,106,.7)':''}">${l}</button>`).join('')}</div><span class="aa-muted">${FN(list.length)} برنامه</span></div>
  ${list.length?`<div class="aa-pgrid">${list.map(p=>{
    const days=p.days||{},totItems=Object.keys(days).reduce((a,k)=>a+progItems(days[k]).length,0);
    return `<div class="aa-pcard${p.active===false?' arch':''}" data-pcard="${E(p.code)}">
     <div class="aa-pcard-hd"><div><h3>${E(p.name)}</h3><div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">
      <span class="aa-pill ltr" style="direction:ltr">${E(p.code)}</span>
-     ${p.template?`<span class="aa-pill gold">قالب پیش‌فرض ${E(AUD_LBL[p.audience]||'')}</span>`:'<span class="aa-pill blu">سفارشی</span>'}
+     ${p.template?`<span class="aa-pill gold">قالب کتابخانه‌ای ${E(AUD_LBL[p.audience]||'')}</span>`:'<span class="aa-pill blu">سفارشی</span>'}${p.default_for?`<span class="aa-pill grn">پیش‌فرض شروع ${E(AUD_LBL[p.default_for]||'')}</span>`:''}
      ${p.active===false?'<span class="aa-pill red">آرشیوشده</span>':''}
     </div></div></div>
     <div class="aa-muted" style="font-size:12px">${E(AUD_LBL[p.audience]||'بدون گروه مخاطب ثابت')}${p.lvl?' · سطح: '+E(p.lvl):''} · ${FN(p.weeks||8)} هفته · میله ${FN(p.bar==null?20:p.bar,1)} کیلو</div>
@@ -1123,7 +1152,7 @@ function edDraftFrom(p,keepWd){
  const wds=Object.keys(days).map(Number);
  const wd=keepWd!=null?clInt(keepWd,0,6,0):(wds.length?wds[0]:0);
  return {id:p.id||null,code:p.code||'',name:p.name||'',lvl:p.lvl||'',audience:aud,weeks:clInt(p.weeks,1,52,8),bar:p.bar!=null?clNum(p.bar,0,50,20):20,
-  guard:!!p.guard,template:!!p.template,active:p.active!==false,desc:p.desc||'',days,wd};
+  guard:!!p.guard,template:!!p.template,default_for:!!p.default_for,active:p.active!==false,desc:p.desc||'',days,wd};
 }
 function ensureEdDay(wd){if(!ST.ed)return null;if(!ST.ed.days[wd])ST.ed.days[wd]={t:WDL_A[wd],items:[]};if(!ST.ed.days[wd].t)ST.ed.days[wd].t=WDL_A[wd];if(!Array.isArray(ST.ed.days[wd].items))ST.ed.days[wd].items=[];return ST.ed.days[wd];}
 function openProgEditor(p,opts){
@@ -1137,14 +1166,15 @@ function openProgEditor(p,opts){
    ed.id=null;ed.code='';
  }
  ST.ed=ed;ST.edDirty=false;ST.edSaving=false;
+ ST.edMemberEq=(opts&&Array.isArray(opts.memberEq))?opts.memberEq:null;ST.edMember=(opts&&opts.member)||null;
  openModal('progEd',p?'ویرایش برنامه':'ساخت برنامهٔ جدید',
   (ed.code?'کد: '+E(ed.code)+' · ':'')+'چند حرکت در هر روز؛ ساختار روزهای شنبه تا جمعه',
   edBodyHTML(),edFootHTML(),'wide');
 }
 function tplWarnHTML(){
- const ed=ST.ed;if(!ed)return '';
- if(!ed.template)return '';
- return `<div class="aa-warn" style="margin-top:8px"><b>هشدار قالب پیش‌فرض:</b> ذخیره با تیک «قالب پیش‌فرض» برای گروه «${E(AUD_LBL[ed.audience]||'— گروه انتخاب نشده — سرور خطا می‌دهد —')}» باعث می‌شود قالب‌های پیش‌فرض قبلیِ این گروه از حالت قالب (is_template) خارج شوند و گروه مخاطبشان خالی شود (برنامه‌ها حذف نمی‌شوند). فقط وقتی قصد تعویض قالب رسمی آکادمی را دارید آن را ذخیره کنید.</div>`;
+ const ed=ST.ed;if(!ed||!ed.template)return '';
+ if(ed.default_for)return `<div class="aa-warn" style="margin-top:8px"><b>پیش‌فرض شروع:</b> با ذخیره، این برنامه «پیش‌فرض شروع» گروه «${E(AUD_LBL[ed.audience]||'—')}» می‌شود و پرچم پیش‌فرض از برنامهٔ قبلیِ همان گروه برداشته می‌شود؛ خودِ برنامه‌های دیگر از کتابخانه حذف یا غیرقالب نمی‌شوند (فقط یک پیش‌فرض برای هر گروه نگه داشته می‌شود).</div>`;
+ return `<div class="aa-okbox" style="margin-top:8px;font-size:11.5px">این برنامه یک <b>قالب کتابخانه‌ای</b> است و «پیش‌فرض شروع» گروهش نیست؛ ذخیره‌اش هیچ قالب دیگری را تغییر نمی‌دهد. برای پیش‌فرض شروع شدن، تیک «پیش‌فرض شروع این گروه» را بزنید.</div>`;
 }
 function edBodyHTML(){
  const ed=ST.ed;if(!ed)return '';
@@ -1159,10 +1189,12 @@ function edBodyHTML(){
   <div class="full"><label class="aa-muted" style="display:block;margin-bottom:4px">توضیح برنامه (desc)</label><textarea data-af="edDesc" rows="2" maxlength="1000" placeholder="هدف برنامه، نحوهٔ پیشرفت وزنه و توضیحات برای مربی/ورزشکار…">${E(ed.desc)}</textarea></div>
   <div class="full" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:4px 0">
    <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px"><input type="checkbox" data-af="edGuard"${ed.guard?' checked':''}> گاردریل نوجوان (guard)</label>
-   <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px"><input type="checkbox" data-af="edTpl" id="aaEdTpl"${ed.template?' checked':''}> قالب پیش‌فرض این گروه (template)</label>
+   <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px"><input type="checkbox" data-af="edTpl" id="aaEdTpl"${ed.template?' checked':''}> قالب کتابخانه‌ای (template)</label>
+   <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px"><input type="checkbox" data-af="edDefault" id="aaEdDefault"${ed.default_for?' checked':''}> پیش‌فرض شروع این گروه (default_for)</label>
    <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px"><input type="checkbox" data-af="edActive"${ed.active?' checked':''}> برنامه فعال باشد</label>
   </div>
   <div class="full" id="aaTplWarnBox">${tplWarnHTML()}</div>
+  <div class="full" id="aaEdEqNote">${ST.edMember?`<div class="aa-warn" style="padding:6px 10px;font-size:11.5px">ویرایش برنامهٔ عضو «${E(ST.edMember)}»: حرکت‌هایی که تجهیزشان در فهرست تجهیزات او نیست زیر هر حرکت با ⚠ و جایگزین پیشنهادی مشخص می‌شوند${ST.edMemberEq&&ST.edMemberEq.length?'':' (برای این عضو هنوز پروفایل تجهیزات ثبت نشده است)' }.</div>`:''}</div>
  </div>
  <div class="aa-card-hd" style="margin-bottom:6px"><h3 style="font-size:15px">جلسات هفتگی <small>شاخص روز هفته مطابق اپ: ۰=شنبه تا ۶=جمعه</small></h3><span class="aa-dim">حداکثر ۲۱ حرکت در هر روز</span></div>
  <div id="aaEdDayWrap">${dayBoxHTML()}</div>`;
@@ -1232,6 +1264,7 @@ function edItemsHTML(){
     <label>تمپو (اختیاری)<input type="text" maxlength="20" data-af="itTempo" data-gi="${gi}" value="${E(it.tempo)}" placeholder="3-1-1"></label>
    </div>
    <div class="aa-mtags">${musTagsHTML(it.ex)}${it.kg===0?'<span class="aa-dim" style="font-size:11px;margin-right:4px">kg=0 (وزن بدن / بدون وزنهٔ اضافه)</span>':''}${e.eq?`<span class="aa-dim" style="font-size:11px;margin-right:6px">تجهیز: ${E(e.eq)}</span>`:''}</div>
+   ${(()=>{const set=(ST.edMemberEq&&ST.edMemberEq.length)?ST.edMemberEq:null;if(!set)return '';const cat=exEqCat(it.ex);if(!cat||set.includes(cat))return '';const subs=eqSubstitute(it.ex,set);return `<div class="aa-warn" style="padding:5px 10px;font-size:11px;margin-top:6px">⚠ تجهیز «${E(cat)}» در فهرست تجهیزات این عضو نیست${subs.length?` — جایگزین پیشنهادی با تجهیزات موجود: <b>${subs.map(x=>E(x)).join('، ')}</b>`:''}</div>`;})()}
    <div class="aa-inote"><input type="text" maxlength="300" data-af="itNote" data-gi="${gi}" value="${E(it.note)}" placeholder="یادداشت حرکت (اختیاری، حداکثر ۳۰۰ نویسه)…"></div>
    ${fxPanelHTML(it,gi)}
   </div>`;}).join('');
@@ -1257,6 +1290,7 @@ function syncEdInputs(scope){
  if(g('edDesc'))ed.desc=g('edDesc').value;
  if(g('edGuard'))ed.guard=!!g('edGuard').checked;
  if(g('edTpl'))ed.template=!!g('edTpl').checked;
+ if(g('edDefault'))ed.default_for=!!g('edDefault').checked;
  if(g('edActive'))ed.active=!!g('edActive').checked;
  const dt=scope.querySelector('[data-af="edDayTitle"]');if(dt){const d=ensureEdDay(ed.wd);d.t=dt.value;}
  // item inputs (if day items box is in DOM)
@@ -1293,7 +1327,7 @@ function buildProgramPayload(){
  const pl={name:String(ed.name||'').trim().slice(0,120),lvl:String(ed.lvl||'').slice(0,80),desc:String(ed.desc||'').slice(0,1000),
    audience:['m','f','g','t'].includes(ed.audience)?ed.audience:null,
    weeks:clInt(ed.weeks,1,52,8),bar:clNum(ed.bar,0,50,20),
-   guard:!!ed.guard,template:!!ed.template,active:ed.active!==false,days};
+   guard:!!ed.guard,template:!!ed.template,default_for:(ed.template&&ed.default_for&&['m','f','g','t'].includes(ed.audience))?ed.audience:null,active:ed.active!==false,days};
  if(ed.id&&/^[0-9a-f-]{36}$/i.test(ed.id))pl.id=ed.id;
  else if(ed.code&&/^[a-z0-9_]{2,40}$/.test(ed.code))pl.code=ed.code;
  return pl;
@@ -1506,17 +1540,36 @@ async function openAssignOne(username,defCode){
  renderAssignOneModal(pick());
  if(!ST.progs){await loadProgs(true);if(ST.a1&&ST.a1.u===username&&ST.modals.some(m=>m.id==='asgOne'))renderAssignOneModal(pick());}
 }
+function a1EqPrevHTML(code){
+ const a=ST.a1;if(!a||!code)return '';
+ const p=(ST.progs||[]).find(x=>x.code===code);if(!p)return '';
+ if(a.eq===undefined)return '<div class="aa-dim" style="font-size:11.5px">در حال بررسی تجهیزات عضو…</div>';
+ if(!a.eq.length)return '<div class="aa-dim" style="font-size:11.5px">برای این عضو پروفایل تجهیزات ثبت نشده است؛ هشدار تجهیزات نمایش داده نمی‌شود.</div>';
+ const codes=[];Object.keys(p.days||{}).forEach(wd=>progItems(p.days[wd]).forEach(it=>codes.push(it.ex)));
+ const miss=eqMissingList(codes,a.eq);
+ if(!miss.length)return '<div class="aa-okbox" style="font-size:11.5px">همهٔ حرکت‌های این برنامه با تجهیزات ثبت‌شدهٔ عضو سازگارند ✓</div>';
+ return `<div class="aa-warn" style="font-size:11.5px;line-height:1.9"><b>هشدار تجهیزات:</b> ${miss.map(m=>{const sb=eqSubstitute(m.code,a.eq);return E(exName(m.code))+' (تجهیز: '+E(m.cat)+')'+(sb.length?' — جایگزین با تجهیزات موجود: '+sb.map(x=>E(x)).join('، '):'');}).join('؛ ')}</div>`;
+}
 function renderAssignOneModal(active){
  const a=ST.a1;if(!a)return;
- const opts=active.length?optsHtml(active.map(p=>[p.code,p.name+(p.template?' (قالب پیش‌فرض)':'')]),a.code):'<option value="">برنامهٔ فعالی موجود نیست</option>';
+ const opts=active.length?optsHtml(active.map(p=>[p.code,p.name+(p.template?' (قالب کتابخانه‌ای)':'')+(p.default_for?' ★ پیش‌فرض شروع':'')]),a.code):'<option value="">برنامهٔ فعالی موجود نیست</option>';
  openModal('asgOne','تخصیص برنامه به یک عضو','نام کاربری: @'+E(a.u),
   `${ST.progs?'':'<div class="aa-muted" style="margin-bottom:8px">در حال دریافت فهرست برنامه‌ها…</div>'}
    <div class="aa-fgrid" style="grid-template-columns:1fr">
     <div><label class="aa-muted" style="display:block;margin-bottom:4px">برنامهٔ فعال (ارسال به صورت کد program به سرور)</label><select data-af="asg1Code" id="aaA1Code">${opts}</select></div>
     <div><label class="aa-muted" style="display:block;margin-bottom:4px">تاریخ شروع (start)</label><input type="date" id="aaA1Start" value="${E(a.start)}"></div>
     <div><label class="aa-muted" style="display:block;margin-bottom:4px">یادداشت مربی (note)</label><input type="text" id="aaA1Note" maxlength="500" value="${E(a.note)}" placeholder="یادداشت اختیاری…"></div>
-   </div>`,
+   </div>
+   <div class="aa-muted" style="font-size:11.5px;margin-top:8px;line-height:1.8">برای قالب‌های کتابخانه‌ای، هنگام تخصیص یک کپی مستقل از برنامه برای این عضو ساخته می‌شود و روی همان کپی کار می‌کنید؛ قالب اصلی هیچ‌وقت تغییر نمی‌کند.</div>
+   <div id="aaA1EqPrev" style="margin-top:8px"></div>`,
   `<div class="row"></div><div class="row"><button class="aa-btn" data-aa="mclose" data-id="asgOne">انصراف</button><button class="aa-btn aa-btn-gold" data-aa="asg1Save" data-u="${E(a.u)}"${a.code?'':' disabled'}>تخصیص این برنامه</button></div>`);
+ setTimeout(()=>{
+  const sel1=document.getElementById('aaA1Code');
+  const draw=()=>{const box=document.getElementById('aaA1EqPrev');if(box)box.innerHTML=a1EqPrevHTML(sel1?sel1.value:a.code);};
+  if(sel1)sel1.addEventListener('change',draw);
+  draw();
+  if(a.u&&a.eq===undefined){call('admin_member',{username:a.u}).then(r=>{a.eq=(r&&Array.isArray(r.equipment))?r.equipment:[];draw();}).catch(()=>{a.eq=[];draw();});}
+ },0);
 }
 async function saveAssignOne(){
  const a=ST.a1;if(!a||a.busy)return;
@@ -1555,9 +1608,9 @@ function renderBulkAssignModal(){
  bg.code=code;
  const cust=active.filter(p=>!p.template),tpls=active.filter(p=>p.template);
  const opts=`<optgroup label="برنامه‌های سفارشی فعال">${cust.map(p=>`<option value="${E(p.code)}"${p.code===code?' selected':''}>${E(p.name)}</option>`).join('')}</optgroup>`+
-   (tpls.length?`<optgroup label="قالب‌های پیش‌فرض فعال">${tpls.map(p=>`<option value="${E(p.code)}"${p.code===code?' selected':''}>${E(p.name)}</option>`).join('')}</optgroup>`:'');
+   (tpls.length?`<optgroup label="قالب‌های کتابخانه‌ای فعال">${tpls.map(p=>`<option value="${E(p.code)}"${p.code===code?' selected':''}>${E(p.name)}${p.default_for?' ★ پیش‌فرض شروع':''}</option>`).join('')}</optgroup>`:'');
  openModal('asgBulk','تخصیص گروهی برنامه',`${FN(bg.users.length)} نام کاربری انتخاب‌شده (فیلتر کاندیداها در سمت مرورگر انجام شده است)`,
-  `<div style="margin-bottom:10px" class="aa-muted">در حال ارسال به صورت <span class="ltr">assign_bulk</span> با آرایهٔ صریح `+'usernames'+` انجام می‌شود؛ بدون تغییر اشتراک آکادمی.</div>
+  `<div style="margin-bottom:10px" class="aa-muted">در حال ارسال به صورت <span class="ltr">assign_bulk</span> با آرایهٔ صریح `+'usernames'+` انجام می‌شود؛ بدون تغییر اشتراک آکادمی. برای قالب‌های کتابخانه‌ای، برای هر عضو یک کپی مستقل از برنامه ساخته و همان تخصیص داده می‌شود.</div>
    <div class="aa-fgrid" style="grid-template-columns:1fr">
     <div><label class="aa-muted" style="display:block;margin-bottom:4px">برنامهٔ فعال</label><select id="aaBgCode">${active.length?opts:'<option value="">برنامهٔ فعالی وجود ندارد</option>'}</select></div>
     <div><label class="aa-muted" style="display:block;margin-bottom:4px">تاریخ شروع</label><input type="date" id="aaBgStart" value="${E(todayStr())}"></div>
@@ -1594,6 +1647,27 @@ async function unassignUsers(usernames){
     const r=await call('admin_member',{username:list[0]});ST.mCur=r;updateModal('memberModal',{body:vMemberModalBody(),foot:memberFootHTML()});
   }
  }catch(e){toast(e.message||'لغو تخصیص انجام نشد',true);}
+}
+
+async function saveMemberEquipment(u){
+ if(!u)return;
+ const scope=document.getElementById('aamb_memberModal')||document;
+ const list=[...scope.querySelectorAll('input[data-af="eqCat"]:checked')].map(x=>x.value);
+ try{
+  const j=await call('member_equipment_save',{username:u,equipment:list});
+  toast('تجهیزات عضو ذخیره شد ✓');
+  if(ST.mCur&&ST.mCur.username===u){
+   ST.mCur.equipment=(j&&Array.isArray(j.equipment))?j.equipment:list;
+   if(ST.modals.some(m=>m.id==='memberModal'))updateModal('memberModal',{body:vMemberModalBody(),foot:memberFootHTML()});
+  }
+ }catch(e){toast(e.message||'ذخیرهٔ تجهیزات انجام نشد',true);}
+}
+async function openMemberProgEditor(){
+ const r=ST.mCur;if(!r||!r.assigned)return;
+ let p=(ST.progs||[]).find(x=>x.code===r.assigned.code);
+ if(!p){await loadProgs(true);p=(ST.progs||[]).find(x=>x.code===r.assigned.code);}
+ if(p)openProgEditor(p,{memberEq:Array.isArray(r.equipment)?r.equipment:[],member:r.username});
+ else toast('برنامهٔ تخصیص‌یافته در فهرست برنامه‌ها پیدا نشد.',true);
 }
 
 /* ================= EVENT DELEGATION (admin-only attributes data-aa / data-af) ================= */
@@ -1640,6 +1714,8 @@ document.addEventListener('click',e=>{
   case 'mSaveAcc':saveMemberAccess();break;
   case 'mOpenAssign':openAssignOne(b.dataset.u||(ST.mCur&&ST.mCur.username));break;
   case 'mUnassign':unassignUsers([b.dataset.u||(ST.mCur&&ST.mCur.username)]);break;
+  case 'mEqSave':saveMemberEquipment(b.dataset.u||(ST.mCur&&ST.mCur.username));break;
+  case 'mEditProg':openMemberProgEditor();break;
   /* plans */
   case 'plSel':{
     if(v===ST.selPlan||!PLANS.includes(v))break;
