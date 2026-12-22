@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.5.0'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.6.0'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -28,7 +28,7 @@ const e1=(kg,r)=>kg>0&&r>0?kg*(1+Math.min(r,12)/30):0;   // Epley
 
 /* ---------- exercise library (only what is built) & programs ---------- */
 const EX={bench:{name:'پرس سینه با هالتر',en:'Barbell Bench Press',eq:'هالتر · نیمکت تخت',
-  mus:[['سینه‌ای بزرگ','chest',1],['دلتوئید قدامی','delt',.5],['سه‌سر بازو','tri',.5]],stab:'کتف، مرکز بدن، پاها',
+  mus:[['سینه‌ای بزرگ','chest',1],['دلتوئید قدامی','delt',.5],['سه‌سر بازو','triceps',.5]],stab:'کتف، مرکز بدن، پاها',
   cues:['پنج نقطهٔ تماس: سر، کتف‌ها و باسن روی نیمکت؛ دو پا محکم روی زمین','کتف‌ها جمع و پایین، قفسهٔ سینه باز','آرنج‌ها حدود ۴۵ تا ۷۰ درجه نسبت به تنه','میله تا خط نوک سینه و برگشت در مسیر J به بالای شانه‌ها','مچ صاف بالای آرنج؛ دم هنگام پایین آمدن، بازدم هنگام فشار'],
   golf:'قدرت فشاری بالاتنه و ثبات کتف، انتقال نیرو در داون‌سوئینگ و کنترل چوب در لحظهٔ ضربه را بهتر می‌کند. روز «سرعت میله» توان انفجاری را برای سرعت سر چوب می‌سازد.'}};
 const PLANS={
@@ -60,7 +60,7 @@ const plan=()=>S.srv&&(S.srv.assigned||(S.srv.templates&&S.srv.templates[pk()]))
 /* یک روز برنامه می‌تواند چند حرکت داشته باشد (items)؛ کلیدهای قدیمی ex/sets/... هم برای کلاینت‌های قبلی نگه داشته شده‌اند */
 function dayItems(d){if(!d)return[];if(Array.isArray(d.items)&&d.items.length)return d.items.filter(x=>x&&x.ex);return d.ex?[{ex:d.ex,sets:d.sets||3,reps:d.reps||8,kg:d.kg==null?0:d.kg,rpe:d.rpe||'',tempo:d.tempo||'',rest:d.rest==null?90:d.rest,note:d.note||'',fx:d.fx||{}}]:[];}
 /* دقیقاً معادل gym.mus_norm در دیتابیس */
-const musNorm=id=>id==='chest'?'pec':id==='delt'?'deltA':id==='tri'?'triceps':id;
+const musNorm=id=>id==='chest'?'pec':id==='delt'?'deltA':id==='tri'?'triceps':id==='adductors'?'adductor':id;
 const PC_MUS=[
  {id:'pec',fa:'سینه‌ای بزرگ',ord:1},{id:'deltA',fa:'دلتوئید قدامی',ord:2},{id:'deltL',fa:'دلتوئید میانی',ord:3},{id:'deltP',fa:'دلتوئید خلفی',ord:4},
  {id:'triceps',fa:'سه‌سر بازو',ord:5},{id:'biceps',fa:'دوسر بازو',ord:6},{id:'forearm',fa:'ساعد و مچ',ord:7},{id:'abs',fa:'شکم مستقیم',ord:8},

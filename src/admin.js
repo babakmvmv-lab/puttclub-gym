@@ -120,7 +120,7 @@ function defKgSafe(x,aud){
  const T={bb:{m:70,f:35,g:15,t:15},smith:{m:60,f:30,g:15,t:15},db:{m:22.5,f:10,g:6,t:6},db1:{m:20,f:10,g:8,t:8},fly:{m:14,f:6,g:4,t:4},stack:{m:45,f:25,g:15,t:15},cable:{m:20,f:10,g:6,t:6}};
  return pick(T[fly?'fly':q]||T.bb);
 }
-function musNormSafe(c){if(typeof musNorm==='function'){try{return musNorm(c);}catch(e){}}const m={chest:'pec',delt:'deltA',tri:'triceps'};return m[c]||c;}
+function musNormSafe(c){if(typeof musNorm==='function'){try{return musNorm(c);}catch(e){}}const m={chest:'pec',delt:'deltA',tri:'triceps',adductors:'adductor'};return m[c]||c;}
 function musLabelSafe(c){if(typeof musFa==='function'){try{const v=musFa(c);if(v&&v!==c||/[\u0600-\u06FF]/.test(v))return v;}catch(e){}}const alt={pec:'سینه‌ای بزرگ',deltA:'دلتوئید قدامی',triceps:'سه‌سر بازو'};return alt[c]||c;}
 function musGroups(x){
  const e=(typeof EX!=='undefined'&&EX&&EX[x])||{},raw=Array.isArray(e.mus)?e.mus:[];
