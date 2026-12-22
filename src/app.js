@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.6.0'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.9.0'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -66,7 +66,7 @@ const PC_MUS=[
  {id:'triceps',fa:'سه‌سر بازو',ord:5},{id:'biceps',fa:'دوسر بازو',ord:6},{id:'forearm',fa:'ساعد و مچ',ord:7},{id:'abs',fa:'شکم مستقیم',ord:8},
  {id:'oblique',fa:'شکم مورب',ord:9},{id:'serratus',fa:'دندانه‌ای قدامی',ord:10},{id:'lats',fa:'عضلهٔ پهن پشت (لت)',ord:11},{id:'traps',fa:'ذوزنقه',ord:12},
  {id:'erector',fa:'ستون فقرات و کمر',ord:13},{id:'cuff',fa:'یقهٔ چرخانندهٔ شانه',ord:14},{id:'glutes',fa:'سرینی (باسن)',ord:15},{id:'quads',fa:'چهارسر ران',ord:16},
- {id:'hams',fa:'همسترینگ',ord:17},{id:'calves',fa:'ساق پا',ord:18},{id:'adductor',fa:'نزدیک‌کننده‌های ران',ord:19},{id:'tibialis',fa:'ساق جلویی',ord:20}
+ {id:'hams',fa:'همسترینگ',ord:17},{id:'calves',fa:'ساق پا',ord:18},{id:'adductor',fa:'نزدیک‌کننده‌های ران',ord:19},{id:'tibialis',fa:'ساق جلویی',ord:20},{id:'neck',fa:'گردن',ord:21}
 ];
 const PC_MUS_MAP=Object.fromEntries(PC_MUS.map(x=>[x.id,x.fa]));
 const musFa=c=>PC_MUS_MAP[c]||c;
@@ -386,7 +386,7 @@ function vSummary(){
     <div class="bt"><div><div class="k">روز ${esc(d.t||WDL[ns.di])} · ${nf(its.length)} حرکت · PuttClub Gym</div><h4>${its.length===1?esc(ex.name):esc(its[0]&&EX[its[0].ex]?EX[its[0].ex].name:ex.name)+' و '+nf(its.length-1)+' حرکت دیگر'}</h4><p class="num">${nf(its.reduce((a,x)=>a+(+x.sets||0),0))} ست مجموعاً · ${nf1(its[0].kg||0)} کیلو شروع</p>
       ${its.length>1?`<div class="hl-list">${its.slice(0,3).map(x=>`<span>${esc(EX[x.ex]?EX[x.ex].name:x.ex)}</span>`).join('')}${its.length>3?`<span>+${nf(its.length-3)}</span>`:''}</div>`:''}</div>
      <span class="play">${IC.play}</span></div>
-   </div>`:`<div class="card"><div class="mc">برنامهٔ فعال هنوز جلسه‌ای ندارد. از تب «تمرین» کتابخانهٔ ۷۹ حرکت سه‌بعدی را ببینید.</div></div>`}</div>`);
+   </div>`:`<div class="card"><div class="mc">برنامهٔ فعال هنوز جلسه‌ای ندارد. از تب «تمرین» کتابخانهٔ حرکات سه‌بعدی را ببینید.</div></div>`}</div>`);
   if(can('gym.summary.metrics'))sec.push(`
   <div class="sec"><h3>معیارها</h3><div class="grid2">
    <div class="card"><div class="mt c1">جلسات هفته</div><div class="mv num">${nf(days.size)}<small>از ${nf(pw.n)}</small></div>
@@ -546,16 +546,16 @@ function vMe(){
   <div class="sec"><h3>مشخصات</h3><div class="list">${p.acc?row('اشتراک',p.acc.staff?'مدیر · دسترسی کامل':esc(PLAN_FA[p.acc.plan]||p.acc.plan||'—')+(p.acc.end?' · تا '+fmtDM.format(new Date(String(p.acc.end).slice(0,10)+'T12:00:00')):'')):''}${row('سن',p.age!=null?nf(p.age)+' سال':'—')}${row('جنسیت',esc(p.gender||'—'))}${row('قد',last&&last.height?nf1(last.height)+' cm':'—')}${row('وزن',last&&last.weight?nf1(last.weight)+' kg':'—')}</div></div>
   ${msgCenterHTML()}${qCenterHTML()}
   <div class="sec"><h3>تنظیمات</h3><div class="list">${tg('tsound','صدای پایان استراحت',S.data.set.sound)}${tg('tvib','لرزش',S.data.set.vib,'در دستگاه‌های پشتیبانی‌شده')}</div></div>
-  ${(()=>{const fx=(S.data.set&&S.data.set.fx)||{};const sel=(id,cur,opts)=>`<select id="${id}" class="fxsel" style="width:100%;padding:10px;border-radius:10px;background:var(--card,var(--bg));color:inherit;border:1px solid var(--line,rgba(255,255,255,.15))">${opts.map(o=>`<option value="${o[0]}"${String(cur)==String(o[0])?' selected':''}>${o[1]}</option>`).join('')}</select>`;
+  ${(()=>{const fx=(S.data.set&&S.data.set.fx)||{};const chip=(fld,cur,opts)=>`<div class="fxchips">${opts.map(o=>`<button type="button" class="fxchip${String(cur)===String(o[0])?' on':''}" data-act="fxchip" data-f="${fld}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
   const tmpl=fx.tempo?fx.tempo.join(','):'';
   return `<div class="sec"><h3>پیش‌فرض اجرای من</h3><div class="card">
    <div class="mc" style="margin:0 0 10px;line-height:1.9">این تنظیمات وقتی اعمال می‌شوند که مربی برای همان حرکت، دستور اختصاصی جداگانه‌ای نداده باشد؛ دستور اختصاصی هر حرکت همیشه اول است و «پیش‌فرض حرکت» یعنی رفتار استاندارد خود مدل سه‌بعدی.</div>
    <div style="display:grid;gap:10px">
-    <label style="display:block;font-size:13px">عرض دست (فقط حرکات هالتر)<div style="margin-top:4px">${sel('fxd-grip',fx.grip==null?'':fx.grip,[['','پیش‌فرض حرکت'],['1','جمع (۱٫۰)'],['1.4','متوسط (۱٫۴)'],['1.55','استاندارد (۱٫۵۵)'],['1.9','باز (۱٫۹)']])}</div></label>
-    <label style="display:block;font-size:13px">دامنهٔ حرکت<div style="margin-top:4px">${sel('fxd-depth',fx.depth==null?'':fx.depth,[['','کامل (پیش‌فرض)'],['1','کامل'],['0.8','۸۰٪ مسیر'],['0.65','۶۵٪ مسیر'],['0.5','۵۰٪ مسیر']])}</div></label>
-    <label style="display:block;font-size:13px">محل پا روی صفحه (پرس پا)<div style="margin-top:4px">${sel('fxd-foot',fx.foot||'',[['','پیش‌فرض (وسط)'],['high','بالا'],['mid','وسط'],['low','پایین']])}</div></label>
-    <label style="display:block;font-size:13px">فاصلهٔ پاها (پرس پا)<div style="margin-top:4px">${sel('fxd-stance',fx.stance||'',[['','پیش‌فرض (معمولی)'],['narrow','باریک'],['normal','معمولی'],['wide','باز']])}</div></label>
-    <label style="display:block;font-size:13px">تمپوی نمایش حرکت<div style="margin-top:4px">${sel('fxd-tempo',tmpl,[['','پیش‌فرض حرکت'],['3,1,1,0','کند و کنترل‌شده (۳-۱-۱-۰)'],['2,0,2,0','استاندارد (۲-۰-۲-۰)'],['2,1,1,1','با مکث کامل (۲-۱-۱-۱)'],['1,0,1,0','سریع (۱-۰-۱-۰)']])}</div></label>
+    <label style="display:block;font-size:13px">عرض دست (فقط حرکات هالتر)<div style="margin-top:4px">${chip('grip',fx.grip==null?'':fx.grip,[['','پیش‌فرض حرکت'],['1','جمع (۱٫۰)'],['1.4','متوسط (۱٫۴)'],['1.55','استاندارد (۱٫۵۵)'],['1.9','باز (۱٫۹)']])}</div></label>
+    <label style="display:block;font-size:13px">دامنهٔ حرکت<div style="margin-top:4px">${chip('depth',fx.depth==null?'':fx.depth,[['','کامل (پیش‌فرض)'],['1','کامل'],['0.8','۸۰٪ مسیر'],['0.65','۶۵٪ مسیر'],['0.5','۵۰٪ مسیر']])}</div></label>
+    <label style="display:block;font-size:13px">محل پا روی صفحه (پرس پا)<div style="margin-top:4px">${chip('foot',fx.foot||'',[['','پیش‌فرض (وسط)'],['high','بالا'],['mid','وسط'],['low','پایین']])}</div></label>
+    <label style="display:block;font-size:13px">فاصلهٔ پاها (پرس پا)<div style="margin-top:4px">${chip('stance',fx.stance||'',[['','پیش‌فرض (معمولی)'],['narrow','باریک'],['normal','معمولی'],['wide','باز']])}</div></label>
+    <label style="display:block;font-size:13px">تمپوی نمایش حرکت<div style="margin-top:4px">${chip('tempo',tmpl,[['','پیش‌فرض حرکت'],['3,1,1,0','کند و کنترل‌شده (۳-۱-۱-۰)'],['2,0,2,0','استاندارد (۲-۰-۲-۰)'],['2,1,1,1','با مکث کامل (۲-۱-۱-۱)'],['1,0,1,0','سریع (۱-۰-۱-۰)']])}</div></label>
     <label style="display:block;font-size:13px">یادداشت اجرای من<input id="fxd-note" type="text" maxlength="300" value="${esc(fx.note||'')}" placeholder="مثلاً: زانوی چپ همیشه کمی جلوتر…" style="margin-top:4px;width:100%;padding:10px;border-radius:10px;background:var(--card,var(--bg));color:inherit;border:1px solid var(--line,rgba(255,255,255,.15))"></label>
    </div>
    <button class="btn-gold" data-act="fxsave" style="width:100%;margin-top:12px">ذخیرهٔ پیش‌فرض‌های اجرا</button>
@@ -933,13 +933,14 @@ const ACT={
  skin:a=>{S.skin=a.dataset.s;drawStage();$$('.mtog button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.skin));},
  char:a=>{S.data.pk=a.dataset.c;saveData();SYNC.add('settings_save',{character:a.dataset.c});render('me');toast('کاراکتر تغییر کرد: '+CHAR[a.dataset.c]);},
  tsound:()=>{S.data.set.sound=!S.data.set.sound;saveData();SYNC.add('settings_save',{sound:S.data.set.sound});render('me');},tvib:()=>{S.data.set.vib=!S.data.set.vib;saveData();SYNC.add('settings_save',{vib:S.data.set.vib});render('me');},
-fxsave:()=>{const g=id=>{const e=document.getElementById(id);return e?e.value:'';};const fx={};
- const gr=parseFloat(g('fxd-grip'));if(isFinite(gr))fx.grip=Math.min(2.2,Math.max(.7,gr));
- const dp=parseFloat(g('fxd-depth'));if(isFinite(dp))fx.depth=Math.min(1,Math.max(.4,dp));
- if(['high','mid','low'].includes(g('fxd-foot')))fx.foot=g('fxd-foot');
- if(['narrow','normal','wide'].includes(g('fxd-stance')))fx.stance=g('fxd-stance');
- const tp=g('fxd-tempo');if(tp){const a=tp.split(',').map(Number);if(a.length===4&&a.every(n=>isFinite(n)))fx.tempo=a.map(n=>Math.min(10,Math.max(0,n)));}
- const nt=g('fxd-note').trim();if(nt)fx.note=nt.slice(0,300);
+fxchip:a=>{const f=a.dataset.f;$$('.fxchip[data-f="'+f+'"]').forEach(b=>b.classList.toggle('on',b===a));},
+fxsave:()=>{const cv=f=>{const e=document.querySelector('.fxchip.on[data-f="'+f+'"]');return e?e.dataset.v:'';};const fx={};
+ const gr=parseFloat(cv('grip'));if(isFinite(gr))fx.grip=Math.min(2.2,Math.max(.7,gr));
+ const dp=parseFloat(cv('depth'));if(isFinite(dp))fx.depth=Math.min(1,Math.max(.4,dp));
+ if(['high','mid','low'].includes(cv('foot')))fx.foot=cv('foot');
+ if(['narrow','normal','wide'].includes(cv('stance')))fx.stance=cv('stance');
+ const tp=cv('tempo');if(tp){const a=tp.split(',').map(Number);if(a.length===4&&a.every(n=>isFinite(n)))fx.tempo=a.map(n=>Math.min(10,Math.max(0,n)));}
+ const nte=document.getElementById('fxd-note');const nt=nte?nte.value.trim():'';if(nt)fx.note=nt.slice(0,300);
  S.data.set.fx=fx;saveData();SYNC.add('settings_save',{fx_defaults:fx});toast('پیش‌فرض‌های اجرا ذخیره شد ✓');render('me');},
  logout:()=>{if(confirm('از حساب خارج می‌شوید؟'))signOut();},goadmin:()=>{if(window.PCAdmin)window.PCAdmin.openAdmin();}};
 Object.assign(ACT,{
