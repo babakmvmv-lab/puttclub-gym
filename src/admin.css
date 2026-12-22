@@ -363,6 +363,48 @@
  #adminApp .aa-spin{animation-duration:2.4s}
  #adminApp *,#adminApp *::before,#adminApp *::after{transition:none!important;animation-duration:.01s!important;scroll-behavior:auto!important}
 }
+
+/* Exercises library + one-by-one review overlay */
+#adminApp .aa-exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+#adminApp .aa-excard{background:var(--aa-panel);border:1px solid var(--aa-bd);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s}
+#adminApp .aa-excard:hover{border-color:rgba(233,196,106,.28)}
+#adminApp .aa-excard.done-ok{border-color:rgba(61,220,151,.4)}
+#adminApp .aa-excard.done-bad{border-color:rgba(255,107,107,.45)}
+#adminApp .aa-excard-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#adminApp .aa-excard h3{margin:0 0 3px;font-size:15.5px;font-weight:850;line-height:1.5}
+#adminApp .aa-codechip{font-size:11px;padding:3px 9px;border-radius:8px;background:#0f0f14;border:1px solid var(--aa-bd);color:var(--aa-t2);white-space:nowrap;direction:ltr}
+#aaReview{position:absolute;inset:0;z-index:130;direction:rtl;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+#aaReview .aa-rv-bk{position:absolute;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#aaReview .aa-rv-box{position:relative;width:min(1000px,100%);height:min(92%,900px);background:#111116;border:1px solid rgba(233,196,106,.3);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 40px 120px rgba(0,0,0,.8);color:#f5f5f7}
+#aaReview .aa-rv-hd{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;background:#16161d;border-bottom:1px solid rgba(255,255,255,.09)}
+#aaReview .aa-rv-hd b{font-size:15px;font-weight:850}
+#aaReview .aa-rv-hd small{display:block;font-size:11.5px;color:rgba(235,235,245,.6)}
+#aaReview .aa-rv-close{width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;flex:none}
+#aaReview .aa-rv-sub{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 16px;background:#121218;border-bottom:1px solid rgba(255,255,255,.06)}
+#aaReview .aa-rv-pills{display:flex;gap:5px;flex-wrap:wrap}
+#aaReview .aa-rv-pills button{padding:5px 10px;border-radius:9px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.06);color:rgba(235,235,245,.75);border:1px solid rgba(255,255,255,.1);font-family:inherit;cursor:pointer}
+#aaReview .aa-rv-pills button.on{background:rgba(233,196,106,.2);color:#FBE3A0;border-color:rgba(233,196,106,.5)}
+#aaReview .aa-rv-frame{flex:1;min-height:0;background:#000;position:relative}
+#aaReview .aa-rv-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+#aaReview .aa-rv-foot{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;background:#16161d;border-top:1px solid rgba(255,255,255,.09)}
+#aaReview .aa-rv-status{flex:1;text-align:center;min-width:110px}
+#aaReview .aa-rv-hint{flex:none;text-align:center;padding:6px 12px 10px;background:#16161d}
+@media(max-width:980px){
+ #aaReview{padding:0}
+ #aaReview .aa-rv-box{width:100%;height:100%;border-radius:0;border:0}
+ #aaReview .aa-rv-hd{padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px}
+ #aaReview .aa-rv-foot{padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px)}
+ #aaReview .aa-rv-hint{display:none}
+}
+@media(max-width:560px){
+ #aaReview .aa-rv-foot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ #aaReview .aa-rv-status{grid-column:1/-1;min-width:0;font-size:12px}
+ #aaReview .aa-rv-foot .aa-btn{width:100%;padding-left:4px;padding-right:4px}
+}
+@media(pointer:coarse){
+ #aaReview .aa-rv-close{min-width:44px;min-height:44px}
+ #aaReview .aa-rv-pills button{min-height:36px}
+}
 @media print{
   html,body{background:#fff !important;margin:0 !important;padding:0 !important;width:auto !important;max-width:none !important;overflow:visible !important}
   body>*{display:none !important}

@@ -33,7 +33,7 @@ const WDS_A=['ش','ی','د','س','چ','پ','ج'];
 const CATS_A=[['chest','سینه'],['back','پشت'],['shoulders','سرشانه'],['arms','بازو'],['legs','پا و باسن'],['core','شکم و پهلو'],['golf','توان چرخشی گلف']];
 const CAT_FA=Object.fromEntries(CATS_A);
 const NAVS=[
- ['dash','داشبورد','▦'],['members','اعضا','◉'],['plans','ماتریس دسترسی','⚿'],['programs','برنامه‌ها','▤'],['assign','تخصیص برنامه','⇄']
+ ['dash','داشبورد','▦'],['members','اعضا','◉'],['plans','ماتریس دسترسی','⚿'],['programs','برنامه‌ها','▤'],['exercises','حرکات','🏋'],['assign','تخصیص برنامه','⇄']
 ];
 
 const ST={
@@ -48,6 +48,7 @@ const ST={
  mCur:null,mDraft:null,mLoading:false,mReq:0,
  asProg:'',asAud:{m:true,f:true,g:true,t:true},asQ:'',asSel:new Set(),asStart:'',asNote:'',asBusy:false,asTouchedSel:false,
  pickerCat:'all',pickerQ:'',
+ exQ:'',exCat:'all',exGrp:'all',exSt:'all',rv:null,
  modals:[],confirmCb:null,mReqTag:0,
  p3:null
 };
@@ -326,11 +327,12 @@ function updateChrome(){
   members:['مدیریت اعضا و دسترسی','جستجو، فیلتر، مشاهدهٔ جزئیات و کنترل دسترسی اعضا بدون تغییر اشتراک آکادمی'],
   plans:['ماتریس دسترسی پلن‌ها','پیش‌فرض‌های امکانات باشگاه (۱۸ گره gym.*) برای پلن‌های آکادمی'],
   programs:['برنامه‌ها و قالب‌های تمرینی','ساخت، ویرایش، کپی و آرشیو برنامه‌های چندحرکتی؛ بدون حذف سابقه'],
+  exercises:['حرکات و تمرین‌ها','فهرست کامل حرکات کتابخانه — پیش‌نمایش سه‌بعدی و بررسی تک‌تک'],
   assign:['تخصیص برنامه به اعضا','تخصیص تکی و گروهی بر اساس گروه مخاطب (جنسیت و سن)']};
  const t=titles[ST.view]||['مدیریت',''];
  const e1=document.getElementById('aaPageTitle'),e2=document.getElementById('aaPageSub');if(e1)e1.textContent=t[0];if(e2)e2.textContent=t[1];
  const nb=document.getElementById('aaNavDesk'),nm=document.getElementById('aaNavMob');
- const navHtml=NAVS.map(([k,l,ic])=>`<button class="${ST.view===k?'on':''}" data-aa="nav" data-v="${k}"><span class="aa-ni">${ic}</span><span>${l}</span>${k==='members'&&ST.members?`<span class="aa-nc num">${FN(ST.members.length)}</span>`:''}</button>`).join('');
+ const navHtml=NAVS.map(([k,l,ic])=>`<button class="${ST.view===k?'on':''}" data-aa="nav" data-v="${k}"><span class="aa-ni">${ic}</span><span>${l}</span>${k==='members'&&ST.members?`<span class="aa-nc num">${FN(ST.members.length)}</span>`:k==='exercises'?`<span class="aa-nc num">${FN(exAll().length)}</span>`:''}</button>`).join('');
  if(nb)nb.innerHTML=navHtml;
  if(nm)nm.innerHTML=NAVS.map(([k,l])=>`<button class="${ST.view===k?'on':''}" data-aa="nav" data-v="${k}">${l}</button>`).join('');
  const an=document.getElementById('aaSideName'),av=document.getElementById('aaSideAva');
@@ -345,6 +347,7 @@ function renderView(){
  else if(ST.view==='plans')v.innerHTML=vPlans();
  else if(ST.view==='programs')v.innerHTML=vPrograms();
  else if(ST.view==='assign')v.innerHTML=vAssign();
+ else if(ST.view==='exercises')v.innerHTML=vExercises();
 }
 
 function goView(v){
@@ -439,6 +442,146 @@ function render3D(){
  </div>`;
 }
 function close3D(){const el=document.getElementById('admin3d');if(el)el.remove();ST.p3=null;}
+
+
+/* ================= EXERCISES LIBRARY (one-by-one check) ================= */
+const EXQA_KEY='pcgym.aa.exqa.v1';
+function exQaLoad(){try{const v=JSON.parse(localStorage.getItem(EXQA_KEY)||'{}');return (v&&typeof v==='object')?v:{};}catch(e){return{};}}
+function exQaSave(m){try{localStorage.setItem(EXQA_KEY,JSON.stringify(m));}catch(e){}}
+function exQaGet(code){return exQaLoad()[code]||null;}
+function exQaSet(code,st){const m=exQaLoad();if(st)m[code]=st;else delete m[code];exQaSave(m);}
+function exQaStats(){
+ const all=exAll(),m=exQaLoad();let ok=0,bad=0;
+ all.forEach(x=>{if(m[x.code]==='ok')ok++;else if(m[x.code]==='bad')bad++;});
+ return {total:all.length,ok,bad,pending:all.length-ok-bad};
+}
+function exIsActive(code){try{const x=(typeof S!=='undefined'&&S&&S.srv&&S.srv.exercises)||{};return !!x[code];}catch(e){return false;}}
+function exActiveKnown(){try{const x=(typeof S!=='undefined'&&S&&S.srv&&S.srv.exercises)||null;return !!(x&&Object.keys(x).length);}catch(e){return false;}}
+function exNormFa(s){return String(s||'').replace(/ي/g,'ی').replace(/ك/g,'ک').toLowerCase();}
+function exFiltered(){
+ const q=exNormFa(ST.exQ).trim();
+ return exAll().filter(x=>{
+  const e=x.e||{};
+  if(ST.exCat!=='all'&&x.cat!==ST.exCat)return false;
+  if(ST.exGrp!=='all'&&(e.grp||'')!==ST.exGrp)return false;
+  const st=exQaGet(x.code);
+  if(ST.exSt==='ok'&&st!=='ok')return false;
+  if(ST.exSt==='bad'&&st!=='bad')return false;
+  if(ST.exSt==='pending'&&st)return false;
+  if(ST.exSt==='active'&&!exIsActive(x.code))return false;
+  if(ST.exSt==='inactive'&&exIsActive(x.code))return false;
+  if(q){const hay=exNormFa(e.name||'')+' '+exNormFa(e.en||'')+' '+x.code;if(hay.indexOf(q)<0)return false;}
+  return true;
+ });
+}
+function exListHTML(){
+ const list=exFiltered(),st=exQaStats(),showAct=exActiveKnown(),qa=exQaLoad(),all=exAll();
+ const chips=[['all','همه']].concat(CATS_A).map(([k,l])=>{
+   const n=k==='all'?all.length:all.filter(x=>x.cat===k).length;
+   return `<button type="button" class="${ST.exCat===k?'on':''}" data-aa="exChip" data-v="${k}">${E(l)} <span class="num">${FN(n)}</span></button>`;
+ }).join('');
+ const pct=st.total?Math.round((st.ok+st.bad)/st.total*100):0;
+ const sum=`<div class="aa-card" style="margin-bottom:12px;padding:14px 16px">
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div style="font-size:13px;line-height:2">کل حرکات کتابخانه: <b class="num">${FN(st.total)}</b> · سالم <b class="num" style="color:var(--aa-grn)">${FN(st.ok)}</b> · مشکل‌دار <b class="num" style="color:var(--aa-red)">${FN(st.bad)}</b> · باقی‌مانده <b class="num">${FN(st.pending)}</b></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+     <button type="button" class="aa-btn aa-btn-gold" data-aa="exReviewAll">▶ شروع بررسی تک‌تک</button>
+     <button type="button" class="aa-btn" data-aa="exCsv">خروجی گزارش بررسی (CSV)</button>
+    </div>
+   </div>
+   <div class="aa-bar-track" style="margin-top:10px;height:8px"><i style="width:${pct}%"></i></div>
+   <div class="aa-dim" style="margin-top:6px">پیشرفت بررسی: ${FN(pct)}٪ — وضعیت بررسی هر حرکت روی همین دستگاه ذخیره می‌شود.</div>
+  </div>`;
+ const chipsRow=`<div class="aa-catpills" style="margin:0 0 14px">${chips}</div>`;
+ if(!list.length)return sum+chipsRow+'<div class="aa-empty">حرکتی با این فیلترها پیدا نشد.</div>';
+ const cards=list.map(x=>{
+  const e=x.e||{},qaSt=qa[x.code]||null;
+  const stPill=qaSt==='ok'?'<span class="aa-pill grn">✓ سالم</span>':qaSt==='bad'?'<span class="aa-pill red">⚠ مشکل‌دار</span>':'<span class="aa-pill">بررسی نشده</span>';
+  const actPill=showAct?(exIsActive(x.code)?'<span class="aa-pill grn">فعال در اپ</span>':'<span class="aa-pill org">غیرفعال</span>'):'';
+  return `<div class="aa-excard${qaSt==='ok'?' done-ok':qaSt==='bad'?' done-bad':''}">
+   <div class="aa-excard-hd"><div style="min-width:0"><h3>${E(e.name||x.code)}</h3><div class="ltr aa-dim" style="font-size:11px">${E(e.en||'')}</div></div><span class="aa-codechip">${E(x.code)}</span></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="aa-pill gold">${E(CAT_FA[x.cat]||x.cat)}</span>${e.grp?`<span class="aa-pill">${E(e.grp)}</span>`:''}${actPill}${stPill}</div>
+   <div class="aa-dim" style="font-size:12px">${E(e.eq||'')}</div>
+   <div>${musTagsHTML(x.code,5)}</div>
+   <div class="aa-pacts">
+    <button type="button" class="aa-btn sm aa-btn-out" data-aa="exReview" data-code="${E(x.code)}">بررسی تک‌تک</button>
+    <button type="button" class="aa-btn sm" data-aa="p3" data-ex="${E(x.code)}" data-p="m" data-kg="${defKgSafe(x.code,'m')}">پیش‌نمایش سه‌بعدی</button>
+    <button type="button" class="aa-btn sm${qaSt==='ok'?' aa-btn-green':''}" data-aa="exOk" data-code="${E(x.code)}" title="علامت «سالم»؛ کلیک دوباره برمی‌دارد">${qaSt==='ok'?'✓ سالم شد':'✓ سالم'}</button>
+    <button type="button" class="aa-btn sm${qaSt==='bad'?' aa-btn-danger':''}" data-aa="exBad" data-code="${E(x.code)}" title="علامت «مشکل‌دار»؛ کلیک دوباره برمی‌دارد">${qaSt==='bad'?'⚠ مشکل‌دار شد':'⚠ مشکل‌دار'}</button>
+   </div>
+  </div>`;
+ }).join('');
+ return sum+chipsRow+`<div class="aa-exgrid">${cards}</div>`;
+}
+function renderExListOnly(){const w=document.getElementById('aaExListWrap');if(w)w.innerHTML=exListHTML();}
+function vExercises(){
+ const grps=[...new Set(exAll().map(x=>(x.e&&x.e.grp)||'').filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'fa'));
+ return `<div class="aa-fbar">
+  <div class="aa-fgrp grow"><label>جستجو در حرکات</label><input data-af="exQ" value="${E(ST.exQ)}" placeholder="نام فارسی، انگلیسی یا کد حرکت…"></div>
+  <div class="aa-fgrp"><label>تجهیزات / گروه وسیله</label><select data-af="exGrp">${optsHtml([['all','همه']].concat(grps.map(g=>[g,g])),ST.exGrp)}</select></div>
+  <div class="aa-fgrp"><label>وضعیت</label><select data-af="exSt">${optsHtml([['all','همه'],['pending','بررسی‌نشده‌ها'],['ok','سالم ✓'],['bad','مشکل‌دارها ⚠'],['active','فعال در اپ'],['inactive','غیرفعال‌ها']],ST.exSt)}</select></div>
+ </div>
+ <div id="aaExListWrap">${exListHTML()}</div>`;
+}
+function exportExQaCSV(){
+ const showAct=exActiveKnown(),qa=exQaLoad();
+ const rows=[['کد','نام فارسی','نام انگلیسی','دسته','گروه وسیله','وضعیت در اپ','وضعیت بررسی']];
+ exAll().forEach(x=>{const e=x.e||{};rows.push([x.code,e.name||'',e.en||'',CAT_FA[x.cat]||x.cat,e.grp||'',showAct?(exIsActive(x.code)?'فعال':'غیرفعال'):'—',qa[x.code]==='ok'?'سالم':qa[x.code]==='bad'?'مشکل‌دار':'بررسی نشده']);});
+ downloadCSV('puttclub-gym-exercises-qa.csv',rows);
+ toast('گزارش بررسی حرکات ساخته شد ✓');
+}
+/* One-by-one review overlay (inside #adminApp; iframe 3D like admin3d) */
+function openReview(startCode){
+ const filtered=exFiltered().map(x=>x.code);
+ const codes=filtered.length?filtered:exAll().map(x=>x.code);
+ let i=startCode?codes.indexOf(startCode):-1;
+ if(i<0){i=codes.findIndex(c=>!exQaGet(c));if(i<0)i=0;}
+ ST.rv={list:codes,i,p:(ST.p3&&ST.p3.p)||'m'};
+ renderReview();
+}
+function rvClose(){ST.rv=null;const el=document.getElementById('aaReview');if(el)el.remove();renderExListOnly();}
+function rvGo(d){const rv=ST.rv;if(!rv||!rv.list.length)return;const n=rv.list.length;rv.i=((rv.i+d)%n+n)%n;renderReview();}
+function rvMark(st){
+ const rv=ST.rv;if(!rv||!rv.list.length)return;
+ exQaSet(rv.list[rv.i],st);
+ const n=rv.list.length;let ni=-1;
+ for(let k=1;k<=n;k++){const j=(rv.i+k)%n;if(!exQaGet(rv.list[j])){ni=j;break;}}
+ rv.i=ni>=0?ni:(rv.i+1)%n;
+ renderReview();
+}
+function renderReview(){
+ const rv=ST.rv;if(!rv||!rv.list.length)return;
+ const host=document.getElementById('adminApp');if(!host)return;
+ let el=document.getElementById('aaReview');
+ if(!el){el=document.createElement('div');el.id='aaReview';host.appendChild(el);}
+ const code=rv.list[rv.i],e=(typeof EX!=='undefined'&&EX&&EX[code])||{};
+ const qaSt=exQaGet(code);
+ const stTxt=qaSt==='ok'?'وضعیت فعلی: سالم ✓':qaSt==='bad'?'وضعیت فعلی: مشکل‌دار ⚠':'هنوز بررسی نشده';
+ const kg=defKgSafe(code,rv.p);
+ el.innerHTML=`<div class="aa-rv-bk" data-aa="rvClose"></div>
+  <div class="aa-rv-box" role="dialog" aria-modal="true" aria-label="بررسی تک‌تک حرکت">
+   <div class="aa-rv-hd">
+    <div style="min-width:0"><b>${E(e.name||code)}</b><small><span class="ltr">${E(e.en||'')}</span> · ${E(e.eq||'')} · <span class="ltr">${E(code)}</span></small></div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+     <span class="aa-pill num">${FN(rv.i+1)} / ${FN(rv.list.length)}</span>
+     <button type="button" class="aa-rv-close" data-aa="rvClose" aria-label="بستن بررسی">✕</button>
+    </div>
+   </div>
+   <div class="aa-rv-sub">
+    <div class="aa-rv-pills">${['m','f','g','t'].map(k=>`<button type="button" class="${rv.p===k?'on':''}" data-aa="rvAud" data-v="${k}">${E(AUD_LBL[k])}</button>`).join('')}</div>
+    <div>${musTagsHTML(code,6)}</div>
+   </div>
+   <div class="aa-rv-frame"><iframe src="${E(p3Url({ex:code,p:rv.p,kg}))}" allow="fullscreen" title="پیش‌نمایش سه‌بعدی حرکت"></iframe></div>
+   <div class="aa-rv-foot">
+    <button type="button" class="aa-btn" data-aa="rvPrev">قبلی ‹</button>
+    <span class="aa-dim aa-rv-status">${stTxt}</span>
+    <button type="button" class="aa-btn aa-btn-danger" data-aa="rvBad">⚠ مشکل‌دار</button>
+    <button type="button" class="aa-btn aa-btn-green" data-aa="rvOk">✓ سالم</button>
+    <button type="button" class="aa-btn" data-aa="rvNext">› بعدی</button>
+   </div>
+   <div class="aa-rv-hint aa-dim">کلیدهای صفحه‌کلید: جهت‌نما جابه‌جایی · ۱ سالم · ۲ مشکل‌دار · Esc بستن</div>
+  </div>`;
+}
 
 /* ================= DASHBOARD ================= */
 function vDash(){
@@ -1429,6 +1572,7 @@ document.addEventListener('click',e=>{
  const t=e.target;if(!t)return;
  // 3D modal backdrop (own element on body z120)
  if(t.classList&&t.classList.contains('aa3-bk')){close3D();return;}
+ if(t.classList&&t.classList.contains('aa-rv-bk')){rvClose();return;}
  if(!inAdminCtx(t))return;
  // modal backdrop (only direct click on backdrop surface)
  if(t.classList&&t.classList.contains('aa-modal-bk')){closeModal(t.dataset.mid);return;}
@@ -1530,6 +1674,18 @@ document.addEventListener('click',e=>{
   case 'printRep':printReport();break;
   /* 3D */
   case 'p3':open3D({ex:b.dataset.ex||'bench',kg:+b.dataset.kg||0,p:b.dataset.p||b.dataset.aud||'m'});break;
+  case 'exChip':ST.exCat=v;renderExListOnly();break;
+  case 'exReview':openReview(b.dataset.code);break;
+  case 'exReviewAll':openReview(null);break;
+  case 'exOk':{const c=b.dataset.code;exQaSet(c,exQaGet(c)==='ok'?null:'ok');renderExListOnly();break;}
+  case 'exBad':{const c=b.dataset.code;exQaSet(c,exQaGet(c)==='bad'?null:'bad');renderExListOnly();break;}
+  case 'exCsv':exportExQaCSV();break;
+  case 'rvClose':rvClose();break;
+  case 'rvNext':rvGo(1);break;
+  case 'rvPrev':rvGo(-1);break;
+  case 'rvOk':rvMark('ok');break;
+  case 'rvBad':rvMark('bad');break;
+  case 'rvAud':if(ST.rv){ST.rv.p=v;renderReview();}break;
   case 'p3aud':if(ST.p3){ST.p3.p=['m','f','g','t'].includes(v)?v:'m';render3D();}break;
   case 'p3close':close3D();break;
  }
@@ -1545,6 +1701,7 @@ document.addEventListener('input',e=>{
   case 'asStart':ST.asStart=val;break;
   case 'asNote':ST.asNote=val;break;
   case 'pkQ':ST.pickerQ=val;renderExPickGrid();break;
+  case 'exQ':ST.exQ=val;renderExListOnly();break;
   case 'mGrant':if(ST.mDraft)ST.mDraft.grant_until=val;break;
   case 'mNote':if(ST.mDraft)ST.mDraft.note=val;break;
   case 'edName':if(ST.ed)ST.ed.name=val;ST.edDirty=true;break;
@@ -1566,6 +1723,8 @@ document.addEventListener('change',e=>{
  const f=t.dataset.af,v=t.value;
  switch(f){
   case 'fProg':ST.fProg=v;renderMemberListOnly();break;
+  case 'exGrp':ST.exGrp=v||'all';renderExListOnly();break;
+  case 'exSt':ST.exSt=v||'all';renderExListOnly();break;
   case 'fAcc':ST.fAcc=v;renderMemberListOnly();break;
   case 'fSub':ST.fSub=v;renderMemberListOnly();break;
   case 'fGender':ST.fGender=v;renderMemberListOnly();break;
@@ -1588,6 +1747,14 @@ document.addEventListener('change',e=>{
 });
 
 document.addEventListener('keydown',e=>{
+ if(ST.rv&&isStaff()){
+  if(e.key==='Escape'){e.preventDefault();rvClose();}
+  else if(e.key==='ArrowLeft'){e.preventDefault();rvGo(1);}
+  else if(e.key==='ArrowRight'){e.preventDefault();rvGo(-1);}
+  else if(e.key==='1'){rvMark('ok');}
+  else if(e.key==='2'){rvMark('bad');}
+  return;
+ }
  if(e.key!=='Escape'||!isStaff())return;
  if(ST.p3){e.preventDefault();e.stopPropagation();close3D();}
  else if(ST.open&&ST.modals.length){e.preventDefault();e.stopPropagation();closeTopModal();}
