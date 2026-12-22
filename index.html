@@ -1501,7 +1501,7 @@ function finish(){
 /* ---------- offline package: all heavy files (3D player + images) live in IndexedDB.
    Downloaded once via the «بروزرسانی» screen; later only changed files (by hash) are fetched.
    version.json is always read fresh (no cache), so a new release is detected immediately. ---------- */
-const PKG={code:'c4659aa1e8',files:{"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"play/bench-press.html":["6a797b8e5a",18144817]}};   // what THIS build expects: {path:[hash,bytes]}
+const PKG={code:'f0510136bd',files:{"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"play/bench-press.html":["8a2f265e94",18146954]}};   // what THIS build expects: {path:[hash,bytes]}
 const PK={db:null,urls:{},meta:LS.get('pcgym.pkg')||{},checked:0,busy:false};
 function pkDB(){return PK.db||(PK.db=new Promise((ok,no)=>{const r=indexedDB.open('pcgym-pkg',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}));}
 async function pkTx(mode,fn){const db=await pkDB();return new Promise((ok,no)=>{const t=db.transaction('f',mode),st=t.objectStore('f');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
@@ -1546,7 +1546,7 @@ function pkGate(R,need,offline){return new Promise(done=>{
       for(const p of Object.keys(PK.meta))if(!files[p]){delete PK.meta[p];pkDel(p).catch(()=>{});}LS.set('pcgym.pkg',PK.meta);
       pt.textContent='انجام شد ✓';bar.style.width='100%';
       if(R&&R.code!==PKG.code){await new Promise(r=>setTimeout(r,400));pkReload(R.code);return;}
-      Object.values(PK.urls).forEach(u=>URL.revokeObjectURL(u));PK.urls={};await pkMountImages();
+      Object.values(PK.urls).forEach(u=>URL.revokeObjectURL(u));PK.urls={};pkDropWarm();await pkMountImages();
       setTimeout(()=>{g.classList.remove('on');setTimeout(()=>g.remove(),400);done();},500);
     }catch(e){b.disabled=false;b.textContent='تلاش دوباره';g.classList.remove('run');pt.textContent='خطا در دانلود — اتصال اینترنت را بررسی کنید';}
   };
@@ -1555,24 +1555,63 @@ function pkGate(R,need,offline){return new Promise(done=>{
 async function pkRecheck(){if(PK.busy||document.getElementById('upd')||Date.now()-PK.checked<45000)return;PK.busy=true;
   try{const R=await pkRemote();PK.checked=Date.now();const need=Object.keys(R.files).filter(p=>PK.meta[p]!==R.files[p][0]);
     if(R.code!==PKG.code||need.length){if(!need.length){pkReload(R.code);return;}await pkGate(R,need,false);if(document.getElementById('player')?.classList.contains('on'))closePlayer();render&&S.prof&&S.sess&&render();}}catch(e){}finally{PK.busy=false;}}
-const PLAYER_BYTES=14.9e6;let playerWarm=false;
+const PLAYER_BYTES=18.2e6;let playerWarm=false;
+/* ---------- instant 3D: ONE warm player iframe lives inside #player (hidden by its opacity).
+   Preloaded in the background at idle after login (scripts parsed, WebGL compiled), then reused
+   for every exercise: open = show overlay + setEx + pcfx message. The iframe node is NEVER
+   moved/recreated while usable (moving an iframe reloads it) — #plui is the transient UI layer. ---------- */
+const PW={f:null,key:'',ready:false,busy:false};
+async function pkPurl(){const PP='play/bench-press.html';
+  if(!(PK.meta[PP]&&PKG.files[PP]&&PK.meta[PP]===PKG.files[PP][0]))return null;
+  if(PK.purl&&PK.purlH===PK.meta[PP])return PK.purl;
+  try{const v=await pkGet(PP);if(!v)return null;if(PK.purl)URL.revokeObjectURL(PK.purl);
+    PK.purl=URL.createObjectURL(new Blob([v],{type:mimeOf(PP)}));PK.purlH=PK.meta[PP];return PK.purl;}catch(e){return null;}}
+function pwKey(k){return k+'|'+(can('gym.player.anatomy')?1:0)+'|'+(plan().bar||20);}
+function pkDropWarm(){if(PW.f){try{PW.f.remove();}catch(e){}PW.f=null;}PW.ready=false;PW.key='';if(PK.purl){URL.revokeObjectURL(PK.purl);PK.purl=null;PK.purlH='';}playerWarm=false;}
+async function pkPreload(){ /* warm the 3D player in the background so tapping an exercise opens instantly */
+  if(PW.f||PW.busy||!can('gym.player.form'))return;PW.busy=true;
+  try{const url=await pkPurl();if(!url)return;
+    const pl=$('#player'),k=pk(),key=pwKey(k),f=document.createElement('iframe');
+    f.id='pwarm';f.allow='fullscreen';f.title='PuttClub Gym 3D';
+    f.src=url+'#embed=1&p='+k+(can('gym.player.anatomy')?'':'&mus=0')+'&ex=bench&bar='+(plan().bar||20);
+    PW.f=f;PW.key=key;PW.ready=false;
+    f.addEventListener('load',()=>{if(PW.f===f){PW.ready=true;setTimeout(()=>{if(PW.f===f&&!$('#player').classList.contains('on'))pwFreeze(true);},900);}});
+    pl.appendChild(f);playerWarm=true;
+  }catch(e){}finally{PW.busy=false;}}
+function pwFreeze(on){try{if(PW.f&&PW.f.contentWindow&&PW.f.contentWindow.__bp)PW.f.contentWindow.__bp.freeze(on);}catch(e){}}
+function schedulePreload(){const run=()=>pkPreload();setTimeout(()=>{if(window.requestIdleCallback)requestIdleCallback(run,{timeout:4000});else run();},2500);} /* brief delay: let first paint/login settle before the heavy parse+compile competes for CPU */
+function plUI(html){const pl=$('#player');let u=document.getElementById('plui');
+  if(!u){u=document.createElement('div');u.id='plui';}
+  u.innerHTML=html;pl.appendChild(u);return u;} /* appended last → paints above the warm iframe */
 async function openPlayer(o){
   o=o||{};const X=o.ex&&EX[o.ex]?o.ex:'bench',XN=EX[X].name;
   if(!can('gym.player.form')){toast('نمایش سه‌بعدی در اشتراک شما فعال نیست');return;}
-  const pl=$('#player'),k=pk();
-  pl.innerHTML=`<div class="ld" id="pld"><img class="bg" src="${AU(`assets/hero_${k}.webp`)}" alt=""><div class="c"><svg width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="32" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle id="pring" cx="37" cy="37" r="32" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 37 37)" style="transition:stroke-dashoffset .3s"/><image href="${AU(`assets/emblem.webp`)}" x="21" y="21" width="32" height="32"/></svg><b>در حال ورود به PuttClub Gym</b><span id="ptxt">آماده‌سازی صحنهٔ سه‌بعدی…</span></div></div>
-   <div class="top"><button class="gbtn" data-act="closeplayer" aria-label="بستن">${IC.x}</button><div class="tt">${XN}<small>${CHAR[k]}${o.kg?` · ${nf1(o.kg)} کیلو`:''}</small></div><span style="width:40px"></span></div>`;
+  const pl=$('#player'),k=pk(),key=pwKey(k);
+  const top=`<div class="top"><button class="gbtn" data-act="closeplayer" aria-label="بستن">${IC.x}</button><div class="tt">${XN}<small>${CHAR[k]}${o.kg?` · ${nf1(o.kg)} کیلو`:''}</small></div><span style="width:40px"></span></div>`;
+  let cw=null;try{cw=PW.f&&PW.ready&&PW.key===key&&PW.f.parentNode===pl?PW.f.contentWindow:null;}catch(e){cw=null;}
+  if(cw&&cw.__bp&&cw.__bp.setEx){ /* warm: instant open — same iframe, just switch exercise/fx inside */
+    plUI(top);pl.classList.add('on');PW.f.classList.add('rd');pwFreeze(false);
+    try{cw.postMessage({t:'pcfx',ex:X,fx:o.fx||{}},'*');}catch(e){}
+    setTimeout(()=>{try{cw.__bp.setEx(X,o.kg,o.reps);}catch(e){}},40); /* after the fx message so guard warm-up bakes with the right fx */
+    return;
+  }
+  /* cold path (first open / package not ready): loading UI, then mount — this frame becomes the warm one */
+  plUI(`<div class="ld" id="pld"><img class="bg" src="${AU(`assets/hero_${k}.webp`)}" alt=""><div class="c"><svg width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="32" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle id="pring" cx="37" cy="37" r="32" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 37 37)" style="transition:stroke-dashoffset .3s"/><image href="${AU(`assets/emblem.webp`)}" x="21" y="21" width="32" height="32"/></svg><b>در حال ورود به PuttClub Gym</b><span id="ptxt">آماده‌سازی صحنهٔ سه‌بعدی…</span></div></div>`+top);
   pl.classList.add('on');
   const qs='embed=1&p='+k+(can('gym.player.anatomy')?'':'&mus=0')+'&ex='+X+(o.kg?'&kg='+o.kg:'')+(o.reps?'&reps='+o.reps:'')+'&bar='+(plan().bar||20)+fxQS(o.fx);let src='play/bench-press.html?'+qs;
-  const PP='play/bench-press.html';if(PK.meta[PP]&&PKG.files[PP]&&PK.meta[PP]===PKG.files[PP][0]){try{const v=await pkGet(PP);if(v){if(PK.purl)URL.revokeObjectURL(PK.purl);PK.purl=URL.createObjectURL(new Blob([v],{type:mimeOf(PP)}));src=PK.purl+'#'+qs;playerWarm=true;}}catch(e){}}
-  if(!playerWarm){try{const r=await fetch(AU('play/bench-press.html'),{cache:'default'});if(r.body&&r.body.getReader){const rd=r.body.getReader();let got=0;for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;const f=Math.min(.99,got/PLAYER_BYTES);const pr=$('#pring');if(!pr)return;pr.style.strokeDashoffset=201*(1-f);$('#ptxt').textContent=fa(Math.round(f*100))+'٪ · بار اول کمی طول می‌کشد';}}else await r.blob();playerWarm=true;}catch(e){}}
+  const pu=await pkPurl();
+  if(pu){src=pu+'#'+qs;playerWarm=true;}
+  else{try{const r=await fetch(AU('play/bench-press.html'),{cache:'default'});if(r.body&&r.body.getReader){const rd=r.body.getReader();let got=0;for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;const f=Math.min(.99,got/PLAYER_BYTES);const pr=$('#pring');if(!pr)return;pr.style.strokeDashoffset=201*(1-f);$('#ptxt').textContent=fa(Math.round(f*100))+'٪ · بار اول کمی طول می‌کشد';}}else await r.blob();playerWarm=true;}catch(e){}}
   if(!pl.classList.contains('on'))return;
   const pr=$('#pring');if(pr)pr.style.strokeDashoffset=0;$('#ptxt')&&($('#ptxt').textContent='ساخت صحنه و نورپردازی…');
-  const f=document.createElement('iframe');f.src=src;f.allow='fullscreen';f.title='PuttClub Gym 3D';
+  if(PW.f){try{PW.f.remove();}catch(e){}PW.f=null;PW.ready=false;}
+  const f=document.createElement('iframe');f.id='pwarm';f.src=src;f.allow='fullscreen';f.title='PuttClub Gym 3D';
   f.onload=()=>setTimeout(()=>{f.classList.add('rd');const l=$('#pld');if(l){l.style.opacity=0;setTimeout(()=>l.remove(),600);}},900);
-  pl.appendChild(f);
+  PW.f=f;PW.key=key;PW.ready=false;f.addEventListener('load',()=>{if(PW.f===f)PW.ready=true;});
+  pl.insertBefore(f,document.getElementById('plui'));
 }
-function closePlayer(){const pl=$('#player');if(!pl.classList.contains('on'))return;pl.classList.remove('on');setTimeout(()=>{if(!pl.classList.contains('on'))pl.innerHTML='';},400);}
+function closePlayer(){const pl=$('#player');if(!pl.classList.contains('on'))return;pl.classList.remove('on');pwFreeze(true);
+  setTimeout(()=>{if(!pl.classList.contains('on')){const u=document.getElementById('plui');if(u)u.innerHTML='';}},400);} /* keep the warm iframe mounted — only the UI layer clears */
 /* ---------- sheet ---------- */
 function sheet(html){const s=$('#sheet');s.innerHTML=`<div class="bk" data-act="sheetclose"></div><div class="pn"><div class="grab"></div>${html}</div>`;requestAnimationFrame(()=>s.classList.add('on'));}
 function closeSheet(){const s=$('#sheet');s.classList.remove('on');setTimeout(()=>{if(!s.classList.contains('on'))s.innerHTML='';},450);render();}
@@ -1614,7 +1653,7 @@ addEventListener('resize',()=>{if(S.tab==='progress'&&S.seg==='meas')drawStage()
 function showLogin(msg){$('#login').classList.remove('hide');$('#lerr').textContent=msg||'';$('#tabbar').classList.add('off');}
 function enter(){$('#login').classList.add('hide');applyEx();loadData();
   if(S.boot){mergeServer(S.boot);S.boot=null;lastRefresh=SYNC.last=Date.now();SYNC.state='ok';}else if(S.sess)refresh();
-  applyTabs();$('#tabbar').classList.remove('off');go(S.tab);if(window.PCAdmin)window.PCAdmin.onEnter();if(S.data.active)setTimeout(()=>toast('جلسهٔ نیمه‌تمام داری — از تب تمرین ادامه بده'),900);}
+  applyTabs();$('#tabbar').classList.remove('off');go(S.tab);if(window.PCAdmin)window.PCAdmin.onEnter();if(S.data.active)setTimeout(()=>toast('جلسهٔ نیمه‌تمام داری — از تب تمرین ادامه بده'),900);schedulePreload();}
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lbtn');b.disabled=true;b.innerHTML='<span class="spin"></span>';$('#lerr').textContent='';
   try{await signIn($('#lu').value,$('#lp').value);enter();}catch(err){$('#lerr').textContent=err.message;}finally{b.disabled=false;b.textContent='ورود';}});
 /* فقط حساب واقعی سایت: پروفایل نمایشیِ قدیمی (نسخه‌های پیشین) پاک می‌شود */

@@ -6852,23 +6852,26 @@ const EXD={
 };
 let EXK=EXD[QP.get('ex')]?QP.get('ex'):'bench',EXN=EXD[EXK];
 let LOADQ=parseFloat(QP.get('kg'));LOADQ=LOADQ>0&&LOADQ<500?LOADQ:null;
-const REPQ=Math.max(0,parseInt(QP.get('reps'))||0);
+let REPQ=Math.max(0,parseInt(QP.get('reps'))||0); /* let: warm-player setEx() updates it per open */
 const BARS={20:{len:2.2,r:.014,kg:20},15:{len:2.01,r:.0125,kg:15},10:{len:1.6,r:.011,kg:10}},BARQ=BARS[parseFloat(QP.get('bar'))]||null;
 /* ---------- per-student execution overrides (fx) — ?fx=<urlencoded JSON> from the coach's program item ----------
    Applies only to the exercise named in ?ex= at load (FXOFOR), so switching exercises in the standalone picker never leaks it.
    Fields (mirrors gym.fx_clean): grip 0.7–2.2 (× shoulder half-width, bench family) · depth .4–1 (ROM fraction) ·
    tempo [ecc,pause,con,lock] seconds · foot high|mid|low + stance narrow|normal|wide (leg press) · note (display only). */
 const FXORAW=(()=>{try{const v=JSON.parse(QP.get('fx')||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return{};}})();
-const FXOFOR=QP.get('ex')||'bench';
-const FXO=(()=>{const o={},num=(v,lo,hi)=>{const n=+v;return isFinite(n)?Math.min(hi,Math.max(lo,n)):null;};let v;
-  if((v=num(FXORAW.grip,.7,2.2))!=null)o.grip=Math.round(v*100)/100;
-  if((v=num(FXORAW.depth,.4,1))!=null)o.depth=Math.round(v*100)/100;
-  if(Array.isArray(FXORAW.tempo)&&FXORAW.tempo.length===4){const t=FXORAW.tempo.map(x=>num(x,0,10));if(t.every(x=>x!=null))o.tempo=t;}
-  if(['high','mid','low'].indexOf(FXORAW.foot)>=0)o.foot=FXORAW.foot;
-  if(['narrow','normal','wide'].indexOf(FXORAW.stance)>=0)o.stance=FXORAW.stance;
-  if(typeof FXORAW.note==='string'&&FXORAW.note)o.note=FXORAW.note.slice(0,300);
-  return o;})();
+let FXOFOR=QP.get('ex')||'bench';
+const fxParse=raw=>{const o={},num=(v,lo,hi)=>{const n=+v;return isFinite(n)?Math.min(hi,Math.max(lo,n)):null;};let v;const R=raw||{};
+  if((v=num(R.grip,.7,2.2))!=null)o.grip=Math.round(v*100)/100;
+  if((v=num(R.depth,.4,1))!=null)o.depth=Math.round(v*100)/100;
+  if(Array.isArray(R.tempo)&&R.tempo.length===4){const t=R.tempo.map(x=>num(x,0,10));if(t.every(x=>x!=null))o.tempo=t;}
+  if(['high','mid','low'].indexOf(R.foot)>=0)o.foot=R.foot;
+  if(['narrow','normal','wide'].indexOf(R.stance)>=0)o.stance=R.stance;
+  if(typeof R.note==='string'&&R.note)o.note=R.note.slice(0,300);
+  return o;};
+const FXO=fxParse(FXORAW);
 const fxOn=()=>EXK===FXOFOR;
+/* the app preloads this player hidden and reuses it across exercises — fx then arrives by message instead of URL */
+window.addEventListener('message',e=>{const d=e&&e.data;if(!d||d.t!=='pcfx')return;try{const f=fxParse(d.fx);for(const k in FXO)delete FXO[k];Object.assign(FXO,f);if(d.ex)FXOFOR=d.ex;if(typeof MC!=='undefined'&&MC.reset)MC.reset();}catch(err){}});
 const fxDepth=()=>fxOn()&&FXO.depth!=null?FXO.depth:1;
 const fxTempo=()=>fxOn()&&FXO.tempo?FXO.tempo:null;
 /* وزنه‌های باشگاه (هر طرف، از سنگین به سبک) — ۹۰ کیلو روی میلهٔ ۲۰ → هر طرف ۲۰ + ۱۵ */
@@ -7721,6 +7724,7 @@ function applyProfile(p){
   document.getElementById('guard').classList.toggle('on',!!prof.guard);
   document.getElementById('repT').textContent=fa(REPQ||prof.repN);
   rep=0;lastCycle=-1;t0=performance.now();setCam();
+  try{if(GD.on&&typeof gdSolve==='function'){GD.key=gdKey();GD.tab=[{},{}];const _n=performance.now()-1000;for(const _c of[0,1])for(const _i of[0,GD.NB-1])GD.tab[_c][_i]={o:gdSolve(_i/(GD.NB-1),_c),at:_n};}}catch(e){} /* guard warm-up: end buckets baked before first frame (lazy bake otherwise pops hands/bar at rep ends) */
 }
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>applyProfile(b.dataset.p));
 document.getElementById('play').onclick=function(){playing=!playing;this.classList.toggle('paused',!playing);this.classList.toggle('on',playing);if(playing)t0=performance.now()-paused;};
@@ -7767,7 +7771,7 @@ function setMusRows(){LEG_ROWS=EXN.mus?Object.entries(EXN.mus).sort((a,b)=>b[1]-
   el.querySelectorAll('.mr').forEach(x=>x.remove());el.insertAdjacentHTML('beforeend',LEG_ROWS.map(n=>`<div class="mr" id="ml_${n}"><span>${(SB.MUS_FA&&SB.MUS_FA[n])||n}</span><i></i><b>—</b></div>`).join(''));}
 window.__bp={cur:()=>cur,applyProfile,setS:null,freeze:null,mus:v=>{hl=!!v;document.getElementById('hl').classList.toggle('on',hl);document.getElementById('musLeg').classList.toggle('on',hl);}};let camOverride=null;window.__bp.cam=(p,l)=>{camOverride=p?{p:V(...p),l:V(...l)}:null;};
 let forceS=null;window.__bp.setS=v=>{forceS=v;};
-window.__bp.setEx=(k,kg)=>{if(!EXD[k])return false;EXK=k;EXN=EXD[k];LOADQ=kg>0?kg:null;applyProfile(cur.pk);return {k,load:LOADI};};window.__bp.ex=()=>({k:EXK,load:LOADI,G,fx:fxOn()?FXO:{}});
+window.__bp.setEx=(k,kg,reps)=>{if(!EXD[k])return false;if(reps!=null)REPQ=Math.max(0,parseInt(reps)||0);EXK=k;EXN=EXD[k];LOADQ=kg>0?kg:null;applyProfile(cur.pk);return {k,load:LOADI};};window.__bp.ex=()=>({k:EXK,load:LOADI,G,fx:fxOn()?FXO:{}});
 /* standing pose — used only to render progress-screen figures (window.__bp.stand(true)) */
 /* Anatomy-of-Motion studio: soft grey-blue radial backdrop with fine grain, wrap-around soft light */
 let _sbg=null;function studioBG(){if(_sbg)return _sbg;const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');
@@ -7775,7 +7779,7 @@ let _sbg=null;function studioBG(){if(_sbg)return _sbg;const c=document.createEle
  const d=x.getImageData(0,0,512,512);for(let i=0;i<d.data.length;i+=4){const n=(Math.random()-.5)*9;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n;}x.putImageData(d,0,0);
  _sbg=new THREE.CanvasTexture(c);_sbg.colorSpace=THREE.SRGBColorSpace;return _sbg;}
 const studioL=new THREE.Group();{const h=new THREE.HemisphereLight(0xe6ebf0,0x4a4642,.45);const k=new THREE.DirectionalLight(0xfff6ee,.6);k.position.set(1.6,3.2,2.4);const f=new THREE.DirectionalLight(0xdfe8f2,.45);f.position.set(-2.2,1.4,1.2);studioL.add(h,k,f);studioL.visible=false;scene.add(studioL);}
-let standOn=false,standHips=false,studioOn=false;const BG0=scene.background.clone(),FOG0=scene.fog.density;
+let standOn=false,standHips=false,studioOn=false,frozen=false; /* frozen: warm hidden player — loop idles, timeline held (t0 shifts) */const BG0=scene.background.clone(),FOG0=scene.fog.density;
 function poseStand(){
   const d=cur.dims,up=V(0,1,0),fw=V(0,0,1),lf=V(1,0,0);
   const P=V(0,d.ankleH+(d.thigh+d.shin)*.992,0);
@@ -7790,8 +7794,10 @@ function poseStand(){
 }
 window.__bp.stand=(on,hips)=>{if(!!on!==standOn)[gym,rig,bar,trace,dust].forEach(g=>{if(on){g.userData.v0=g.visible;g.visible=false;}else g.visible=g.userData.v0!==false;});standOn=!!on;standHips=!!hips;
   scene.background=standOn?new THREE.Color(0x000000):BG0;scene.fog.density=standOn?0:FOG0;};
+window.__bp.freeze=v=>{frozen=v===undefined?false:!!v;};
 function frame(now){
   requestAnimationFrame(frame);
+  if(frozen){t0=now-paused;return;}
   if(playing)paused=now-t0;const el=paused/1000*speed;
   if(typeof MC!=='undefined')MC.tick(now);let f=(typeof MC!=='undefined'&&!window.MC_OFF)?MC.phase(el):phaseOf(el);if(forceS!==null)f={s:forceS,ph:f.ph,cyc:f.cyc,k:window.__forceK||'con'};
   benchLoads(f.k||'con',f.s);const LD=SBU.uLoad.value;for(let i=0;i<24;i++)LD[i]+=(LOADT[i]-LD[i])*.12;
@@ -8193,8 +8199,8 @@ function squatMod(goblet){return mod({trOff:goblet?0:.62,
     let lam;if(goblet)lam=lerp(3,24,s)*D;else lam=comLean(this.A,P,tau,d.spine+.015,SQB());
     const {u,n}=standUN(lam);setTorso(P,u,n);return {P,u,n};},
   pose(s){const d=cur.dims,a=this.at(s),o=O(Object.assign({kneePole:FX.clone(),kneeOut:goblet?.5:.5},this.st));
-    if(!goblet){const C=vsum(a.P,1,a.u,d.spine+.015,a.n,-SQB()),bk=C.clone().sub(G.S).length(),g=Math.min(d.shW+.2,d.shW+Math.sqrt(Math.max(.0025,Math.pow(armL()*.9,2)-bk*bk-.0036)));
-      for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=wristFor(C.clone().addScaledVector(G.lat,sg*g),nz(vsum(a.u,1,a.n,.2)),a.n);o.palm[sd]=a.n.clone();o.elbowPoles[sd]=vsum(a.u,-.75,a.n,-.65,G.lat,sg*.25);}o.bar=C;}
+    if(!goblet){const C=vsum(a.P,1,a.u,d.spine+.015,a.n,-SQB()),bk=C.clone().sub(G.S).length(),g=Math.min(d.shW+.26,d.shW+Math.sqrt(Math.max(.0025,Math.pow(armL()*.94,2)-bk*bk-.0036)));
+      for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=wristFor(C.clone().addScaledVector(G.lat,sg*g),nz(vsum(a.u,1,a.n,.2)),a.n);o.palm[sd]=a.n.clone();o.elbowPoles[sd]=vsum(a.u,-.55,a.n,-.3,G.lat,sg*1.15);o.handO=o.handO||{};o.handO[sd]={dir:nz(vsum(a.n,1,a.u,-.35)),palm:a.n.clone()};}o.bar=C;}
     else{const half=dbDims(curLoad()).half,Dc=vsum(G.S,1,a.n,prof.chestF+.11,a.u,-.2);
       for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=vsum(Dc,1,a.u,half*.55-.05,G.lat,sg*.055,a.n,-.02);o.palm[sd]=vsum(a.u,1,G.lat,-sg*.6);o.elbowPoles[sd]=vsum(a.u,-1,G.lat,sg*.15,a.n,.2);}
       o.bar=Dc;o.gob={Dc,u:a.u};}
@@ -8224,7 +8230,11 @@ function splitMod(cfg){return mod({trOff:0,
     const yt=Af.y+Math.sqrt(Math.max(.05,Math.pow(legL()*.965,2)-Af.x*Af.x));const ytr=Ar.y+Math.sqrt(Math.max(.05,Math.pow(legL()*.985,2)-Math.pow(Ar.x,2)));
     this.g={Af,Ar,yt:Math.min(yt,ytr),yb:Pb.y};},
   pose(s){const d=cur.dims,g=this.g,lam=(cfg.bench?lerp(6,16,s):lerp(2,7,s))*D,{u,n}=standUN(lam),P=V(0,lerp(g.yt,g.yb,s),0);setTorso(P,u,n);
-    const o=O({feet:{L:g.Af.clone(),R:g.Ar.clone()},toeDir:{L:rotV(FX,WY,.12),R:cfg.bench?nz(V(1,-.3,0)):nz(V(-.75,-.66,0))},toeFree:true,kneePole:FX.clone(),kneeOut:.1});
+    let rearToe=nz(V(-.75,-.66,0));
+    if(!cfg.bench){const Hp=V(P.x,P.y,-(d.hipW+.01)),A2=g.Ar,th=d.thigh,sh=d.shin,dx=A2.x-Hp.x,dy=A2.y-Hp.y,L2=Math.max(.01,Math.hypot(dx,dy)),a1=(th*th-sh*sh+L2*L2)/(2*L2),hh=Math.sqrt(Math.max(.0001,th*th-a1*a1)),ux=dx/L2,uy=dy/L2;
+      const K1=V(Hp.x+ux*a1-uy*hh,Hp.y+uy*a1+ux*hh,A2.z),K2=V(Hp.x+ux*a1+uy*hh,Hp.y+uy*a1-ux*hh,A2.z),K=K1.x<K2.x?K1:K2; /* rear knee on the forward (-x) side */
+      rearToe=rotV(nz(K.clone().sub(A2)),ZZ,-150*D);} /* rear foot rigid with shin (plantar-flexed, heel raised) — a constant toeDir hyper-plantarflexed the ankle to 39deg */
+    const o=O({feet:{L:g.Af.clone(),R:g.Ar.clone()},toeDir:{L:rotV(FX,WY,.12),R:cfg.bench?nz(V(1,-.3,0)):rearToe},toeFree:true,kneePole:FX.clone(),kneeOut:.1});
     const db=LOADI&&LOADI.db>0;
     if(db||!cfg.bench){for(const [sd,sg] of [['L',1],['R',-1]])setArm(o,sd,hangK(sg,.13,.02));}else hipsHands(o);
     o.bar=P.clone();return o;},
@@ -8240,7 +8250,7 @@ function bridgeMod(cfg){return mod({trOff:cfg.bench?.62:0,
   pose(s){const d=cur.dims,th=cfg.bench?lerp(2,38,s)*D:lerp(-22,-1,s)*D,a=this.sol(th);setTorso(a.P,a.u,a.n);
     const fz=d.hipW+.05,o=O({feet:{L:V(this.A.x,d.ankleH,fz),R:V(this.A.x,d.ankleH,-fz)},toeDir:{L:V(-1,0,.2),R:V(-1,0,-.2)},kneePole:WY.clone(),kneeOut:.15});
     const C=vsum(a.P,1,a.n,.13*prof.scale+.035,a.u,-.03);
-    if(cfg.bench){const g=d.hipW+.21;for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=vsum(C,1,G.lat,sg*g,a.n,G.px+.012,a.u,G.wd*.7);o.palm[sd]=a.n.clone().negate();o.elbowPoles[sd]=vsum(a.n,.4,G.lat,sg,a.u,.3);}}
+    if(cfg.bench){const g=d.hipW+.13;for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=vsum(C,1,G.lat,sg*g,a.n,G.px+.012,a.u,G.wd*.35);o.palm[sd]=a.n.clone().negate();o.elbowPoles[sd]=vsum(a.n,-.3,G.lat,sg*1.1,a.u,-.35);}}
     else{for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=V(a.P.x+.02,.045,sg*(d.hipW+.16));o.palm[sd]=WY.clone().negate();o.handO={L:{dir:V(-1,0,.1),palm:V(0,-1,0)},R:{dir:V(-1,0,-.1),palm:V(0,-1,0)}};o.elbowPoles[sd]=vsum(ZZ,sg,WY,.3);}o.noCurl=true;}
     o.bar=C;o.brC=C;o.brN=a.n;return o;},
   equip(){const g=eqG;if(cfg.bench){flatBench(g,this.E.x+.14,0,1.2,.43,true);const pad=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.42,20),M.black);pad.rotation.x=Math.PI/2;bar.add(pad);}
@@ -8953,7 +8963,7 @@ function seat2(g,P,u,n,backLen,seatLen,seatDx=-.05,sy){const y=sy!=null?sy:seatT
 function sideGrip(sg,P,seatY,fixC){const d=cur.dims,S=SJ(sg),dz=Math.abs(sg*(d.hipW+.2)-S.z),dx=.06,L=armL()*.9;
   const y=Math.max(seatY+.06,S.y-Math.sqrt(Math.max(.02,L*L-dz*dz-dx*dx)));const C=fixC?fixC.clone():V(S.x-dx,y,sg*(d.hipW+.2));
   const p=V(0,0,-sg),f=nz(C.clone().sub(S));return {C,W:wristFor(C,f,p),p};}
-function sideGripPose(o,P,seatY,fix){for(const [sd,sg] of [['L',1],['R',-1]]){const q=sideGrip(sg,P,seatY,fix&&fix[sd]);o.hands[sd]=q.W;o.palm[sd]=q.p;o.elbowPoles[sd]=vsum(XX,.5,WY,-.5,ZZ,sg*.6);}}
+function sideGripPose(o,P,seatY,fix){for(const [sd,sg] of [['L',1],['R',-1]]){const q=sideGrip(sg,P,seatY,fix&&fix[sd]);o.hands[sd]=q.W;o.palm[sd]=q.p;o.elbowPoles[sd]=vsum(XX,.35,WY,-.65,ZZ,sg*.75);}}
 function sideGripBuild(g,P,seatY,fix){for(const sg of [1,-1]){const q=sideGrip(sg,P,seatY,fix&&fix[sg>0?'L':'R']);handleAt(g,q.C,XX,null,.13,.015);
   const a=q.C.clone().addScaledVector(XX,.065),b=V(a.x+.04,seatY-.05,a.z);cyl(a,V(a.x+.04,a.y,a.z),.016,M.alu,g,12);cyl(V(a.x+.04,a.y,a.z),b,.016,M.alu,g,12);cyl(b,V(P.x+.02,seatY-.06,0),.016,M.alu,g,12);}}
 /* foot flat on a plane: plane normal nn (from foot toward the plate), up-in-plane t; returns toe joint target */
@@ -9201,9 +9211,13 @@ function gdSolve(s,c){const r=cur;if(!gdPrep(r))return {};const cache={P:new Flo
   MVC=keep;return acc;}
 /* per-frame entry: o from pose(s) → corrected o (lazy bucket bake, ≤2 buckets per frame) */
 function guardPose(o,s){if(!GD.on||standOn||!cur||!cur.sk)return o;const k=gdKey();if(k!==GD.key){GD.key=k;GD.tab=[{},{}];}
-  const c=(MVC||0)&1,t=Math.max(0,Math.min(1,s))*(GD.NB-1),i0=Math.floor(t),i1=Math.min(GD.NB-1,i0+1),T=GD.tab[c];
-  let baked=0;for(const i of [i0,i1])if(!T[i]&&baked<3){T[i]=gdSolve(i/(GD.NB-1),c);baked++;}
-  if(!T[i0]||!T[i1])return o;return gdApply(o,gdLerp(T[i0],T[i1],t-i0));}
+  const c=(MVC||0)&1,t=Math.max(0,Math.min(1,s))*(GD.NB-1),i0=Math.floor(t),i1=Math.min(GD.NB-1,i0+1),T=GD.tab[c],now=performance.now();
+  let baked=0;for(const i of [i0,i1])if(!T[i]&&baked<3){T[i]={o:gdSolve(i/(GD.NB-1),c),at:now};baked++;}
+  if(!T[i0]||!T[i1])return o;
+  /* fresh buckets fade in over ~0.45s (a hard switch popped hands/bar by the full push) + smoothstep between buckets */
+  const u=t-i0,us=u*u*(3-2*u),fd=b=>Math.min(1,Math.max(0,(now-b.at)/450)),w=fd(T[i0])*(1-us)+fd(T[i1])*us;
+  if(w<=0)return o;const dl=gdLerp(T[i0].o,T[i1].o,us);if(w<1)for(const kk in dl)dl[kk].multiplyScalar(w);
+  return gdApply(o,dl);}
 
 /* ======================= E4 — soft-tissue contact (pads flatten the flesh) =======================
    Real flesh compresses where it presses on a bench, seat or pad. Every visible soft equipment part (leather / pad) is taken as an
@@ -9324,7 +9338,7 @@ const MC=(function(){
   const mj=t=>t*t*t*(10-15*t+6*t*t), mjd=t=>30*t*t*(1-t)*(1-t);
   function stickP(){const ph=EXN.pht||'',mv=EXN.mv||'';if(/pull|row|dl|hinge/.test(ph)||/deadlift|rdl|row|pull|curl/.test(mv+'|'+EXK))return .45;return .3;}
   function pctI(){try{const p=prof.rx&&prof.rx.pct;if(p){const mm=String(p).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).match(/[0-9]+(\.[0-9]+)?/);const n=mm?+mm[0]:0;/* first number only ('≈75٪ 1RM') */if(n>0)return Math.min(.95,n/100);}}catch(e){}return .6;}
-  function intensity(){const k=[EXK,cur&&cur.pk,JSON.stringify(LOADI||{})].join('|');if(k===st.key)return st.I;st.key=k;st.tl=null;let I=pctI();
+  function intensity(){const k=[EXK,cur&&cur.pk,JSON.stringify(LOADI||{}),REPQ].join('|');if(k===st.key)return st.I;st.key=k;st.tl=null;let I=pctI();
     try{if(cur.anat&&typeof BE!=='undefined'&&!window.BE_OFF&&!standOn){const s=1-stickP();const o=guardPose(pose(s),s);poseRig(cur,o);cur.sk.updateMatrixWorld(true);
         let ok=false;const t0=performance.now();for(let i=0;i<10;i++)ok=BE.step(cur,o,{s,k:'con'},t0+i*16);/* same pose ×10: velocities / accelerations settle */if(ok){const t=BE.top(3);if(t&&t.length){const m=t.reduce((a,x)=>a+(+x[1]),0)/t.length;if(isFinite(m))I=Math.max(.3,Math.min(.95,.5*m+.5*I));}}}}catch(e){}
     st.I=I;return I;}
@@ -9352,8 +9366,8 @@ const MC=(function(){
   /* bar bend: rotate collars / sleeves / plates about the collar, toward world-down in the bar frame; damped spring on accel */
   function bend(now){if(!bar||!bar.visible||!bar.children.length||window.MC_OFF)return;const b=barSpec();if(!b||b.smith)return;const kg=Math.max(0,curLoad()-b.kg);
     const dt=Math.min(.05,Math.max(.001,(now-(st.bt||now-16))/1000));st.bt=now;const y=bar.getWorldPosition(new THREE.Vector3()).y;st.yh.push([y,dt]);if(st.yh.length>3)st.yh.shift();
-    let acc=0;if(st.yh.length===3){const [y0,d0]=st.yh[0],[y1,d1]=st.yh[1],[y2,d2]=st.yh[2];acc=((y2-y1)/d2-(y1-y0)/d1)/((d1+d2)/2);}acc=Math.max(-6,Math.min(6,acc));st.acc=(st.acc||0)+(acc-(st.acc||0))*Math.min(1,dt*6);acc=st.acc;/* filtered: slow frames make finite differences noisy */
-    const ths=(kg/100)*3.2*D*(b.len/2.2),tg=ths*(1+acc/9.81),w=2*Math.PI*5.2,z=.16;st.thv+=(-w*w*(st.th-tg)-2*z*w*st.thv)*dt;st.th+=st.thv*dt;if(!isFinite(st.th)||dt>.04){st.th=tg;st.thv=0;}/* frames too slow for the 5 Hz whip: static bend only */st.th=Math.max(0,Math.min(ths*1.8+.002,st.th));
+    let acc=0;if(st.yh.length===3){const [y0,d0]=st.yh[0],[y1,d1]=st.yh[1],[y2,d2]=st.yh[2];acc=((y2-y1)/d2-(y1-y0)/d1)/((d1+d2)/2);}acc=Math.max(-3.2,Math.min(3.2,acc));st.acc=(st.acc||0)+(acc-(st.acc||0))*Math.min(1,dt*6);acc=st.acc;/* filtered: slow frames make finite differences noisy */
+    const ths=(kg/100)*3.2*D*(b.len/2.2);if(!st.bini){st.th=ths;st.bini=1;}const tg=ths*(1+acc/9.81),w=2*Math.PI*5.2,z=.7; /* near-critical damping: the old ζ=.16 whipped visibly at every chest-touch reversal */st.thv+=(-w*w*(st.th-tg)-2*z*w*st.thv)*dt;st.th+=st.thv*dt;if(!isFinite(st.th)||dt>.04){st.th=tg;st.thv=0;}/* frames too slow for the 5 Hz whip: static bend only */st.th=Math.max(0,Math.min(ths*1.8+.002,st.th));
     bar.updateMatrixWorld(true);const qi=bar.getWorldQuaternion(new THREE.Quaternion()).invert(),dn=V(0,-1,0).applyQuaternion(qi);
     for(const c of bar.children){if(c.userData.mc0===undefined){c.userData.mc0=Math.abs(c.position.z)>=b.ss-.025?{p:c.position.clone(),q:c.quaternion.clone()}:null;}const m=c.userData.mc0;if(!m)continue;
       const sg=Math.sign(m.p.z),piv=V(0,0,sg*b.ss),ax=new THREE.Vector3().crossVectors(V(0,0,sg),dn);if(ax.lengthSq()<1e-6)continue;ax.normalize();
