@@ -94,7 +94,7 @@ function initials(name,uname){const s=String(name||'').trim();if(s){const p=s.sp
 function exName(x){const e=(typeof EX!=='undefined')&&(EX&&EX[x]);return (e&&e.name)||x||'';}
 function exAll(){
  const src=(typeof LIBX!=='undefined'&&LIBX)?LIBX:((typeof EX!=='undefined'&&EX)?EX:{});
- const keys=Object.keys(src);
+ const keys=Object.keys(src).filter(k=>{try{return !(typeof LIBX!=='undefined'&&LIBX&&Object.keys(LIBX).some(x=>LIBX[x].core))||src[k].core;}catch(e){return true;}});
  const out=keys.map(k=>({code:k,e:(typeof EX!=='undefined'&&EX[k])||src[k]||{},cat:src[k].cat||(EX[k]&&EX[k].cat)||'chest',sort:(src[k].sort||0)}));
  return out.sort((a,b)=>((a.sort||0)-(b.sort||0))||String(a.e.name||'').localeCompare(String(b.e.name||''),'fa'));
 }
@@ -1112,25 +1112,63 @@ function vPrograms(){
 }
 
 /* ================= PROGRAM BUILDER / EDITOR ================= */
-/* ---------- per-student execution customization (fx) — pilot families ----------
-   Only the fields listed per exercise are shown/saved; other exercises get no fx panel at all. */
-const FX_PILOT={
- bench:{grip:1,depth:1,tempo:1},bench_incline:{grip:1,depth:1,tempo:1},bench_decline:{grip:1,depth:1,tempo:1},
- bench_close:{grip:1,depth:1,tempo:1},bench_wide:{grip:1,depth:1,tempo:1},smith_bench:{grip:1,depth:1,tempo:1},
- straight_bar_pushdown:{depth:1,tempo:1},rope_pushdown:{depth:1,tempo:1},supinated_cable_triceps_pushdown:{depth:1,tempo:1},
- v_bar_triceps_pushdown:{depth:1,tempo:1},single_arm_triceps_pushdown:{depth:1,tempo:1},cable_triceps_pushdown_unspecified:{depth:1,tempo:1},
- leg_press:{depth:1,tempo:1,foot:1,stance:1}
+/* ---------- per-student execution customization (fx) — v3.4: one base movement (core) +
+   selectable options. Every core exercise gets tempo/depth; family extras below add
+   grip/impl/angle/grip_or/handle/stance/toe/ankle/uni/pos/elev where the 3D model supports them. */
+const FX_EXTRA={
+ bench:{grip:1,impl:1,angle:1},pushup:{grip:1,elev:1},dip_chest:{grip:1,pos:1},pike_pushup:{grip:1},body_tricep_press:{grip:1},
+ ohp:{grip:1,impl:1},db_fly:{impl:1,angle:1},squat:{impl:1,stance:1},deadlift:{impl:1,stance:1,handle:1},rdl:{impl:1,stance:1,uni:1},
+ bb_curl:{impl:1,angle:1,grip_or:1,handle:1},bb_row:{impl:1,grip_or:1,handle:1,uni:1,grip:1},
+ lat_pulldown:{grip:1,grip_or:1,handle:1,uni:1},pullup:{grip:1,grip_or:1,impl:1},
+ straight_arm_pulldown:{handle:1},straight_bar_pushdown:{handle:1,grip_or:1,uni:1,impl:1},
+ overhead_cable_triceps_extension:{impl:1,handle:1,uni:1},skull_crusher:{impl:1,grip_or:1,handle:1},
+ wrist_curl:{grip_or:1},leg_press:{foot:1,stance:1,ankle:1,uni:1},hack_squat:{stance:1},
+ leg_curl:{pos:1},db_lunge:{stance:1,pos:1,uni:1},hip_thrust:{impl:1},
+ calf_raise_machine:{impl:1,handle:1,pos:1,stance:1,toe:1,ankle:1,uni:1},
+ machine_crunch:{impl:1},lateral_raise:{impl:1,uni:1},rear_delt_fly:{impl:1},face_pull:{pos:1},
+ farmer_walk:{uni:1},plank:{pos:1}
 };
-function fxForItem(it){const spec=FX_PILOT[it&&it.ex];if(!spec)return{};const c=(typeof fxClean==='function')?fxClean(it.fx):{};const o={};for(const k in spec)if(c[k]!=null)o[k]=c[k];if(c.note)o.note=c.note;return o;}
+const FX_HANDLE_OPTS={
+ straight_bar_pushdown:[['rope','طناب'],['v','وی‌بار'],['single','تک‌دست'],['bar','میلهٔ صاف']],
+ lat_pulldown:[['v','وی‌بار'],['single','تک‌دست'],['bar','میله']],
+ straight_arm_pulldown:[['rope','طناب'],['bar','میله']],
+ deadlift:[['trap','هگزبار (ترپ)'],['bar','میلهٔ مستقیم']],
+ bb_curl:[['spider','عنکبوتی (روی نیمکت شیب‌دار)'],['conc','تمرکزی نشسته'],['behind','پشت بدن با سیم‌کش'],['bar','معمولی']],
+ calf_raise_machine:[['donkey','دانکی‌ریز'],['bar','معمولی']],
+ bb_row:[['tbar','تی‌بار'],['bar','معمولی']],
+ overhead_cable_triceps_extension:[['single','تک‌دست'],['rope','طناب'],['bar','میله']]
+};
+const FX_POS_OPTS={
+ leg_curl:[['lying','خوابیده'],['standing','ایستاده'],['seated','نشستهٔ دستگاهی (پیش‌فرض)']],
+ calf_raise_machine:[['seated','نشسته'],['standing','ایستاده (پیش‌فرض)']],
+ db_lunge:[['walking','در حال حرکت (قدم‌به‌قدم)'],['bulgarian','بلغاری (پای عقب بالا)']],
+ plank:[['side','پلانک جانبی']],
+ dip_chest:[['bench','دیپ نیمکت']],
+ face_pull:[['seated','نشسته'],['standing','ایستاده']]
+};
+function fxSpecFor(ex){const base={tempo:1,depth:1};const x=FX_EXTRA[ex];if(x)return Object.assign(base,x);
+ try{if(typeof LIBX!=='undefined'&&LIBX&&LIBX[ex])return base;}catch(e){}
+ try{if(typeof EX!=='undefined'&&EX&&EX[ex])return base;}catch(e){}
+ return null;}
+function fxForItem(it){const spec=fxSpecFor(it&&it.ex);const c=(typeof fxClean==='function')?fxClean(it&&it.fx):{};const o={};if(spec)for(const k in spec)if(c[k]!=null)o[k]=c[k];if(c.note)o.note=c.note;return o;}
 function fxPanelHTML(it,gi){
- const spec=FX_PILOT[it.ex];if(!spec)return'';
+ const spec=fxSpecFor(it.ex);if(!spec)return'';
  const fx=fxForItem(it),tm=fx.tempo||[];
  const sel=(cur,opts)=>opts.map(o=>`<option value="${E(o[0])}"${String(cur)==String(o[0])?' selected':''}>${E(o[1])}</option>`).join('');
  let h=`<div class="aa-fx"><div class="aa-fx-t">🎯 تنظیم اجرای اختصاصی شاگرد (اختیاری)</div><div class="aa-igrid">`;
  if(spec.grip)h+=`<label>عرض دست — عدد دقیق (۰٫۷ تا ۲٫۲)<input type="number" step="0.05" min="0.7" max="2.2" data-af="fxGrip" data-gi="${gi}" value="${fx.grip!=null?E(fx.grip):''}" placeholder="پیش‌فرض حرکت"></label><label>عرض دست آماده<select data-af="fxGripSel" data-gi="${gi}">${sel(fx.grip==null?'':fx.grip,[['','پیش‌فرض حرکت'],['1','جمع (۱٫۰)'],['1.4','متوسط (۱٫۴)'],['1.55','استاندارد (۱٫۵۵)'],['1.9','باز (۱٫۹)']])}</select></label>`;
  if(spec.depth)h+=`<label>دامنهٔ حرکت<select data-af="fxDepth" data-gi="${gi}">${sel(fx.depth==null?'':fx.depth,[['','کامل (پیش‌فرض)'],['1','کامل'],['0.8','۸۰٪ مسیر'],['0.65','۶۵٪ مسیر'],['0.5','۵۰٪ مسیر'],['0.4','۴۰٪ مسیر']])}</select></label>`;
  if(spec.foot)h+=`<label>محل پا روی صفحه<select data-af="fxFoot" data-gi="${gi}">${sel(fx.foot||'',[['','پیش‌فرض (وسط)'],['high','بالا'],['mid','وسط'],['low','پایین']])}</select></label>`;
- if(spec.stance)h+=`<label>فاصلهٔ پاها<select data-af="fxStance" data-gi="${gi}">${sel(fx.stance||'',[['','پیش‌فرض (معمولی)'],['narrow','باریک'],['normal','معمولی'],['wide','باز']])}</select></label>`;
+ if(spec.stance)h+=`<label>فاصلهٔ پاها<select data-af="fxStance" data-gi="${gi}">${sel(fx.stance||'',[['','پیش‌فرض (معمولی)'],['together','چسبیده به هم'],['narrow','باریک'],['hip','عرض لگن'],['normal','معمولی'],['shoulder','عرض شانه'],['wide','باز']])}</select></label>`;
+ if(spec.impl){const io=(it.ex==='squat'?[['front','اسکوات جلو (هالتر جلو)'],['belt','اسکوات کمربند (بلت)']]:[]).concat([['barbell','هالتر'],['dumbbell','دمبل'],['machine','دستگاه'],['cable','سیم‌کش'],['smith','اسمیت'],['kettlebell','کتل‌بل'],['bodyweight','وزن بدن'],['band','کش تمرینی']]);h+=`<label>وسیلهٔ اجرا / نوع حرکت<select data-af="fxImpl" data-gi="${gi}">${sel(fx.impl||'',[['','پیش‌فرض حرکت']].concat(io))}</select></label>`;}
+ if(spec.angle)h+=`<label>زاویهٔ نیمکت<select data-af="fxAngle" data-gi="${gi}">${sel(fx.angle||'',[['','پیش‌فرض حرکت'],['flat','صاف'],['incline','شیب‌دار بالا'],['decline','سرازیری پایین']])}</select></label>`;
+ if(spec.grip_or)h+=`<label>جهت گرفتن دسته<select data-af="fxGripOr" data-gi="${gi}">${sel(fx.grip_or||'',[['','پیش‌فرض حرکت'],['pronated','روی دست'],['supinated','زیر دست'],['neutral','خنثی (چکشی)']])}</select></label>`;
+ if(spec.handle){const ho=FX_HANDLE_OPTS[it.ex];if(ho)h+=`<label>نوع دسته/گیره<select data-af="fxHandle" data-gi="${gi}">${sel(fx.handle||'',[['','پیش‌فرض حرکت']].concat(ho))}</select></label>`;}
+ if(spec.pos){const po=FX_POS_OPTS[it.ex];if(po)h+=`<label>وضعیت بدن<select data-af="fxPos" data-gi="${gi}">${sel(fx.pos||'',[['','پیش‌فرض حرکت']].concat(po))}</select></label>`;}
+ if(spec.toe)h+=`<label>چرخش پنجه به بیرون (درجه، ۰ تا ۴۵)<input type="number" step="1" min="0" max="45" data-af="fxToe" data-gi="${gi}" value="${fx.toe!=null?E(fx.toe):''}" placeholder="پیش‌فرض"></label>`;
+ if(spec.ankle)h+=`<label>وضعیت مچ پا<select data-af="fxAnkle" data-gi="${gi}">${sel(fx.ankle||'',[['','پیش‌فرض حرکت'],['dorsi','دورسی‌فلکشن (پنجه بالا)'],['neutral','خنثی'],['plantar','پلانتار (پنجه پایین)']])}</select></label>`;
+ if(spec.elev)h+=`<label>ارتفاع پا/دست (۰ تا ۱)<input type="number" step="0.05" min="0" max="1" data-af="fxElev" data-gi="${gi}" value="${fx.elev!=null?E(fx.elev):''}" placeholder="۰ = روی زمین"></label>`;
+ if(spec.uni)h+=`<label>تک‌طرفه<select data-af="fxUni" data-gi="${gi}">${sel(fx.uni?'1':'',[['','دوطرفه (پیش‌فرض)'],['1','تک‌طرفه — فقط یک سمت']])}</select></label>`;
  h+='</div>';
  if(spec.tempo)h+=`<div class="aa-fx-t2">تمپوی اختصاصی انیمیشن (ثانیه — هر چهار خانه خالی = پیش‌فرض مدل)</div><div class="aa-igrid">`+['پایین رفتن','مکث پایین','بالا آمدن','مکث بالا'].map((l,i)=>`<label>${l}<input type="number" step="0.1" min="0" max="10" data-af="fxTempo${i}" data-gi="${gi}" value="${tm[i]!=null?E(tm[i]):''}" placeholder="—"></label>`).join('')+'</div>';
  h+=`<div class="aa-inote"><input type="text" maxlength="300" data-af="fxNote" data-gi="${gi}" value="${E(fx.note||'')}" placeholder="دستور اجرای اختصاصی برای شاگرد (اختیاری)…"></div></div>`;
@@ -1311,6 +1349,15 @@ function syncEdInputs(scope){
     else if(f==='fxDepth'){if(inp.value==='')delete it.fx.depth;else{const v=parseFloat(inp.value);if(isFinite(v))it.fx.depth=Math.min(1,Math.max(.4,v));}}
     else if(f==='fxFoot'){if(inp.value)it.fx.foot=inp.value;else delete it.fx.foot;}
     else if(f==='fxStance'){if(inp.value)it.fx.stance=inp.value;else delete it.fx.stance;}
+    else if(f==='fxImpl'){if(inp.value)it.fx.impl=inp.value;else delete it.fx.impl;}
+    else if(f==='fxAngle'){if(inp.value)it.fx.angle=inp.value;else delete it.fx.angle;}
+    else if(f==='fxGripOr'){if(inp.value)it.fx.grip_or=inp.value;else delete it.fx.grip_or;}
+    else if(f==='fxHandle'){if(inp.value)it.fx.handle=inp.value;else delete it.fx.handle;}
+    else if(f==='fxPos'){if(inp.value)it.fx.pos=inp.value;else delete it.fx.pos;}
+    else if(f==='fxAnkle'){if(inp.value)it.fx.ankle=inp.value;else delete it.fx.ankle;}
+    else if(f==='fxToe'){const v=parseFloat(inp.value);if(isFinite(v))it.fx.toe=Math.min(45,Math.max(0,Math.round(v)));else delete it.fx.toe;}
+    else if(f==='fxElev'){const v=parseFloat(inp.value);if(isFinite(v))it.fx.elev=Math.min(1,Math.max(0,v));else delete it.fx.elev;}
+    else if(f==='fxUni'){if(inp.value==='1')it.fx.uni=true;else delete it.fx.uni;}
     else if(f==='fxNote'){const v=inp.value.trim();if(v)it.fx.note=v.slice(0,300);else delete it.fx.note;}
     else if(f.indexOf('fxTempo')===0){const i=+f.slice(7),t=Array.isArray(it.fx.tempo)?it.fx.tempo.slice():[null,null,null,null],v=parseFloat(inp.value);t[i]=isFinite(v)?Math.min(10,Math.max(0,v)):null;if(t.every(x=>x!=null))it.fx.tempo=t;else delete it.fx.tempo;}
    }

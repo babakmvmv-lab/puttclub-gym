@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.3.0'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.4.0'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -256,11 +256,12 @@ function toast(html,ms=2600){const t=$('#toast');t.innerHTML=html;t.classList.ad
 function haptic(ms=12){if(S.data&&S.data.set.vib&&navigator.vibrate)try{navigator.vibrate(ms);}catch(e){}}
 
 /* ---------- tab: summary («خلاصه») ---------- */
+function dayDone(di){const P=plan(),D=(P&&P.days)||{},its=dayItems(D[di]);if(!its.length)return true;const wl=weekLogs().filter(l=>l.day===di);return its.every(x=>wl.some(z=>z.ex===x.ex));}
+function firstUnfinishedDay(){const P=plan(),D=(P&&P.days)||{},days=Object.keys(D).map(Number).filter(d=>dayItems(D[d]).length).sort((a,b)=>a-b);if(!days.length)return wIdx(new Date());const t=wIdx(new Date());return days.find(d=>!dayDone(d))??t;}
 function nextSession(){const P=plan(),D=(P&&P.days)||{},t=wIdx(new Date()),days=Object.keys(D).map(Number).filter(d=>dayItems(D[d]).length).sort((a,b)=>a-b);
   if(!days.length)return{di:t,when:'—',today:false,empty:true};
-  const wl=weekLogs().filter(l=>l.day===t);
-  if(D[t]&&dayItems(D[t]).length&&!(wl.length>=dayItems(D[t]).length&&wl.some(l=>dayItems(D[t]).every(x=>wl.some(z=>z.ex===x.ex)))))return{di:t,when:'امروز',today:true};
-  for(const d of days)if(d>t)return{di:d,when:WDL[d]};
+  const di=days.find(d=>!dayDone(d));
+  if(di!=null)return{di,when:di===t?'امروز':WDL[di],today:di===t};
   return{di:days[0],when:WDL[days[0]]+' هفتهٔ بعد'};}
 function vSummary(){
   const pw=planWeek(),wl=weekLogs(),sets=wl.reduce((a,l)=>a+l.nsets,0),vol=wl.reduce((a,l)=>a+l.vol,0),rec=recovery();
@@ -319,7 +320,7 @@ function vTrain(){
   const D=(P&&P.days)||{},wk=clamp(Math.floor((Date.now()-Date.parse(P.start||S.data.start))/(7*DAY))+1,1,P.weeks||8);
   const cP=can('gym.train.program'),cS=can('gym.train.session');
   if(!cP&&!cS)return header('تمرین')+lockCard('تمرین');
-  const sel=S.day,d=D[sel]||null,its=dayItems(d),selDate=new Date(+ws+sel*DAY);
+  const sel=S.dayTouched?S.day:firstUnfinishedDay(),d=D[sel]||null,its=dayItems(d),selDate=new Date(+ws+sel*DAY);
   const loggedEx=new Set(wl.filter(l=>l.day===sel).map(l=>l.ex));
   const totSets=its.reduce((a,x)=>a+(+x.sets||0),0),daysCnt=Object.keys(D).filter(i=>dayItems(D[i]).length).length;
   const cust=P.assigned||P.assigned===true||P.template===false;
@@ -502,10 +503,11 @@ function openSession(di){
     else{
       const list=dayItems(plan().days[di]);
       const gid='G'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-      A=S.data.active={start:new Date().toISOString(),gid,day:di,ex:list[0].ex,exs:list.map(it=>({
-        ex:it.ex,rest:it.rest==null?90:+it.rest,setsTarget:+it.sets||3,repsTarget:+it.reps||10,kgTarget:+it.kg||0,rpe:it.rpe||'',tempo:it.tempo||'',note:it.note||'',fx:fxClean(it.fx),
-        sets:Array.from({length:clamp(+it.sets||3,1,20)},()=>({kg:+it.kg||0,reps:+it.reps||10,done:false}))
-      }))};
+      A=S.data.active={start:new Date().toISOString(),gid,day:di,ex:list[0].ex,exs:list.map(it=>{
+        const prev=lastFor(di,it.ex);
+        return{ex:it.ex,rest:it.rest==null?90:+it.rest,setsTarget:+it.sets||3,repsTarget:+it.reps||10,kgTarget:+it.kg||0,rpe:it.rpe||'',tempo:it.tempo||'',note:it.note||'',fx:fxClean(it.fx),skipped:false,
+        sets:Array.from({length:clamp(+it.sets||3,1,20)},(_,si2)=>{const ps=prev&&prev.sets&&prev.sets[si2];return{kg:ps?+ps.kg||0:+it.kg||0,reps:ps?+ps.reps||0:+it.reps||10,done:false};})};
+      })};
       A.sets=A.exs[0].sets;saveData();
     }
   }
@@ -524,14 +526,14 @@ function renderSession(){
     const rows=it.sets.map((s,si)=>{const giRow=ri++,p=prev&&prev.sets[si];return `<div class="sr ${s.done?'ok':''}" data-i="${giRow}" data-g="${gi}" data-si="${si}"><span class="n">${nf(si+1)}</span><span class="pv">${p?fa(p.kg)+'×'+fa(p.reps):'—'}</span><input inputmode="decimal" data-f="kg" value="${fa(s.kg)}" aria-label="کیلوگرم حرکت ${gi+1} ست ${si+1}"><input inputmode="numeric" data-f="reps" value="${fa(s.reps)}" aria-label="تکرار حرکت ${gi+1} ست ${si+1}"><button class="ck" data-act="check" data-i="${giRow}" data-g="${gi}" data-si="${si}" aria-label="ثبت ست">${IC.check}</button></div>`;}).join('');
     return `<div class="xblk card" data-xblk="${gi}" style="margin-bottom:12px;padding:14px;background:var(--card)">
      <div class="sx-t" style="padding:0 0 4px"><div class="k">حرکت ${nf(gi+1)} از ${nf(exsA.length)}${d.t?' · روز '+esc(d.t):''}</div><h2 style="font-size:${exsA.length>1?20:26}px">${esc(e.name)}</h2><div class="en">${esc(e.en||'')} · ${esc(e.eq||'')}</div>
-      <div class="tags">${(e.mus||[]).map((m,i)=>`<i class="${i?'':'g'}">${esc(m[0])}</i>`).join('')}${doneC?`<i class="g" data-dcount="${gi}">${nf(doneC)}/${nf(it.sets.length)}</i>`:''}</div>
+      <div class="tags">${(e.mus||[]).map((m,i)=>`<i class="${i?'':'g'}">${esc(m[0])}</i>`).join('')}${doneC?`<i class="g" data-dcount="${gi}">${nf(doneC)}/${nf(it.sets.length)}</i>`:''}${it.skipped?`<i>رد شد</i>`:''}</div>
       <div class="rx num"><div><small>ست × تکرار</small><b>${nf(it.setsTarget||it.sets.length)} × ${nf(it.repsTarget||0)}</b></div><div><small>بار هدف</small><b>${nf1(it.kgTarget||0)} kg</b></div><div><small>سختی هدف</small><b>RPE ${esc(it.rpe||'—')}</b></div><div><small>تمپو</small><b>${esc(it.tempo||'—')}</b></div><div><small>استراحت</small><b>${mmss(it.rest||90)}</b></div><div><small>تجهیزات</small><b>${LQ==='bw'?'وزن بدن':esc((EX[it.ex]&&EX[it.ex].eq)||e.eq||'وزنه')}</b></div></div>
       ${can('gym.player.form')?`<button class="btn-ghost" style="width:100%;margin-top:10px;padding:10px;font-size:13px;color:var(--gold)" data-act="player" data-g="${gi}">${IC.cube} نمایش سه‌بعدی این حرکت (${esc(e.name)})</button>`:''}
       ${it.note?`<div class="mc" style="margin-top:8px;color:var(--gold2)">یادداشت مربی: ${esc(it.note)}</div>`:''}${fxBoxHTML(it.fx)}
      </div>
      <div class="sets" style="margin-top:10px"><div class="hd"><span>ست</span><span>قبلی</span><span>کیلوگرم</span><span>${isTimeEx(it.ex)?'ثانیه':(LQ==='bw'?'تکرار':'تکرار')}</span><span>✓</span></div>
       ${rows}
-      <button class="addset" data-act="addset" data-g="${gi}">${IC.plus} افزودن ست</button><div class="plates">${LQ==='bw'?(it.kgTarget>0?'وزن بدن + وزنهٔ کمکی':'فقط وزن بدن'):esc(loadInfo(it.ex,(it.sets.find(s=>!s.done)||it.sets[0]||{}).kg||0).txt)}</div></div>
+      <button class="addset" data-act="addset" data-g="${gi}">${IC.plus} افزودن ست</button><button class="addset" data-act="skipex" data-g="${gi}" style="${it.skipped?'color:var(--gold)':''}">${it.skipped?'بازگرداندن این حرکت':'رد کردن این حرکت'}</button><div class="plates">${LQ==='bw'?(it.kgTarget>0?'وزن بدن + وزنهٔ کمکی':'فقط وزن بدن'):esc(loadInfo(it.ex,(it.sets.find(s=>!s.done)||it.sets[0]||{}).kg||0).txt)}</div></div>
      ${exsA.length===1&&e.cues&&e.cues.length?`<div class="sec cues" style="margin-top:12px"><h3>نکات فرم</h3><div class="card"><ol>${e.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ol><div class="mc" style="margin-top:8px">ثبات‌دهنده‌ها: ${esc(e.stab||'—')}</div></div></div>`:''}
     </div>`;
   }).join('');
@@ -548,7 +550,7 @@ function renderSession(){
 }
 function setInput(e){const t=e.target;if(!t.dataset||!t.dataset.f)return;const r=t.closest('.sr');const A=normActive(S.data.active);if(!A||!r)return;const g=r.dataset.g!=null?+r.dataset.g:0,si=r.dataset.si!=null?+r.dataset.si:+r.dataset.i||0;const item=A.exs[g];if(!item||!item.sets[si])return;const v=num(t.value);item.sets[si][t.dataset.f]=v==null?0:v;saveData();}
 /* rest timer */
-let restEnd=0,restDur=0,restT=null,actx=null;
+let restEnd=0,restDur=0,restT=null,actx=null,restCtx=0;
 function beep(){if(!S.data.set.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;[0,.18].forEach((o,i)=>{const g=actx.createGain(),os=actx.createOscillator();os.type='sine';os.frequency.value=i?1320:880;g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(.18,t+o+.02);g.gain.exponentialRampToValueAtTime(.001,t+o+.35);os.connect(g).connect(actx.destination);os.start(t+o);os.stop(t+o+.4);});}catch(e){}}
 function startRest(sec){restDur=sec;restEnd=Date.now()+sec*1000;$('#rest').classList.add('on');tickRest();clearInterval(restT);restT=setInterval(tickRest,250);try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume();}catch(e){}}
 function stopRest(){clearInterval(restT);$('#rest').classList.remove('on');}
@@ -557,12 +559,14 @@ function tickRest(){const left=(restEnd-Date.now())/1000;if(left<=0){stopRest();
 function finish(){
   const A=normActive(S.data.active);if(!A)return;
   const doneCount=A.exs.reduce((a,it)=>a+it.sets.filter(s=>s.done&&s.reps>0).length,0);
-  if(!doneCount){if(confirm('هیچ ستی ثبت نشده. جلسه لغو شود؟')){S.data.active=null;saveData();closePush();}return;}
+  const skipCount=A.exs.filter(it=>it.skipped).length;
+  if(!doneCount&&!skipCount){if(confirm('هیچ ستی ثبت نشده. جلسه لغو شود؟')){S.data.active=null;saveData();closePush();}return;}
   const before=bestE1(),awBefore=awards().filter(a=>a.ok).map(a=>a.id);
   const durTot=Math.max(1,Math.round((Date.now()-Date.parse(A.start))/1000));
   const gid=(A.gid||('G'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))).replace(/[^A-Za-z0-9_-]/g,'').slice(0,50),pid=plan().id||null;
   const logs=[];
   A.exs.forEach((it,gi)=>{
+    if(it.skipped){const slog=mkLog({id:(gid+'_'+gi).slice(0,64),date:A.start,day:A.day,ex:it.ex,pid,sets:it.sets.map(s=>({kg:s.kg,reps:s.reps,done:false})),dur:durTot,note:it.note||'',skipped:true});logs.push(slog);return;}
     if(!it.sets.some(s=>s.done&&s.reps>0))return;
     const log=mkLog({id:(gid+'_'+gi).slice(0,64),date:A.start,day:A.day,ex:it.ex,pid,sets:it.sets.map(s=>({kg:s.kg,reps:s.reps,done:!!s.done})),dur:durTot,note:it.note||''});
     logs.push(log);
@@ -710,7 +714,7 @@ function measForm(){const last=S.data.meas[S.data.meas.length-1]||{};
 
 /* ---------- actions ---------- */
 const ACT={
- tab:a=>go(a.dataset.t),day:a=>{S.day=+a.dataset.d;render('train');},seg:a=>{S.seg=a.dataset.s;render('progress');},
+ tab:a=>go(a.dataset.t),day:a=>{S.day=+a.dataset.d;S.dayTouched=true;render('train');},seg:a=>{S.seg=a.dataset.s;render('progress');},
  session:(a,e)=>{if(e.target.closest('[data-act="player"],[data-act="libexprev"]'))return;openSession(+a.dataset.d);},
  player:(a,e)=>{e.stopPropagation();openPlayer(sessCtx(a.dataset.g!=null?+a.dataset.g:0));},closeplayer:closePlayer,back:closePush,
  libexprev:(a,e)=>{if(e)e.stopPropagation();const _it=(dayItems((plan().days||{})[S.day]).find(x=>x.ex===a.dataset.ex)||{});openPlayer({ex:a.dataset.ex||'bench',kg:_it.kg||0,fx:_it.fx});},
@@ -718,10 +722,11 @@ const ACT={
    s.done=!s.done;saveData();if(r)r.classList.toggle('ok',s.done);haptic(15);
    const sp=sessProg(),pe=$('#pprog'),pb=$('#pprogbar');if(pe)pe.textContent='پیشرفت جلسه: '+nf(sp.done)+' از '+nf(sp.all)+' ست';if(pb)pb.style.width=(sp.all?clamp(sp.done/sp.all*100,0,100):0)+'%';
    const dc=$('[data-dcount="'+g+'"]');if(dc)dc.textContent=nf(it.sets.filter(x=>x.done).length)+'/'+nf(it.sets.length);
-   if(s.done&&can('gym.train.timer'))startRest(it.rest==null?90:it.rest);},
+   if(s.done&&can('gym.train.timer')&&si<it.sets.length-1){restCtx=g;startRest(it.rest==null?90:it.rest);}},
  addset:a=>{const A=normActive(S.data.active);if(!A)return;const g=a.dataset.g!=null?+a.dataset.g:0,it=A.exs[g];if(!it)return;if(it.sets.length>=40){toast('حداکثر ۴۰ ست برای هر حرکت');return;}const l=it.sets[it.sets.length-1]||{kg:it.kgTarget||0,reps:it.repsTarget||10};const pb=$('#pbody'),y=pb?pb.scrollTop:0;it.sets.push({kg:l.kg,reps:l.reps,done:false});saveData();renderSession();const nb=$('#pbody');if(nb)nb.scrollTop=y;},
+ skipex:a=>{const A=normActive(S.data.active);if(!A)return;const it=A.exs[+a.dataset.g];if(!it)return;it.skipped=!it.skipped;if(it.skipped)it.sets.forEach(s=>s.done=false);saveData();haptic(15);renderSession();},
  finish,discard:()=>{S.data.active=null;saveData();closePush();},
- resttoggle:()=>{const A=S.data.active,it=A&&A.exs?A.exs[0]:null;if($('#rest').classList.contains('on'))stopRest();else startRest(it&&it.rest!=null?it.rest:90);},
+ resttoggle:()=>{const A=S.data.active,it=A&&A.exs?(A.exs[restCtx]||A.exs[0]):null;if($('#rest').classList.contains('on'))stopRest();else startRest(it&&it.rest!=null?it.rest:90);},
  rminus:()=>{restEnd-=15000;restDur=Math.max(5,restDur-15);tickRest();},rplus:()=>{restEnd+=15000;restDur+=15;tickRest();},rskip:stopRest,
  sheetclose:closeSheet,mnew:measForm,mprev:()=>{S.mi--;render('progress');},mnext:()=>{S.mi++;render('progress');},
  mdel:()=>{if(confirm('این اندازه‌گیری حذف شود؟')){const dm=S.data.meas[S.mi];if(dm&&dm.id)SYNC.add('meas_delete',{id:dm.id});S.data.meas.splice(S.mi,1);saveData();S.mi=-1;render('progress');}},

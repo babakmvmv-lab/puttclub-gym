@@ -31,7 +31,7 @@ const CATI={ /* category tile glyphs */
  golf:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 54V10l20 8-20 8"/><path d="M10 48c10-4 34-4 44 0" stroke-dasharray="3 4"/><circle cx="46" cy="44" r="3"/></svg>'
 };
 const eqKey=x=>(EX[x]&&EX[x].q)?EX[x].q:/^db_/.test(x)?'db':/^smith/.test(x)?'smith':/^machine_/.test(x)?'stack':/^cable_/.test(x)?'cable':/^(pushup|dip)/.test(x)?'bw':'bb';
-const catEx=c=>Object.keys(EX).filter(k=>EX[k].cat===c&&EX[k].model).sort((a,b)=>(EX[a].sort||0)-(EX[b].sort||0));
+const catEx=c=>{const ks=Object.keys(EX).filter(k=>EX[k].cat===c&&EX[k].model),anyCore=Object.keys(EX).some(k=>EX[k].core);return (anyCore?ks.filter(k=>EX[k].core):ks).sort((a,b)=>(EX[a].sort||0)-(EX[b].sort||0));};
 const PLATESET=[20,15,10,5,2.5,1.25],SMITH_BAR=15;
 /* exact plate breakdown for a programmed weight — the 3D player builds the same split */
 function loadInfo(x,kg){
@@ -108,8 +108,19 @@ function fxClean(fx){const o={};if(!fx||typeof fx!=='object'||Array.isArray(fx))
   if((v=num(fx.depth,.4,1))!=null)o.depth=Math.round(v*100)/100;
   if(Array.isArray(fx.tempo)&&fx.tempo.length===4){const t=fx.tempo.map(x=>num(x,0,10));if(t.every(x=>x!=null))o.tempo=t;}
   if(['high','mid','low'].indexOf(fx.foot)>=0)o.foot=fx.foot;
-  if(['narrow','normal','wide'].indexOf(fx.stance)>=0)o.stance=fx.stance;
+  if(['narrow','normal','wide','together','hip','shoulder'].indexOf(fx.stance)>=0)o.stance=fx.stance;
   if(typeof fx.note==='string'&&fx.note.trim())o.note=fx.note.trim().slice(0,300);
+  /* v3.4 variant options (mirror of player fxParse) */
+  if((v=num(fx.toe,0,45))!=null)o.toe=Math.round(v);
+  if(['dorsi','neutral','plantar'].indexOf(fx.ankle)>=0)o.ankle=fx.ankle;
+  if(['pronated','supinated','neutral','pronate','supinate'].indexOf(fx.grip_or)>=0)o.grip_or=fx.grip_or;
+  if(['bar','rope','v','single','ez','tri','behind','trap','spider','conc','donkey','tbar'].indexOf(fx.handle)>=0)o.handle=fx.handle;
+  if(fx.uni===true||fx.uni===1||fx.uni==='1')o.uni=true;
+  if(['barbell','dumbbell','machine','cable','smith','kettlebell','bodyweight','band','front','belt'].indexOf(fx.impl)>=0)o.impl=fx.impl;
+  if(['flat','incline','decline'].indexOf(fx.angle)>=0)o.angle=fx.angle;
+  if((v=num(fx.elev,0,1))!=null)o.elev=Math.round(v*100)/100;
+  if(fx.rot===true||fx.rot===1||fx.rot==='1')o.rot=true;
+  if(['lying','seated','standing','walking','bulgarian','side','kneeling','prone','supine','bench'].indexOf(fx.pos)>=0)o.pos=fx.pos;
   return o;}
 function fxIsEmpty(fx){return !fx||!Object.keys(fx).length;}
 function fxQS(fx){const c=fxClean(fx);return fxIsEmpty(c)?'':'&fx='+encodeURIComponent(JSON.stringify(c));}
@@ -120,6 +131,17 @@ function fxSummary(fx){
   if(c.tempo)out.push('تمپو: '+c.tempo.map(x=>fa(x)).join('-')+' ثانیه');
   if(c.foot)out.push('محل پا روی صفحه: '+({high:'بالا',mid:'وسط',low:'پایین'})[c.foot]);
   if(c.stance)out.push('فاصلهٔ پاها: '+({narrow:'باریک',normal:'معمولی',wide:'باز'})[c.stance]);
+  if(c.impl)out.push('وسیله/اجرا: '+({barbell:'هالتر',dumbbell:'دمبل',machine:'دستگاه',cable:'سیم‌کش',smith:'اسمیت',kettlebell:'کتل‌بل',bodyweight:'وزن بدن',band:'کش',front:'اسکوات جلو',belt:'اسکوات کمربند'}[c.impl]||c.impl));
+  if(c.angle&&c.angle!=='flat')out.push('زاویهٔ نیمکت: '+({incline:'شیب‌دار (بالا)',decline:'سرازیری (پایین)'}[c.angle]||c.angle));
+  if(c.grip_or)out.push('جهت دست: '+({pronated:'روی دست (پرونیت)',supinated:'زیر دست (سوپینیت)',neutral:'خنثی (چکشی)',pronate:'روی دست',supinate:'زیر دست'}[c.grip_or]||c.grip_or));
+  if(c.handle)out.push('دسته/گیره: '+({bar:'میله',rope:'طناب',v:'وی‌بار',single:'تک‌دست',ez:'میله خمیده (EZ)',tri:'مثلثی',behind:'پشت بدن',trap:'هگزبار',spider:'عنکبوتی',conc:'تمرکزی',donkey:'دانکی',tbar:'تی‌بار'}[c.handle]||c.handle));
+  if(c.uni)out.push('اجرا: تک‌دست/تک‌پا');
+  if(c.stance&&['together','hip','shoulder'].indexOf(c.stance)>=0)out.push('عرض پا: '+({together:'چسبیده',hip:'عرض لگن',shoulder:'عرض شانه'}[c.stance]));
+  if(c.toe!=null)out.push('چرخش پنجه به بیرون: '+fa(c.toe)+' درجه');
+  if(c.ankle)out.push('وضعیت مچ پا: '+({dorsi:'دورسی‌فلکشن',neutral:'خنثی',plantar:'پلانتار'}[c.ankle]||c.ankle));
+  if(c.elev!=null&&c.elev>0)out.push('ارتفاع تکیه‌گاه/پا: '+fa(Math.round(c.elev*100))+'٪');
+  if(c.pos)out.push('وضعیت بدن: '+({lying:'خوابیده',seated:'نشسته',standing:'ایستاده',walking:'در حال حرکت',bulgarian:'بلغاری',side:'جانبی',kneeling:'زانوزده',prone:'دمر',supine:'طاق‌باز',bench:'روی نیمکت'}[c.pos]||c.pos));
+  if(c.rot)out.push('چرخش تنه در حرکت');
   if(c.note)out.push(c.note);
   return out;}
 function fxBoxHTML(fx){const L=fxSummary(fx);if(!L.length)return'';return `<div class="mc" style="margin-top:8px;color:var(--gold2)"><b>نحوهٔ اجرای اختصاصی شما:</b><br>${L.map(x=>esc(x)).join('<br>')}</div>`;}
