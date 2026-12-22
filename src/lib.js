@@ -100,11 +100,34 @@ function openEx(x){
    <h3>چرا برای گلف؟</h3><p class="golfp">${e.golf||''}</p></div>`);
   lxPaint();
 }
-/* session → player: the weight of the current set */
-function sessCtx(gi){const A=S.data.active,P=plan(),D=(P&&P.days)||{};if(A){if(A.exs&&A.exs.length){const it=A.exs[clamp(gi||0,0,A.exs.length-1)]||A.exs[0],s=it.sets.find(z=>!z.done)||it.sets[0]||{};return {ex:it.ex,kg:s.kg||it.kgTarget||0,reps:s.reps||it.repsTarget||0};}const d=D[A.day]||{},s=(A.sets||[]).find(z=>!z.done)||(A.sets||[])[0]||{};return {ex:A.ex||d.ex||'bench',kg:s.kg||d.kg||0,reps:s.reps||d.reps||10};}const dd=D[S.day]||D[0]||{},it=dayItems(dd)[0]||{ex:'bench',kg:0,reps:10};return {ex:it.ex,kg:it.kg||0,reps:it.reps||10};}
+/* ---------- per-student execution overrides (fx) — coach-set, stored on gym.program_items.fx ----------
+   Client mirror of gym.fx_clean: grip 0.7–2.2 · depth .4–1 · tempo[4] 0–10s · foot/stance enums · note ≤300. */
+function fxClean(fx){const o={};if(!fx||typeof fx!=='object'||Array.isArray(fx))return o;
+  const num=(v,lo,hi)=>{const n=+v;return isFinite(n)?Math.min(hi,Math.max(lo,n)):null;};let v;
+  if((v=num(fx.grip,.7,2.2))!=null)o.grip=Math.round(v*100)/100;
+  if((v=num(fx.depth,.4,1))!=null)o.depth=Math.round(v*100)/100;
+  if(Array.isArray(fx.tempo)&&fx.tempo.length===4){const t=fx.tempo.map(x=>num(x,0,10));if(t.every(x=>x!=null))o.tempo=t;}
+  if(['high','mid','low'].indexOf(fx.foot)>=0)o.foot=fx.foot;
+  if(['narrow','normal','wide'].indexOf(fx.stance)>=0)o.stance=fx.stance;
+  if(typeof fx.note==='string'&&fx.note.trim())o.note=fx.note.trim().slice(0,300);
+  return o;}
+function fxIsEmpty(fx){return !fx||!Object.keys(fx).length;}
+function fxQS(fx){const c=fxClean(fx);return fxIsEmpty(c)?'':'&fx='+encodeURIComponent(JSON.stringify(c));}
+function fxSummary(fx){
+  const c=fxClean(fx),out=[];
+  if(c.grip!=null){const lbl=c.grip<=1.1?'جمع':c.grip<=1.45?'متوسط':c.grip<=1.7?'استاندارد':'باز';out.push('عرض دست: '+lbl+' ('+fa(c.grip)+' برابر عرض شانه)');}
+  if(c.depth!=null)out.push(c.depth<1?('دامنهٔ حرکت: '+fa(Math.round(c.depth*100))+'٪ مسیر کامل'):'دامنهٔ حرکت: کامل');
+  if(c.tempo)out.push('تمپو: '+c.tempo.map(x=>fa(x)).join('-')+' ثانیه');
+  if(c.foot)out.push('محل پا روی صفحه: '+({high:'بالا',mid:'وسط',low:'پایین'})[c.foot]);
+  if(c.stance)out.push('فاصلهٔ پاها: '+({narrow:'باریک',normal:'معمولی',wide:'باز'})[c.stance]);
+  if(c.note)out.push(c.note);
+  return out;}
+function fxBoxHTML(fx){const L=fxSummary(fx);if(!L.length)return'';return `<div class="mc" style="margin-top:8px;color:var(--gold2)"><b>نحوهٔ اجرای اختصاصی شما:</b><br>${L.map(x=>esc(x)).join('<br>')}</div>`;}
+/* session → player: the weight of the current set (+ the coach's per-student fx for that item) */
+function sessCtx(gi){const A=S.data.active,P=plan(),D=(P&&P.days)||{};if(A){if(A.exs&&A.exs.length){const it=A.exs[clamp(gi||0,0,A.exs.length-1)]||A.exs[0],s=it.sets.find(z=>!z.done)||it.sets[0]||{};return {ex:it.ex,kg:s.kg||it.kgTarget||0,reps:s.reps||it.repsTarget||0,fx:fxClean(it.fx)};}const d=D[A.day]||{},exx=A.ex||d.ex||'bench',s=(A.sets||[]).find(z=>!z.done)||(A.sets||[])[0]||{};return {ex:exx,kg:s.kg||d.kg||0,reps:s.reps||d.reps||10,fx:fxClean(((dayItems(d).find(x=>x.ex===exx)||{}).fx)||d.fx)};}const dd=D[S.day]||D[0]||{},it=dayItems(dd)[0]||{ex:'bench',kg:0,reps:10};return {ex:it.ex,kg:it.kg||0,reps:it.reps||10,fx:fxClean(it.fx)};}
 Object.assign(ACT,{
   lbcat:a=>openLib(a.dataset.c),
   lbex:a=>openEx(a.dataset.x),
   lxk:a=>{const q=eqKey(LX.x),st=(EX[LX.x]&&EX[LX.x].st)||5;LX.kg=Math.max(q==='db'||q==='db1'||q==='ball'?1:q==='bw'||q==='bwdb'||q==='pl'?0:q==='stack'||q==='cable'?st:(q==='smith'?SMITH_BAR:plan().bar),Math.min(300,lxStep(LX.kg,q,+a.dataset.d,LX.x)));lxPaint();},
-  lxplay:()=>{const o={ex:LX.x,kg:LX.kg};closeSheet();openPlayer(o);}
+  lxplay:()=>{const it=(((plan().days||{})[S.day])&&dayItems((plan().days||{})[S.day]).find(x=>x.ex===LX.x))||{};const o={ex:LX.x,kg:LX.kg,fx:fxClean(it.fx)};closeSheet();openPlayer(o);}
 });

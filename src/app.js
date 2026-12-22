@@ -53,7 +53,7 @@ function saveData(){LS.set(dataKey(),S.data);}
 const pk=()=>S.data&&S.data.pk||S.prof&&S.prof.pk||'m';
 const plan=()=>S.srv&&(S.srv.assigned||(S.srv.templates&&S.srv.templates[pk()]))||PLANS[pk()];
 /* یک روز برنامه می‌تواند چند حرکت داشته باشد (items)؛ کلیدهای قدیمی ex/sets/... هم برای کلاینت‌های قبلی نگه داشته شده‌اند */
-function dayItems(d){if(!d)return[];if(Array.isArray(d.items)&&d.items.length)return d.items.filter(x=>x&&x.ex);return d.ex?[{ex:d.ex,sets:d.sets||3,reps:d.reps||8,kg:d.kg==null?0:d.kg,rpe:d.rpe||'',tempo:d.tempo||'',rest:d.rest==null?90:d.rest,note:d.note||''}]:[];}
+function dayItems(d){if(!d)return[];if(Array.isArray(d.items)&&d.items.length)return d.items.filter(x=>x&&x.ex);return d.ex?[{ex:d.ex,sets:d.sets||3,reps:d.reps||8,kg:d.kg==null?0:d.kg,rpe:d.rpe||'',tempo:d.tempo||'',rest:d.rest==null?90:d.rest,note:d.note||'',fx:d.fx||{}}]:[];}
 /* دقیقاً معادل gym.mus_norm در دیتابیس */
 const musNorm=id=>id==='chest'?'pec':id==='delt'?'deltA':id==='tri'?'triceps':id;
 const PC_MUS=[
@@ -472,7 +472,7 @@ function normActive(A){
   if(!Array.isArray(A.exs)||!A.exs.length){
     const D=(plan()&&plan().days)||{},d=D[A.day]||{},list=dayItems(d);
     const it=list.find(x=>x.ex===A.ex)||list[0]||{ex:A.ex||'bench',sets:3,reps:10,kg:0,rest:90};
-    A.exs=[{ex:A.ex||it.ex||it.exercise,sets:Array.isArray(A.sets)&&A.sets.length?A.sets.map(s=>({kg:s.kg||0,reps:s.reps||0,done:!!s.done})):Array.from({length:it.sets||3},()=>({kg:it.kg||0,reps:it.reps||10,done:false})),rest:it.rest==null?90:it.rest,repsTarget:it.reps||10,kgTarget:it.kg||0}];
+    A.exs=[{ex:A.ex||it.ex||it.exercise,sets:Array.isArray(A.sets)&&A.sets.length?A.sets.map(s=>({kg:s.kg||0,reps:s.reps||0,done:!!s.done})):Array.from({length:it.sets||3},()=>({kg:it.kg||0,reps:it.reps||10,done:false})),rest:it.rest==null?90:it.rest,repsTarget:it.reps||10,kgTarget:it.kg||0,fx:fxClean(it.fx)}];
   }
   A.exs.forEach(it=>{it.sets=(it.sets||[]).map(s=>({kg:s.kg==null?0:s.kg,reps:s.reps==null?0:s.reps,done:!!s.done}));});
   A.ex=A.exs[0].ex;A.sets=A.exs[0].sets;
@@ -489,7 +489,7 @@ function openSession(di){
       const list=dayItems(plan().days[di]);
       const gid='G'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
       A=S.data.active={start:new Date().toISOString(),gid,day:di,ex:list[0].ex,exs:list.map(it=>({
-        ex:it.ex,rest:it.rest==null?90:+it.rest,setsTarget:+it.sets||3,repsTarget:+it.reps||10,kgTarget:+it.kg||0,rpe:it.rpe||'',tempo:it.tempo||'',note:it.note||'',
+        ex:it.ex,rest:it.rest==null?90:+it.rest,setsTarget:+it.sets||3,repsTarget:+it.reps||10,kgTarget:+it.kg||0,rpe:it.rpe||'',tempo:it.tempo||'',note:it.note||'',fx:fxClean(it.fx),
         sets:Array.from({length:clamp(+it.sets||3,1,20)},()=>({kg:+it.kg||0,reps:+it.reps||10,done:false}))
       }))};
       A.sets=A.exs[0].sets;saveData();
@@ -513,7 +513,7 @@ function renderSession(){
       <div class="tags">${(e.mus||[]).map((m,i)=>`<i class="${i?'':'g'}">${esc(m[0])}</i>`).join('')}${doneC?`<i class="g" data-dcount="${gi}">${nf(doneC)}/${nf(it.sets.length)}</i>`:''}</div>
       <div class="rx num"><div><small>ست × تکرار</small><b>${nf(it.setsTarget||it.sets.length)} × ${nf(it.repsTarget||0)}</b></div><div><small>بار هدف</small><b>${nf1(it.kgTarget||0)} kg</b></div><div><small>سختی هدف</small><b>RPE ${esc(it.rpe||'—')}</b></div><div><small>تمپو</small><b>${esc(it.tempo||'—')}</b></div><div><small>استراحت</small><b>${mmss(it.rest||90)}</b></div><div><small>تجهیزات</small><b>${LQ==='bw'?'وزن بدن':esc((EX[it.ex]&&EX[it.ex].eq)||e.eq||'وزنه')}</b></div></div>
       ${can('gym.player.form')?`<button class="btn-ghost" style="width:100%;margin-top:10px;padding:10px;font-size:13px;color:var(--gold)" data-act="player" data-g="${gi}">${IC.cube} نمایش سه‌بعدی این حرکت (${esc(e.name)})</button>`:''}
-      ${it.note?`<div class="mc" style="margin-top:8px;color:var(--gold2)">یادداشت مربی: ${esc(it.note)}</div>`:''}
+      ${it.note?`<div class="mc" style="margin-top:8px;color:var(--gold2)">یادداشت مربی: ${esc(it.note)}</div>`:''}${fxBoxHTML(it.fx)}
      </div>
      <div class="sets" style="margin-top:10px"><div class="hd"><span>ست</span><span>قبلی</span><span>کیلوگرم</span><span>${isTimeEx(it.ex)?'ثانیه':(LQ==='bw'?'تکرار':'تکرار')}</span><span>✓</span></div>
       ${rows}
@@ -634,7 +634,7 @@ async function openPlayer(o){
   pl.innerHTML=`<div class="ld" id="pld"><img class="bg" src="${AU(`assets/hero_${k}.webp`)}" alt=""><div class="c"><svg width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="32" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle id="pring" cx="37" cy="37" r="32" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 37 37)" style="transition:stroke-dashoffset .3s"/><image href="${AU(`assets/emblem.webp`)}" x="21" y="21" width="32" height="32"/></svg><b>در حال ورود به PuttClub Gym</b><span id="ptxt">آماده‌سازی صحنهٔ سه‌بعدی…</span></div></div>
    <div class="top"><button class="gbtn" data-act="closeplayer" aria-label="بستن">${IC.x}</button><div class="tt">${XN}<small>${CHAR[k]}${o.kg?` · ${nf1(o.kg)} کیلو`:''}</small></div><span style="width:40px"></span></div>`;
   pl.classList.add('on');
-  const qs='embed=1&p='+k+(can('gym.player.anatomy')?'':'&mus=0')+'&ex='+X+(o.kg?'&kg='+o.kg:'')+(o.reps?'&reps='+o.reps:'')+'&bar='+(plan().bar||20);let src='play/bench-press.html?'+qs;
+  const qs='embed=1&p='+k+(can('gym.player.anatomy')?'':'&mus=0')+'&ex='+X+(o.kg?'&kg='+o.kg:'')+(o.reps?'&reps='+o.reps:'')+'&bar='+(plan().bar||20)+fxQS(o.fx);let src='play/bench-press.html?'+qs;
   const PP='play/bench-press.html';if(PK.meta[PP]&&PKG.files[PP]&&PK.meta[PP]===PKG.files[PP][0]){try{const v=await pkGet(PP);if(v){if(PK.purl)URL.revokeObjectURL(PK.purl);PK.purl=URL.createObjectURL(new Blob([v],{type:mimeOf(PP)}));src=PK.purl+'#'+qs;playerWarm=true;}}catch(e){}}
   if(!playerWarm){try{const r=await fetch(AU('play/bench-press.html'),{cache:'default'});if(r.body&&r.body.getReader){const rd=r.body.getReader();let got=0;for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;const f=Math.min(.99,got/PLAYER_BYTES);const pr=$('#pring');if(!pr)return;pr.style.strokeDashoffset=201*(1-f);$('#ptxt').textContent=fa(Math.round(f*100))+'٪ · بار اول کمی طول می‌کشد';}}else await r.blob();playerWarm=true;}catch(e){}}
   if(!pl.classList.contains('on'))return;
@@ -659,7 +659,7 @@ const ACT={
  tab:a=>go(a.dataset.t),day:a=>{S.day=+a.dataset.d;render('train');},seg:a=>{S.seg=a.dataset.s;render('progress');},
  session:(a,e)=>{if(e.target.closest('[data-act="player"],[data-act="libexprev"]'))return;openSession(+a.dataset.d);},
  player:(a,e)=>{e.stopPropagation();openPlayer(sessCtx(a.dataset.g!=null?+a.dataset.g:0));},closeplayer:closePlayer,back:closePush,
- libexprev:(a,e)=>{if(e)e.stopPropagation();openPlayer({ex:a.dataset.ex||'bench',kg:(dayItems((plan().days||{})[S.day]).find(x=>x.ex===a.dataset.ex)||{}).kg||0});},
+ libexprev:(a,e)=>{if(e)e.stopPropagation();const _it=(dayItems((plan().days||{})[S.day]).find(x=>x.ex===a.dataset.ex)||{});openPlayer({ex:a.dataset.ex||'bench',kg:_it.kg||0,fx:_it.fx});},
  check:a=>{const A=normActive(S.data.active);if(!A)return;const r=a.closest('.sr');const g=r&&r.dataset.g!=null?+r.dataset.g:(a.dataset.g?+a.dataset.g:0),si=r&&r.dataset.si!=null?+r.dataset.si:+a.dataset.i||0;const it=A.exs[g];if(!it||!it.sets[si])return;const s=it.sets[si];if(r)$$('input',r).forEach(inp=>{if(inp.dataset.f){const v=num(inp.value);s[inp.dataset.f]=v==null?0:v;}});
    s.done=!s.done;saveData();if(r)r.classList.toggle('ok',s.done);haptic(15);
    const sp=sessProg(),pe=$('#pprog'),pb=$('#pprogbar');if(pe)pe.textContent='پیشرفت جلسه: '+nf(sp.done)+' از '+nf(sp.all)+' ست';if(pb)pb.style.width=(sp.all?clamp(sp.done/sp.all*100,0,100):0)+'%';

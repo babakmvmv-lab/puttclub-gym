@@ -621,6 +621,9 @@ svg{display:block}
 #adminApp .aa-igrid input{padding:7px 9px;font-size:13px}
 #adminApp .aa-inote{margin-top:9px;display:block}
 #adminApp .aa-inote input{font-size:12px;padding:7px 10px}
+#adminApp .aa-fx{margin-top:11px;padding-top:10px;border-top:1px dashed var(--aa-bd)}
+#adminApp .aa-fx-t{font-size:12px;font-weight:800;color:var(--aa-gold2);margin-bottom:8px}
+#adminApp .aa-fx-t2{font-size:11px;font-weight:700;color:var(--aa-t2);margin:10px 0 6px}
 #adminApp .aa-mtag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;background:rgba(233,196,106,.1);border:1px solid rgba(233,196,106,.2);color:#f3d898;margin:2px 0 0 4px}
 #adminApp .aa-mtags{margin-top:7px}
 #adminApp .aa-warn{background:rgba(255,176,66,.1);border:1px solid rgba(255,176,66,.3);color:#ffd494;border-radius:12px;padding:10px 13px;font-size:12.5px;line-height:1.8;margin-top:8px}
@@ -979,7 +982,7 @@ function saveData(){LS.set(dataKey(),S.data);}
 const pk=()=>S.data&&S.data.pk||S.prof&&S.prof.pk||'m';
 const plan=()=>S.srv&&(S.srv.assigned||(S.srv.templates&&S.srv.templates[pk()]))||PLANS[pk()];
 /* یک روز برنامه می‌تواند چند حرکت داشته باشد (items)؛ کلیدهای قدیمی ex/sets/... هم برای کلاینت‌های قبلی نگه داشته شده‌اند */
-function dayItems(d){if(!d)return[];if(Array.isArray(d.items)&&d.items.length)return d.items.filter(x=>x&&x.ex);return d.ex?[{ex:d.ex,sets:d.sets||3,reps:d.reps||8,kg:d.kg==null?0:d.kg,rpe:d.rpe||'',tempo:d.tempo||'',rest:d.rest==null?90:d.rest,note:d.note||''}]:[];}
+function dayItems(d){if(!d)return[];if(Array.isArray(d.items)&&d.items.length)return d.items.filter(x=>x&&x.ex);return d.ex?[{ex:d.ex,sets:d.sets||3,reps:d.reps||8,kg:d.kg==null?0:d.kg,rpe:d.rpe||'',tempo:d.tempo||'',rest:d.rest==null?90:d.rest,note:d.note||'',fx:d.fx||{}}]:[];}
 /* دقیقاً معادل gym.mus_norm در دیتابیس */
 const musNorm=id=>id==='chest'?'pec':id==='delt'?'deltA':id==='tri'?'triceps':id;
 const PC_MUS=[
@@ -1398,7 +1401,7 @@ function normActive(A){
   if(!Array.isArray(A.exs)||!A.exs.length){
     const D=(plan()&&plan().days)||{},d=D[A.day]||{},list=dayItems(d);
     const it=list.find(x=>x.ex===A.ex)||list[0]||{ex:A.ex||'bench',sets:3,reps:10,kg:0,rest:90};
-    A.exs=[{ex:A.ex||it.ex||it.exercise,sets:Array.isArray(A.sets)&&A.sets.length?A.sets.map(s=>({kg:s.kg||0,reps:s.reps||0,done:!!s.done})):Array.from({length:it.sets||3},()=>({kg:it.kg||0,reps:it.reps||10,done:false})),rest:it.rest==null?90:it.rest,repsTarget:it.reps||10,kgTarget:it.kg||0}];
+    A.exs=[{ex:A.ex||it.ex||it.exercise,sets:Array.isArray(A.sets)&&A.sets.length?A.sets.map(s=>({kg:s.kg||0,reps:s.reps||0,done:!!s.done})):Array.from({length:it.sets||3},()=>({kg:it.kg||0,reps:it.reps||10,done:false})),rest:it.rest==null?90:it.rest,repsTarget:it.reps||10,kgTarget:it.kg||0,fx:fxClean(it.fx)}];
   }
   A.exs.forEach(it=>{it.sets=(it.sets||[]).map(s=>({kg:s.kg==null?0:s.kg,reps:s.reps==null?0:s.reps,done:!!s.done}));});
   A.ex=A.exs[0].ex;A.sets=A.exs[0].sets;
@@ -1415,7 +1418,7 @@ function openSession(di){
       const list=dayItems(plan().days[di]);
       const gid='G'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
       A=S.data.active={start:new Date().toISOString(),gid,day:di,ex:list[0].ex,exs:list.map(it=>({
-        ex:it.ex,rest:it.rest==null?90:+it.rest,setsTarget:+it.sets||3,repsTarget:+it.reps||10,kgTarget:+it.kg||0,rpe:it.rpe||'',tempo:it.tempo||'',note:it.note||'',
+        ex:it.ex,rest:it.rest==null?90:+it.rest,setsTarget:+it.sets||3,repsTarget:+it.reps||10,kgTarget:+it.kg||0,rpe:it.rpe||'',tempo:it.tempo||'',note:it.note||'',fx:fxClean(it.fx),
         sets:Array.from({length:clamp(+it.sets||3,1,20)},()=>({kg:+it.kg||0,reps:+it.reps||10,done:false}))
       }))};
       A.sets=A.exs[0].sets;saveData();
@@ -1439,7 +1442,7 @@ function renderSession(){
       <div class="tags">${(e.mus||[]).map((m,i)=>`<i class="${i?'':'g'}">${esc(m[0])}</i>`).join('')}${doneC?`<i class="g" data-dcount="${gi}">${nf(doneC)}/${nf(it.sets.length)}</i>`:''}</div>
       <div class="rx num"><div><small>ست × تکرار</small><b>${nf(it.setsTarget||it.sets.length)} × ${nf(it.repsTarget||0)}</b></div><div><small>بار هدف</small><b>${nf1(it.kgTarget||0)} kg</b></div><div><small>سختی هدف</small><b>RPE ${esc(it.rpe||'—')}</b></div><div><small>تمپو</small><b>${esc(it.tempo||'—')}</b></div><div><small>استراحت</small><b>${mmss(it.rest||90)}</b></div><div><small>تجهیزات</small><b>${LQ==='bw'?'وزن بدن':esc((EX[it.ex]&&EX[it.ex].eq)||e.eq||'وزنه')}</b></div></div>
       ${can('gym.player.form')?`<button class="btn-ghost" style="width:100%;margin-top:10px;padding:10px;font-size:13px;color:var(--gold)" data-act="player" data-g="${gi}">${IC.cube} نمایش سه‌بعدی این حرکت (${esc(e.name)})</button>`:''}
-      ${it.note?`<div class="mc" style="margin-top:8px;color:var(--gold2)">یادداشت مربی: ${esc(it.note)}</div>`:''}
+      ${it.note?`<div class="mc" style="margin-top:8px;color:var(--gold2)">یادداشت مربی: ${esc(it.note)}</div>`:''}${fxBoxHTML(it.fx)}
      </div>
      <div class="sets" style="margin-top:10px"><div class="hd"><span>ست</span><span>قبلی</span><span>کیلوگرم</span><span>${isTimeEx(it.ex)?'ثانیه':(LQ==='bw'?'تکرار':'تکرار')}</span><span>✓</span></div>
       ${rows}
@@ -1498,7 +1501,7 @@ function finish(){
 /* ---------- offline package: all heavy files (3D player + images) live in IndexedDB.
    Downloaded once via the «بروزرسانی» screen; later only changed files (by hash) are fetched.
    version.json is always read fresh (no cache), so a new release is detected immediately. ---------- */
-const PKG={code:'4d1e036631',files:{"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"play/bench-press.html":["6f00871e50",18142906]}};   // what THIS build expects: {path:[hash,bytes]}
+const PKG={code:'c4659aa1e8',files:{"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"play/bench-press.html":["6a797b8e5a",18144817]}};   // what THIS build expects: {path:[hash,bytes]}
 const PK={db:null,urls:{},meta:LS.get('pcgym.pkg')||{},checked:0,busy:false};
 function pkDB(){return PK.db||(PK.db=new Promise((ok,no)=>{const r=indexedDB.open('pcgym-pkg',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}));}
 async function pkTx(mode,fn){const db=await pkDB();return new Promise((ok,no)=>{const t=db.transaction('f',mode),st=t.objectStore('f');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
@@ -1560,7 +1563,7 @@ async function openPlayer(o){
   pl.innerHTML=`<div class="ld" id="pld"><img class="bg" src="${AU(`assets/hero_${k}.webp`)}" alt=""><div class="c"><svg width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="32" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle id="pring" cx="37" cy="37" r="32" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 37 37)" style="transition:stroke-dashoffset .3s"/><image href="${AU(`assets/emblem.webp`)}" x="21" y="21" width="32" height="32"/></svg><b>در حال ورود به PuttClub Gym</b><span id="ptxt">آماده‌سازی صحنهٔ سه‌بعدی…</span></div></div>
    <div class="top"><button class="gbtn" data-act="closeplayer" aria-label="بستن">${IC.x}</button><div class="tt">${XN}<small>${CHAR[k]}${o.kg?` · ${nf1(o.kg)} کیلو`:''}</small></div><span style="width:40px"></span></div>`;
   pl.classList.add('on');
-  const qs='embed=1&p='+k+(can('gym.player.anatomy')?'':'&mus=0')+'&ex='+X+(o.kg?'&kg='+o.kg:'')+(o.reps?'&reps='+o.reps:'')+'&bar='+(plan().bar||20);let src='play/bench-press.html?'+qs;
+  const qs='embed=1&p='+k+(can('gym.player.anatomy')?'':'&mus=0')+'&ex='+X+(o.kg?'&kg='+o.kg:'')+(o.reps?'&reps='+o.reps:'')+'&bar='+(plan().bar||20)+fxQS(o.fx);let src='play/bench-press.html?'+qs;
   const PP='play/bench-press.html';if(PK.meta[PP]&&PKG.files[PP]&&PK.meta[PP]===PKG.files[PP][0]){try{const v=await pkGet(PP);if(v){if(PK.purl)URL.revokeObjectURL(PK.purl);PK.purl=URL.createObjectURL(new Blob([v],{type:mimeOf(PP)}));src=PK.purl+'#'+qs;playerWarm=true;}}catch(e){}}
   if(!playerWarm){try{const r=await fetch(AU('play/bench-press.html'),{cache:'default'});if(r.body&&r.body.getReader){const rd=r.body.getReader();let got=0;for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;const f=Math.min(.99,got/PLAYER_BYTES);const pr=$('#pring');if(!pr)return;pr.style.strokeDashoffset=201*(1-f);$('#ptxt').textContent=fa(Math.round(f*100))+'٪ · بار اول کمی طول می‌کشد';}}else await r.blob();playerWarm=true;}catch(e){}}
   if(!pl.classList.contains('on'))return;
@@ -1585,7 +1588,7 @@ const ACT={
  tab:a=>go(a.dataset.t),day:a=>{S.day=+a.dataset.d;render('train');},seg:a=>{S.seg=a.dataset.s;render('progress');},
  session:(a,e)=>{if(e.target.closest('[data-act="player"],[data-act="libexprev"]'))return;openSession(+a.dataset.d);},
  player:(a,e)=>{e.stopPropagation();openPlayer(sessCtx(a.dataset.g!=null?+a.dataset.g:0));},closeplayer:closePlayer,back:closePush,
- libexprev:(a,e)=>{if(e)e.stopPropagation();openPlayer({ex:a.dataset.ex||'bench',kg:(dayItems((plan().days||{})[S.day]).find(x=>x.ex===a.dataset.ex)||{}).kg||0});},
+ libexprev:(a,e)=>{if(e)e.stopPropagation();const _it=(dayItems((plan().days||{})[S.day]).find(x=>x.ex===a.dataset.ex)||{});openPlayer({ex:a.dataset.ex||'bench',kg:_it.kg||0,fx:_it.fx});},
  check:a=>{const A=normActive(S.data.active);if(!A)return;const r=a.closest('.sr');const g=r&&r.dataset.g!=null?+r.dataset.g:(a.dataset.g?+a.dataset.g:0),si=r&&r.dataset.si!=null?+r.dataset.si:+a.dataset.i||0;const it=A.exs[g];if(!it||!it.sets[si])return;const s=it.sets[si];if(r)$$('input',r).forEach(inp=>{if(inp.dataset.f){const v=num(inp.value);s[inp.dataset.f]=v==null?0:v;}});
    s.done=!s.done;saveData();if(r)r.classList.toggle('ok',s.done);haptic(15);
    const sp=sessProg(),pe=$('#pprog'),pb=$('#pprogbar');if(pe)pe.textContent='پیشرفت جلسه: '+nf(sp.done)+' از '+nf(sp.all)+' ست';if(pb)pb.style.width=(sp.all?clamp(sp.done/sp.all*100,0,100):0)+'%';
@@ -2009,13 +2012,36 @@ function openEx(x){
    <h3>چرا برای گلف؟</h3><p class="golfp">${e.golf||''}</p></div>`);
   lxPaint();
 }
-/* session → player: the weight of the current set */
-function sessCtx(gi){const A=S.data.active,P=plan(),D=(P&&P.days)||{};if(A){if(A.exs&&A.exs.length){const it=A.exs[clamp(gi||0,0,A.exs.length-1)]||A.exs[0],s=it.sets.find(z=>!z.done)||it.sets[0]||{};return {ex:it.ex,kg:s.kg||it.kgTarget||0,reps:s.reps||it.repsTarget||0};}const d=D[A.day]||{},s=(A.sets||[]).find(z=>!z.done)||(A.sets||[])[0]||{};return {ex:A.ex||d.ex||'bench',kg:s.kg||d.kg||0,reps:s.reps||d.reps||10};}const dd=D[S.day]||D[0]||{},it=dayItems(dd)[0]||{ex:'bench',kg:0,reps:10};return {ex:it.ex,kg:it.kg||0,reps:it.reps||10};}
+/* ---------- per-student execution overrides (fx) — coach-set, stored on gym.program_items.fx ----------
+   Client mirror of gym.fx_clean: grip 0.7–2.2 · depth .4–1 · tempo[4] 0–10s · foot/stance enums · note ≤300. */
+function fxClean(fx){const o={};if(!fx||typeof fx!=='object'||Array.isArray(fx))return o;
+  const num=(v,lo,hi)=>{const n=+v;return isFinite(n)?Math.min(hi,Math.max(lo,n)):null;};let v;
+  if((v=num(fx.grip,.7,2.2))!=null)o.grip=Math.round(v*100)/100;
+  if((v=num(fx.depth,.4,1))!=null)o.depth=Math.round(v*100)/100;
+  if(Array.isArray(fx.tempo)&&fx.tempo.length===4){const t=fx.tempo.map(x=>num(x,0,10));if(t.every(x=>x!=null))o.tempo=t;}
+  if(['high','mid','low'].indexOf(fx.foot)>=0)o.foot=fx.foot;
+  if(['narrow','normal','wide'].indexOf(fx.stance)>=0)o.stance=fx.stance;
+  if(typeof fx.note==='string'&&fx.note.trim())o.note=fx.note.trim().slice(0,300);
+  return o;}
+function fxIsEmpty(fx){return !fx||!Object.keys(fx).length;}
+function fxQS(fx){const c=fxClean(fx);return fxIsEmpty(c)?'':'&fx='+encodeURIComponent(JSON.stringify(c));}
+function fxSummary(fx){
+  const c=fxClean(fx),out=[];
+  if(c.grip!=null){const lbl=c.grip<=1.1?'جمع':c.grip<=1.45?'متوسط':c.grip<=1.7?'استاندارد':'باز';out.push('عرض دست: '+lbl+' ('+fa(c.grip)+' برابر عرض شانه)');}
+  if(c.depth!=null)out.push(c.depth<1?('دامنهٔ حرکت: '+fa(Math.round(c.depth*100))+'٪ مسیر کامل'):'دامنهٔ حرکت: کامل');
+  if(c.tempo)out.push('تمپو: '+c.tempo.map(x=>fa(x)).join('-')+' ثانیه');
+  if(c.foot)out.push('محل پا روی صفحه: '+({high:'بالا',mid:'وسط',low:'پایین'})[c.foot]);
+  if(c.stance)out.push('فاصلهٔ پاها: '+({narrow:'باریک',normal:'معمولی',wide:'باز'})[c.stance]);
+  if(c.note)out.push(c.note);
+  return out;}
+function fxBoxHTML(fx){const L=fxSummary(fx);if(!L.length)return'';return `<div class="mc" style="margin-top:8px;color:var(--gold2)"><b>نحوهٔ اجرای اختصاصی شما:</b><br>${L.map(x=>esc(x)).join('<br>')}</div>`;}
+/* session → player: the weight of the current set (+ the coach's per-student fx for that item) */
+function sessCtx(gi){const A=S.data.active,P=plan(),D=(P&&P.days)||{};if(A){if(A.exs&&A.exs.length){const it=A.exs[clamp(gi||0,0,A.exs.length-1)]||A.exs[0],s=it.sets.find(z=>!z.done)||it.sets[0]||{};return {ex:it.ex,kg:s.kg||it.kgTarget||0,reps:s.reps||it.repsTarget||0,fx:fxClean(it.fx)};}const d=D[A.day]||{},exx=A.ex||d.ex||'bench',s=(A.sets||[]).find(z=>!z.done)||(A.sets||[])[0]||{};return {ex:exx,kg:s.kg||d.kg||0,reps:s.reps||d.reps||10,fx:fxClean(((dayItems(d).find(x=>x.ex===exx)||{}).fx)||d.fx)};}const dd=D[S.day]||D[0]||{},it=dayItems(dd)[0]||{ex:'bench',kg:0,reps:10};return {ex:it.ex,kg:it.kg||0,reps:it.reps||10,fx:fxClean(it.fx)};}
 Object.assign(ACT,{
   lbcat:a=>openLib(a.dataset.c),
   lbex:a=>openEx(a.dataset.x),
   lxk:a=>{const q=eqKey(LX.x),st=(EX[LX.x]&&EX[LX.x].st)||5;LX.kg=Math.max(q==='db'||q==='db1'||q==='ball'?1:q==='bw'||q==='bwdb'||q==='pl'?0:q==='stack'||q==='cable'?st:(q==='smith'?SMITH_BAR:plan().bar),Math.min(300,lxStep(LX.kg,q,+a.dataset.d,LX.x)));lxPaint();},
-  lxplay:()=>{const o={ex:LX.x,kg:LX.kg};closeSheet();openPlayer(o);}
+  lxplay:()=>{const it=(((plan().days||{})[S.day])&&dayItems((plan().days||{})[S.day]).find(x=>x.ex===LX.x))||{};const o={ex:LX.x,kg:LX.kg,fx:fxClean(it.fx)};closeSheet();openPlayer(o);}
 });
 
 /* PuttClub Gym — Admin Panel (PCAdmin): staff-only, RPC-only via public.gym_api, isolated from member handlers. */
@@ -2436,12 +2462,12 @@ async function loadMeta(force){
 function p3Url(o){
  const ex=encodeURIComponent(o.ex||'bench'),p=['m','f','g','t'].includes(o.p)?o.p:'m';
  let u='play/bench-press.html?embed=1&ex='+ex+'&p='+p;
- const kg=parseFloat(o.kg);if(kg>0&&kg<500)u+='&kg='+encodeURIComponent(kg);
+ const kg=parseFloat(o.kg);if(kg>0&&kg<500)u+='&kg='+encodeURIComponent(kg);if(typeof fxQS==='function')u+=fxQS(o.fx);
  return u;
 }
 function open3D(o){
  if(!isStaff())return;
- o=o||{};ST.p3={ex:o.ex||'bench',kg:o.kg==null?0:o.kg,p:['m','f','g','t'].includes(o.p)?o.p:(o.aud||'m')};
+ o=o||{};ST.p3={ex:o.ex||'bench',kg:o.kg==null?0:o.kg,p:['m','f','g','t'].includes(o.p)?o.p:(o.aud||'m'),fx:(typeof fxClean==='function')?fxClean(o.fx):{}};
  render3D();
 }
 function render3D(){
@@ -2451,14 +2477,14 @@ function render3D(){
  const x=ST.p3,e=(typeof EX!=='undefined'&&EX[ST.p3.ex])||{name:ST.p3.ex,eq:''};
  el.innerHTML=`<div class="aa3-bk"></div><div class="aa3-box">
   <div class="aa3-hd">
-   <div><b>${E(e.name||ST.p3.ex)}</b><small>${E(e.eq||'')} · پیش‌نمایش سه‌بعدی مدیر ${ST.p3.kg>0?'· وزنهٔ '+FN(ST.p3.kg,1)+' کیلوگرم':'· بدون وزنهٔ اضافه (وزن بدن / پیش‌فرض مدل)'}</small></div>
+   <div><b>${E(e.name||ST.p3.ex)}</b><small>${E(e.eq||'')} · پیش‌نمایش سه‌بعدی مدیر ${ST.p3.kg>0?'· وزنهٔ '+FN(ST.p3.kg,1)+' کیلوگرم':'· بدون وزنهٔ اضافه (وزن بدن / پیش‌فرض مدل)'}${typeof fxSummary==='function'&&fxSummary(ST.p3.fx).length?' · تنظیم اختصاصی: '+E(fxSummary(ST.p3.fx).join('، ')):''}</small></div>
    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
     <div class="aa3-pills">${['m','f','g','t'].map(k=>`<button type="button" class="${ST.p3.p===k?'on':''}" data-aa="p3aud" data-v="${k}">${E(AUD_LBL[k])}</button>`).join('')}</div>
     <button type="button" class="aa3-close" data-aa="p3close" aria-label="بستن پیش‌نمایش">✕</button>
    </div>
   </div>
   <div class="aa3-tags">${musGroups(ST.p3.ex).map(t=>`<span class="aa3-tag">${E(t.fa)}</span>`).join('')}</div>
-  <div class="aa3-framewrap"><iframe src="${E(p3Url({ex:ST.p3.ex,p:ST.p3.p,kg:ST.p3.kg}))}" allow="fullscreen" title="پیش‌نمایش سه‌بعدی حرکت"></iframe></div>
+  <div class="aa3-framewrap"><iframe src="${E(p3Url({ex:ST.p3.ex,p:ST.p3.p,kg:ST.p3.kg,fx:ST.p3.fx}))}" allow="fullscreen" title="پیش‌نمایش سه‌بعدی حرکت"></iframe></div>
  </div>`;
 }
 function close3D(){const el=document.getElementById('admin3d');if(el)el.remove();ST.p3=null;}
@@ -3103,11 +3129,35 @@ function vPrograms(){
 }
 
 /* ================= PROGRAM BUILDER / EDITOR ================= */
+/* ---------- per-student execution customization (fx) — pilot families ----------
+   Only the fields listed per exercise are shown/saved; other exercises get no fx panel at all. */
+const FX_PILOT={
+ bench:{grip:1,depth:1,tempo:1},bench_incline:{grip:1,depth:1,tempo:1},bench_decline:{grip:1,depth:1,tempo:1},
+ bench_close:{grip:1,depth:1,tempo:1},bench_wide:{grip:1,depth:1,tempo:1},smith_bench:{grip:1,depth:1,tempo:1},
+ straight_bar_pushdown:{depth:1,tempo:1},rope_pushdown:{depth:1,tempo:1},supinated_cable_triceps_pushdown:{depth:1,tempo:1},
+ v_bar_triceps_pushdown:{depth:1,tempo:1},single_arm_triceps_pushdown:{depth:1,tempo:1},cable_triceps_pushdown_unspecified:{depth:1,tempo:1},
+ leg_press:{depth:1,tempo:1,foot:1,stance:1}
+};
+function fxForItem(it){const spec=FX_PILOT[it&&it.ex];if(!spec)return{};const c=(typeof fxClean==='function')?fxClean(it.fx):{};const o={};for(const k in spec)if(c[k]!=null)o[k]=c[k];if(c.note)o.note=c.note;return o;}
+function fxPanelHTML(it,gi){
+ const spec=FX_PILOT[it.ex];if(!spec)return'';
+ const fx=fxForItem(it),tm=fx.tempo||[];
+ const sel=(cur,opts)=>opts.map(o=>`<option value="${E(o[0])}"${String(cur)==String(o[0])?' selected':''}>${E(o[1])}</option>`).join('');
+ let h=`<div class="aa-fx"><div class="aa-fx-t">🎯 تنظیم اجرای اختصاصی شاگرد (اختیاری)</div><div class="aa-igrid">`;
+ if(spec.grip)h+=`<label>عرض دست — عدد دقیق (۰٫۷ تا ۲٫۲)<input type="number" step="0.05" min="0.7" max="2.2" data-af="fxGrip" data-gi="${gi}" value="${fx.grip!=null?E(fx.grip):''}" placeholder="پیش‌فرض حرکت"></label><label>عرض دست آماده<select data-af="fxGripSel" data-gi="${gi}">${sel(fx.grip==null?'':fx.grip,[['','پیش‌فرض حرکت'],['1','جمع (۱٫۰)'],['1.4','متوسط (۱٫۴)'],['1.55','استاندارد (۱٫۵۵)'],['1.9','باز (۱٫۹)']])}</select></label>`;
+ if(spec.depth)h+=`<label>دامنهٔ حرکت<select data-af="fxDepth" data-gi="${gi}">${sel(fx.depth==null?'':fx.depth,[['','کامل (پیش‌فرض)'],['1','کامل'],['0.8','۸۰٪ مسیر'],['0.65','۶۵٪ مسیر'],['0.5','۵۰٪ مسیر'],['0.4','۴۰٪ مسیر']])}</select></label>`;
+ if(spec.foot)h+=`<label>محل پا روی صفحه<select data-af="fxFoot" data-gi="${gi}">${sel(fx.foot||'',[['','پیش‌فرض (وسط)'],['high','بالا'],['mid','وسط'],['low','پایین']])}</select></label>`;
+ if(spec.stance)h+=`<label>فاصلهٔ پاها<select data-af="fxStance" data-gi="${gi}">${sel(fx.stance||'',[['','پیش‌فرض (معمولی)'],['narrow','باریک'],['normal','معمولی'],['wide','باز']])}</select></label>`;
+ h+='</div>';
+ if(spec.tempo)h+=`<div class="aa-fx-t2">تمپوی اختصاصی انیمیشن (ثانیه — هر چهار خانه خالی = پیش‌فرض مدل)</div><div class="aa-igrid">`+['پایین رفتن','مکث پایین','بالا آمدن','مکث بالا'].map((l,i)=>`<label>${l}<input type="number" step="0.1" min="0" max="10" data-af="fxTempo${i}" data-gi="${gi}" value="${tm[i]!=null?E(tm[i]):''}" placeholder="—"></label>`).join('')+'</div>';
+ h+=`<div class="aa-inote"><input type="text" maxlength="300" data-af="fxNote" data-gi="${gi}" value="${E(fx.note||'')}" placeholder="دستور اجرای اختصاصی برای شاگرد (اختیاری)…"></div></div>`;
+ return h;
+}
 function normEdItem(it,aud){
  it=it||{};const ex=it.ex||'bench';
  return {ex,sets:clInt(it.sets,1,20,3),reps:clInt(it.reps,1,100,10),
   kg:it.kg!=null&&it.kg!==''?clNum(it.kg,0,500,0):defKgSafe(ex,aud||'m'),
-  rest:it.rest!=null?clInt(it.rest,0,900,90):90,rpe:String(it.rpe||'').slice(0,20),tempo:String(it.tempo||'').slice(0,20),note:String(it.note||'').slice(0,300)};
+  rest:it.rest!=null?clInt(it.rest,0,900,90):90,rpe:String(it.rpe||'').slice(0,20),tempo:String(it.tempo||'').slice(0,20),note:String(it.note||'').slice(0,300),fx:fxForItem({ex:ex,fx:it.fx})};
 }
 function edDraftFrom(p,keepWd){
  const aud=['m','f','g','t'].includes(p.audience)?p.audience:'';
@@ -3229,6 +3279,7 @@ function edItemsHTML(){
    </div>
    <div class="aa-mtags">${musTagsHTML(it.ex)}${it.kg===0?'<span class="aa-dim" style="font-size:11px;margin-right:4px">kg=0 (وزن بدن / بدون وزنهٔ اضافه)</span>':''}${e.eq?`<span class="aa-dim" style="font-size:11px;margin-right:6px">تجهیز: ${E(e.eq)}</span>`:''}</div>
    <div class="aa-inote"><input type="text" maxlength="300" data-af="itNote" data-gi="${gi}" value="${E(it.note)}" placeholder="یادداشت حرکت (اختیاری، حداکثر ۳۰۰ نویسه)…"></div>
+   ${fxPanelHTML(it,gi)}
   </div>`;}).join('');
 }
 function refreshEdDay(){
@@ -3266,6 +3317,15 @@ function syncEdInputs(scope){
    else if(f==='itRpe')it.rpe=inp.value;
    else if(f==='itTempo')it.tempo=inp.value;
    else if(f==='itNote')it.note=inp.value;
+   else if(f&&f.indexOf('fx')===0){it.fx=it.fx||{};
+    if(f==='fxGripSel'){if(inp.value){const v=parseFloat(inp.value);if(isFinite(v))it.fx.grip=v;const ni=scope.querySelector('[data-af="fxGrip"][data-gi="'+gi+'"]');if(ni)ni.value=inp.value;}}
+    else if(f==='fxGrip'){const v=parseFloat(inp.value);if(isFinite(v))it.fx.grip=Math.min(2.2,Math.max(.7,v));else delete it.fx.grip;}
+    else if(f==='fxDepth'){if(inp.value==='')delete it.fx.depth;else{const v=parseFloat(inp.value);if(isFinite(v))it.fx.depth=Math.min(1,Math.max(.4,v));}}
+    else if(f==='fxFoot'){if(inp.value)it.fx.foot=inp.value;else delete it.fx.foot;}
+    else if(f==='fxStance'){if(inp.value)it.fx.stance=inp.value;else delete it.fx.stance;}
+    else if(f==='fxNote'){const v=inp.value.trim();if(v)it.fx.note=v.slice(0,300);else delete it.fx.note;}
+    else if(f.indexOf('fxTempo')===0){const i=+f.slice(7),t=Array.isArray(it.fx.tempo)?it.fx.tempo.slice():[null,null,null,null],v=parseFloat(inp.value);t[i]=isFinite(v)?Math.min(10,Math.max(0,v)):null;if(t.every(x=>x!=null))it.fx.tempo=t;else delete it.fx.tempo;}
+   }
  });
 }
 function buildProgramPayload(){
@@ -3274,7 +3334,7 @@ function buildProgramPayload(){
    const d=ed.days[wd];if(!d||!Array.isArray(d.items)||!d.items.length)continue;
    days[String(wd)]={t:String(d.t||'').trim().slice(0,80)||WDL_A[wd],items:d.items.map(it=>({
      ex:it.ex,sets:clInt(it.sets,1,20,3),reps:clInt(it.reps,1,100,10),kg:clNum(it.kg,0,500,0),
-     rest:clInt(it.rest,0,900,90),rpe:String(it.rpe||'').slice(0,20),tempo:String(it.tempo||'').slice(0,20),note:String(it.note||'').slice(0,300)}))};
+     rest:clInt(it.rest,0,900,90),rpe:String(it.rpe||'').slice(0,20),tempo:String(it.tempo||'').slice(0,20),note:String(it.note||'').slice(0,300),fx:fxForItem(it)}))};
  }
  const pl={name:String(ed.name||'').trim().slice(0,120),lvl:String(ed.lvl||'').slice(0,80),desc:String(ed.desc||'').slice(0,1000),
    audience:['m','f','g','t'].includes(ed.audience)?ed.audience:null,
@@ -3358,7 +3418,7 @@ function addExToDay(code){
  const d=ensureEdDay(ST.ed.wd);
  if(d.items.length>=21){toast('در هر روز حداکثر ۲۱ حرکت مجاز است.',true);return;}
  const tim=/plank|hold|carry/.test(code);
- d.items.push({ex:code,sets:3,reps:tim?30:10,kg:defKgSafe(code,ST.ed.audience||'m'),rest:90,rpe:'',tempo:'',note:''});
+ d.items.push({ex:code,sets:3,reps:tim?30:10,kg:defKgSafe(code,ST.ed.audience||'m'),rest:90,rpe:'',tempo:'',note:'',fx:{}});
  ST.edDirty=true;
  closeModal('exPick');
  refreshEdDay();
@@ -3672,7 +3732,7 @@ document.addEventListener('click',e=>{
   }
   case 'itMove':{if(!ST.ed)break;syncEdInputs();const gi=+b.dataset.gi,dir=+b.dataset.dir||0,arr=ST.ed.days[ST.ed.wd].items,j=gi+dir;if(gi>=0&&j>=0&&gi<arr.length&&j<arr.length){const tmp=arr[gi];arr[gi]=arr[j];arr[j]=tmp;refreshEdDay();}}break;
   case 'itDel':{if(!ST.ed)break;syncEdInputs();const gi=+b.dataset.gi,arr=ST.ed.days[ST.ed.wd].items;if(arr[gi]){arr.splice(gi,1);refreshEdDay();}}break;
-  case 'p3Item':{if(!ST.ed)break;syncEdInputs();const it=ST.ed.days[ST.ed.wd].items[+b.dataset.gi];if(it)open3D({ex:it.ex,kg:+it.kg||0,p:ST.ed.audience||'m'});}break;
+  case 'p3Item':{if(!ST.ed)break;syncEdInputs();const it=ST.ed.days[ST.ed.wd].items[+b.dataset.gi];if(it)open3D({ex:it.ex,kg:+it.kg||0,p:ST.ed.audience||'m',fx:fxForItem(it)});}break;
   case 'exPickOpen':syncEdInputs();openExPicker();break;
   case 'pkCat':ST.pickerCat=v||'all';renderExPickGrid();break;
   case 'pkAdd':addExToDay(b.dataset.ex);break;

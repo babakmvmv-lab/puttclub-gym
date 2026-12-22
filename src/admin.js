@@ -416,12 +416,12 @@ async function loadMeta(force){
 function p3Url(o){
  const ex=encodeURIComponent(o.ex||'bench'),p=['m','f','g','t'].includes(o.p)?o.p:'m';
  let u='play/bench-press.html?embed=1&ex='+ex+'&p='+p;
- const kg=parseFloat(o.kg);if(kg>0&&kg<500)u+='&kg='+encodeURIComponent(kg);
+ const kg=parseFloat(o.kg);if(kg>0&&kg<500)u+='&kg='+encodeURIComponent(kg);if(typeof fxQS==='function')u+=fxQS(o.fx);
  return u;
 }
 function open3D(o){
  if(!isStaff())return;
- o=o||{};ST.p3={ex:o.ex||'bench',kg:o.kg==null?0:o.kg,p:['m','f','g','t'].includes(o.p)?o.p:(o.aud||'m')};
+ o=o||{};ST.p3={ex:o.ex||'bench',kg:o.kg==null?0:o.kg,p:['m','f','g','t'].includes(o.p)?o.p:(o.aud||'m'),fx:(typeof fxClean==='function')?fxClean(o.fx):{}};
  render3D();
 }
 function render3D(){
@@ -431,14 +431,14 @@ function render3D(){
  const x=ST.p3,e=(typeof EX!=='undefined'&&EX[ST.p3.ex])||{name:ST.p3.ex,eq:''};
  el.innerHTML=`<div class="aa3-bk"></div><div class="aa3-box">
   <div class="aa3-hd">
-   <div><b>${E(e.name||ST.p3.ex)}</b><small>${E(e.eq||'')} · پیش‌نمایش سه‌بعدی مدیر ${ST.p3.kg>0?'· وزنهٔ '+FN(ST.p3.kg,1)+' کیلوگرم':'· بدون وزنهٔ اضافه (وزن بدن / پیش‌فرض مدل)'}</small></div>
+   <div><b>${E(e.name||ST.p3.ex)}</b><small>${E(e.eq||'')} · پیش‌نمایش سه‌بعدی مدیر ${ST.p3.kg>0?'· وزنهٔ '+FN(ST.p3.kg,1)+' کیلوگرم':'· بدون وزنهٔ اضافه (وزن بدن / پیش‌فرض مدل)'}${typeof fxSummary==='function'&&fxSummary(ST.p3.fx).length?' · تنظیم اختصاصی: '+E(fxSummary(ST.p3.fx).join('، ')):''}</small></div>
    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
     <div class="aa3-pills">${['m','f','g','t'].map(k=>`<button type="button" class="${ST.p3.p===k?'on':''}" data-aa="p3aud" data-v="${k}">${E(AUD_LBL[k])}</button>`).join('')}</div>
     <button type="button" class="aa3-close" data-aa="p3close" aria-label="بستن پیش‌نمایش">✕</button>
    </div>
   </div>
   <div class="aa3-tags">${musGroups(ST.p3.ex).map(t=>`<span class="aa3-tag">${E(t.fa)}</span>`).join('')}</div>
-  <div class="aa3-framewrap"><iframe src="${E(p3Url({ex:ST.p3.ex,p:ST.p3.p,kg:ST.p3.kg}))}" allow="fullscreen" title="پیش‌نمایش سه‌بعدی حرکت"></iframe></div>
+  <div class="aa3-framewrap"><iframe src="${E(p3Url({ex:ST.p3.ex,p:ST.p3.p,kg:ST.p3.kg,fx:ST.p3.fx}))}" allow="fullscreen" title="پیش‌نمایش سه‌بعدی حرکت"></iframe></div>
  </div>`;
 }
 function close3D(){const el=document.getElementById('admin3d');if(el)el.remove();ST.p3=null;}
@@ -1083,11 +1083,35 @@ function vPrograms(){
 }
 
 /* ================= PROGRAM BUILDER / EDITOR ================= */
+/* ---------- per-student execution customization (fx) — pilot families ----------
+   Only the fields listed per exercise are shown/saved; other exercises get no fx panel at all. */
+const FX_PILOT={
+ bench:{grip:1,depth:1,tempo:1},bench_incline:{grip:1,depth:1,tempo:1},bench_decline:{grip:1,depth:1,tempo:1},
+ bench_close:{grip:1,depth:1,tempo:1},bench_wide:{grip:1,depth:1,tempo:1},smith_bench:{grip:1,depth:1,tempo:1},
+ straight_bar_pushdown:{depth:1,tempo:1},rope_pushdown:{depth:1,tempo:1},supinated_cable_triceps_pushdown:{depth:1,tempo:1},
+ v_bar_triceps_pushdown:{depth:1,tempo:1},single_arm_triceps_pushdown:{depth:1,tempo:1},cable_triceps_pushdown_unspecified:{depth:1,tempo:1},
+ leg_press:{depth:1,tempo:1,foot:1,stance:1}
+};
+function fxForItem(it){const spec=FX_PILOT[it&&it.ex];if(!spec)return{};const c=(typeof fxClean==='function')?fxClean(it.fx):{};const o={};for(const k in spec)if(c[k]!=null)o[k]=c[k];if(c.note)o.note=c.note;return o;}
+function fxPanelHTML(it,gi){
+ const spec=FX_PILOT[it.ex];if(!spec)return'';
+ const fx=fxForItem(it),tm=fx.tempo||[];
+ const sel=(cur,opts)=>opts.map(o=>`<option value="${E(o[0])}"${String(cur)==String(o[0])?' selected':''}>${E(o[1])}</option>`).join('');
+ let h=`<div class="aa-fx"><div class="aa-fx-t">🎯 تنظیم اجرای اختصاصی شاگرد (اختیاری)</div><div class="aa-igrid">`;
+ if(spec.grip)h+=`<label>عرض دست — عدد دقیق (۰٫۷ تا ۲٫۲)<input type="number" step="0.05" min="0.7" max="2.2" data-af="fxGrip" data-gi="${gi}" value="${fx.grip!=null?E(fx.grip):''}" placeholder="پیش‌فرض حرکت"></label><label>عرض دست آماده<select data-af="fxGripSel" data-gi="${gi}">${sel(fx.grip==null?'':fx.grip,[['','پیش‌فرض حرکت'],['1','جمع (۱٫۰)'],['1.4','متوسط (۱٫۴)'],['1.55','استاندارد (۱٫۵۵)'],['1.9','باز (۱٫۹)']])}</select></label>`;
+ if(spec.depth)h+=`<label>دامنهٔ حرکت<select data-af="fxDepth" data-gi="${gi}">${sel(fx.depth==null?'':fx.depth,[['','کامل (پیش‌فرض)'],['1','کامل'],['0.8','۸۰٪ مسیر'],['0.65','۶۵٪ مسیر'],['0.5','۵۰٪ مسیر'],['0.4','۴۰٪ مسیر']])}</select></label>`;
+ if(spec.foot)h+=`<label>محل پا روی صفحه<select data-af="fxFoot" data-gi="${gi}">${sel(fx.foot||'',[['','پیش‌فرض (وسط)'],['high','بالا'],['mid','وسط'],['low','پایین']])}</select></label>`;
+ if(spec.stance)h+=`<label>فاصلهٔ پاها<select data-af="fxStance" data-gi="${gi}">${sel(fx.stance||'',[['','پیش‌فرض (معمولی)'],['narrow','باریک'],['normal','معمولی'],['wide','باز']])}</select></label>`;
+ h+='</div>';
+ if(spec.tempo)h+=`<div class="aa-fx-t2">تمپوی اختصاصی انیمیشن (ثانیه — هر چهار خانه خالی = پیش‌فرض مدل)</div><div class="aa-igrid">`+['پایین رفتن','مکث پایین','بالا آمدن','مکث بالا'].map((l,i)=>`<label>${l}<input type="number" step="0.1" min="0" max="10" data-af="fxTempo${i}" data-gi="${gi}" value="${tm[i]!=null?E(tm[i]):''}" placeholder="—"></label>`).join('')+'</div>';
+ h+=`<div class="aa-inote"><input type="text" maxlength="300" data-af="fxNote" data-gi="${gi}" value="${E(fx.note||'')}" placeholder="دستور اجرای اختصاصی برای شاگرد (اختیاری)…"></div></div>`;
+ return h;
+}
 function normEdItem(it,aud){
  it=it||{};const ex=it.ex||'bench';
  return {ex,sets:clInt(it.sets,1,20,3),reps:clInt(it.reps,1,100,10),
   kg:it.kg!=null&&it.kg!==''?clNum(it.kg,0,500,0):defKgSafe(ex,aud||'m'),
-  rest:it.rest!=null?clInt(it.rest,0,900,90):90,rpe:String(it.rpe||'').slice(0,20),tempo:String(it.tempo||'').slice(0,20),note:String(it.note||'').slice(0,300)};
+  rest:it.rest!=null?clInt(it.rest,0,900,90):90,rpe:String(it.rpe||'').slice(0,20),tempo:String(it.tempo||'').slice(0,20),note:String(it.note||'').slice(0,300),fx:fxForItem({ex:ex,fx:it.fx})};
 }
 function edDraftFrom(p,keepWd){
  const aud=['m','f','g','t'].includes(p.audience)?p.audience:'';
@@ -1209,6 +1233,7 @@ function edItemsHTML(){
    </div>
    <div class="aa-mtags">${musTagsHTML(it.ex)}${it.kg===0?'<span class="aa-dim" style="font-size:11px;margin-right:4px">kg=0 (وزن بدن / بدون وزنهٔ اضافه)</span>':''}${e.eq?`<span class="aa-dim" style="font-size:11px;margin-right:6px">تجهیز: ${E(e.eq)}</span>`:''}</div>
    <div class="aa-inote"><input type="text" maxlength="300" data-af="itNote" data-gi="${gi}" value="${E(it.note)}" placeholder="یادداشت حرکت (اختیاری، حداکثر ۳۰۰ نویسه)…"></div>
+   ${fxPanelHTML(it,gi)}
   </div>`;}).join('');
 }
 function refreshEdDay(){
@@ -1246,6 +1271,15 @@ function syncEdInputs(scope){
    else if(f==='itRpe')it.rpe=inp.value;
    else if(f==='itTempo')it.tempo=inp.value;
    else if(f==='itNote')it.note=inp.value;
+   else if(f&&f.indexOf('fx')===0){it.fx=it.fx||{};
+    if(f==='fxGripSel'){if(inp.value){const v=parseFloat(inp.value);if(isFinite(v))it.fx.grip=v;const ni=scope.querySelector('[data-af="fxGrip"][data-gi="'+gi+'"]');if(ni)ni.value=inp.value;}}
+    else if(f==='fxGrip'){const v=parseFloat(inp.value);if(isFinite(v))it.fx.grip=Math.min(2.2,Math.max(.7,v));else delete it.fx.grip;}
+    else if(f==='fxDepth'){if(inp.value==='')delete it.fx.depth;else{const v=parseFloat(inp.value);if(isFinite(v))it.fx.depth=Math.min(1,Math.max(.4,v));}}
+    else if(f==='fxFoot'){if(inp.value)it.fx.foot=inp.value;else delete it.fx.foot;}
+    else if(f==='fxStance'){if(inp.value)it.fx.stance=inp.value;else delete it.fx.stance;}
+    else if(f==='fxNote'){const v=inp.value.trim();if(v)it.fx.note=v.slice(0,300);else delete it.fx.note;}
+    else if(f.indexOf('fxTempo')===0){const i=+f.slice(7),t=Array.isArray(it.fx.tempo)?it.fx.tempo.slice():[null,null,null,null],v=parseFloat(inp.value);t[i]=isFinite(v)?Math.min(10,Math.max(0,v)):null;if(t.every(x=>x!=null))it.fx.tempo=t;else delete it.fx.tempo;}
+   }
  });
 }
 function buildProgramPayload(){
@@ -1254,7 +1288,7 @@ function buildProgramPayload(){
    const d=ed.days[wd];if(!d||!Array.isArray(d.items)||!d.items.length)continue;
    days[String(wd)]={t:String(d.t||'').trim().slice(0,80)||WDL_A[wd],items:d.items.map(it=>({
      ex:it.ex,sets:clInt(it.sets,1,20,3),reps:clInt(it.reps,1,100,10),kg:clNum(it.kg,0,500,0),
-     rest:clInt(it.rest,0,900,90),rpe:String(it.rpe||'').slice(0,20),tempo:String(it.tempo||'').slice(0,20),note:String(it.note||'').slice(0,300)}))};
+     rest:clInt(it.rest,0,900,90),rpe:String(it.rpe||'').slice(0,20),tempo:String(it.tempo||'').slice(0,20),note:String(it.note||'').slice(0,300),fx:fxForItem(it)}))};
  }
  const pl={name:String(ed.name||'').trim().slice(0,120),lvl:String(ed.lvl||'').slice(0,80),desc:String(ed.desc||'').slice(0,1000),
    audience:['m','f','g','t'].includes(ed.audience)?ed.audience:null,
@@ -1338,7 +1372,7 @@ function addExToDay(code){
  const d=ensureEdDay(ST.ed.wd);
  if(d.items.length>=21){toast('در هر روز حداکثر ۲۱ حرکت مجاز است.',true);return;}
  const tim=/plank|hold|carry/.test(code);
- d.items.push({ex:code,sets:3,reps:tim?30:10,kg:defKgSafe(code,ST.ed.audience||'m'),rest:90,rpe:'',tempo:'',note:''});
+ d.items.push({ex:code,sets:3,reps:tim?30:10,kg:defKgSafe(code,ST.ed.audience||'m'),rest:90,rpe:'',tempo:'',note:'',fx:{}});
  ST.edDirty=true;
  closeModal('exPick');
  refreshEdDay();
@@ -1652,7 +1686,7 @@ document.addEventListener('click',e=>{
   }
   case 'itMove':{if(!ST.ed)break;syncEdInputs();const gi=+b.dataset.gi,dir=+b.dataset.dir||0,arr=ST.ed.days[ST.ed.wd].items,j=gi+dir;if(gi>=0&&j>=0&&gi<arr.length&&j<arr.length){const tmp=arr[gi];arr[gi]=arr[j];arr[j]=tmp;refreshEdDay();}}break;
   case 'itDel':{if(!ST.ed)break;syncEdInputs();const gi=+b.dataset.gi,arr=ST.ed.days[ST.ed.wd].items;if(arr[gi]){arr.splice(gi,1);refreshEdDay();}}break;
-  case 'p3Item':{if(!ST.ed)break;syncEdInputs();const it=ST.ed.days[ST.ed.wd].items[+b.dataset.gi];if(it)open3D({ex:it.ex,kg:+it.kg||0,p:ST.ed.audience||'m'});}break;
+  case 'p3Item':{if(!ST.ed)break;syncEdInputs();const it=ST.ed.days[ST.ed.wd].items[+b.dataset.gi];if(it)open3D({ex:it.ex,kg:+it.kg||0,p:ST.ed.audience||'m',fx:fxForItem(it)});}break;
   case 'exPickOpen':syncEdInputs();openExPicker();break;
   case 'pkCat':ST.pickerCat=v||'all';renderExPickGrid();break;
   case 'pkAdd':addExToDay(b.dataset.ex);break;
