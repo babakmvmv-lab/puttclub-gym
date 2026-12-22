@@ -524,8 +524,8 @@ function vDash(){
   <div class="aa-card">
    <div class="aa-card-hd"><h3>پرکاربردترین حرکات در تمرین <small>تا ۲۰ حرکت پرتمرین در بازه</small></h3></div>
    ${top.length?`<div>
-     <div style="display:grid;grid-template-columns:minmax(110px,1fr) 52px 62px 72px 48px;gap:8px;font-size:11px;color:var(--aa-t3);padding-bottom:8px;border-bottom:1px solid var(--aa-bd);align-items:center"><span>حرکت</span><span>ست</span><span>کاربران</span><span class="ltr" style="text-align:right">۱RM</span><span></span></div>
-     ${top.slice(0,10).map(t=>`<div style="display:grid;grid-template-columns:minmax(110px,1fr) 52px 62px 72px 48px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px">
+     <div class="aa-topex" style="display:grid;font-size:11px;color:var(--aa-t3);padding-bottom:8px;border-bottom:1px solid var(--aa-bd);align-items:center"><span>حرکت</span><span>ست</span><span>کاربران</span><span class="ltr" style="text-align:right">۱RM</span><span></span></div>
+     ${top.slice(0,10).map(t=>`<div class="aa-topex" style="display:grid;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px">
        <span style="font-weight:700;min-width:0">${E(t.name||exName(t.ex))}<small style="display:block;color:var(--aa-t3);font-size:10.5px">حجم ${FN(t.vol)} kg · ${FN(t.sessions)} جلسه</small></span>
        <span class="num">${FN(t.sets)}</span><span class="num">${FN(t.users)}</span><span class="num">${FN(t.best_e1rm)}</span>
        <button type="button" class="aa-btn xs" style="padding:5px 8px;font-size:11px;text-align:center" data-aa="p3" data-ex="${E(t.ex)}" data-p="m" data-kg="0" title="پیش‌نمایش سه‌بعدی">3D</button></div>`).join('')}

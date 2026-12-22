@@ -3,7 +3,7 @@
  --aa-t1:#f5f5f7;--aa-t2:rgba(235,235,245,.68);--aa-t3:rgba(235,235,245,.42);--aa-gold:#E9C46A;--aa-gold2:#FBE3A0;--aa-grn:#3ddc97;--aa-red:#ff6b6b;--aa-blu:#64d2ff;
  position:fixed;inset:0;z-index:85;background:var(--aa-bg);color:var(--aa-t1);direction:rtl;text-align:right;
  font-family:Vazirmatn,-apple-system,"SF Pro Text",system-ui,sans-serif;font-size:14px;line-height:1.6;
- display:flex;flex-direction:row;overflow:hidden;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+ display:flex;flex-direction:row;overflow:hidden;box-sizing:border-box;-webkit-font-smoothing:antialiased;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 #adminApp.aa-hide{display:none!important}
 #adminApp *,#adminApp *::before,#adminApp *::after{box-sizing:border-box}
 #adminApp button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -85,7 +85,8 @@
 #adminApp .aa-kpi .up{color:var(--aa-grn)} #adminApp .aa-kpi .dn{color:var(--aa-red)}
 #adminApp .aa-dash-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
 #adminApp .aa-dash-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
-#adminApp .aa-chart-box{width:100%;overflow-x:auto}
+#adminApp .aa-dash-grid>*,#adminApp .aa-dash-grid2>*{min-width:0}
+#adminApp .aa-chart-box{width:100%;max-width:100%;min-width:0;overflow-x:auto}
 #adminApp .aa-chart-box svg{width:100%;min-width:520px;height:230px;display:block}
 #adminApp .aa-bar-row{display:grid;grid-template-columns:155px minmax(60px,1fr) 118px;align-items:center;gap:10px;padding:6px 0;font-size:12.5px}
 #adminApp .aa-bar-track{height:9px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
@@ -103,7 +104,7 @@
 #adminApp .aa-bulkbar .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 
 /* Div-based wide member table -> clean mobile cards */
-#adminApp .aa-lhead,#adminApp .aa-mrow{display:grid;grid-template-columns:40px minmax(170px,1.45fr) minmax(135px,1.05fr) minmax(125px,1fr) minmax(130px,1.1fr) minmax(130px,1.05fr) 110px;align-items:center;gap:10px;padding:11px 14px}
+#adminApp .aa-lhead,#adminApp .aa-mrow{display:grid;grid-template-columns:34px minmax(150px,1.35fr) minmax(118px,1fr) minmax(108px,.95fr) minmax(115px,1.05fr) minmax(115px,1fr) 96px;align-items:center;gap:10px;padding:11px 14px}
 #adminApp .aa-lhead{font-size:11.5px;color:var(--aa-t3);font-weight:700;border-bottom:1px solid var(--aa-bd);background:rgba(255,255,255,.02);border-radius:14px 14px 0 0}
 #adminApp .aa-mrow{border-bottom:1px solid var(--aa-bd);transition:background .12s}
 #adminApp .aa-mrow:hover{background:rgba(255,255,255,.025)}
@@ -247,6 +248,27 @@
  #adminApp .aa-kpis.six{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
 
+/* Mid widths (tablet landscape / small laptop): member list turns into stacked cards earlier,
+   assignment grid single column (desktop member-table grid needs >= ~1240px with the sidebar) */
+@media(max-width:1240px){
+ #adminApp .aa-asgrid{grid-template-columns:1fr}
+ /* member table turns into stacked cards */
+ #adminApp .aa-lhead{display:none}
+ #adminApp .aa-list-card{background:none;border:0;display:flex;flex-direction:column;gap:10px}
+ #adminApp .aa-mrow{display:grid;grid-template-columns:28px 1fr auto;background:#141419;border:1px solid var(--aa-bd);border-radius:14px;padding:12px;gap:8px 10px;align-items:start}
+ #adminApp .aa-mrow>div:nth-child(1){grid-column:1;grid-row:1}
+ #adminApp .aa-mrow>div:nth-child(2){grid-column:2;grid-row:1}
+ #adminApp .aa-mrow>div:nth-child(7){grid-column:3;grid-row:1;align-self:center}
+ #adminApp .aa-mrow>div:nth-child(3),#adminApp .aa-mrow>div:nth-child(4),#adminApp .aa-mrow>div:nth-child(5),#adminApp .aa-mrow>div:nth-child(6){grid-column:2/4;font-size:12px;border-top:1px dashed rgba(255,255,255,.07);padding-top:7px}
+ #adminApp .aa-mrow>div:nth-child(3)::before{content:'اشتراک: ';color:var(--aa-t3);font-size:11px}
+ #adminApp .aa-mrow>div:nth-child(4)::before{content:'دسترسی: ';color:var(--aa-t3);font-size:11px}
+ #adminApp .aa-mrow>div:nth-child(5)::before{content:'برنامه: ';color:var(--aa-t3);font-size:11px}
+ #adminApp .aa-mrow>div:nth-child(6)::before{content:'۲۸ روز اخیر: ';color:var(--aa-t3);font-size:11px}
+}
+@media(min-width:981px) and (max-width:1240px){
+ #adminApp .aa-list-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
+
 /* iPhone PWA / tablet / small laptop */
 @media(max-width:1100px){
  #adminApp .aa-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -267,18 +289,6 @@
  #adminApp .aa-kpi{padding:12px 13px;border-radius:14px}
  #adminApp .aa-kpi .v{font-size:23px}
  #adminApp .aa-bar-row{grid-template-columns:105px minmax(40px,1fr) 90px;font-size:11.5px;gap:7px}
- /* member table turns into stacked cards */
- #adminApp .aa-lhead{display:none}
- #adminApp .aa-list-card{background:none;border:0;display:flex;flex-direction:column;gap:10px}
- #adminApp .aa-mrow{display:grid;grid-template-columns:28px 1fr auto;background:#141419;border:1px solid var(--aa-bd);border-radius:14px;padding:12px;gap:8px 10px;align-items:start}
- #adminApp .aa-mrow>div:nth-child(1){grid-column:1;grid-row:1}
- #adminApp .aa-mrow>div:nth-child(2){grid-column:2;grid-row:1}
- #adminApp .aa-mrow>div:nth-child(7){grid-column:3;grid-row:1;align-self:center}
- #adminApp .aa-mrow>div:nth-child(3),#adminApp .aa-mrow>div:nth-child(4),#adminApp .aa-mrow>div:nth-child(5),#adminApp .aa-mrow>div:nth-child(6){grid-column:2/4;font-size:12px;border-top:1px dashed rgba(255,255,255,.07);padding-top:7px}
- #adminApp .aa-mrow>div:nth-child(3)::before{content:'اشتراک: ';color:var(--aa-t3);font-size:11px}
- #adminApp .aa-mrow>div:nth-child(4)::before{content:'دسترسی: ';color:var(--aa-t3);font-size:11px}
- #adminApp .aa-mrow>div:nth-child(5)::before{content:'برنامه: ';color:var(--aa-t3);font-size:11px}
- #adminApp .aa-mrow>div:nth-child(6)::before{content:'۲۸ روز اخیر: ';color:var(--aa-t3);font-size:11px}
  #adminApp .aa-frow{grid-template-columns:minmax(110px,1fr);gap:7px;padding:11px 12px}
  #adminApp .aa-frow .aa-fside{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
  #adminApp .aa-frow .aa-ftri-wrap{display:flex}
@@ -320,7 +330,39 @@
 #adminApp .aa-sessrow:last-child{border-bottom:0;padding-bottom:2px}
 #adminApp .aa-settxt{color:var(--aa-t2);font-size:11.5px;max-width:62%;line-height:1.8}
 @media(max-width:980px){#adminApp .aa-mus20{grid-template-columns:1fr}}
-@media(max-width:640px){#adminApp .aa-settxt{max-width:100%;width:100%}}
+@media(max-width:640px){#adminApp .aa-settxt{max-width:100%;width:100%}#adminApp .aa-chart-box svg{min-width:430px}}
+
+/* Touch devices: 16px inputs (stops iOS Safari focus-zoom) + comfortable tap targets */
+@media(pointer:coarse){
+ #adminApp input,#adminApp select,#adminApp textarea{font-size:16px!important}
+ #adminApp .aa-btn{min-height:42px}
+ #adminApp .aa-btn.sm{min-height:38px}
+ #adminApp .aa-btn.xs{min-height:36px}
+ #adminApp .aa-seg button{min-height:38px}
+ #adminApp .aa-tri button{min-height:36px;padding:7px 12px}
+ #adminApp .aa-mtabs button{min-height:44px}
+ #adminApp .aa-wdtab{min-height:44px}
+ #adminApp .aa-catpills button,#adminApp .aa-jump button{min-height:38px}
+ #adminApp input[type=checkbox],#adminApp input[type=radio]{width:22px;height:22px}
+ #adminApp .aa-cklbl{min-height:44px}
+ #adminApp .aa-nav button{min-height:46px}
+ #adminApp .aa3-pills button{min-height:36px}
+ #adminApp .aa3-close{min-width:44px;min-height:44px}
+ #adminApp .aa-mrow>div:nth-child(1) input[type=checkbox]{width:24px;height:24px}
+}
+
+#adminApp .aa-topex{grid-template-columns:minmax(84px,1fr) 40px 50px 58px 42px;gap:6px}
+@media(max-width:560px){
+ #adminApp .aa-topex{grid-template-columns:minmax(76px,1fr) 34px 52px 36px}
+ #adminApp .aa-topex>:nth-child(3){display:none}
+}
+/* Checkbox/radio rows inside form grids read horizontally; visible keyboard focus; reduced motion */
+#adminApp .aa-fgrid label:has(>input[type=checkbox]),#adminApp .aa-fgrid label:has(>input[type=radio]){flex-direction:row;align-items:center;gap:10px}
+#adminApp button:focus-visible,#adminApp a:focus-visible,#adminApp input:focus-visible,#adminApp select:focus-visible,#adminApp textarea:focus-visible{outline:2px solid var(--aa-gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+ #adminApp .aa-spin{animation-duration:2.4s}
+ #adminApp *,#adminApp *::before,#adminApp *::after{transition:none!important;animation-duration:.01s!important;scroll-behavior:auto!important}
+}
 @media print{
   html,body{background:#fff !important;margin:0 !important;padding:0 !important;width:auto !important;max-width:none !important;overflow:visible !important}
   body>*{display:none !important}
