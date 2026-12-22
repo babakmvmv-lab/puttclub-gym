@@ -8,7 +8,7 @@ const CATS=[
  {id:'back',fa:'پشت',en:'Back',soon:{}},
  {id:'shoulders',fa:'سرشانه',en:'Shoulders',soon:{}},
  {id:'arms',fa:'بازو',en:'Arms',soon:{}},
- {id:'legs',fa:'پا و باسن',en:'Legs & Glutes',soon:{}},
+ {id:'lower_body',fa:'پا و باسن',en:'Lower Body & Glutes',soon:{}},
  {id:'core',fa:'شکم و پهلو',en:'Core & Obliques',soon:{}},
  {id:'golf',fa:'توان چرخشی گلف',en:'Golf Rotation & Power',soon:{}}
 ];
@@ -30,8 +30,20 @@ const CATI={ /* category tile glyphs */
  core:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="20" y="10" width="24" height="44" rx="10"/><path d="M32 12v40M21 24h22M21 34h22M22 44h20"/></svg>',
  golf:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 54V10l20 8-20 8"/><path d="M10 48c10-4 34-4 44 0" stroke-dasharray="3 4"/><circle cx="46" cy="44" r="3"/></svg>'
 };
+/* v3.5 taxonomy maps (mirror DB gym.exercises g2/m2/e2/pat/lat/diff/comp) */
+const G2FA={lower_body:['پا و باسن','Lower Body'],arms:['بازو','Arms'],chest:['سینه','Chest'],back:['پشت','Back'],shoulders:['سرشانه','Shoulders'],core:['شکم و پهلو','Abs & Obliques'],golf:['توان گلف','Golf Performance']};
+const M2FA={quadriceps:'چهارسر ران',hamstrings:'همسترینگ',glute_max:'سرینی بزرگ',glute_med:'سرینی میانی',adductors:'نزدیک‌کننده‌های ران',calves:'ساق پا',tibialis:'ساق جلویی',middle:'سینهٔ میانی',lower:'سینهٔ پایینی',delt_front:'سرشانهٔ جلویی',delt_lateral:'سرشانهٔ میانی',delt_rear:'سرشانهٔ پشتی',rotator_cuff:'روتاتور کاف (چرخاننده‌های شانه)',traps:'ذوزنقه',biceps:'دوسر بازو',triceps:'سه‌سر بازو',forearms:'ساعد و مچ',lats:'عضلهٔ پهن پشت',lower_back:'کمر پایینی',erectors:'راست‌کننده‌های ستون فقرات',rectus:'شکم مستقیم',oblique_ext:'مورب خارجی شکم',oblique_int:'مورب داخلی شکم',deep_core:'مرکز بدن عمیق',transverse:'عرضی شکم',rotational_power:'توان چرخشی',conditioning:'آمادگی و استقامت'};
+const E2FA={barbells:'هالتر',dumbbells:'دمبل',machines:'دستگاه',cable:'سیم‌کش',bodyweight:'وزن بدن',kettlebells:'کتل‌بل',free_weights:'وزنهٔ آزاد',other:'متفرقه'};
+const PATFA={squat:'اسکوات',hip_hinge:'هیپ‌هینج',hip_extension:'گسترش لگن',hip_flexion:'خم‌کردن لگن',knee_extension:'بازکردن زانو',knee_flexion:'خم‌کردن زانو',lunge:'لانج',step_up:'گام‌بردن روی ارتفاع',horizontal_press:'پرس افقی',horizontal_pull:'کشش افقی',vertical_press:'پرس عمودی',vertical_pull:'کشش عمودی',elbow_flexion:'خم‌کردن آرنج',elbow_extension:'بازکردن آرنج',horizontal_adduction:'نزدیک‌کردن افقی دست',shoulder_flexion:'بالا آوردن دست از جلو',shoulder_abduction:'بازکردن جانبی دست',shoulder_extension:'عقب‌بردن دست',external_rotation:'چرخش خارجی شانه',scapular_elevation:'بالا کشیدن کتف (شراگ)',rotation:'چرخش تنه',anti_rotation:'ضدچرخش',anti_extension:'ضدبازشدن تنه',trunk_flexion:'خم‌کردن تنه',lateral_flexion:'خم جانبی تنه',dorsiflexion:'دورسی‌فلکشن مچ پا',plantar_flexion:'پلانتار فلکشن (ساق)',wrist_flexion:'خم‌کردن مچ',carry:'حمل وزنه',conditioning:'هوازی / آمادگی',sled_push:'هل‌دادن سورتمه',sled_drag:'کشیدن سورتمه',general:'عمومی'};
+const M2ORDER=['quadriceps','hamstrings','glute_max','glute_med','adductors','calves','tibialis','middle','lower','delt_front','delt_lateral','delt_rear','rotator_cuff','traps','lats','erectors','lower_back','biceps','triceps','forearms','rectus','oblique_ext','oblique_int','transverse','deep_core','rotational_power','conditioning'];
+const EQFAM={"barbell": "barbells", "ez_bar": "barbells", "dumbbell": "dumbbells", "cable_station": "cable", "cable_crossover": "cable", "smith": "machines", "leg_press": "machines", "hack_squat": "machines", "leg_extension": "machines", "leg_curl": "machines", "calf_machine": "machines", "hip_machine": "machines", "bench_press_machine": "machines", "pec_deck": "machines", "selectorized_stack": "machines", "assisted_pullup": "machines", "hyper_45": "machines", "plate_loaded": "machines", "pullup_bar": "bodyweight_tools", "parallel_bars": "bodyweight_tools", "bench": "free_weights", "landmine": "barbells", "medicine_ball": "free_weights", "captain_station": "machines", "weight_plate": "free_weights", "kettlebell": "kettlebells", "resistance_band": "bands", "trx": "trx", "balance_board": "balance", "treadmill": "cardio", "stationary_bike": "cardio", "rowing_erg": "cardio", "ski_erg": "cardio", "elliptical": "cardio", "stair_climber": "cardio", "sled": "other", "battle_ropes": "other", "ab_wheel": "other", "bodyweight": "bodyweight_tools", "squat_rack": "machines", "glute_machine": "machines", "torso_rotation_machine": "golf_special", "reverse_hyper_machine": "machines"};
+CATI.lower_body=CATI.legs;
+function groupOf(e){if(!e)return'';if(e.g2)return e.g2;if(e.cat==='legs')return'lower_body';return e.cat||'';}
+function memberEqSets(){const s=(typeof S!=='undefined'&&S.srv)||{};const codes=new Set(s.equip_codes||[]);(s.gyms||[]).forEach(g=>{(g.equipment_codes||[]).forEach(c=>codes.add(c));});const fams=new Set();codes.forEach(c=>{const f=EQFAM[c];if(f)fams.add(f);});return{codes,fams,has:codes.size>0};}
+function exAvail(x){const ms=memberEqSets();if(!ms.has)return null;const e=EX[x]||{};const fam=e.e2||'';if(fam==='bodyweight')return true;if(!fam||fam==='other')return null;const bf=fam==='bodyweight'?'bodyweight_tools':fam;return ms.fams.has(bf);}
+
 const eqKey=x=>(EX[x]&&EX[x].q)?EX[x].q:/^db_/.test(x)?'db':/^smith/.test(x)?'smith':/^machine_/.test(x)?'stack':/^cable_/.test(x)?'cable':/^(pushup|dip)/.test(x)?'bw':'bb';
-const catEx=c=>{const ks=Object.keys(EX).filter(k=>EX[k].cat===c&&EX[k].model),anyCore=Object.keys(EX).some(k=>EX[k].core);return (anyCore?ks.filter(k=>EX[k].core):ks).sort((a,b)=>(EX[a].sort||0)-(EX[b].sort||0));};
+const catEx=c=>{const ks=Object.keys(EX).filter(k=>EX[k].model&&groupOf(EX[k])===c),anyCore=Object.keys(EX).some(k=>EX[k].core);return (anyCore?ks.filter(k=>EX[k].core):ks).sort((a,b)=>(EX[a].sort||0)-(EX[b].sort||0));};
 const PLATESET=[20,15,10,5,2.5,1.25],SMITH_BAR=15;
 /* exact plate breakdown for a programmed weight — the 3D player builds the same split */
 function loadInfo(x,kg){
@@ -68,24 +80,46 @@ function inPlan(x){return Object.values((plan()&&plan().days)||{}).some(d=>dayIt
 /* train tab block: category grid */
 function vLibrary(){
   return `<div class="sec"><h3>کتابخانهٔ حرکات <small style="color:var(--t2)">Exercise Library</small></h3><div class="lb-grid">${CATS.map(c=>{const n=catEx(c.id).length;
-    return `<button class="lb-cat ${n?'on':''}" data-act="lbcat" data-c="${c.id}"><span class="gl">${CATI[c.id]}</span><b>${c.fa}</b><small>${c.en}</small><i class="num">${n?`${nf(n)} حرکت · سه‌بعدی`:'به‌زودی'}</i></button>`;}).join('')}</div></div>`;
+    return `<button class="lb-cat ${n?'on':''}" data-act="lbcat" data-c="${c.id}" style="background-image:linear-gradient(180deg,rgba(8,8,10,.30),rgba(8,8,10,.90) 82%),url('${AU('assets/cat_'+c.id+'.webp')}')"><span class="gl">${CATI[c.id]}</span><b>${c.fa}</b><small>${c.en}</small><i class="num">${n?`${nf(n)} حرکت · سه‌بعدی`:'به‌زودی'}</i></button>`;}).join('')}</div></div>`;
 }
+const LIBF={q:'',m2:'all',mode:'all',fam:'all'};
 function openLib(cid){
-  const c=CATS.find(z=>z.id===cid);if(!c)return;S.lib=cid;
-  const xs=catEx(cid),n=xs.length;
-  const row=x=>{const e=EX[x];return `<button class="lb-r" data-act="lbex" data-x="${x}"><span class="ic">${EQI[e.grp]||EQI[e.kind]||EQI.machine}</span><span class="tx"><b>${e.name}</b><small>${e.en}</small></span>${inPlan(x)?'<i class="pl">در برنامه</i>':''}<i class="b3">3D</i><span class="chev">${IC.chevL}</span></button>`;};
-  const soonRow=(t,kd)=>`<div class="lb-r off"><span class="ic">${EQI[kd]||EQI.machine}</span><span class="tx"><b>${t}</b></span><i class="sn">به‌زودی</i></div>`;
-  const secs=KIND.map(([kd,fa,en])=>{
-    const mine=xs.filter(x=>EX[x].kind===kd),grps=[...new Set(mine.map(x=>EX[x].grp))],soon=(c.soon&&c.soon[kd])||[];
-    if(!mine.length&&!soon.length)return '';
-    return `<div class="sec"><h3>${fa} <small style="color:var(--t2)">${en}</small></h3>${grps.map(g=>`<div class="lb-g">${g}</div><div class="card lb-list">${mine.filter(x=>EX[x].grp===g).map(row).join('')}</div>`).join('')}
-      ${soon.length?`${mine.length?'<div class="lb-g">در حال ساخت</div>':''}<div class="card lb-list">${soon.map(t=>soonRow(t,kd)).join('')}</div>`:''}</div>`;}).join('');
-  $('#push').innerHTML=`<div class="bar" id="pbar"><button class="bk" data-act="back">${IC.chevR}<span>بازگشت</span></button><div class="clock">${c.fa}</div></div>
-  <div class="body" id="pbody"><div class="lb-hd"><span class="gl">${CATI[c.id]}</span><div><div class="k">کتابخانهٔ حرکات</div><h2>${c.fa} <small>${c.en}</small></h2>
-   <div class="mc">${n?`${nf(n)} حرکت با نمایش سه‌بعدی — به ترتیب نوع تجهیزات`:'حرکات این دسته در حال ساخت است'}</div></div></div>${secs}<div style="height:30px"></div></div>`;
+  const c=CATS.find(z=>z.id===cid);if(!c)return;S.lib=c.id;
+  const all=catEx(cid);
+  const subs=M2ORDER.filter(m=>all.some(x=>(EX[x].m2||'')===m));
+  [...new Set(all.map(x=>EX[x].m2||'').filter(m=>m&&!subs.includes(m)))].forEach(m=>subs.push(m));
+  const fams=[...new Set(all.map(x=>EX[x].e2||'other'))];
+  const pass=x=>{const e=EX[x];
+    if(LIBF.m2!=='all'&&(e.m2||'')!==LIBF.m2)return false;
+    if(LIBF.fam!=='all'&&(e.e2||'other')!==LIBF.fam)return false;
+    if(LIBF.mode==='bw'&&e.e2!=='bodyweight')return false;
+    if(LIBF.mode==='mine'&&exAvail(x)!==true)return false;
+    if(LIBF.q){const h=((e.name||'')+' '+(e.en||'')+' '+x+' '+(e.eq||'')).toLowerCase();if(!h.includes(LIBF.q.toLowerCase()))return false;}
+    return true;};
+  const row=x=>{const e=EX[x];const av=exAvail(x);const df=e.diff||0;
+    return `<button class="lb-r" data-act="lbex" data-x="${x}"><span class="ic">${EQI[e.grp]||EQI[e.kind]||EQI.machine}</span><span class="tx"><b>${esc(e.name)}</b><small>${esc(e.en||'')} · ${esc(e.eq||'')}</small></span>${av===true?'<i class="av ok">✓ در دسترس</i>':av===false?'<i class="av no">⚠ نیازمند تجهیز</i>':''}${df?`<i class="df" title="سختی ${nf(df)} از ۵">${'●'.repeat(df)}${'○'.repeat(5-df)}</i>`:''}${inPlan(x)?'<i class="pl">در برنامه</i>':''}<i class="b3">3D</i><span class="chev">${IC.chevL}</span></button>`;};
+  const secOf=m=>{const mine=all.filter(x=>(EX[x].m2||'')===m&&pass(x));if(!mine.length)return'';
+    const fg=[...new Set(mine.map(x=>EX[x].e2||'other'))];
+    return `<div class="sec"><h3>${esc(M2FA[m]||m)} <small style="color:var(--t2)">${nf(mine.length)} حرکت</small></h3>${fg.map(f=>`<div class="lb-g">${esc(E2FA[f]||f)}</div><div class="card lb-list">${mine.filter(x=>(EX[x].e2||'other')===f).map(row).join('')}</div>`).join('')}</div>`;};
+  const shown=all.filter(pass);
+  const noSub=all.filter(x=>!EX[x].m2&&pass(x));
+  const ms=memberEqSets();
+  const chip=(act,v,on,label)=>`<button type="button" class="lb-chip ${on?'on':''}" data-act="${act}" data-v="${v}">${label}</button>`;
+  const fbar=`<div class="lb-fbar"><input id="lbQ" class="lb-q" type="search" value="${esc(LIBF.q)}" placeholder="جستجو: نام حرکت، نام انگلیسی یا تجهیز…" autocomplete="off">
+   <div class="lb-chips">${chip('lbmode','all',LIBF.mode==='all','همهٔ حرکات')}${chip('lbmode','mine',LIBF.mode==='mine','✓ فقط تجهیزات من')}${chip('lbmode','bw',LIBF.mode==='bw','فقط وزن بدن')}</div>
+   ${!ms.has&&LIBF.mode==='mine'?'<div class="mc" style="margin-top:6px">برای فیلتر «فقط تجهیزات من»، مربی باید تجهیزات شما را در پروفایلتان ثبت کند.</div>':''}
+   ${subs.length>1?`<div class="lb-chips">${chip('lbm2','all',LIBF.m2==='all','همهٔ عضلات')}${subs.map(m=>chip('lbm2',m,LIBF.m2===m,esc(M2FA[m]||m))).join('')}</div>`:''}
+   ${fams.length>1?`<div class="lb-chips">${chip('lbfam','all',LIBF.fam==='all','همهٔ تجهیزات')}${fams.map(f=>chip('lbfam',f,LIBF.fam===f,esc(E2FA[f]||f))).join('')}</div>`:''}
+  </div>`;
+  $('#push').innerHTML=`<div class="bar" id="pbar"><button class="bk" data-act="back">${IC.chevR}<span>بازگشت</span></button><div class="clock">${esc(c.fa)}</div></div>
+  <div class="body" id="pbody"><div class="lb-hd" style="background-image:linear-gradient(270deg,rgba(8,8,10,.80) 28%,rgba(8,8,10,.18)),url('${AU('assets/cat_'+c.id+'.webp')}');border-radius:18px;margin:8px 16px 2px;padding:16px 18px"><span class="gl">${CATI[c.id]}</span><div><div class="k">کتابخانهٔ حرکات</div><h2>${esc(c.fa)} <small>${esc(c.en)}</small></h2>
+   <div class="mc">${shown.length?`${nf(shown.length)} حرکت · گروه ← زیرعضله ← نوع تجهیز`:'با این فیلترها حرکتی نیست — فیلترها را تغییر دهید'}</div></div></div>${fbar}
+   ${subs.map(secOf).join('')}${noSub.length?`<div class="sec"><h3>سایر حرکات <small style="color:var(--t2)">${nf(noSub.length)} حرکت</small></h3><div class="card lb-list">${noSub.map(row).join('')}</div></div>`:''}<div style="height:30px"></div></div>`;
   $('#push').classList.add('on');$('#tabbar').classList.add('off');
   $('#pbody').addEventListener('scroll',e=>$('#pbar').classList.toggle('sc',e.target.scrollTop>10),{passive:true});
+  const qi=$('#lbQ');if(qi)qi.addEventListener('input',()=>{LIBF.q=qi.value;const y=($('#pbody')||{}).scrollTop||0;openLib(cid);const nb=$('#pbody');if(nb)nb.scrollTop=y;const nq=$('#lbQ');if(nq){nq.focus();try{const v=nq.value.length;nq.setSelectionRange(v,v);}catch(e){}}});
 }
+
 /* exercise sheet: details + exact load picker + 3D */
 const LX={x:null,kg:0};
 function lxStep(kg,q,d,x){const dbq=q==='db'||q==='db1'||q==='bwdb';const st=dbq?(kg+(d>0?0:-.01)<20?1:2.5):q==='ball'?1:(q==='stack'||q==='cable')?((x&&EX[x]&&EX[x].st)||5)/2:2.5;let v=Math.round((kg+d*st)/st)*st;if(dbq&&v>20&&v<22.5)v=d>0?22.5:20;return v;}
@@ -94,10 +128,20 @@ function openEx(x){
   const e=EX[x];if(!e)return;LX.x=x;LX.kg=defKg(x);
   sheet(`<div class="lx"><div class="k">${e.eq}</div><h2>${e.name}</h2><div class="en">${e.en}</div>
    <div class="tags">${(e.mus||[]).map((m,i)=>`<i class="${i?'':'g'}">${m[0]}</i>`).join('')}</div>
+   <div class="tags">${[e.g2&&G2FA[e.g2]?G2FA[e.g2][0]:'',e.m2?(M2FA[e.m2]||e.m2):'',e.pat?(PATFA[e.pat]||e.pat):'',e.lat==='both'?'دو/تک‌طرفه':e.lat==='bilateral'?'دوطرفه':'',e.diff?('سختی '+nf(e.diff)+' از ۵'):'',e.comp?'چندمفصلی':'تک‌مفصلی'].filter(Boolean).map((t,i)=>`<i class="${i?'':'g'}">${esc(t)}</i>`).join('')}${e.e2?`<i>تجهیز: ${esc(E2FA[e.e2]||e.e2)}</i>`:''}</div>
    <div class="lx-w"><button class="sq" data-act="lxk" data-d="-1" aria-label="کمتر">−</button><div class="v"><b class="num"><span id="lxkg"></span> <small>kg</small></b><small id="lxpl"></small></div><button class="sq" data-act="lxk" data-d="1" aria-label="بیشتر">${IC.plus}</button></div>
    ${can('gym.player.form')?`<button class="btn-gold" style="width:100%" data-act="lxplay">${IC.cube} نمایش سه‌بعدی با همین وزنه</button>`:''}
-   <h3>نکات فرم</h3><ol>${(e.cues||[]).map(c=>`<li>${c}</li>`).join('')}</ol><div class="mc">ثبات‌دهنده‌ها: ${e.stab||'—'}</div>
-   <h3>چرا برای گلف؟</h3><p class="golfp">${e.golf||''}</p></div>`);
+   ${e.det?`<h3>شروع حرکت</h3><p class="mc" style="line-height:1.9">${esc(e.det.start||'')}</p>`:''}
+   <h3>نکات فرم و مراحل اجرا</h3><ol>${((e.det&&e.det.steps&&e.det.steps.length)?e.det.steps:(e.cues||[])).map(c=>`<li>${esc(c)}</li>`).join('')}</ol><div class="mc">ثبات‌دهنده‌ها: ${esc(e.stab||'—')}</div>
+   ${e.det?`<h3>دامنهٔ حرکت</h3><p class="mc" style="line-height:1.9">${esc(e.det.rom||'')}</p>
+   <h3>تنفس</h3><p class="mc" style="line-height:1.9">${esc(e.det.breathing||'')}</p>
+   ${e.det.errors&&e.det.errors.length?`<h3>خطاهای رایج</h3><ul>${e.det.errors.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+   ${e.det.precautions&&e.det.precautions.length?`<h3>احتیاط</h3><ul>${e.det.precautions.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+   ${e.det.secondary&&e.det.secondary.length?`<div class="mc" style="margin-top:6px">عضلات کمکی: ${e.det.secondary.map(m=>esc(m.fa)).join('، ')}</div>`:''}`:''}
+   <h3>چرا برای گلف؟</h3><p class="golfp">${e.golf||''}</p>
+   <h3>پرسش از مربی</h3>
+   ${qsFor(x).length?`<div class="qa-mini">${qsFor(x).slice(0,3).map(q=>`<div class="qa-mini-q"><b>${esc((q.body||'').slice(0,100))}</b><small>${qStatusFa(q.status)}${(q.replies||[]).some(r=>r.author_role==='coach')?' · پاسخ مربی ثبت شده':''}</small></div>`).join('')}</div>`:'<p class="mc">هنوز پرسشی دربارهٔ این حرکت ثبت نشده است؛ اولین نفر باشید.</p>'}
+   <button class="btn-ghost" style="width:100%;margin-top:8px" data-act="exask" data-ex="${esc(x)}">${IC.chat} پرسش / مشاهدهٔ گفت‌وگو دربارهٔ این حرکت</button></div>`);
   lxPaint();
 }
 /* ---------- per-student execution overrides (fx) — coach-set, stored on gym.program_items.fx ----------
@@ -149,6 +193,9 @@ function fxBoxHTML(fx){const L=fxSummary(fx);if(!L.length)return'';return `<div 
 function sessCtx(gi){const A=S.data.active,P=plan(),D=(P&&P.days)||{};if(A){if(A.exs&&A.exs.length){const it=A.exs[clamp(gi||0,0,A.exs.length-1)]||A.exs[0],s=it.sets.find(z=>!z.done)||it.sets[0]||{};return {ex:it.ex,kg:s.kg||it.kgTarget||0,reps:s.reps||it.repsTarget||0,fx:fxClean(it.fx)};}const d=D[A.day]||{},exx=A.ex||d.ex||'bench',s=(A.sets||[]).find(z=>!z.done)||(A.sets||[])[0]||{};return {ex:exx,kg:s.kg||d.kg||0,reps:s.reps||d.reps||10,fx:fxClean(((dayItems(d).find(x=>x.ex===exx)||{}).fx)||d.fx)};}const dd=D[S.day]||D[0]||{},it=dayItems(dd)[0]||{ex:'bench',kg:0,reps:10};return {ex:it.ex,kg:it.kg||0,reps:it.reps||10,fx:fxClean(it.fx)};}
 Object.assign(ACT,{
   lbcat:a=>openLib(a.dataset.c),
+  lbmode:a=>{LIBF.mode=a.dataset.v;const y=($('#pbody')||{}).scrollTop||0;openLib(S.lib);const nb=$('#pbody');if(nb)nb.scrollTop=y;},
+  lbm2:a=>{LIBF.m2=a.dataset.v;const y=($('#pbody')||{}).scrollTop||0;openLib(S.lib);const nb=$('#pbody');if(nb)nb.scrollTop=y;},
+  lbfam:a=>{LIBF.fam=a.dataset.v;const y=($('#pbody')||{}).scrollTop||0;openLib(S.lib);const nb=$('#pbody');if(nb)nb.scrollTop=y;},
   lbex:a=>openEx(a.dataset.x),
   lxk:a=>{const q=eqKey(LX.x),st=(EX[LX.x]&&EX[LX.x].st)||5;LX.kg=Math.max(q==='db'||q==='db1'||q==='ball'?1:q==='bw'||q==='bwdb'||q==='pl'?0:q==='stack'||q==='cable'?st:(q==='smith'?SMITH_BAR:plan().bar),Math.min(300,lxStep(LX.kg,q,+a.dataset.d,LX.x)));lxPaint();},
   lxplay:()=>{const it=(((plan().days||{})[S.day])&&dayItems((plan().days||{})[S.day]).find(x=>x.ex===LX.x))||{};const o={ex:LX.x,kg:LX.kg,fx:fxClean(it.fx)};closeSheet();openPlayer(o);}

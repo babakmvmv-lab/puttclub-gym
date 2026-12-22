@@ -54,7 +54,7 @@ function eqSubstitute(code,set){
    .slice(0,2).map(o=>o.e.name||o.code);
 }
 const NAVS=[
- ['dash','داشبورد','▦'],['members','اعضا','◉'],['plans','ماتریس دسترسی','⚿'],['programs','برنامه‌ها','▤'],['exercises','حرکات','🏋'],['assign','تخصیص برنامه','⇄']
+ ['dash','داشبورد','▦'],['members','اعضا','◉'],['plans','ماتریس دسترسی','⚿'],['programs','برنامه‌ها','▤'],['exercises','حرکات','🏋'],['assign','تخصیص برنامه','⇄'],['questions','پرسش‌های اعضا','❓'],['equipment','تجهیزات و باشگاه‌ها','⚙']
 ];
 
 const ST={
@@ -68,7 +68,7 @@ const ST={
  ed:null,edBusy:false,edCurDay:0,
  mCur:null,mDraft:null,mLoading:false,mReq:0,
  asProg:'',asAud:{m:true,f:true,g:true,t:true},asQ:'',asSel:new Set(),asStart:'',asNote:'',asBusy:false,asTouchedSel:false,
- pickerCat:'all',pickerQ:'',
+ pickerCat:'all',pickerQ:'',pickMode:'all',eqData:null,eqErr:'',qInbox:null,qErr:'',qStatus:'open',eqQ:'',eqFam:'all',eqAct:'all',edMemberCodes:null,
  exQ:'',exCat:'all',exGrp:'all',exSt:'all',rv:null,
  modals:[],confirmCb:null,mReqTag:0,
  p3:null
@@ -349,11 +349,13 @@ function updateChrome(){
   plans:['ماتریس دسترسی پلن‌ها','پیش‌فرض‌های امکانات باشگاه (۱۸ گره gym.*) برای پلن‌های آکادمی'],
   programs:['برنامه‌ها و قالب‌های تمرینی','ساخت، ویرایش، کپی و آرشیو برنامه‌های چندحرکتی؛ بدون حذف سابقه'],
   exercises:['حرکات و تمرین‌ها','فهرست کامل حرکات کتابخانه — پیش‌نمایش سه‌بعدی و بررسی تک‌تک'],
-  assign:['تخصیص برنامه به اعضا','تخصیص تکی و گروهی بر اساس گروه مخاطب (جنسیت و سن)']};
+  assign:['تخصیص برنامه به اعضا','تخصیص تکی و گروهی بر اساس گروه مخاطب (جنسیت و سن)'],
+  questions:['پرسش‌های اعضا دربارهٔ حرکات','پاسخ مربی دقیقاً در گفت‌وگوی همان حرکت و همان عضو نمایش داده می‌شود'],
+  equipment:['بانک مرکزی تجهیزات و باشگاه‌ها','خانواده‌ها و مدل‌ها، تجهیزات هر باشگاه، لینک حرکت↔تجهیز و پوشش تجهیزات اعضا']};
  const t=titles[ST.view]||['مدیریت',''];
  const e1=document.getElementById('aaPageTitle'),e2=document.getElementById('aaPageSub');if(e1)e1.textContent=t[0];if(e2)e2.textContent=t[1];
  const nb=document.getElementById('aaNavDesk'),nm=document.getElementById('aaNavMob');
- const navHtml=NAVS.map(([k,l,ic])=>`<button class="${ST.view===k?'on':''}" data-aa="nav" data-v="${k}"><span class="aa-ni">${ic}</span><span>${l}</span>${k==='members'&&ST.members?`<span class="aa-nc num">${FN(ST.members.length)}</span>`:k==='exercises'?`<span class="aa-nc num">${FN(exAll().length)}</span>`:''}</button>`).join('');
+ const navHtml=NAVS.map(([k,l,ic])=>`<button class="${ST.view===k?'on':''}" data-aa="nav" data-v="${k}"><span class="aa-ni">${ic}</span><span>${l}</span>${k==='members'&&ST.members?`<span class="aa-nc num">${FN(ST.members.length)}</span>`:k==='exercises'?`<span class="aa-nc num">${FN(exAll().length)}</span>`:k==='questions'&&ST.qInbox?`<span class="aa-nc num">${FN(ST.qInbox.filter(q=>q.status==='open').length)}</span>`:''}</button>`).join('');
  if(nb)nb.innerHTML=navHtml;
  if(nm)nm.innerHTML=NAVS.map(([k,l])=>`<button class="${ST.view===k?'on':''}" data-aa="nav" data-v="${k}">${l}</button>`).join('');
  const an=document.getElementById('aaSideName'),av=document.getElementById('aaSideAva');
@@ -369,6 +371,8 @@ function renderView(){
  else if(ST.view==='programs')v.innerHTML=vPrograms();
  else if(ST.view==='assign')v.innerHTML=vAssign();
  else if(ST.view==='exercises')v.innerHTML=vExercises();
+ else if(ST.view==='questions')v.innerHTML=vQuestions();
+ else if(ST.view==='equipment')v.innerHTML=vEquipment();
 }
 
 function goView(v){
@@ -385,6 +389,8 @@ function ensureForView(v,force){
  if(v==='plans'){if(force||!ST.meta)loadMeta(force);}
  if(v==='programs'){if(force||!ST.progs)loadProgs(force);}
  if(v==='assign'){if(force||!ST.members)loadMembers(force);if(force||!ST.progs)loadProgs(force);}
+ if(v==='questions'){loadQInbox();}
+ if(v==='equipment'){loadEqData(force);}
 }
 
 function openAdmin(){
@@ -521,12 +527,13 @@ function exListHTML(){
   const actPill=showAct?(exIsActive(x.code)?'<span class="aa-pill grn">فعال در اپ</span>':'<span class="aa-pill org">غیرفعال</span>'):'';
   return `<div class="aa-excard${qaSt==='ok'?' done-ok':qaSt==='bad'?' done-bad':''}">
    <div class="aa-excard-hd"><div style="min-width:0"><h3>${E(e.name||x.code)}</h3><div class="ltr aa-dim" style="font-size:11px">${E(e.en||'')}</div></div><span class="aa-codechip">${E(x.code)}</span></div>
-   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="aa-pill gold">${E(CAT_FA[x.cat]||x.cat)}</span>${e.grp?`<span class="aa-pill">${E(e.grp)}</span>`:''}${actPill}${stPill}</div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="aa-pill gold">${E(CAT_FA[x.cat]||x.cat)}</span>${e.grp?`<span class="aa-pill">${E(e.grp)}</span>`:''}${e.g2?`<span class="aa-pill gold">${E(G2_FA_A[e.g2]||e.g2)}</span>`:''}${e.m2?`<span class="aa-pill">${E(M2_FA_A[e.m2]||e.m2)}</span>`:''}${e.pat?`<span class="aa-pill">${E(PAT_FA_A[e.pat]||e.pat)}</span>`:''}${e.diff?`<span class="aa-pill num">سختی ${FN(e.diff)}/۵</span>`:''}${(ST.eqData&&exLinkCount(x.code)===0)?'<span class="aa-pill org">⚠ بدون لینک تجهیز</span>':''}${actPill}${stPill}</div>
    <div class="aa-dim" style="font-size:12px">${E(e.eq||'')}</div>
    <div>${musTagsHTML(x.code,5)}</div>
    <div class="aa-pacts">
     <button type="button" class="aa-btn sm aa-btn-out" data-aa="exReview" data-code="${E(x.code)}">بررسی تک‌تک</button>
     <button type="button" class="aa-btn sm" data-aa="p3" data-ex="${E(x.code)}" data-p="m" data-kg="${defKgSafe(x.code,'m')}">پیش‌نمایش سه‌بعدی</button>
+    <button type="button" class="aa-btn sm aa-btn-out" data-aa="exEqEdit" data-code="${E(x.code)}">تجهیزات حرکت</button>
     <button type="button" class="aa-btn sm${qaSt==='ok'?' aa-btn-green':''}" data-aa="exOk" data-code="${E(x.code)}" title="علامت «سالم»؛ کلیک دوباره برمی‌دارد">${qaSt==='ok'?'✓ سالم شد':'✓ سالم'}</button>
     <button type="button" class="aa-btn sm${qaSt==='bad'?' aa-btn-danger':''}" data-aa="exBad" data-code="${E(x.code)}" title="علامت «مشکل‌دار»؛ کلیک دوباره برمی‌دارد">${qaSt==='bad'?'⚠ مشکل‌دار شد':'⚠ مشکل‌دار'}</button>
    </div>
@@ -817,7 +824,8 @@ async function openMember(u){
  try{
   const pr=call('admin_member',{username:u});
   const mr=ST.meta?Promise.resolve(ST.meta):call('access_meta');
-  const [r,m] = await Promise.all([pr,mr.then(x=>{if(x&&x.ok===true&&!ST.meta)ST.meta=x;return x;}).catch(()=>null)]);
+  const er=ST.eqData?Promise.resolve(ST.eqData):loadEqData(true).catch(()=>null);
+  const [r,m] = await Promise.all([pr,mr.then(x=>{if(x&&x.ok===true&&!ST.meta)ST.meta=x;return x;}).catch(()=>null),er]);
   if(tag!==ST.mReqTag||!ST.modals.some(x=>x.id==='memberModal'))return;
   ST.mCur=r;ST.mDraft=mDraftFrom(r);
   const p=r.profile||{};
@@ -883,14 +891,23 @@ function vMemberModalBody(){
    return src.map(s=>{const kg=+s.kg||0,rp=+s.reps||0;return kg>0?FN(kg,1)+'kg×'+FN(rp):FN(rp)+' تکرار (وزن بدن)';}).join(' · ')||'—';
  };
  const lastM=ms.length?ms[ms.length-1]:null;
+ const _eqAll=(ST.eqData&&ST.eqData.equipment)||[];
+ const _myCodes=new Set(r.equip_codes||[]);
+ const _famGroups={};_eqAll.filter(q=>q.active!==false).forEach(q=>{(_famGroups[q.family]=_famGroups[q.family]||[]).push(q);});
+ const _eqGroupsHtml=_eqAll.length?Object.keys(_famGroups).sort().map(f=>`<div style="margin:10px 0 4px"><b style="font-size:12.5px">${E(FAM_FA_A[f]||f)}</b></div><div style="display:flex;flex-wrap:wrap;gap:8px 16px">${_famGroups[f].map(q=>`<label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer"><input type="checkbox" data-af="eqCode" value="${E(q.code)}"${_myCodes.has(q.code)?' checked':''}> ${E(q.name_fa)}</label>`).join('')}</div>`).join(''):'<div class="aa-muted">بانک تجهیزات بارگذاری نشده است.</div>';
+ const _gymRows=ST.eqData?(ST.eqData.gyms||[]):null;
+ const _gymRowsHtml=_gymRows?_gymRows.map(g=>{const mg=((r.gyms||[]).find(x=>String(x.id)===String(g.id)));return `<label style="display:flex;gap:8px;align-items:flex-start;padding:9px 11px;border:1px solid var(--aa-bd);border-radius:12px;margin-bottom:7px;cursor:pointer"><input type="checkbox" data-af="mgym" value="${E(g.id)}"${mg?' checked':''} style="margin-top:3px"><span style="flex:1;min-width:0"><b>${E(g.name_fa)}</b> <span class="aa-dim" style="font-size:11px">${FN((g.equipment||[]).length)} تجهیز</span><span class="aa-dim" style="display:block;font-size:11px;line-height:1.7">${E((g.equipment||[]).slice(0,12).map(c=>eqNameFa(c)).join('، '))}</span></span><span style="font-size:11.5px;white-space:nowrap"><input type="radio" name="mgymPri" value="${E(g.id)}"${mg&&mg.is_primary?' checked':''}> اصلی</span></label>`;}).join(''):'<div class="aa-muted">بانک باشگاه‌ها بارگذاری نشده است.</div>';
  return `
  <div class="aa-jump">
   <button data-aa="mJump" data-v="aaSecAcc">دسترسی ورود</button>
   <button data-aa="mJump" data-v="aaSecMatrix">۱۸ امکان باشگاه</button>
   <button data-aa="mJump" data-v="aaSecSub">اشتراک (خواندنی)</button>
   <button data-aa="mJump" data-v="aaSecProg">برنامه و تخصیص</button>
-  <button data-aa="mJump" data-v="aaSecEq">تجهیزات عضو</button>
+  <button data-aa="mJump" data-v="aaSecMsg">پیام مربی</button>
+  <button data-aa="mJump" data-v="aaSecQ">پرسش‌های عضو</button>
+  <button data-aa="mJump" data-v="aaSecEq">تجهیزات و باشگاه‌ها</button>
   <button data-aa="mJump" data-v="aaSecHist">تمرینات و اندازه‌ها</button>
+  <button data-aa="mJump" data-v="aaSecAudit">سوابق اقدامات</button>
  </div>
  <div class="aa-card aa-anchor" id="aaSecTop" style="margin-bottom:14px;padding:14px 16px">
   <div class="aa-person" style="flex-wrap:wrap"><span class="aa-ava" style="width:46px;height:46px;font-size:17px">${E(initials(p.name,p.username||r.username))}</span>
@@ -950,11 +967,49 @@ function vMemberModalBody(){
   ${hist.length?`<div style="margin-top:12px"><div class="aa-dim" style="margin-bottom:6px">سابقهٔ تخصیص‌ها (۱۵ مورد اخیر)</div><ul class="aa-history">${hist.slice(0,6).map(h=>`<li><div><b>${E(h.program_name)}</b> <span class="aa-dim ltr">${E(h.code)}</span></div><div>${h.active?'<span class="aa-pill grn">فعال</span>':'<span class="aa-pill">غیرفعال</span>'}<span class="aa-dim" style="margin-right:6px">${fmtD(h.start)}</span></div></li>`).join('')}</ul></div>`:''}
  </div>
 
+ <div class="aa-card aa-anchor" id="aaSecMsg" style="margin-bottom:14px">
+  <div class="aa-card-hd"><h3>پیام و یادداشت مربی به عضو</h3><span class="aa-dim" style="font-size:11.5px">در اپ عضو نمایش داده می‌شود</span></div>
+  <div class="aa-muted" style="margin-bottom:10px;line-height:1.85;font-size:12px">«پاپ‌آپ» هنگام ورود عضو پنجرهٔ برجسته است؛ «هشدار» هم برجسته نمایش داده می‌شود؛ «یادداشت» در مرکز پیام‌های عضو در تب «من» قرار می‌گیرد. وضعیت خوانده‌شدن هر پیام در سابقه مشخص است.</div>
+  <div style="display:grid;grid-template-columns:190px 1fr;gap:10px">
+   <label class="aa-muted" style="font-size:12px;font-weight:700">نوع پیام<select id="msgKind" style="margin-top:4px"><option value="note">یادداشت</option><option value="popup">پاپ‌آپ هنگام ورود</option><option value="alert">هشدار</option></select></label>
+   <label class="aa-muted" style="font-size:12px;font-weight:700">عنوان (اختیاری)<input id="msgTitle" maxlength="160" style="margin-top:4px" placeholder="مثلاً: تغییر برنامهٔ این هفته"></label>
+  </div>
+  <textarea id="msgBody" rows="3" maxlength="2000" style="margin-top:10px" placeholder="متن پیام…"></textarea>
+  <div style="margin-top:10px"><button type="button" class="aa-btn aa-btn-gold" data-aa="mMsgSend" data-u="${E(r.username)}">ارسال پیام به عضو ✉</button></div>
+  ${(r.messages||[]).length?`<div style="margin-top:14px"><div class="aa-dim" style="margin-bottom:6px;font-size:12px">سابقهٔ پیام‌ها (${FN(r.messages.length)})</div>${r.messages.map(m=>`<div class="aa-qr2"><span class="aa-pill ${m.kind==='alert'?'red':m.kind==='popup'?'gold':''}">${E(MSGK_FA_A[m.kind]||m.kind)}</span> ${m.title?`<b>${E(m.title)}</b>`:''}<div style="line-height:1.85">${E(m.body||'')}</div><div class="aa-dim" style="font-size:11px">${fmtDT(m.created_at)} · از ${E(m.from_name||'مربی')} · ${m.read_at?`خوانده شد ${fmtDT(m.read_at)}`:'<b style="color:var(--aa-gold2)">هنوز نخوانده</b>'}${m.exercise_code?' · حرکت: '+E(exName(m.exercise_code)):''}</div></div>`).join('')}</div>`:'<div class="aa-dim" style="margin-top:10px;font-size:12px">هنوز پیامی برای این عضو ارسال نشده است.</div>'}
+ </div>
+
+ <div class="aa-card aa-anchor" id="aaSecQ" style="margin-bottom:14px">
+  <div class="aa-card-hd"><h3>پرسش‌های عضو دربارهٔ حرکات</h3><span class="aa-pill">${FN((r.questions||[]).length)} پرسش</span></div>
+  ${(r.questions||[]).length?(r.questions.map(q=>`
+   <div style="border:1px solid var(--aa-bd);border-radius:14px;padding:12px 14px;margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
+     <div style="font-size:12.5px">حرکت: <b>${E(exName(q.exercise_code))}</b> <span class="ltr aa-dim">${E(q.exercise_code)}</span>${q.weekday!=null?' · روز '+E(WDL_A[q.weekday]||''):''}</div>
+     <span class="aa-pill ${q.status==='open'?'org':q.status==='answered'?'grn':''}">${E(QST_FA_A[q.status]||q.status)}</span>
+    </div>
+    <div style="line-height:1.9;margin-top:4px"><b>عضو:</b> ${E(q.body||'')}</div>
+    ${(q.replies||[]).map(rp=>`<div class="aa-qr2 ${rp.author_role==='coach'?'coach':''}"><b>${E(rp.author_name||(rp.author_role==='coach'?'مربی':'عضو'))}</b> <span class="aa-dim" style="font-size:10.5px">${fmtDT(rp.created_at)}</span><div>${E(rp.body||'')}</div></div>`).join('')}
+    ${q.status!=='closed'?`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input id="mq-${E(q.id)}" placeholder="پاسخ مربی…" style="flex:1;min-width:200px"><button type="button" class="aa-btn sm aa-btn-gold" data-aa="mQReply" data-qid="${E(q.id)}">پاسخ</button><button type="button" class="aa-btn sm" data-aa="mQStatus" data-qid="${E(q.id)}" data-s="closed">بستن پرسش</button></div>`
+     :`<button type="button" class="aa-btn sm" data-aa="mQStatus" data-qid="${E(q.id)}" data-s="open" style="margin-top:8px">بازگشایی پرسش</button>`}
+   </div>`).join(''))
+  :'<div class="aa-muted">این عضو هنوز دربارهٔ حرکاتش پرسشی نپرسیده است.</div>'}
+ </div>
+
  <div class="aa-card aa-anchor" id="aaSecEq" style="margin-bottom:14px">
-  <div class="aa-card-hd"><h3>تجهیزات در دسترس عضو</h3><button class="aa-btn sm aa-btn-gold" data-aa="mEqSave" data-u="${E(r.username)}">ذخیرهٔ تجهیزات</button></div>
-  <div class="aa-muted" style="margin-bottom:10px;line-height:1.85">چک‌لیست تجهیزاتی که این عضو واقعاً دارد (باشگاه یا خانه). در ویرایشگر برنامهٔ او و هنگام تخصیص، حرکت‌هایی که تجهیزشان در این فهرست نیست با هشدار و پیشنهاد جایگزین مشخص می‌شوند. حرکات وزن بدن همیشه در دسترس حساب می‌شوند. اگر هیچ موردی تیک نخورده باشد هشداری نمایش داده نمی‌شود (پروفایل ثبت‌نشده).</div>
-  <div style="display:flex;flex-wrap:wrap;gap:8px 18px">${EQCATS_A.map(c=>`<label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" data-af="eqCat" value="${E(c)}"${(Array.isArray(r.equipment)&&r.equipment.includes(c))?' checked':''}> ${E(c)}</label>`).join('')}</div>
-  ${Array.isArray(r.equipment)&&r.equipment.length?`<div class="aa-dim" style="margin-top:8px;font-size:11.5px">${FN(r.equipment.length)} مورد ثبت شده است.</div>`:'<div class="aa-dim" style="margin-top:8px;font-size:11.5px">هنوز پروفایل تجهیزات برای این عضو ثبت نشده است.</div>'}
+  <div class="aa-card-hd"><h3>تجهیزات و باشگاه‌های عضو</h3><button class="aa-btn sm aa-btn-gold" data-aa="mEqSave" data-u="${E(r.username)}">ذخیرهٔ تجهیزات شخصی</button></div>
+  <div style="font-weight:800;font-size:13px;margin-bottom:6px">باشگاه‌های عضو</div>
+  <div class="aa-muted" style="margin-bottom:8px;font-size:12px;line-height:1.85">عضو می‌تواند به چند باشگاه وصل باشد؛ تجهیزات هر باشگاه به‌صورت خودکار در دسترس او و در فیلتر هوشمند برنامه قرار می‌گیرد. افزودن تجهیز به باشگاه، برای همهٔ اعضای آن باشگاه اعمال می‌شود و برنامه‌های ثبت‌شدهٔ اعضا تغییر نمی‌کنند.</div>
+  ${_gymRowsHtml}
+  <button type="button" class="aa-btn sm" data-aa="mGymsSave" data-u="${E(r.username)}" style="margin-top:2px">ذخیرهٔ باشگاه‌های عضو</button>
+  <div style="font-weight:800;font-size:13px;margin:16px 0 6px">تجهیزات شخصی (بانک مرکزی)</div>
+  <div class="aa-muted" style="margin-bottom:8px;font-size:12px;line-height:1.85">تجهیزات خانه یا سالن شخصی عضو از بانک مرکزی تجهیزات. حرکات وزن بدن همیشه در دسترس حساب می‌شوند. در ویرایشگر برنامهٔ او، فیلتر هوشمند به‌صورت پیش‌فرض فقط حرکات قابل اجرا با تجهیزات باشگاه+شخصی را نشان می‌دهد.</div>
+  ${_eqGroupsHtml}
+  ${Array.isArray(r.equip_codes)&&r.equip_codes.length?`<div class="aa-dim" style="margin-top:8px;font-size:11.5px">${FN(r.equip_codes.length)} تجهیز شخصی ثبت شده است.</div>`:'<div class="aa-dim" style="margin-top:8px;font-size:11.5px">هنوز تجهیز شخصی برای این عضو ثبت نشده است.</div>'}
+ </div>
+
+ <div class="aa-card aa-anchor" id="aaSecAudit" style="margin-bottom:14px">
+  <div class="aa-card-hd"><h3>سوابق اقدامات و تغییرات</h3></div>
+  ${(r.audit||[]).length?`<ul class="aa-history">${r.audit.map(a2=>`<li><div><b>${E(AUD_ACT_FA[a2.action]||a2.action)}</b> <span class="aa-dim">${E(a2.actor_name||'')}</span></div><div class="aa-dim" style="font-size:11px">${fmtDT(a2.at)}${a2.target?' · '+E(a2.target):''}</div></li>`).join('')}</ul>`:'<div class="aa-muted">سابقهٔ فعالیتی برای نمایش نیست.</div>'}
  </div>
 
  <div class="aa-card aa-anchor" id="aaSecHist" style="margin-bottom:6px">
@@ -1204,7 +1259,7 @@ function openProgEditor(p,opts){
    ed.id=null;ed.code='';
  }
  ST.ed=ed;ST.edDirty=false;ST.edSaving=false;
- ST.edMemberEq=(opts&&Array.isArray(opts.memberEq))?opts.memberEq:null;ST.edMember=(opts&&opts.member)||null;
+ ST.edMemberEq=(opts&&Array.isArray(opts.memberEq))?opts.memberEq:null;ST.edMember=(opts&&opts.member)||null;ST.edMemberCodes=(opts&&Array.isArray(opts.memberEqCodes)&&opts.memberEqCodes.length)?new Set(opts.memberEqCodes):null;
  openModal('progEd',p?'ویرایش برنامه':'ساخت برنامهٔ جدید',
   (ed.code?'کد: '+E(ed.code)+' · ':'')+'چند حرکت در هر روز؛ ساختار روزهای شنبه تا جمعه',
   edBodyHTML(),edFootHTML(),'wide');
@@ -1288,6 +1343,7 @@ function edItemsHTML(){
     <div class="aa-item-exwrap">${exSelectHTML(it,gi)}</div>
     <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
      <button type="button" class="aa-btn sm aa-btn-out" data-aa="p3Item" data-gi="${gi}" title="پیش‌نمایش سه‌بعدی این حرکت">نمایش 3D</button>
+     <button type="button" class="aa-btn sm aa-btn-gold" data-aa="edSub" data-gi="${gi}" title="پیشنهاد جایگزین هوشمند بر اساس عضله، الگو و تجهیزات عضو">⇄ جایگزین</button>
      <button type="button" class="aa-btn sm" data-aa="itMove" data-gi="${gi}" data-dir="-1"${gi===0?' disabled':''} title="انتقال به بالا">↑</button>
      <button type="button" class="aa-btn sm" data-aa="itMove" data-gi="${gi}" data-dir="1"${gi===items.length-1?' disabled':''} title="انتقال به پایین">↓</button>
      <button type="button" class="aa-btn sm aa-btn-danger" data-aa="itDel" data-gi="${gi}" title="حذف این حرکت از روز">حذف</button>
@@ -1302,7 +1358,9 @@ function edItemsHTML(){
     <label>تمپو (اختیاری)<input type="text" maxlength="20" data-af="itTempo" data-gi="${gi}" value="${E(it.tempo)}" placeholder="3-1-1"></label>
    </div>
    <div class="aa-mtags">${musTagsHTML(it.ex)}${it.kg===0?'<span class="aa-dim" style="font-size:11px;margin-right:4px">kg=0 (وزن بدن / بدون وزنهٔ اضافه)</span>':''}${e.eq?`<span class="aa-dim" style="font-size:11px;margin-right:6px">تجهیز: ${E(e.eq)}</span>`:''}</div>
-   ${(()=>{const set=(ST.edMemberEq&&ST.edMemberEq.length)?ST.edMemberEq:null;if(!set)return '';const cat=exEqCat(it.ex);if(!cat||set.includes(cat))return '';const subs=eqSubstitute(it.ex,set);return `<div class="aa-warn" style="padding:5px 10px;font-size:11px;margin-top:6px">⚠ تجهیز «${E(cat)}» در فهرست تجهیزات این عضو نیست${subs.length?` — جایگزین پیشنهادی با تجهیزات موجود: <b>${subs.map(x=>E(x)).join('، ')}</b>`:''}</div>`;})()}
+   ${(()=>{const codes=ST.edMemberCodes;
+    if(codes&&codes.size){if(exAvailOK(it.ex,codes)===false){const subs=subCandidates(it.ex,codes).slice(0,2);return `<div class="aa-warn" style="padding:5px 10px;font-size:11px;margin-top:6px">⚠ این حرکت با تجهیزات فعلی عضو قابل اجرا نیست${subs.length?` — نزدیک‌ترین جایگزین‌ها: <b>${subs.map(x=>E(x.e.name||x.code)).join('، ')}</b>`:''} — یا روی «⇄ جایگزین» بزنید${ST.edMember?'':''}</div>`;}return '';}
+    const set=(ST.edMemberEq&&ST.edMemberEq.length)?ST.edMemberEq:null;if(!set)return '';const cat=exEqCat(it.ex);if(!cat||set.includes(cat))return '';const subs=eqSubstitute(it.ex,set);return `<div class="aa-warn" style="padding:5px 10px;font-size:11px;margin-top:6px">⚠ تجهیز «${E(cat)}» در فهرست تجهیزات این عضو نیست${subs.length?` — جایگزین پیشنهادی با تجهیزات موجود: <b>${subs.map(x=>E(x)).join('، ')}</b>`:''}</div>`;})()}
    <div class="aa-inote"><input type="text" maxlength="300" data-af="itNote" data-gi="${gi}" value="${E(it.note)}" placeholder="یادداشت حرکت (اختیاری، حداکثر ۳۰۰ نویسه)…"></div>
    ${fxPanelHTML(it,gi)}
   </div>`;}).join('');
@@ -1417,6 +1475,8 @@ function exPickCardsHTML(){
  const q=ST.pickerQ.trim().toLowerCase(),aud=(ST.ed&&ST.ed.audience)||'m';
  const list=exAll().filter(o=>{
    if(ST.pickerCat!=='all'&&o.cat!==ST.pickerCat)return false;
+   if(ST.pickMode==='bw'&&((o.e||{}).e2||'')!=='bodyweight')return false;
+   if(ST.pickMode==='smart'&&ST.edMemberCodes&&ST.edMemberCodes.size&&exAvailOK(o.code,ST.edMemberCodes)!==true)return false;
    if(q){const h=((o.e.name||'')+' '+(o.e.en||'')+' '+o.code+' '+(o.e.eq||'')).toLowerCase();if(!h.includes(q))return false;}
    return true;
  });
@@ -1424,7 +1484,7 @@ function exPickCardsHTML(){
  <div class="aa-pickgrid">${list.map(o=>{
    const kg=defKgSafe(o.code,aud);
    return `<div class="aa-pickcard"><div><b>${E(o.e.name||o.code)}</b><div class="aa-dim" style="direction:ltr;text-align:right;font-size:10.5px">${E(o.e.en||'')}</div></div>
-    <div class="aa-mtags" style="margin-top:0">${musTagsHTML(o.code,3)}</div>
+    <div class="aa-mtags" style="margin-top:0">${musTagsHTML(o.code,3)}${ST.edMemberCodes&&ST.edMemberCodes.size&&exAvailOK(o.code,ST.edMemberCodes)===false?'<span class="aa-pill org">⚠ تجهیز لازم موجود نیست</span>':''}</div>
     <div style="font-size:11.5px;color:var(--aa-t2)" class="num">${E(o.e.eq||CAT_FA[o.cat]||'')} · ${kg>0?'پیش‌وزنه '+FN(kg,1)+' کیلو':'وزن بدن / بدون وزنه'}</div>
     <div style="display:flex;gap:6px;margin-top:auto;padding-top:4px">
      <button type="button" class="aa-btn xs aa-btn-gold" style="flex:1" data-aa="pkAdd" data-ex="${E(o.code)}">+ افزودن</button>
@@ -1433,18 +1493,22 @@ function exPickCardsHTML(){
 }
 function exPickerHTML(){
  const pills=[['all','همه']].concat(CATS_A).map(([k,l])=>`<button type="button" class="${ST.pickerCat===k?'on':''}" data-aa="pkCat" data-v="${k}">${l}</button>`).join('');
+ const modes=[['all','همهٔ حرکات'],['smart','✓ قابل اجرا با تجهیزات عضو'],['bw','فقط وزن بدن']].map(([k,l])=>`<button type="button" class="${ST.pickMode===k?'on':''}" data-aa="pkMode" data-v="${k}">${l}</button>`).join('');
  return `<input data-af="pkQ" value="${E(ST.pickerQ)}" placeholder="جستجوی نام حرکت، نام انگلیسی یا تجهیز (مثلاً پرس، اسکوات، db…)" style="margin-bottom:6px">
+ ${ST.edMember?`<div class="aa-muted" style="font-size:12px;margin-bottom:6px;line-height:1.85">عضو هدف: <b style="color:var(--aa-t1)">${E(ST.edMember)}</b> — حالت «قابل اجرا با تجهیزات عضو» پیش‌فرض فعال است؛ برای استثنا، حالت «همهٔ حرکات» را انتخاب کنید (تصمیم نهایی با مربی است).</div>`:''}
+ <div class="aa-catpills" id="exPickModes" style="margin-bottom:6px">${modes}</div>
  <div class="aa-catpills" id="exPickPills">${pills}</div>
  <div id="exPickGridWrap">${exPickCardsHTML()}</div>`;
 }
 function renderExPickGrid(){
  const w=document.getElementById('exPickGridWrap');if(w)w.innerHTML=exPickCardsHTML();
  const ps=document.getElementById('exPickPills');if(ps)ps.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===ST.pickerCat));
+ const ms=document.getElementById('exPickModes');if(ms)ms.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===ST.pickMode));
 }
 function openExPicker(){
  if(!ST.ed)return;
  if(ST.ed.days[ST.ed.wd]&&ST.ed.days[ST.ed.wd].items.length>=21){toast('در هر روز حداکثر ۲۱ حرکت مجاز است.',true);return;}
- ST.pickerQ='';ST.pickerCat='all';
+ ST.pickerQ='';ST.pickerCat='all';ST.pickMode=(ST.edMemberCodes&&ST.edMemberCodes.size)?'smart':'all';if(ST.edMemberCodes&&ST.edMemberCodes.size&&!ST.eqData)loadEqData(true).then(()=>renderExPickGrid());
  openModal('exPick','انتخاب حرکت از کتابخانه','برای روز '+WDL_A[ST.ed.wd]+' — گروه مخاطب برنامه: '+E(AUD_LBL[ST.ed.audience]||'آقا · بزرگسال'),exPickerHTML(),'<div class="row"></div><div class="row"><button class="aa-btn" data-aa="mclose" data-id="exPick">پایان انتخاب و بازگشت به برنامه</button></div>','wide');
 }
 function addExToDay(code){
@@ -1699,12 +1763,15 @@ async function unassignUsers(usernames){
 async function saveMemberEquipment(u){
  if(!u)return;
  const scope=document.getElementById('aamb_memberModal')||document;
- const list=[...scope.querySelectorAll('input[data-af="eqCat"]:checked')].map(x=>x.value);
+ const codes=[...scope.querySelectorAll('input[data-af="eqCode"]:checked')].map(x=>x.value);
+ const byCode={};(ST.eqData?ST.eqData.equipment:[]).forEach(q=>{byCode[q.code]=q.name_fa;});
+ const fa=codes.map(c=>byCode[c]).filter(Boolean);
  try{
-  const j=await call('member_equipment_save',{username:u,equipment:list});
-  toast('تجهیزات عضو ذخیره شد ✓');
+  const j=await call('member_equipment_save',{username:u,equipment_codes:codes,equipment:fa});
+  toast('تجهیزات شخصی عضو ذخیره شد ✓');
   if(ST.mCur&&ST.mCur.username===u){
-   ST.mCur.equipment=(j&&Array.isArray(j.equipment))?j.equipment:list;
+   ST.mCur.equip_codes=Array.isArray(j.equipment_codes)?j.equipment_codes:codes;
+   ST.mCur.equipment=Array.isArray(j.equipment)?j.equipment:fa;
    if(ST.modals.some(m=>m.id==='memberModal'))updateModal('memberModal',{body:vMemberModalBody(),foot:memberFootHTML()});
   }
  }catch(e){toast(e.message||'ذخیرهٔ تجهیزات انجام نشد',true);}
@@ -1713,8 +1780,295 @@ async function openMemberProgEditor(){
  const r=ST.mCur;if(!r||!r.assigned)return;
  let p=(ST.progs||[]).find(x=>x.code===r.assigned.code);
  if(!p){await loadProgs(true);p=(ST.progs||[]).find(x=>x.code===r.assigned.code);}
- if(p)openProgEditor(p,{memberEq:Array.isArray(r.equipment)?r.equipment:[],member:r.username});
+ const _codes=new Set(r.equip_codes||[]);(r.gyms||[]).forEach(g=>(g.equipment_codes||[]).forEach(c=>_codes.add(c)));
+ if(ST.eqData&&Array.isArray(r.equipment)){const _byFa={};(ST.eqData.equipment||[]).forEach(q=>{_byFa[q.name_fa]=q.code;});r.equipment.forEach(n=>{if(_byFa[n])_codes.add(_byFa[n]);});}
+ if(p)openProgEditor(p,{memberEq:Array.isArray(r.equipment)?r.equipment:[],memberEqCodes:[..._codes],member:r.username});
  else toast('برنامهٔ تخصیص‌یافته در فهرست برنامه‌ها پیدا نشد.',true);
+}
+
+
+/* ================= v3.5: equipment bank, gyms, questions inbox, smart substitutions ================= */
+const FAM_FA_A={machines:'دستگاه‌ها',cable:'سیم‌کش',cardio:'کاردیو',free_weights:'وزنه‌های آزاد',dumbbells:'دمبل‌ها',barbells:'هالترها',bands:'کش‌ها',kettlebells:'کتل‌بل',trx:'TRX و بند تعلیقی',balance:'تعادل',golf_special:'تخصصی گلف',bodyweight_tools:'ابزارهای وزن بدن',other:'متفرقه'};
+const G2_FA_A={lower_body:'پا و باسن',arms:'بازو',chest:'سینه',back:'پشت',shoulders:'سرشانه',core:'شکم و پهلو',golf:'گلف'};
+const M2_FA_A={quadriceps:'چهارسر ران',hamstrings:'همسترینگ',glute_max:'سرینی بزرگ',glute_med:'سرینی میانی',adductors:'نزدیک‌کننده‌های ران',calves:'ساق پا',tibialis:'ساق جلویی',middle:'سینهٔ میانی',lower:'سینهٔ پایینی',delt_front:'سرشانهٔ جلویی',delt_lateral:'سرشانهٔ میانی',delt_rear:'سرشانهٔ پشتی',rotator_cuff:'روتاتور کاف',traps:'ذوزنقه',biceps:'دوسر بازو',triceps:'سه‌سر بازو',forearms:'ساعد و مچ',lats:'عضلهٔ پهن پشت',lower_back:'کمر پایینی',erectors:'راست‌کننده‌های ستون فقرات',rectus:'شکم مستقیم',oblique_ext:'مورب خارجی شکم',oblique_int:'مورب داخلی شکم',deep_core:'مرکز بدن عمیق',transverse:'عرضی شکم',rotational_power:'توان چرخشی',conditioning:'آمادگی و استقامت'};
+const PAT_FA_A={squat:'اسکوات',hip_hinge:'هیپ‌هینج',hip_extension:'گسترش لگن',hip_flexion:'خم‌کردن لگن',knee_extension:'بازکردن زانو',knee_flexion:'خم‌کردن زانو',lunge:'لانج',step_up:'گام‌بردن',horizontal_press:'پرس افقی',horizontal_pull:'کشش افقی',vertical_press:'پرس عمودی',vertical_pull:'کشش عمودی',elbow_flexion:'خم‌کردن آرنج',elbow_extension:'بازکردن آرنج',horizontal_adduction:'نزدیک‌کردن افقی دست',shoulder_flexion:'بالا آوردن دست از جلو',shoulder_abduction:'بازکردن جانبی دست',shoulder_extension:'عقب‌بردن دست',external_rotation:'چرخش خارجی',scapular_elevation:'بالا کشیدن کتف',rotation:'چرخش تنه',anti_rotation:'ضدچرخش',anti_extension:'ضدبازشدن تنه',trunk_flexion:'خم‌کردن تنه',lateral_flexion:'خم جانبی تنه',dorsiflexion:'دورسی‌فلکشن',plantar_flexion:'پلانتار فلکشن',wrist_flexion:'خم‌کردن مچ',carry:'حمل',conditioning:'هوازی / آمادگی',sled_push:'هل سورتمه',sled_drag:'کشیدن سورتمه',general:'عمومی'};
+const MSGK_FA_A={note:'یادداشت',popup:'پاپ‌آپ',alert:'هشدار'};
+const QST_FA_A={open:'در انتظار پاسخ',answered:'پاسخ‌داده‌شده',closed:'بسته'};
+const AUD_ACT_FA={member_message_send:'ارسال پیام به عضو',question_reply:'پاسخ به پرسش عضو',question_status:'تغییر وضعیت پرسش',ex_question_ask:'پرسش عضو',member_gyms_save:'تغییر باشگاه‌های عضو',member_equipment_save:'تغییر تجهیزات عضو',equipment_save:'ذخیره تجهیز',equipment_deactivate:'غیرفعال‌کردن تجهیز',gym_save:'ذخیره باشگاه',exercise_equipment_save:'تغییر لینک تجهیز حرکت',member_access_save:'تغییر دسترسی عضو',assign:'تخصیص برنامه',unassign:'لغو برنامه',program_save:'ذخیره برنامه'};
+function eqNameFa(c){const q=((ST.eqData&&ST.eqData.equipment)||[]).find(x=>x.code===c);return q?q.name_fa:c;}
+function eqLinksMap(){const m={};((ST.eqData&&ST.eqData.links)||[]).forEach(l=>{(m[l.exercise_code]=m[l.exercise_code]||[]).push(l);});return m;}
+function exLinkCount(c){return ((ST.eqData&&ST.eqData.links)||[]).filter(l=>l.exercise_code===c).length;}
+function exAvailOK(code,codesSet){
+ if(!codesSet||!codesSet.size)return null;
+ const lm=eqLinksMap()[code];
+ if(lm&&lm.length){const req=lm.filter(l=>l.role==='required');if(req.length)return req.every(l=>codesSet.has(l.equipment_code));}
+ const e=exLibOf(code);const fam=e.e2||'';
+ if(fam==='bodyweight')return true;
+ if(fam&&fam!=='other'){return ((ST.eqData&&ST.eqData.equipment)||[]).some(q=>q.family===fam&&codesSet.has(q.code));}
+ return null;
+}
+function subCandidates(code,codesSet){
+ const e=exLibOf(code);const out=[];
+ exAll().forEach(o=>{if(o.code===code)return;const oe=o.e||{};let sc=0;const why=[];
+  if(oe.m2&&e.m2&&oe.m2===e.m2){sc+=3;why.push('هم‌عضله ('+(M2_FA_A[oe.m2]||oe.m2)+')');}
+  else if(oe.mus&&oe.mus[0]&&e.mus&&e.mus[0]&&oe.mus[0][1]===e.mus[0][1]){sc+=2;why.push('عضلهٔ اصلی یکسان');}
+  if(oe.pat&&e.pat&&oe.pat===e.pat){sc+=2;why.push('الگوی یکسان');}
+  const av=codesSet&&codesSet.size?exAvailOK(o.code,codesSet):null;
+  if(av===true){sc+=3;why.push('تجهیز موجود');}else if(av===false){sc-=3;why.push('تجهیز لازم موجود نیست');}
+  const dd=Math.abs((+oe.diff||3)-(+e.diff||3));if(dd<=1){sc+=1;if(dd===0)why.push('سختی یکسان');}
+  if(sc>0)out.push({code:o.code,e:oe,sc,why});
+ });
+ out.sort((x,y)=>y.sc-x.sc);return out;
+}
+async function loadEqData(force){
+ if(ST.eqData&&!force)return ST.eqData;
+ try{const j=await call('equipment_list',{});ST.eqData={equipment:j.equipment||[],gyms:j.gyms||[],links:j.exercise_equipment||[]};ST.eqErr='';}
+ catch(e){ST.eqErr=e.message||'بارگذاری تجهیزات انجام نشد';}
+ if(ST.view==='equipment')renderView();
+ return ST.eqData;
+}
+async function loadQInbox(){
+ try{const j=await call('questions_inbox',{status:(ST.qStatus==='all'?'':ST.qStatus)});ST.qInbox=j.questions||[];ST.qErr='';}
+ catch(e){ST.qErr=e.message||'بارگذاری پرسش‌ها انجام نشد';ST.qInbox=null;}
+ if(ST.view==='questions')renderView();
+ updateChrome();
+}
+async function reloadMemberModal(u){
+ try{const fresh=await call('admin_member',{username:u});if(ST.mCur&&ST.mCur.username===u){ST.mCur=fresh;ST.mDraft=mDraftFrom(fresh);updateModal('memberModal',{body:vMemberModalBody(),foot:memberFootHTML()});}}catch(e){}
+}
+async function sendMemberMsg(u){
+ const kind=((document.getElementById('msgKind')||{}).value)||'note';
+ const title=(((document.getElementById('msgTitle')||{}).value)||'').trim();
+ const body=(((document.getElementById('msgBody')||{}).value)||'').trim();
+ if(!body){toast('متن پیام را وارد کنید',true);return;}
+ try{await call('member_message_send',{username:u,kind,title,body});toast('پیام برای عضو ارسال شد ✓');await reloadMemberModal(u);}
+ catch(e){toast(e.message||'ارسال پیام انجام نشد',true);}
+}
+async function replyToQuestion(qid,inputId,after){
+ const el=document.getElementById(inputId);const body=el?el.value.trim():'';
+ if(!body){toast('متن پاسخ را وارد کنید',true);return;}
+ try{await call('question_reply',{question_id:qid,body});toast('پاسخ مربی ثبت شد ✓');if(after)await after();}
+ catch(e){toast(e.message||'ثبت پاسخ انجام نشد',true);}
+}
+async function setQuestionStatus(qid,s,after){
+ try{await call('question_status',{question_id:qid,status:s});toast('وضعیت پرسش به‌روز شد ✓');if(after)await after();}
+ catch(e){toast(e.message||'تغییر وضعیت انجام نشد',true);}
+}
+async function saveMemberGyms(u){
+ const scope=document.getElementById('aamb_memberModal')||document;
+ const ids=[...scope.querySelectorAll('input[data-af="mgym"]:checked')].map(x=>x.value);
+ const priEl=scope.querySelector('input[name="mgymPri"]:checked');const pri=priEl?priEl.value:'';
+ try{await call('member_gyms_save',{username:u,gym_ids:ids,primary_gym_id:pri});toast('باشگاه‌های عضو ذخیره شد ✓');await reloadMemberModal(u);}
+ catch(e){toast(e.message||'ذخیره باشگاه‌ها انجام نشد',true);}
+}
+/* questions inbox view */
+function vQuestions(){
+ const chips=[['open','در انتظار پاسخ'],['answered','پاسخ‌داده‌شده'],['closed','بسته'],['all','همه']].map(([k,l])=>`<button type="button" class="${ST.qStatus===k?'on':''}" data-aa="qFilter" data-v="${k}">${l}</button>`).join('');
+ if(ST.qInbox==null)return `<div class="aa-card"><span class="aa-spin"></span> در حال بارگذاری پرسش‌های اعضا…</div>`;
+ const row=q=>{
+  const reps=(q.replies||[]).map(r=>`<div class="aa-qr2 ${r.author_role==='coach'?'coach':''}"><b>${E(r.author_name||(r.author_role==='coach'?'مربی':'عضو'))}</b> <span class="aa-dim" style="font-size:10.5px">${fmtDT(r.created_at)}</span><div>${E(r.body||'')}</div></div>`).join('');
+  return `<div class="aa-card aa-qcard">
+   <div class="aa-card-hd" style="margin-bottom:8px"><div><b>${E(q.member_name||q.username||'عضو')}</b> <span class="aa-dim ltr">@${E(q.username||'')}</span>
+    <div style="font-size:12px;color:var(--aa-t2)">دربارهٔ حرکت: <b style="color:var(--aa-t1)">${E(exName(q.exercise_code))}</b> <span class="ltr aa-dim">${E(q.exercise_code)}</span>${q.weekday!=null?' · روز '+E(WDL_A[q.weekday]||''):''}</div></div>
+   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="aa-pill ${q.status==='open'?'org':q.status==='answered'?'grn':''}">${E(QST_FA_A[q.status]||q.status)}</span>
+   <select data-af="qStat" data-qid="${E(q.id)}" title="تغییر وضعیت پرسش" style="width:auto">
+    ${['open','answered','closed'].map(s=>`<option value="${s}"${q.status===s?' selected':''}>${E(QST_FA_A[s])}</option>`).join('')}
+   </select></div></div>
+   <div style="line-height:1.9"><b>پرسش عضو:</b> ${E(q.body||'')}</div>
+   <div class="aa-dim" style="font-size:11px;margin-top:2px">${fmtDT(q.created_at)} · آخرین فعالیت: ${fmtDT(q.last_at)}</div>
+   ${reps}
+   ${q.status!=='closed'?`<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="qrep-${E(q.id)}" placeholder="پاسخ مربی به این پرسش…" style="flex:1;min-width:220px"><button type="button" class="aa-btn sm aa-btn-gold" data-aa="qReply" data-qid="${E(q.id)}">ارسال پاسخ</button></div>`:''}
+   <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+    <button type="button" class="aa-btn sm aa-btn-out" data-aa="qMember" data-u="${E(q.username||'')}">پروفایل ۳۶۰ عضو</button>
+    <button type="button" class="aa-btn sm" data-aa="p3" data-ex="${E(q.exercise_code)}" data-p="m" data-kg="${defKgSafe(q.exercise_code,'m')}">پیش‌نمایش 3D حرکت</button>
+   </div>
+  </div>`;
+ };
+ return `<div class="aa-card" style="margin-bottom:12px;padding:14px 16px"><div class="aa-catpills" style="margin:0">${chips}</div>
+ <div class="aa-muted" style="margin-top:8px;font-size:12px;line-height:1.85">پرسش‌های هر عضو دقیقاً به حرکت مربوط وصل است؛ پاسخ شما در همان گفت‌وگو در اپ عضو نمایش داده می‌شود. «در انتظار پاسخ» یعنی آخرین پیام از سمت عضو است.</div></div>
+ ${ST.qErr?`<div class="aa-empty">${E(ST.qErr)} <button class="aa-btn sm" data-aa="qRefresh">تلاش دوباره</button></div>`:''}
+ ${ST.qInbox.length?`<div style="display:flex;flex-direction:column;gap:0">${ST.qInbox.map(row).join('')}</div>`:'<div class="aa-empty">در این فیلتر پرسشی نیست.</div>'}`;
+}
+/* equipment bank + gyms view */
+function eqGridHTML(){
+ const d=ST.eqData;if(!d)return '';
+ const eqs=d.equipment||[],links=d.links||[];
+ const cnt={};links.forEach(l=>{cnt[l.equipment_code]=(cnt[l.equipment_code]||0)+1;});
+ const q=ST.eqQ.trim().toLowerCase();
+ const filt=eqs.filter(x=>{
+   if(ST.eqFam!=='all'&&x.family!==ST.eqFam)return false;
+   if(ST.eqAct==='on'&&x.active===false)return false;
+   if(ST.eqAct==='off'&&x.active!==false)return false;
+   if(q){const h=((x.name_fa||'')+' '+(x.name_en||'')+' '+x.code+' '+(x.model_name||'')).toLowerCase();if(!h.includes(q))return false;}
+   return true;});
+ if(!filt.length)return '<div class="aa-empty">با این فیلترها تجهیزاتی نیست.</div>';
+ return `<div class="aa-exgrid">${filt.map(x=>`<div class="aa-excard">
+   <div class="aa-excard-hd"><div style="min-width:0"><h3>${E(x.name_fa)}</h3><div class="ltr aa-dim" style="font-size:11px">${E(x.name_en||'')}</div></div><span class="aa-codechip">${E(x.code)}</span></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="aa-pill gold">${E(FAM_FA_A[x.family]||x.family)}</span>${x.active===false?'<span class="aa-pill red">غیرفعال</span>':'<span class="aa-pill grn">فعال</span>'}<span class="aa-pill num">${FN(cnt[x.code]||0)} حرکت</span><span class="aa-pill num">${FN(x.gym_count||0)} باشگاه</span></div>
+   ${x.model_name?`<div class="aa-dim" style="font-size:11.5px">مدل: ${E(x.model_name)}</div>`:''}
+   ${x.description?`<div class="aa-dim" style="font-size:12px;line-height:1.8">${E(String(x.description).slice(0,150))}</div>`:''}
+   ${!cnt[x.code]?'<div><span class="aa-pill org">⚠ به هیچ حرکتی لینک نیست</span></div>':''}
+   <div class="aa-pacts">
+    <button type="button" class="aa-btn sm aa-btn-out" data-aa="eqEdit" data-code="${E(x.code)}">ویرایش</button>
+    ${x.active===false?`<button type="button" class="aa-btn sm aa-btn-green" data-aa="eqReactivate" data-code="${E(x.code)}">فعال‌سازی</button>`:`<button type="button" class="aa-btn sm aa-btn-danger" data-aa="eqDeactivate" data-code="${E(x.code)}">غیرفعال</button>`}
+   </div></div>`).join('')}</div>`;
+}
+function renderEqGridOnly(){const w=document.getElementById('aaEqGridWrap');if(w)w.innerHTML=eqGridHTML();}
+function vEquipment(){
+ const d=ST.eqData;
+ if(!d)return `<div class="aa-card"><span class="aa-spin"></span> در حال بارگذاری بانک تجهیزات…${ST.eqErr?' '+E(ST.eqErr):''} <button class="aa-btn sm" data-aa="eqRefresh">تلاش دوباره</button></div>`;
+ const eqs=d.equipment||[],gyms=d.gyms||[],links=d.links||[];
+ const lm=eqLinksMap();
+ const cnt={};links.forEach(l=>{cnt[l.equipment_code]=(cnt[l.equipment_code]||0)+1;});
+ const noLink=exAll().filter(o=>!lm[o.code]).length;
+ const orphans=eqs.filter(x=>!cnt[x.code]).length;
+ const top=[...eqs].sort((x,y)=>(cnt[y.code]||0)-(cnt[x.code]||0)).slice(0,8);
+ const famSet=[...new Set(eqs.map(x=>x.family))].sort();
+ const gymCards=gyms.map(g=>{
+  const have=new Set(g.equipment||[]);
+  const missing=eqs.filter(x=>x.active!==false&&!have.has(x.code)).length;
+  return `<div class="aa-card" style="margin-bottom:12px">
+   <div class="aa-card-hd"><div><b>${E(g.name_fa)}</b> <span class="aa-dim ltr">${E(g.code)}</span> ${g.active===false?'<span class="aa-pill red">غیرفعال</span>':'<span class="aa-pill grn">فعال</span>'}</div>
+   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="aa-pill num">${FN((g.equipment||[]).length)} تجهیز</span><span class="aa-pill num">${FN(g.member_count||0)} عضو</span><button type="button" class="aa-btn sm aa-btn-out" data-aa="gymEdit" data-id="${E(g.id)}">ویرایش و تجهیزات</button></div></div>
+   ${g.description?`<div class="aa-muted" style="font-size:12px;line-height:1.8">${E(g.description)}</div>`:''}
+   <div class="aa-dim" style="font-size:11.5px;margin-top:5px;line-height:1.8">موجود: ${E((g.equipment||[]).slice(0,16).map(c=>eqNameFa(c)).join('، '))}${(g.equipment||[]).length>16?' …':''}<br>از بانک مرکزی موجود نیست: <b>${FN(missing)}</b> مورد</div>
+  </div>`;}).join('');
+ return `<div class="aa-card" style="margin-bottom:12px;padding:14px 16px">
+  <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:13px;line-height:2">
+   <span>بانک تجهیزات: <b class="num">${FN(eqs.length)}</b></span><span>باشگاه‌ها: <b class="num">${FN(gyms.length)}</b></span><span>لینک حرکت↔تجهیز: <b class="num">${FN(links.length)}</b></span>
+   <span>حرکت بدون لینک تجهیز: <b class="num" style="color:${noLink?'var(--aa-red,#ff8a7a)':'inherit'}">${FN(noLink)}</b></span><span>تجهیز بدون حرکت: <b class="num">${FN(orphans)}</b></span>
+  </div>
+  <div style="margin-top:8px;font-size:12px" class="aa-muted">پرکاربردترین تجهیزات: ${top.map(x=>`<span class="aa-pill num">${E(x.name_fa)} · ${FN(cnt[x.code]||0)}</span>`).join(' ')}</div>
+  <div class="aa-muted" style="margin-top:6px;font-size:12px;line-height:1.85">خانوادهٔ تجهیز با مدل تجاری متفاوت است؛ هر حرکت تجهیزات «الزامی / اختیاری / جایگزین» خودش را دارد (از بخش «حرکات» ← «تجهیزات حرکت»). غیرفعال‌کردن، حذف منطقی است و لینک‌ها و سوابق حفظ می‌شوند.</div>
+ </div>
+ <div class="aa-fbar">
+  <div class="aa-fgrp grow"><label>جستجو در تجهیزات</label><input data-af="eqQ" value="${E(ST.eqQ)}" placeholder="نام فارسی، انگلیسی یا کد…"></div>
+  <div class="aa-fgrp"><label>خانواده</label><select data-af="eqFam">${optsHtml([['all','همه']].concat(famSet.map(f=>[f,FAM_FA_A[f]||f])),ST.eqFam)}</select></div>
+  <div class="aa-fgrp"><label>وضعیت</label><select data-af="eqAct">${optsHtml([['all','همه'],['on','فعال'],['off','غیرفعال‌']],ST.eqAct)}</select></div>
+  <div class="aa-fgrp"><label>&nbsp;</label><button type="button" class="aa-btn aa-btn-gold" data-aa="eqNew">+ تجهیز جدید</button></div>
+ </div>
+ <div id="aaEqGridWrap">${eqGridHTML()}</div>
+ <h3 style="margin:22px 0 10px;font-size:15.5px">باشگاه‌ها و تجهیزات آن‌ها</h3>
+ ${gyms.length?gymCards:'<div class="aa-empty">باشگاهی ثبت نشده است.</div>'}
+ <div style="margin-top:6px"><button type="button" class="aa-btn aa-btn-out" data-aa="gymEdit" data-id="">+ باشگاه جدید</button></div>`;
+}
+function openEqModal(code){
+ const x=code&&ST.eqData?ST.eqData.equipment.find(q=>q.code===code):null;
+ const fams=['machines','cable','cardio','free_weights','dumbbells','barbells','bands','kettlebells','trx','balance','golf_special','bodyweight_tools','other'];
+ const F=(label,inner)=>`<label class="aa-muted" style="display:block;font-size:12px;font-weight:700;margin-bottom:9px">${label}${inner}</label>`;
+ const inp=(id,v,ph)=>`<input id="${id}" value="${E(v||'')}" placeholder="${E(ph||'')}" style="margin-top:4px">`;
+ const ta=(id,v,ph)=>`<textarea id="${id}" rows="3" placeholder="${E(ph||'')}" style="margin-top:4px">${E(v||'')}</textarea>`;
+ openModal('eqEd',x?('ویرایش تجهیز: '+x.name_fa):'تجهیز جدید',x?('کد: '+x.code):'کد انگلیسی یکتا (حروف کوچک، عدد و _)؛ خانواده با مدل تجاری یکی نیست',
+  `${F('کد تجهیز',inp('eqf-code',x?x.code:'','leg_press_45'))}
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    ${F('نام فارسی',inp('eqf-nfa',x&&x.name_fa,'پرس پا'))}
+    ${F('نام انگلیسی',inp('eqf-nen',x&&x.name_en,'Leg Press'))}
+   </div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    ${F('خانواده',`<select id="eqf-fam" style="margin-top:4px">${fams.map(f=>`<option value="${f}"${x&&x.family===f?' selected':''}>${E(FAM_FA_A[f]||f)}</option>`).join('')}</select>`)}
+    ${F('مدل تجاری (اختیاری)',inp('eqf-model',x&&x.model_name,''))}
+   </div>
+   ${F('توضیح و کاربرد',ta('eqf-desc',x&&x.description,''))}
+   ${F('راهنمای استفاده / تنظیم',ta('eqf-use',x&&x.usage_text,''))}
+   ${F('ایمنی و نکات احتیاطی',ta('eqf-safe',x&&x.safety_text,''))}
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    ${F('عضلات (کد عضلانی، با ویرگول)',inp('eqf-mus',x&&Array.isArray(x.muscles)?x.muscles.join(','):'','quads, glutes'))}
+    ${F('تجهیزات مشابه (کد، با ویرگول)',inp('eqf-sim',x&&Array.isArray(x.similar_codes)?x.similar_codes.join(','):'',''))}
+   </div>
+   ${F('مسیر تصویر (اختیاری)',inp('eqf-img',x&&x.image_path,'/assets/eq/leg_press.webp'))}
+   <label style="display:inline-flex;gap:6px;align-items:center;font-size:13px;cursor:pointer"><input type="checkbox" id="eqf-active" ${x&&x.active===false?'':' checked'} style="width:auto"> فعال</label>`,
+  `<div class="row"><button type="button" class="aa-btn aa-btn-gold" data-aa="eqSaveAll" data-code="${E(x?x.code:'')}">ذخیرهٔ تجهیز</button><button type="button" class="aa-btn" data-aa="mclose" data-id="eqEd">بستن</button></div>`,'wide');
+}
+async function saveEqModal(code){
+ const g=id=>{const e=document.getElementById(id);return e?e.value:'';};
+ const x=code&&ST.eqData?ST.eqData.equipment.find(q=>q.code===code):null;
+ const payload={code:(code||g('eqf-code')).trim().toLowerCase(),name_fa:g('eqf-nfa').trim(),name_en:g('eqf-nen'),family:g('eqf-fam'),description:g('eqf-desc'),usage_text:g('eqf-use'),safety_text:g('eqf-safe'),model_name:g('eqf-model'),image_path:g('eqf-img'),muscles:g('eqf-mus').split(',').map(s=>s.trim()).filter(Boolean),similar_codes:g('eqf-sim').split(',').map(s=>s.trim()).filter(Boolean),active:!!((document.getElementById('eqf-active')||{}).checked),sort:x?x.sort||0:0};
+ if(!payload.name_fa){toast('نام فارسی تجهیز را وارد کنید',true);return;}
+ try{await call('equipment_save',payload);toast('تجهیز ذخیره شد ✓');closeModal('eqEd');await loadEqData(true);}
+ catch(e){toast(e.message||'ذخیره تجهیز انجام نشد',true);}
+}
+async function eqSetActive(code,on){
+ const x=ST.eqData?ST.eqData.equipment.find(q=>q.code===code):null;if(!x)return;
+ try{
+  if(!on)await call('equipment_deactivate',{code});
+  else await call('equipment_save',{code:x.code,name_fa:x.name_fa,name_en:x.name_en||'',family:x.family,description:x.description||'',usage_text:x.usage_text||'',safety_text:x.safety_text||'',model_name:x.model_name||'',image_path:x.image_path||'',muscles:x.muscles||[],similar_codes:x.similar_codes||[],active:true,sort:x.sort||0});
+  toast(on?'تجهیز فعال شد':'تجهیز غیرفعال شد (حذف منطقی؛ لینک‌ها حفظ می‌شوند)');await loadEqData(true);
+ }catch(e){toast(e.message||'عملیات انجام نشد',true);}
+}
+function openGymModal(id){
+ const g=id&&ST.eqData?(ST.eqData.gyms||[]).find(x=>String(x.id)===String(id)):null;
+ const have=new Set(g?g.equipment||[]:[]);
+ const byFam={};(ST.eqData?ST.eqData.equipment:[]).forEach(q=>{(byFam[q.family]=byFam[q.family]||[]).push(q);});
+ const groups=Object.keys(byFam).sort().map(f=>`<div style="margin:11px 0 4px"><b style="font-size:12.5px">${E(FAM_FA_A[f]||f)}</b></div><div style="display:flex;flex-wrap:wrap;gap:7px 15px">${byFam[f].map(q=>`<label style="display:inline-flex;gap:5px;align-items:center;font-size:12.5px;cursor:pointer"><input type="checkbox" data-af="gymEq" value="${E(q.code)}"${have.has(q.code)?' checked':''} style="width:auto">${E(q.name_fa)}</label>`).join('')}</div>`).join('');
+ const F=(label,inner)=>`<label class="aa-muted" style="display:block;font-size:12px;font-weight:700;margin-bottom:9px">${label}${inner}</label>`;
+ const inp=(id,v,ph)=>`<input id="${id}" value="${E(v||'')}" placeholder="${E(ph||'')}" style="margin-top:4px">`;
+ openModal('gymEd',g?('باشگاه: '+g.name_fa):'باشگاه جدید','تجهیزات این باشگاه به همهٔ اعضای وصل‌شده می‌رسد؛ برنامه‌های ثبت‌شدهٔ اعضا تغییر نمی‌کنند.',
+  `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    ${F('نام باشگاه (فارسی)',inp('gymf-nfa',g&&g.name_fa,'باشگاه پات‌کلاب'))}
+    ${F('نام باشگاه (انگلیسی)',inp('gymf-nen',g&&g.name_en,''))}
+   </div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    ${F('کد باشگاه',inp('gymf-code',g&&g.code,'puttclub_main'))}
+    ${F('مسیر لوگو (اختیاری)',inp('gymf-logo',g&&g.logo_path,''))}
+   </div>
+   ${F('توضیح',`<textarea id="gymf-desc" rows="2" style="margin-top:4px">${E((g&&g.description)||'')}</textarea>`)}
+   <label style="display:inline-flex;gap:6px;align-items:center;font-size:13px;cursor:pointer"><input type="checkbox" id="gymf-active" ${g&&g.active===false?'':' checked'} style="width:auto"> فعال</label>
+   <div style="margin-top:14px;border-top:1px solid var(--aa-bd);padding-top:8px"><b style="font-size:13px">تجهیزات باشگاه</b>${groups||'<div class="aa-muted">بانک تجهیزات خالی است.</div>'}</div>`,
+  `<div class="row"><button type="button" class="aa-btn aa-btn-gold" data-aa="gymSaveAll" data-id="${E(g?g.id:'')}">ذخیرهٔ باشگاه</button><button type="button" class="aa-btn" data-aa="mclose" data-id="gymEd">بستن</button></div>`,'wide');
+}
+async function saveGymModal(id){
+ const g=id2=>{const e=document.getElementById(id2);return e?e.value:'';};
+ const scope=document.getElementById('aamb_gymEd')||document;
+ const eqs=[...scope.querySelectorAll('input[data-af="gymEq"]:checked')].map(x=>({code:x.value}));
+ const payload={name_fa:g('gymf-nfa'),name_en:g('gymf-nen'),code:g('gymf-code'),description:g('gymf-desc'),logo_path:g('gymf-logo'),active:!!((document.getElementById('gymf-active')||{}).checked),equipment:eqs};
+ if(id)payload.id=id;
+ if(!payload.name_fa.trim()){toast('نام باشگاه را وارد کنید',true);return;}
+ try{await call('gym_save',payload);toast('باشگاه ذخیره شد ✓');closeModal('gymEd');await loadEqData(true);}
+ catch(e){toast(e.message||'ذخیره باشگاه انجام نشد',true);}
+}
+function openExEqModal(code){
+ if(!ST.eqData){toast('در حال بارگذاری بانک تجهیزات…');loadEqData(true).then(()=>openExEqModal(code));return;}
+ const lm=eqLinksMap()[code]||[];
+ const cur={required:new Set(),optional:new Set(),alternative:new Set()};
+ lm.forEach(l=>{if(cur[l.role])cur[l.role].add(l.equipment_code);});
+ const eqs=(ST.eqData.equipment||[]).filter(q=>q.active!==false);
+ const grp=(role,label,set)=>{
+  const byFam={};eqs.forEach(q=>{(byFam[q.family]=byFam[q.family]||[]).push(q);});
+  return `<div style="margin:14px 0 2px"><b style="font-size:13px">${label}</b></div>`+Object.keys(byFam).sort().map(f=>`<div class="aa-dim" style="font-size:11px;margin:7px 0 2px">${E(FAM_FA_A[f]||f)}</div><div style="display:flex;flex-wrap:wrap;gap:6px 14px">${byFam[f].map(q=>`<label style="display:inline-flex;gap:5px;align-items:center;font-size:12.5px;cursor:pointer"><input type="checkbox" data-af="exeEq" data-role="${role}" value="${E(q.code)}"${set.has(q.code)?' checked':''} style="width:auto">${E(q.name_fa)}</label>`).join('')}</div>`).join('');
+ };
+ const e=exLibOf(code);
+ openModal('exEqEd','تجهیزات حرکت: '+(e.name||code),'الزامی / اختیاری / جایگزین — مبنای فیلتر هوشمند برنامه‌ها',
+  `<div class="aa-muted" style="font-size:12px;line-height:1.85">«الزامی» تجهیزی است که بدون آن حرکت در برنامهٔ عضو قابل اجرا نیست. «اختیاری» کمک‌کننده است و «جایگزین» اجرای حرکت با وسیلهٔ دیگر را ممکن می‌کند.</div>
+  ${grp('required','الزامی',cur.required)}${grp('optional','اختیاری',cur.optional)}${grp('alternative','جایگزین',cur.alternative)}`,
+  `<div class="row"><button type="button" class="aa-btn aa-btn-gold" data-aa="exEqSave" data-code="${E(code)}">ذخیرهٔ لینک‌های تجهیز</button><button type="button" class="aa-btn" data-aa="mclose" data-id="exEqEd">بستن</button></div>`,'wide');
+}
+async function saveExEqModal(code){
+ const scope=document.getElementById('aamb_exEqEd')||document;
+ const links=[];scope.querySelectorAll('input[data-af="exeEq"]:checked').forEach(i=>links.push({equipment_code:i.value,role:i.dataset.role}));
+ try{await call('exercise_equipment_save',{exercise_code:code,links});toast('لینک‌های تجهیز حرکت ذخیره شد ✓');closeModal('exEqEd');await loadEqData(true);if(ST.view==='exercises')renderExListOnly();}
+ catch(e){toast(e.message||'ذخیره انجام نشد',true);}
+}
+function openSubModal(gi){
+ const ed=ST.ed;if(!ed)return;const d=ensureEdDay(ed.wd);const it=d&&d.items?d.items[gi]:null;if(!it)return;
+ const codes=ST.edMemberCodes||null;
+ const cands=subCandidates(it.ex,codes).slice(0,8);
+ const row=c=>{
+  const oe=c.e;
+  return `<div class="aa-excard" style="margin-bottom:8px">
+   <div class="aa-excard-hd"><div style="min-width:0"><h3>${E(oe.name||c.code)}</h3><div class="ltr aa-dim" style="font-size:11px">${E(oe.en||'')}</div></div><span class="aa-codechip">${E(c.code)}</span></div>
+   <div style="display:flex;gap:5px;flex-wrap:wrap">${c.why.map(w=>`<span class="aa-pill ${w==='تجهیز موجود'?'grn':w.indexOf('موجود نیست')>=0?'red':'gold'}">${E(w)}</span>`).join('')}<span class="aa-pill num">امتیاز ${FN(c.sc)}</span></div>
+   <div class="aa-dim" style="font-size:12px">${E(oe.eq||'')} · سختی ${FN(oe.diff||'—')} از ۵</div>
+   <div class="aa-pacts"><button type="button" class="aa-btn sm aa-btn-gold" data-aa="subPick" data-gi="${gi}" data-ex="${E(c.code)}">انتخاب این جایگزین</button><button type="button" class="aa-btn sm" data-aa="p3" data-ex="${E(c.code)}" data-p="${E(ed.audience||'m')}" data-kg="${defKgSafe(c.code,ed.audience||'m')}">پیش‌نمایش 3D</button></div>
+  </div>`;};
+ openModal('exSub','جایگزین هوشمند حرکت','«'+E(exName(it.ex))+'» — انتخاب نهایی با مربی است',
+  `<div class="aa-muted" style="font-size:12px;margin-bottom:10px;line-height:1.85">${codes&&codes.size?'جایگزین‌ها بر اساس هم‌عضله بودن، الگوی حرکت، موجود بودن تجهیزات عضو و نزدیکی سختی امتیازبندی شده‌اند. جایگزینی فقط همین مورد برنامه است؛ برنامهٔ ثبت‌شدهٔ هیچ عضوی خودکار تغییر نمی‌کند.':'این برنامه قالب است و عضو مشخصی ندارد؛ جایگزین‌ها بر اساس هم‌عضله و هم‌الگو بودن پیشنهاد می‌شوند.'}</div>`
+  +(cands.length?cands.map(row).join(''):'<div class="aa-empty">جایگزین مناسبی پیدا نشد.</div>'),
+  '<div class="row"><button type="button" class="aa-btn" data-aa="mclose" data-id="exSub">بستن</button></div>','wide');
+}
+function applySub(code,gi){
+ const ed=ST.ed;if(!ed)return;syncEdInputs();const d=ensureEdDay(ed.wd);const it=d&&d.items?d.items[gi]:null;if(!it)return;
+ it.ex=code;it.kg=defKgSafe(code,ed.audience||'m');
+ closeModal('exSub');refreshEdDay();toast('حرکت با «'+exName(code)+'» جایگزین شد ✓');
 }
 
 /* ================= EVENT DELEGATION (admin-only attributes data-aa / data-af) ================= */
@@ -1837,6 +2191,28 @@ document.addEventListener('click',e=>{
   case 'exOk':{const c=b.dataset.code;exQaSet(c,exQaGet(c)==='ok'?null:'ok');renderExListOnly();break;}
   case 'exBad':{const c=b.dataset.code;exQaSet(c,exQaGet(c)==='bad'?null:'bad');renderExListOnly();break;}
   case 'exCsv':exportExQaCSV();break;
+  /* v3.5 messages / questions / equipment */
+  case 'mMsgSend':sendMemberMsg(b.dataset.u);break;
+  case 'mQReply':replyToQuestion(b.dataset.qid,'mq-'+b.dataset.qid,()=>reloadMemberModal(ST.mCur&&ST.mCur.username));break;
+  case 'mQStatus':setQuestionStatus(b.dataset.qid,b.dataset.s,()=>reloadMemberModal(ST.mCur&&ST.mCur.username));break;
+  case 'mGymsSave':saveMemberGyms(b.dataset.u);break;
+  case 'qFilter':ST.qStatus=v;loadQInbox();break;
+  case 'qRefresh':loadQInbox();break;
+  case 'qReply':replyToQuestion(b.dataset.qid,'qrep-'+b.dataset.qid,()=>loadQInbox());break;
+  case 'qMember':openMember(b.dataset.u);break;
+  case 'eqRefresh':loadEqData(true);break;
+  case 'eqNew':openEqModal(null);break;
+  case 'eqEdit':openEqModal(b.dataset.code);break;
+  case 'eqDeactivate':eqSetActive(b.dataset.code,false);break;
+  case 'eqReactivate':eqSetActive(b.dataset.code,true);break;
+  case 'eqSaveAll':saveEqModal(b.dataset.code||null);break;
+  case 'gymEdit':openGymModal(b.dataset.id||null);break;
+  case 'gymSaveAll':saveGymModal(b.dataset.id||null);break;
+  case 'exEqEdit':openExEqModal(b.dataset.code);break;
+  case 'exEqSave':saveExEqModal(b.dataset.code);break;
+  case 'pkMode':ST.pickMode=v;renderExPickGrid();break;
+  case 'edSub':openSubModal(+b.dataset.gi);break;
+  case 'subPick':applySub(b.dataset.ex,+b.dataset.gi);break;
   case 'rvClose':rvClose();break;
   case 'rvNext':rvGo(1);break;
   case 'rvPrev':rvGo(-1);break;
@@ -1859,6 +2235,7 @@ document.addEventListener('input',e=>{
   case 'asNote':ST.asNote=val;break;
   case 'pkQ':ST.pickerQ=val;renderExPickGrid();break;
   case 'exQ':ST.exQ=val;renderExListOnly();break;
+  case 'eqQ':ST.eqQ=val;renderEqGridOnly();break;
   case 'mGrant':if(ST.mDraft)ST.mDraft.grant_until=val;break;
   case 'mNote':if(ST.mDraft)ST.mDraft.note=val;break;
   case 'edName':if(ST.ed)ST.ed.name=val;ST.edDirty=true;break;
@@ -1882,6 +2259,9 @@ document.addEventListener('change',e=>{
   case 'fProg':ST.fProg=v;renderMemberListOnly();break;
   case 'exGrp':ST.exGrp=v||'all';renderExListOnly();break;
   case 'exSt':ST.exSt=v||'all';renderExListOnly();break;
+  case 'eqFam':ST.eqFam=v||'all';renderEqGridOnly();break;
+  case 'eqAct':ST.eqAct=v||'all';renderEqGridOnly();break;
+  case 'qStat':setQuestionStatus(t.dataset.qid,v,()=>loadQInbox());break;
   case 'fAcc':ST.fAcc=v;renderMemberListOnly();break;
   case 'fSub':ST.fSub=v;renderMemberListOnly();break;
   case 'fGender':ST.fGender=v;renderMemberListOnly();break;

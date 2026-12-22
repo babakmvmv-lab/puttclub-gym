@@ -97,7 +97,7 @@ const BS={mem:new Map(),q:[],busy:false,frame:null,idle:null,
   async put(k,v){this.mem.set(k,v);try{const db=await this.open();const st=db.transaction('s','readwrite').objectStore('s');st.put(v,k);
     const keys=await new Promise(res=>{const r=st.getAllKeys();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([]);});
     if(keys.length>16){const all=await Promise.all(keys.map(kk=>this.get(kk).then(o=>[kk,o&&o.t||0])));all.sort((a,b)=>a[1]-b[1]).slice(0,keys.length-16).forEach(([kk])=>{db.transaction('s','readwrite').objectStore('s').delete(kk);this.mem.delete(kk);});}}catch(e){}},
-  want(m){if(!m||!can('gym.player.form')||window.PC_NOSTILL)return;const k=fitKey(m);if(this.mem.has(k)||this.q.some(j=>j.k===k))return;
+  want(m){if(!m||!can('gym.player.form')||window.PC_NOSTILL)return;try{if(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width||999,screen.height||999)<700)return;}catch(e){}const k=fitKey(m);if(this.mem.has(k)||this.q.some(j=>j.k===k))return;
     this.get(k).then(v=>{if(v){if(S.tab==='progress')drawStage();return;}this.q.push({k,m});this.pump();});},
   pump(){if(this.busy||!this.q.length)return;this.busy=true;clearTimeout(this.idle);const job=this.q.shift();
     const run=()=>this.frame.send({t:'still',id:job.k,p:pk(),m:fitInput(job.m),w:360,h:720});

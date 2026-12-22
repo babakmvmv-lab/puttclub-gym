@@ -422,3 +422,9 @@
   #adminApp .aa-kpi{display:inline-block !important;vertical-align:top;width:31% !important;margin:4px !important;padding:8px !important}
   #adminApp svg{max-width:100% !important}
 }
+
+/* v3.5: questions inbox, equipment bank, member-360 additions */
+#adminApp .aa-qr2{border:1px solid var(--aa-bd);border-radius:12px;padding:9px 12px;margin-top:7px;font-size:12.5px;line-height:1.85;background:rgba(255,255,255,.02)}
+#adminApp .aa-qr2.coach{border-color:rgba(233,196,106,.45);background:rgba(233,196,106,.06)}
+#adminApp .aa-qcard{margin-bottom:12px}
+#adminApp #aaEqGridWrap{margin-bottom:14px}

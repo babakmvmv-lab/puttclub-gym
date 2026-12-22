@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.4.0'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.5.0'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -50,6 +50,11 @@ function loadData(){S.data=Object.assign({v:1,logs:[],meas:[],active:null,start:
   delete S.data.sample;delete S.data.seeded;
   if(!S.data.start)S.data.start=weekStart(new Date()).toISOString();saveData();}
 function saveData(){LS.set(dataKey(),S.data);}
+let _saveT=null;
+function saveDataSoon(){if(_saveT)return;_saveT=setTimeout(()=>{_saveT=null;saveData();},250);}
+function flushSave(){if(_saveT){clearTimeout(_saveT);_saveT=null;saveData();}}
+addEventListener('beforeunload',flushSave);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave();});
 const pk=()=>S.data&&S.data.pk||S.prof&&S.prof.pk||'m';
 const plan=()=>S.srv&&(S.srv.assigned||(S.srv.templates&&S.srv.templates[pk()]))||PLANS[pk()];
 /* یک روز برنامه می‌تواند چند حرکت داشته باشد (items)؛ کلیدهای قدیمی ex/sets/... هم برای کلاینت‌های قبلی نگه داشته شده‌اند */
@@ -121,10 +126,16 @@ function applyBoot(j){
   if(!(a.feats&&a.feats.gym))return `باشگاه پات کلاب در اشتراک «${PLAN_FA[a.plan]||a.plan||'فعلی'}» شما فعال نیست؛ برای ارتقا با آکادمی تماس بگیرید.`;
   const p=j.profile||{},age=ageOf(p.birth);
   S.prof={user:p.username,name:p.name||p.username,family:p.family||'',role:p.role,gender:p.gender||'',age,hcp:p.hcp!=null&&p.hcp!==''?p.hcp:null,photo:p.photo||'',pk:pkFor(p.gender,age),acc:a};
-  S.srv={assigned:j.assigned||null,templates:j.templates||{},exercises:j.exercises||{},at:Date.now()};
+  const _oldQ=(S.srv&&S.srv.questions)||[];const _pend=new Set();
+  try{SYNC.q().forEach(o=>{if(o&&o.p){if(o.p.id)_pend.add(o.p.id);if(o.p.question_id)_pend.add(o.p.question_id);}});}catch(e){}
+  const _qm=new Map((j.questions||[]).map(x=>[x.id,x]));
+  _oldQ.forEach(x=>{if(!x||!x.id)return;const sv=_qm.get(x.id);
+    if(sv){const sIds=new Set((sv.replies||[]).map(r=>r.id));const extra=(x.replies||[]).filter(r=>r.id&&String(r.id).indexOf('local-')===0&&!sIds.has(r.id));if(extra.length)sv.replies=(sv.replies||[]).concat(extra);}
+    else if(_pend.has(x.id))_qm.set(x.id,x);});
+  S.srv={assigned:j.assigned||null,templates:j.templates||{},exercises:j.exercises||{},messages:j.messages||[],questions:[..._qm.values()].sort((a,b)=>String(b.last_at||'').localeCompare(String(a.last_at||''))),gyms:j.gyms||[],equip_codes:j.equip_codes||[],unread_messages:j.unread_messages||0,open_questions:j.open_questions||0,at:Date.now()};
   applyEx();return '';
 }
-function applyEx(){const x=S.srv&&S.srv.exercises;if(x)Object.keys(x).forEach(k=>{EX[k]=Object.assign({},EX[k]||{},x[k]);});}
+function applyEx(){const x=S.srv&&S.srv.exercises;if(x)Object.keys(x).forEach(k=>{const sv=Object.assign({},x[k]);if(sv.det&&!Object.keys(sv.det).length)delete sv.det;EX[k]=Object.assign({},EX[k]||{},sv);});}
 const mid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 /* server = source of truth; device keeps sample data («نمونه») and anything still waiting in the queue */
 function mergeServer(j){const D=S.data;if(!D||!j)return;const q=SYNC.q();
@@ -138,7 +149,7 @@ function mergeServer(j){const D=S.data;if(!D||!j)return;const q=SYNC.q();
   D.logs=(j.workouts||[]).filter(w=>!pend.has(w.id)).concat(D.logs.filter(l=>l.s||pend.has(l.id))).filter(l=>!del.has(l.id)).sort(by);
   D.meas=(j.meas||[]).filter(m=>!pend.has(m.id)).concat(D.meas.filter(m=>m.s||pend.has(m.id))).filter(m=>!del.has(m.id)).sort(by);
   const st=j.settings||{};if(st.sound!=null)D.set.sound=!!st.sound;if(st.vib!=null)D.set.vib=!!st.vib;if(st.character)D.pk=st.character;if(st.fx_defaults&&typeof st.fx_defaults==='object')D.set.fx=st.fx_defaults;
-  if(S.mi>=D.meas.length)S.mi=-1;saveData();SYNC.flush();}
+  if(S.mi>=D.meas.length)S.mi=-1;saveData();SYNC.flush();maybePopup();}
 const wPayload=l=>{const p={id:l.id,date:l.date,day:l.day,ex:l.ex,dur:l.dur||0,sets:l.sets,pid:l.pid&&/^[0-9a-f-]{36}$/i.test(l.pid)?l.pid:null};if(l.note)p.note=String(l.note).slice(0,500);return p;};
 let refreshing=false,lastRefresh=0;
 async function refresh(){if(!S.sess||refreshing)return;refreshing=true;
@@ -157,7 +168,7 @@ const SYNC={state:'idle',last:0,busy:false,
   async flush(){if(this.busy||!S.sess||!S.prof)return;this.busy=true;
     try{for(;;){const q=this.q();if(!q.length){this.state='ok';break;}const o=q[0];let r;
       try{r=await rpc(o.a,o.p);}catch(e){this.state=e.status===401?'auth':'offline';break;}
-      if(r&&r.ok){if(r.workout)swap(S.data.logs,r.workout);if(r.meas)swap(S.data.meas,r.meas);if(r.workout||r.meas)saveData();}
+      if(r&&r.ok){if(r.workout)swap(S.data.logs,r.workout);if(r.meas)swap(S.data.meas,r.meas);if(r.workout||r.meas)saveData();if(r.question)upsertQ(r.question);if(o.a==='message_seen'&&o.p&&o.p.id)markMsgRead(o.p.id);}
       else if(r&&r.err==='feature_off')toast('این بخش در اشتراک شما فعال نیست؛ ذخیره در دیتابیس انجام نشد.',3600);
       const q2=this.q(),k=JSON.stringify(o),i=q2.findIndex(x=>JSON.stringify(x)===k);if(i>=0){q2.splice(i,1);this.save(q2);}
       this.last=Date.now();}}
@@ -169,6 +180,87 @@ function syncText(){if(!S.prof)return '';
   if(SYNC.state==='offline')return 'آفلاین — آخرین نسخهٔ ذخیره‌شده نمایش داده می‌شود.';
   return 'همگام با دیتابیس باشگاه پات کلاب'+(t?` · آخرین همگام‌سازی ${t}`:'')+'.';}
 function updSync(){const e=$('#syncst');if(e){e.textContent=syncText();e.classList.toggle('warn',!!SYNC.q().length||SYNC.state==='offline');}}
+/* ---------- v3.5: coach messages + per-exercise Q&A (offline-queueable) ---------- */
+function uuidV4(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();}catch(e){}return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16);});}
+function srvSave(){try{if(S.srv)LS.set('pcgym.srv',S.srv);}catch(e){}}
+function qsAll(){return (S.srv&&S.srv.questions)||[];}
+function qsFor(ex){return qsAll().filter(q=>q&&q.exercise_code===ex).sort((a,b)=>String(b.last_at||b.created_at||'').localeCompare(String(a.last_at||a.created_at||'')));}
+const QST_FA={open:'در انتظار پاسخ مربی',answered:'پاسخ مربی رسید',closed:'بسته‌شده'};
+function qStatusFa(s){return QST_FA[s]||QST_FA.open;}
+let ASKCTX={ex:null,pid:null,wd:null};
+function upsertQ(q){if(!S.srv||!q||!q.id)return;const arr=S.srv.questions||(S.srv.questions=[]);const i=arr.findIndex(x=>x.id===q.id);if(i>=0)arr[i]=q;else arr.unshift(q);arr.sort((a,b)=>String(b.last_at||'').localeCompare(String(a.last_at||'')));srvSave();
+  const sh=$('#sheet');if(sh&&sh.classList.contains('on')&&ASKCTX.ex&&q.exercise_code===ASKCTX.ex)openExAsk(ASKCTX.ex,ASKCTX.pid,ASKCTX.wd);}
+function markMsgRead(id){if(!S.srv||!id)return;const m=(S.srv.messages||[]).find(x=>x.id===id);if(m&&!m.read_at)m.read_at=new Date().toISOString();srvSave();updTabBadge();}
+function unreadMsgCount(){return ((S.srv&&S.srv.messages)||[]).filter(m=>m&&!m.read_at&&(!m.expires_at||Date.parse(m.expires_at)>Date.now())).length;}
+function updTabBadge(){const b=$('#tabbar button[data-t="me"]');if(!b)return;let d=b.querySelector('.tbdot');const n=unreadMsgCount();if(n>0){if(!d){d=document.createElement('i');d.className='tbdot';b.appendChild(d);}d.textContent=n>9?'۹+':fa(n);}else if(d)d.remove();}
+const MSGK_FA={note:'یادداشت مربی',popup:'پیام مربی',alert:'هشدار مربی'};
+const POPSHOWN=new Set();
+function maybePopup(){
+  if(!S.srv)return;
+  const push=$('#push');if(push&&push.classList.contains('on'))return;
+  const sh=$('#sheet');if(sh&&sh.classList.contains('on'))return;
+  const now=Date.now();
+  const m=(S.srv.messages||[]).find(x=>x&&!x.read_at&&!POPSHOWN.has(x.id)&&(x.kind==='popup'||x.kind==='alert')&&(!x.expires_at||Date.parse(x.expires_at)>now));
+  if(!m)return;POPSHOWN.add(m.id);
+  sheet(`<div class="msgpop"><div class="k">${esc(MSGK_FA[m.kind]||'پیام مربی')}</div>${m.title?`<h3 style="margin:4px 0 6px">${esc(m.title)}</h3>`:''}<p style="line-height:2;font-size:15px;margin:0">${esc(m.body||'')}</p><div class="mc" style="margin-top:8px">${esc(m.from_name||'مربی')} · ${m.created_at?fmtDM.format(new Date(m.created_at)):''}</div><button class="btn-gold" style="width:100%;margin-top:12px" data-act="msgpopok" data-id="${esc(m.id)}">متوجه شدم</button></div>`);
+}
+function msgCenterHTML(){
+  const ms=((S.srv&&S.srv.messages)||[]).slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
+  const un=unreadMsgCount();
+  return `<div class="sec"><h3>پیام‌های مربی ${un?`<span class="tbdot2">${fa(un)} خوانده‌نشده</span>`:''}</h3><div class="card" style="padding:4px 14px">${ms.length?ms.map(m=>{const rd=!!m.read_at;return `<button type="button" class="msg-row ${rd?'':'unread'}" data-act="msgseen" data-id="${esc(m.id)}" style="width:100%;text-align:right;background:none;border:none;color:inherit;font-family:inherit;cursor:pointer;padding:11px 2px;border-bottom:1px solid var(--line)"><span class="msgk k-${esc(m.kind||'note')}">${esc(MSGK_FA[m.kind]||'پیام')}</span> <b>${esc(m.title||(m.body||'').slice(0,60))}</b><div class="mc" style="margin-top:3px;line-height:1.85">${esc(m.body||'')}</div><div class="mc" style="font-size:11px;margin-top:2px">${esc(m.from_name||'مربی')} · ${m.created_at?fmtDM.format(new Date(m.created_at)):''} · ${rd?'خوانده شد ✓':'خوانده نشده — برای تأیید دریافت بزنید'}</div></button>`;}).join(''):'<div class="mc" style="padding:12px 2px">هنوز پیامی از مربی نرسیده است. یادداشت‌ها، پیام‌های فوری و هشدارهای مربی اینجا نمایش داده می‌شوند.</div>'}</div></div>`;
+}
+function qCenterHTML(){
+  const qs=qsAll().slice().sort((a,b)=>String(b.last_at||b.created_at||'').localeCompare(String(a.last_at||a.created_at||''))).slice(0,12);
+  if(!qs.length)return '';
+  return `<div class="sec"><h3>پرسش‌های من از مربی</h3><div class="card" style="padding:4px 14px">${qs.map(q=>{const e=EX[q.exercise_code]||{};const nc=(q.replies||[]).filter(r=>r.author_role==='coach').length;return `<button type="button" class="msg-row" data-act="exask" data-ex="${esc(q.exercise_code)}" style="width:100%;text-align:right;background:none;border:none;color:inherit;font-family:inherit;cursor:pointer;padding:11px 2px;border-bottom:1px solid var(--line)"><b>${esc(e.name||q.exercise_code)}</b> <span class="qst st-${q.status==='answered'?'ans':q.status==='closed'?'closed':'open'}">${qStatusFa(q.status)}</span><div class="mc" style="margin-top:3px;line-height:1.85">${esc((q.body||'').slice(0,120))}</div><div class="mc" style="font-size:11px;margin-top:2px">${q.last_at?fmtDM.format(new Date(q.last_at)):''}${nc?` · ${nf(nc)} پاسخ مربی`:''}</div></button>`;}).join('')}</div></div>`;
+}
+function openExAsk(ex,pid,wd){
+  if(pid===undefined)pid=ASKCTX.pid;if(wd===undefined)wd=ASKCTX.wd;
+  ASKCTX={ex,pid:pid||null,wd:(wd==null?null:wd)};
+  const e=EX[ex]||{};const ths=qsFor(ex);
+  const th=q=>{
+    const reps=(q.replies||[]).map(r=>`<div class="qr ${r.author_role==='coach'?'coach':'me'}"><div class="mc" style="font-size:11px;margin:0 0 2px"><b>${esc(r.author_name||(r.author_role==='coach'?'مربی':'شما'))}</b> · ${r.created_at?fmtDM.format(new Date(r.created_at)):''}</div><div>${esc(r.body||'')}</div></div>`).join('');
+    return `<div class="qa-th"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="qst st-${q.status==='answered'?'ans':q.status==='closed'?'closed':'open'}">${qStatusFa(q.status)}</span><span class="mc" style="font-size:11px;margin:0">${q.created_at?fmtDM.format(new Date(q.created_at)):''}${q.weekday!=null?' · '+esc(WDL[q.weekday]||''):''}</span></div>
+    <div style="line-height:1.9;margin-top:6px"><b>شما:</b> ${esc(q.body||'')}</div>${reps}
+    ${q.status!=='closed'?`<textarea class="qa-ta" id="qaRep-${esc(q.id)}" rows="2" maxlength="2000" placeholder="پاسخ یا پیگیری به این گفت‌وگو…" style="margin-top:10px"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn-gold" style="flex:1;padding:10px" data-act="qareply" data-qid="${esc(q.id)}" data-ex="${esc(ex)}">ارسال پاسخ</button><button type="button" class="btn-ghost" style="padding:10px 14px" data-act="qaclose" data-qid="${esc(q.id)}" data-ex="${esc(ex)}">بستن پرسش ✓</button></div>`:'<div class="mc" style="margin-top:8px">این پرسش بسته شده است.</div>'}</div>`;
+  };
+  sheet(`<div class="qa-sheet"><div class="k">پرسش از مربی · ${esc(e.eq||'')}</div><h3 style="margin:4px 0 2px">${esc(e.name||ex)}</h3><div class="en" style="margin-bottom:10px">${esc(e.en||'')}</div>
+   <div class="mc" style="line-height:1.9;margin-bottom:10px">پرسش شما دقیقاً به همین حرکت وصل می‌شود و مربی پاسخ را در همین گفت‌وگو می‌نویسد. بدون اینترنت هم می‌توانید بپرسید؛ پرسش روی گوشی می‌ماند و با وصل شدن اینترنت خودکار ارسال می‌شود.</div>
+   <textarea class="qa-ta" id="qaNew" rows="3" maxlength="2000" placeholder="مثلاً: در ست سوم زانویم به داخل می‌چرخد؛ چه اصلاحی انجام دهم؟"></textarea>
+   <button type="button" class="btn-gold" style="width:100%;margin-top:8px" data-act="qasend" data-ex="${esc(ex)}">ارسال پرسش دربارهٔ این حرکت</button>
+   <h3 style="margin:16px 0 8px">گفت‌وگوهای این حرکت (${nf(ths.length)})</h3>
+   ${ths.length?ths.map(th).join(''):'<div class="mc">هنوز پرسشی دربارهٔ این حرکت ثبت نشده است.</div>'}</div>`);
+}
+function qaFind(id){return qsAll().find(q=>q.id===id);}
+function qaSend(a){
+  const ex=(a&&a.dataset.ex)||ASKCTX.ex;if(!ex)return;
+  const ta=document.getElementById('qaNew');const body=ta?ta.value.trim():'';
+  if(!body){toast('متن پرسش را بنویسید');return;}
+  const now=new Date().toISOString();const id=uuidV4();
+  const q={id,exercise_code:ex,program_id:ASKCTX.pid||null,weekday:ASKCTX.wd==null?null:ASKCTX.wd,title:'',body,status:'open',created_at:now,updated_at:now,last_at:now,replies:[]};
+  if(S.srv){(S.srv.questions=S.srv.questions||[]).unshift(q);srvSave();}
+  SYNC.add('ex_question_ask',{id,exercise_code:ex,program_id:q.program_id,weekday:q.weekday,title:'',body});
+  toast(navigator.onLine?'پرسش برای مربی ارسال شد':'آفلاین هستید؛ پرسش روی گوشی ذخیره شد و با اتصال اینترنت خودکار ارسال می‌شود',3600);
+  openExAsk(ex,ASKCTX.pid,ASKCTX.wd);
+}
+function qaReply(a){
+  const qid=a.dataset.qid,q=qaFind(qid);if(!q)return;
+  const ta=document.getElementById('qaRep-'+qid);const body=ta?ta.value.trim():'';
+  if(!body){toast('متن پاسخ را بنویسید');return;}
+  const now=new Date().toISOString();
+  q.replies=q.replies||[];q.replies.push({id:'local-'+uuidV4(),author_role:'member',author_name:'شما',body,created_at:now});
+  q.status='open';q.last_at=now;srvSave();
+  SYNC.add('ex_question_reply',{question_id:qid,body});
+  toast(navigator.onLine?'پاسخ شما ارسال شد':'آفلاین هستید؛ پاسخ روی گوشی ذخیره شد و با اتصال ارسال می‌شود',3200);
+  openExAsk(q.exercise_code,ASKCTX.pid,ASKCTX.wd);
+}
+function qaClose(a){
+  const qid=a.dataset.qid,q=qaFind(qid);if(!q)return;
+  q.status='closed';q.updated_at=new Date().toISOString();srvSave();
+  SYNC.add('ex_question_close',{id:qid});
+  toast('پرسش بسته شد');openExAsk(q.exercise_code,ASKCTX.pid,ASKCTX.wd);
+}
+
 
 /* ---------- sample data («نمونه») ---------- */
 const BASE={m:{height:181,weight:84.6,neck:41.5,biceps:36.4,forearm:31,chest:103.5,waist:89,hip:101,thigh:58.6,calf:38},f:{height:168,weight:61.2,neck:32,biceps:27,forearm:23.5,chest:88.5,waist:69.5,hip:95.5,thigh:54.5,calf:35},g:{height:158,weight:48.5,neck:30,biceps:23,forearm:21,chest:78,waist:63,hip:86,thigh:48,calf:32},t:{height:155,weight:46.5,neck:31,biceps:23.5,forearm:22,chest:77,waist:64.5,hip:82,thigh:45,calf:31}};
@@ -238,6 +330,7 @@ const IC={
  moon:'<svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="var(--r3)" stroke-width="2.2" stroke-linecap="round"><path d="M33 31.5A14 14 0 0 1 19.5 13a14 14 0 1 0 13.5 18.5z"/><path d="M34 11v6M31 14h6" stroke="var(--gold)"/></svg>',
  lock:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
  timer:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5"/></svg>',
+ chat:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 8.5-8.5 8.5 8.5 0 0 1 8.5 8.5z"/></svg>',
  trash:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff6b5e" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>'};
 function medal(ic,id){const g='md'+id;
   const glyph={tee:'<path d="M50 30v26M44 56h12" stroke="#2a1d05" stroke-width="3.4" stroke-linecap="round"/><circle cx="50" cy="25" r="7" fill="#fff8e6" stroke="#2a1d05" stroke-width="2"/>',
@@ -451,6 +544,7 @@ function vMe(){
   <div class="sec"><h3>کاراکتر من</h3><div class="card"><div class="mc" style="margin:0">بدن سه‌بعدی تو در باشگاه و صفحهٔ پیشرفت — به‌صورت خودکار از جنسیت و سن انتخاب شده است.</div>
    <div class="chars">${['m','f','t','g'].map(c=>`<button data-act="char" data-c="${c}" class="${c===k?'on':''}"><img src="${AU(`assets/char_${c}.webp`)}" alt="" loading="lazy">${CHAR[c].split(' · ')[0]}<br><small style="font-weight:500;opacity:.7">${CHAR[c].split(' · ')[1]}</small></button>`).join('')}</div></div></div>
   <div class="sec"><h3>مشخصات</h3><div class="list">${p.acc?row('اشتراک',p.acc.staff?'مدیر · دسترسی کامل':esc(PLAN_FA[p.acc.plan]||p.acc.plan||'—')+(p.acc.end?' · تا '+fmtDM.format(new Date(String(p.acc.end).slice(0,10)+'T12:00:00')):'')):''}${row('سن',p.age!=null?nf(p.age)+' سال':'—')}${row('جنسیت',esc(p.gender||'—'))}${row('قد',last&&last.height?nf1(last.height)+' cm':'—')}${row('وزن',last&&last.weight?nf1(last.weight)+' kg':'—')}</div></div>
+  ${msgCenterHTML()}${qCenterHTML()}
   <div class="sec"><h3>تنظیمات</h3><div class="list">${tg('tsound','صدای پایان استراحت',S.data.set.sound)}${tg('tvib','لرزش',S.data.set.vib,'در دستگاه‌های پشتیبانی‌شده')}</div></div>
   ${(()=>{const fx=(S.data.set&&S.data.set.fx)||{};const sel=(id,cur,opts)=>`<select id="${id}" class="fxsel" style="width:100%;padding:10px;border-radius:10px;background:var(--card,var(--bg));color:inherit;border:1px solid var(--line,rgba(255,255,255,.15))">${opts.map(o=>`<option value="${o[0]}"${String(cur)==String(o[0])?' selected':''}>${o[1]}</option>`).join('')}</select>`;
   const tmpl=fx.tempo?fx.tempo.join(','):'';
@@ -476,7 +570,7 @@ function vMe(){
 const VIEWS={summary:vSummary,train:vTrain,progress:vProgress,me:vMe};
 function render(t){if(!S.data||!S.prof)return;t=t||S.tab;const el=$('#t-'+t);const y=el.scrollTop;el.innerHTML=VIEWS[t]();el.scrollTop=y;animRings(el);if(t==='progress'&&S.seg==='meas')drawStage();}
 function firstTab(){return ['summary','train','progress'].find(tabOk)||'me';}
-function applyTabs(){$$('#tabbar button').forEach(b=>{b.style.display=tabOk(b.dataset.t)?'':'none';});}
+function applyTabs(){$$('#tabbar button').forEach(b=>{b.style.display=tabOk(b.dataset.t)?'':'none';});updTabBadge();}
 function go(t){if(!S.data||!S.prof)return;if(!tabOk(t))t=firstTab();if(t!=='progress'&&typeof BS!=='undefined')BS.stop();S.tab=t;$$('.tab').forEach(e=>e.classList.toggle('on',e.id==='t-'+t));$$('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));render(t);}
 function onScroll(e){const el=e.target;if(!el.classList||!el.classList.contains('tab'))return;const nb=$('.nb',el);if(nb)nb.classList.toggle('on',el.scrollTop>52);}
 
@@ -514,10 +608,10 @@ function openSession(di){
   renderSession();$('#push').classList.add('on');$('#tabbar').classList.add('off');
   clearInterval(clockT);clockT=setInterval(()=>{const c=$('#clock');if(c&&S.data.active)c.textContent=hhmmss((Date.now()-Date.parse(S.data.active.start))/1000);},1000);
 }
-function closePush(){$('#push').classList.remove('on');$('#tabbar').classList.remove('off');clearInterval(clockT);stopRest();render();}
+function closePush(){$('#push').classList.remove('on');$('#tabbar').classList.remove('off');clearInterval(clockT);stopRest();try{closeInlinePlayer();}catch(e){}render();setTimeout(maybePopup,450);}
 function sessProg(){const A=S.data.active;if(!A||!A.exs)return{done:0,all:0};return{done:A.exs.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0),all:A.exs.reduce((a,it)=>a+it.sets.length,0)};}
 function renderSession(){
-  const A=normActive(S.data.active);if(!A)return;const P=plan(),d=(P.days||{})[A.day]||{t:'جلسه'},k=pk();
+  const A=normActive(S.data.active);if(!A)return;const _oldIPF=(typeof IP!=='undefined'&&IP.f&&IP.f.parentNode)?IP.f:null;if(_oldIPF)_oldIPF.remove();const P=plan(),d=(P.days||{})[A.day]||{t:'جلسه'},k=pk();
   const exsA=A.exs,sp=sessProg(),ex=EX[exsA[0].ex]||{name:'جلسه'};
   let ri=0;
   const blocks=exsA.map((it,gi)=>{
@@ -528,27 +622,29 @@ function renderSession(){
      <div class="sx-t" style="padding:0 0 4px"><div class="k">حرکت ${nf(gi+1)} از ${nf(exsA.length)}${d.t?' · روز '+esc(d.t):''}</div><h2 style="font-size:${exsA.length>1?20:26}px">${esc(e.name)}</h2><div class="en">${esc(e.en||'')} · ${esc(e.eq||'')}</div>
       <div class="tags">${(e.mus||[]).map((m,i)=>`<i class="${i?'':'g'}">${esc(m[0])}</i>`).join('')}${doneC?`<i class="g" data-dcount="${gi}">${nf(doneC)}/${nf(it.sets.length)}</i>`:''}${it.skipped?`<i>رد شد</i>`:''}</div>
       <div class="rx num"><div><small>ست × تکرار</small><b>${nf(it.setsTarget||it.sets.length)} × ${nf(it.repsTarget||0)}</b></div><div><small>بار هدف</small><b>${nf1(it.kgTarget||0)} kg</b></div><div><small>سختی هدف</small><b>RPE ${esc(it.rpe||'—')}</b></div><div><small>تمپو</small><b>${esc(it.tempo||'—')}</b></div><div><small>استراحت</small><b>${mmss(it.rest||90)}</b></div><div><small>تجهیزات</small><b>${LQ==='bw'?'وزن بدن':esc((EX[it.ex]&&EX[it.ex].eq)||e.eq||'وزنه')}</b></div></div>
-      ${can('gym.player.form')?`<button class="btn-ghost" style="width:100%;margin-top:10px;padding:10px;font-size:13px;color:var(--gold)" data-act="player" data-g="${gi}">${IC.cube} نمایش سه‌بعدی این حرکت (${esc(e.name)})</button>`:''}
+      ${can('gym.player.form')?`<button class="btn-ghost" style="width:100%;margin-top:10px;padding:10px;font-size:13px;color:var(--gold)" data-act="inlineplay" data-g="${gi}">${IC.cube} نمایش سه‌بعدی این حرکت (${esc(e.name)})</button>`:''}
       ${it.note?`<div class="mc" style="margin-top:8px;color:var(--gold2)">یادداشت مربی: ${esc(it.note)}</div>`:''}${fxBoxHTML(it.fx)}
      </div>
      <div class="sets" style="margin-top:10px"><div class="hd"><span>ست</span><span>قبلی</span><span>کیلوگرم</span><span>${isTimeEx(it.ex)?'ثانیه':(LQ==='bw'?'تکرار':'تکرار')}</span><span>✓</span></div>
       ${rows}
-      <button class="addset" data-act="addset" data-g="${gi}">${IC.plus} افزودن ست</button><button class="addset" data-act="skipex" data-g="${gi}" style="${it.skipped?'color:var(--gold)':''}">${it.skipped?'بازگرداندن این حرکت':'رد کردن این حرکت'}</button><div class="plates">${LQ==='bw'?(it.kgTarget>0?'وزن بدن + وزنهٔ کمکی':'فقط وزن بدن'):esc(loadInfo(it.ex,(it.sets.find(s=>!s.done)||it.sets[0]||{}).kg||0).txt)}</div></div>
+      <button class="addset" data-act="addset" data-g="${gi}">${IC.plus} افزودن ست</button><button class="addset" data-act="skipex" data-g="${gi}" style="${it.skipped?'color:var(--gold)':''}">${it.skipped?'بازگرداندن این حرکت':'رد کردن این حرکت'}</button><div class="plates">${LQ==='bw'?(it.kgTarget>0?'وزن بدن + وزنهٔ کمکی':'فقط وزن بدن'):esc(loadInfo(it.ex,(it.sets.find(s=>!s.done)||it.sets[0]||{}).kg||0).txt)}</div><button class="addset qa-row" data-act="exask" data-ex="${esc(it.ex)}" data-g="${gi}">${IC.chat} پرسش از مربی دربارهٔ این حرکت${qsFor(it.ex).length?` · ${nf(qsFor(it.ex).length)} پرسش`:''}${qsFor(it.ex).some(q=>q.status==='open')?' · در انتظار پاسخ مربی':''}</button></div>
      ${exsA.length===1&&e.cues&&e.cues.length?`<div class="sec cues" style="margin-top:12px"><h3>نکات فرم</h3><div class="card"><ol>${e.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ol><div class="mc" style="margin-top:8px">ثبات‌دهنده‌ها: ${esc(e.stab||'—')}</div></div></div>`:''}
     </div>`;
   }).join('');
   $('#push').innerHTML=`<div class="bar" id="pbar"><button class="bk" data-act="back">${IC.chevR}<span>بازگشت</span></button><div class="clock" id="clock">${hhmmss((Date.now()-Date.parse(A.start))/1000)}</div></div>
   <div class="body" id="pbody">
-   ${exsA.length===1?`<div class="sx-hero" style="position:relative;height:210px;border-radius:22px;overflow:hidden;margin:0 16px"><img src="${AU(`assets/hero_${k}.webp`)}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="gr" style="position:absolute;inset:0;background:linear-gradient(0deg,#000,transparent)"></div>${can('gym.player.form')?`<button class="chip p3" data-act="player" data-g="0" style="position:absolute;bottom:12px;right:12px">${IC.cube} نمایش سه‌بعدی فرم صحیح</button>`:''}</div>`:''}
+   ${exsA.length===1&&!can('gym.player.form')?`<div class="sx-hero" style="position:relative;height:210px;border-radius:22px;overflow:hidden;margin:0 16px"><img src="${AU(`assets/hero_${k}.webp`)}" alt="" style="width:100%;height:100%;object-fit:cover"><div class="gr" style="position:absolute;inset:0;background:linear-gradient(0deg,#000,transparent)"></div>${can('gym.player.form')?`<button class="chip p3" data-act="player" data-g="0" style="position:absolute;bottom:12px;right:12px">${IC.cube} نمایش سه‌بعدی فرم صحیح</button>`:''}</div>`:''}
    <div class="sec" style="margin-top:12px"><div class="mc" id="pprog" style="margin:0 4px 8px">پیشرفت جلسه: ${nf(sp.done)} از ${nf(sp.all)} ست</div><div class="prog"><i id="pprogbar" style="width:${sp.all?clamp(sp.done/sp.all*100,0,100):0}%"></i></div></div>
+   ${can('gym.player.form')&&exsA.length?`<div class="sec" style="margin-top:10px"><div class="sx-player" id="ipslot" data-gi="0"><img class="ip-poster" src="${AU(`assets/hero_${k}.webp`)}" alt=""><div class="ip-ld"><span class="spin"></span><span id="iptxt">در حال ساخت صحنهٔ سه‌بعدی…</span></div><div class="ip-bar"><span id="ipname">${esc((EX[exsA[0].ex]||{}).name||exsA[0].ex)}</span><span class="ip-btns"><button type="button" data-act="exask" data-ex="${esc(exsA[0].ex)}">سؤال</button><button type="button" data-act="ipexpand" aria-label="تمام‌صفحه">⛶</button></span></div></div></div>`:''}
    ${P.guard?`<div class="guard" style="margin:0 16px 12px">${IC.shield}<div><b>گاردریل نوجوان فعال است.</b> شدت حداکثر ۶۰٪، هیچ ستی تا ناتوانی نمی‌رود و حضور مربی یا کمک‌دهنده الزامی است.</div></div>`:''}
    <div class="sec" style="margin-top:4px">${blocks}</div>
    ${sp.done?'':`<div class="sec"><button class="btn-ghost" style="width:100%;color:var(--t2)" data-act="discard">لغو جلسه</button></div>`}
   </div>
   <div class="sfoot">${can('gym.train.timer')?`<button class="sq" data-act="resttoggle" aria-label="تایمر استراحت" style="color:var(--gold)">${IC.timer}</button>`:''}<button class="btn-gold" data-act="finish">پایان تمرین</button></div>`;
   $('#pbody').addEventListener('scroll',e=>$('#pbar').classList.toggle('sc',e.target.scrollTop>10),{passive:true});
+  restoreInlinePlayer(_oldIPF);
 }
-function setInput(e){const t=e.target;if(!t.dataset||!t.dataset.f)return;const r=t.closest('.sr');const A=normActive(S.data.active);if(!A||!r)return;const g=r.dataset.g!=null?+r.dataset.g:0,si=r.dataset.si!=null?+r.dataset.si:+r.dataset.i||0;const item=A.exs[g];if(!item||!item.sets[si])return;const v=num(t.value);item.sets[si][t.dataset.f]=v==null?0:v;saveData();}
+function setInput(e){const t=e.target;if(!t.dataset||!t.dataset.f)return;const r=t.closest('.sr');const A=normActive(S.data.active);if(!A||!r)return;const g=r.dataset.g!=null?+r.dataset.g:0,si=r.dataset.si!=null?+r.dataset.si:+r.dataset.i||0;const item=A.exs[g];if(!item||!item.sets[si])return;const v=num(t.value);item.sets[si][t.dataset.f]=v==null?0:v;saveDataSoon();}
 /* rest timer */
 let restEnd=0,restDur=0,restT=null,actx=null,restCtx=0;
 function beep(){if(!S.data.set.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;[0,.18].forEach((o,i)=>{const g=actx.createGain(),os=actx.createOscillator();os.type='sine';os.frequency.value=i?1320:880;g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(.18,t+o+.02);g.gain.exponentialRampToValueAtTime(.001,t+o+.35);os.connect(g).connect(actx.destination);os.start(t+o);os.stop(t+o+.4);});}catch(e){}}
@@ -601,49 +697,97 @@ function AU(p){return PK.urls[p]||(p+'?v='+((PKG.files[p]||[])[0]||''));}
 const pkHave=files=>Object.keys(files).filter(p=>PK.meta[p]===files[p][0]);
 async function pkMountImages(){for(const p of pkHave(PKG.files)){if(PK.urls[p]||/\.html$/.test(p))continue;try{const v=await pkGet(p);if(v)PK.urls[p]=URL.createObjectURL(new Blob([v],{type:mimeOf(p)}));else{delete PK.meta[p];}}catch(e){}}
   LS.set('pcgym.pkg',PK.meta);document.documentElement.style.setProperty('--lbg',`url("${AU('assets/login_bg.webp')}")`);}
-async function pkRemote(){const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('v'+r.status);return r.json();}
+async function pkRemote(){
+  const ctl=('AbortController' in window)?new AbortController():null;
+  const to=ctl?setTimeout(()=>ctl.abort(),3500):null;
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined});
+    if(!r.ok)throw new Error('v'+r.status);const j=await r.json();
+    try{localStorage.setItem('pcgym.pkgver',JSON.stringify(j));}catch(e){}return j;}
+  finally{if(to)clearTimeout(to);}
+}
 const mb=b=>fa((b/1048576).toFixed(1));const szT=b=>b<1048576?fa(Math.max(1,Math.round(b/1024)))+' کیلوبایت':mb(b)+' مگابایت';
-/* returns when the app may start; shows the gate when files are missing/changed or a new release exists */
+function pkNeeds(files){return Object.keys(files).filter(p=>PK.meta[p]!==files[p][0]);}
+async function pkKeys(){try{const db=await pkDB();return await new Promise((res,rej)=>{const t=db.transaction('f').objectStore('f').getAllKeys();t.onsuccess=()=>res(t.result||[]);t.onerror=()=>rej(t.error);});}catch(e){return null;}}
+async function pkReconcileMeta(){
+  const keys=await pkKeys();if(!keys)return;
+  const have=new Set(keys);let changed=false;
+  Object.keys(PK.meta).forEach(p=>{if(!have.has(p)){delete PK.meta[p];changed=true;}});
+  if(changed)LS.set('pcgym.pkg',PK.meta);
+}
+function pkBarEl(){
+  let b=document.getElementById('pkbar');
+  if(!b){b=document.createElement('div');b.id='pkbar';b.innerHTML='<span class="pk-t"></span><span class="pk-p"><i></i></span><button type="button" class="pk-go">دانلود</button><button type="button" class="pk-x" aria-label="بعداً">✕</button>';
+    b.querySelector('.pk-go').onclick=()=>pkDownload(true);
+    b.querySelector('.pk-x').onclick=()=>{b.classList.remove('on');};
+    document.body.appendChild(b);}
+  return b;
+}
+function pkShowBar(txt,pct,btn){
+  const b=pkBarEl();b.querySelector('.pk-t').textContent=txt||'';
+  const pb=b.querySelector('.pk-p');if(pb)pb.style.display=(pct==null?'none':'block');
+  if(pb&&pct!=null)pb.querySelector('i').style.width=clamp(pct,0,100)+'%';
+  const go=b.querySelector('.pk-go');if(go){go.style.display=btn?'':'none';if(btn){go.textContent=btn;go.onclick=()=>pkDownload(true);}}
+  b.classList.add('on');return b;
+}
+function pkHideBar(){const b=document.getElementById('pkbar');if(b)b.classList.remove('on');}
+async function pkDownload(manual){
+  if(PK.busy)return;PK.busy=true;
+  try{
+    let R=PK.remote;try{if(!R||manual!==false)R=await pkRemote();}catch(e){}
+    const useRemote=R&&R.files&&R.code===PKG.code;const files=useRemote?R.files:PKG.files;
+    PK.remote=R||PK.remote;
+    const need=pkNeeds(files);PK.need=need;
+    if(!need.length){if(R&&R.code!==PKG.code)pkShowBar('نسخهٔ جدید برنامه آماده است.',null,'بارگذاری نسخهٔ جدید');else pkHideBar();return;}
+    if(!navigator.onLine&&!await pkRemoteOK()){pkShowBar('برای تکمیل دانلود آفلاین به اینترنت نیاز است؛ برنامه بدون آن هم کامل کار می‌کند.',null,manual?'تلاش دوباره':'دانلود');return;}
+    try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
+    const total=need.reduce((a,p)=>a+files[p][1],0);let got=0;
+    pkShowBar('در حال آماده‌سازی آفلاین… '+szT(total),0,'');
+    for(const p of need){
+      const [h]=files[p];const r=await fetch(p+'?v='+h,{cache:'no-store'});
+      if(!r.ok)throw new Error(p+' '+r.status);
+      const parts=[];const rd=r.body&&r.body.getReader?r.body.getReader():null;
+      if(rd){for(;;){const {done:d,value}=await rd.read();if(d)break;parts.push(value);got+=value.length;pkShowBar('در حال آماده‌سازی آفلاین… '+mb(got)+' از '+mb(total)+' مگابایت',100*got/Math.max(1,total),'');}}
+      else{const ab=await r.arrayBuffer();parts.push(new Uint8Array(ab));got+=ab.byteLength;}
+      await pkPut(p,new Blob(parts,{type:mimeOf(p)}));PK.meta[p]=h;LS.set('pcgym.pkg',PK.meta);
+    }
+    for(const p of Object.keys(PK.meta))if(!files[p]){delete PK.meta[p];pkDel(p).catch(()=>{});}LS.set('pcgym.pkg',PK.meta);
+    PK.need=[];
+    if(R&&R.code!==PKG.code){pkShowBar('نسخهٔ جدید دانلود شد و آمادهٔ بارگذاری است.',100,'بارگذاری نسخهٔ جدید');const bb=document.querySelector('#pkbar .pk-go');if(bb)bb.onclick=()=>pkReload(R.code);return;}
+    Object.values(PK.urls).forEach(u=>URL.revokeObjectURL(u));PK.urls={};
+    if(!(typeof IP!=='undefined'&&IP.f))pkDropWarm();
+    await pkMountImages();pkShowBar('آماده‌سازی آفلاین کامل شد ✓',100,'');setTimeout(pkHideBar,2200);
+    if(window.PCAdmin&&PCAdmin.onRefresh)PCAdmin.onRefresh();
+  }catch(e){pkShowBar('دانلود آفلاین ناتمام ماند — اتصال را بررسی کنید و دوباره بزنید.',null,'تلاش دوباره');}
+  finally{PK.busy=false;}
+}
+async function pkRemoteOK(){try{await pkRemote();return true;}catch(e){return false;}}
+function pkScheduleDownload(){setTimeout(()=>{if(document.visibilityState==='visible')pkDownload(false).catch(()=>{});},1500);}
+/* Offline-first boot: the app ALWAYS enters with local data. Missing heavy files only
+   schedule a background download (banner, never a blocking gate). */
 async function pkEnsure(){
-  let R=null;try{R=await pkRemote();}catch(e){}
+  try{await pkReconcileMeta();}catch(e){}
+  try{await pkMountImages();}catch(e){}
   PK.checked=Date.now();
-  const files=R?R.files:PKG.files;const need=Object.keys(files).filter(p=>PK.meta[p]!==files[p][0]);
-  const newCode=R&&R.code!==PKG.code;
-  if(!need.length&&!newCode){await pkMountImages();return;}
-  if(!need.length&&newCode)return pkReload(R.code);
-  await pkGate(R,need,!R);
+  let R=null;try{R=await pkRemote();}catch(e){}
+  PK.remote=R;
+  const files=(R&&R.code===PKG.code&&R.files)?R.files:PKG.files;
+  try{PK.need=pkNeeds(files);}catch(e){PK.need=[];}
+  if(R&&R.code!==PKG.code){pkShowBar('نسخهٔ جدید برنامه در دسترس است.',null,'دانلود و بروزرسانی');}
+  else if(PK.need&&PK.need.length){pkShowBar('بخشی از داده‌های آفلاین (صحنهٔ سه‌بعدی/تصاویر) هنوز دانلود نشده است.',null,'دانلود آفلاین');if(navigator.onLine!==false)pkScheduleDownload();}
+  return;
 }
 function pkReload(code){const k='pcgym.rl.'+code;if(sessionStorage.getItem(k)){pkMountImages();return;}sessionStorage.setItem(k,1);location.replace('./?u='+code);return new Promise(()=>{});}
-function pkGate(R,need,offline){return new Promise(done=>{
-  const files=R?R.files:PKG.files,total=need.reduce((a,p)=>a+files[p][1],0),first=!Object.keys(PK.meta).length;
-  const g=document.createElement('div');g.id='upd';
-  g.innerHTML=`<div class="uc"><div class="ui">${IC.down||''}</div><h2>${first?'آماده‌سازی برنامه':'بروزرسانی'}</h2>
-   <p>${offline?'برای بار اول به اینترنت نیاز است. اتصال را بررسی کنید و دوباره بزنید.':first?`همهٔ داده‌های برنامه (صحنهٔ سه‌بعدی و تصاویر) یک بار دانلود و روی گوشی ذخیره می‌شود — بعد از آن بدون دانلود باز می‌شود.`:`نسخهٔ جدید برنامه آماده است. فقط بخش‌های تغییرکرده دانلود می‌شود.`}</p>
-   <div class="sz">${offline?'':`حجم دانلود: ${szT(total)}`}</div>
-   <div class="pb"><i></i></div><div class="pt"></div>
-   <button class="btn-gold" id="updb">${offline?'تلاش دوباره':'بروزرسانی'}</button></div>`;
-  document.body.appendChild(g);requestAnimationFrame(()=>g.classList.add('on'));
-  const bar=g.querySelector('.pb i'),pt=g.querySelector('.pt'),b=g.querySelector('#updb');
-  b.onclick=async()=>{
-    if(offline){g.remove();done(pkEnsure());return;}
-    b.disabled=true;b.innerHTML='<span class="spin"></span>';g.classList.add('run');try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
-    let got=0;const show=()=>{bar.style.width=(100*Math.min(1,got/Math.max(1,total)))+'%';pt.textContent=total<1048576?`${szT(got)} از ${szT(total)}`:`${mb(got)} از ${mb(total)} مگابایت`;};show();
-    try{for(const p of need){const [h,sz]=files[p];const r=await fetch(p+'?v='+h,{cache:'no-store'});if(!r.ok)throw new Error(p+' '+r.status);
-        const parts=[];const rd=r.body&&r.body.getReader?r.body.getReader():null;
-        if(rd){for(;;){const {done:d,value}=await rd.read();if(d)break;parts.push(value);got+=value.length;show();}}else{const ab=await r.arrayBuffer();parts.push(new Uint8Array(ab));got+=ab.byteLength;show();}
-        const buf=await new Blob(parts).arrayBuffer();await pkPut(p,buf);PK.meta[p]=h;LS.set('pcgym.pkg',PK.meta);}
-      for(const p of Object.keys(PK.meta))if(!files[p]){delete PK.meta[p];pkDel(p).catch(()=>{});}LS.set('pcgym.pkg',PK.meta);
-      pt.textContent='انجام شد ✓';bar.style.width='100%';
-      if(R&&R.code!==PKG.code){await new Promise(r=>setTimeout(r,400));pkReload(R.code);return;}
-      Object.values(PK.urls).forEach(u=>URL.revokeObjectURL(u));PK.urls={};pkDropWarm();await pkMountImages();
-      setTimeout(()=>{g.classList.remove('on');setTimeout(()=>g.remove(),400);done();},500);
-    }catch(e){b.disabled=false;b.textContent='تلاش دوباره';g.classList.remove('run');pt.textContent='خطا در دانلود — اتصال اینترنت را بررسی کنید';}
-  };
-});}
-/* a release published while the app is open/in background → the gate appears on return */
-async function pkRecheck(){if(PK.busy||document.getElementById('upd')||Date.now()-PK.checked<45000)return;PK.busy=true;
-  try{const R=await pkRemote();PK.checked=Date.now();const need=Object.keys(R.files).filter(p=>PK.meta[p]!==R.files[p][0]);
-    if(R.code!==PKG.code||need.length){if(!need.length){pkReload(R.code);return;}await pkGate(R,need,false);if(document.getElementById('player')?.classList.contains('on'))closePlayer();render&&S.prof&&S.sess&&render();}}catch(e){}finally{PK.busy=false;}}
+/* a release published while the app is open/in background → non-blocking banner only */
+async function pkRecheck(){
+  if(PK.busy||Date.now()-PK.checked<45000)return;
+  PK.checked=Date.now();
+  try{const R=await pkRemote();PK.remote=R;
+    const need=pkNeeds(R.files||{});
+    if(R.code!==PKG.code||need.length){PK.need=need;
+      if(R.code!==PKG.code&&!need.length){pkShowBar('نسخهٔ جدید برنامه آماده است.',null,'بارگذاری نسخهٔ جدید');const bb=document.querySelector('#pkbar .pk-go');if(bb)bb.onclick=()=>pkReload(R.code);}
+      else if(need.length){pkShowBar('بروزرسانی آفلاین در پس‌زمینه دانلود می‌شود.',null,'دانلود');pkScheduleDownload();}
+    }}catch(e){}
+}
 const PLAYER_BYTES=18.2e6;let playerWarm=false;
 /* ---------- instant 3D: ONE warm player iframe lives inside #player (hidden by its opacity).
    Preloaded in the background at idle after login (scripts parsed, WebGL compiled), then reused
@@ -655,20 +799,21 @@ async function pkPurl(){const PP='play/bench-press.html';
   if(PK.purl&&PK.purlH===PK.meta[PP])return PK.purl;
   try{const v=await pkGet(PP);if(!v)return null;if(PK.purl)URL.revokeObjectURL(PK.purl);
     PK.purl=URL.createObjectURL(new Blob([v],{type:mimeOf(PP)}));PK.purlH=PK.meta[PP];return PK.purl;}catch(e){return null;}}
-function pwKey(k){return k+'|'+(can('gym.player.anatomy')?1:0)+'|'+(plan().bar||20);}
+function playerQ(){try{const coarse=matchMedia('(pointer:coarse)').matches||Math.min(screen.width||999,screen.height||999)<500;return coarse?'&q=6':'';}catch(e){return '';}}
+function pwKey(k){return k+'|'+(can('gym.player.anatomy')?1:0)+'|'+(plan().bar||20)+playerQ();}
 function pkDropWarm(){if(PW.f){try{PW.f.remove();}catch(e){}PW.f=null;}PW.ready=false;PW.key='';if(PK.purl){URL.revokeObjectURL(PK.purl);PK.purl=null;PK.purlH='';}playerWarm=false;}
 async function pkPreload(){ /* warm the 3D player in the background so tapping an exercise opens instantly */
   if(PW.f||PW.busy||!can('gym.player.form'))return;PW.busy=true;
   try{const url=await pkPurl();if(!url)return;
     const pl=$('#player'),k=pk(),key=pwKey(k),f=document.createElement('iframe');
     f.id='pwarm';f.allow='fullscreen';f.title='PuttClub Gym 3D';
-    f.src=url+'#embed=1&p='+k+(can('gym.player.anatomy')?'':'&mus=0')+'&ex=bench&bar='+(plan().bar||20);
+    f.src=url+'#embed=1&p='+k+(can('gym.player.anatomy')?'':'&mus=0')+'&ex=bench&bar='+(plan().bar||20)+playerQ();
     PW.f=f;PW.key=key;PW.ready=false;
     f.addEventListener('load',()=>{if(PW.f===f){PW.ready=true;setTimeout(()=>{if(PW.f===f&&!$('#player').classList.contains('on'))pwFreeze(true);},900);}});
     pl.appendChild(f);playerWarm=true;
   }catch(e){}finally{PW.busy=false;}}
 function pwFreeze(on){try{if(PW.f&&PW.f.contentWindow&&PW.f.contentWindow.__bp)PW.f.contentWindow.__bp.freeze(on);}catch(e){}}
-function schedulePreload(){const run=()=>pkPreload();setTimeout(()=>{if(window.requestIdleCallback)requestIdleCallback(run,{timeout:4000});else run();},2500);} /* brief delay: let first paint/login settle before the heavy parse+compile competes for CPU */
+function schedulePreload(){/* v3.5: never warm the 18MB player at login — mount only when a session/exercise opens (perf) */}
 function plUI(html){const pl=$('#player');let u=document.getElementById('plui');
   if(!u){u=document.createElement('div');u.id='plui';}
   u.innerHTML=html;pl.appendChild(u);return u;} /* appended last → paints above the warm iframe */
@@ -688,10 +833,10 @@ async function openPlayer(o){
   /* cold path (first open / package not ready): loading UI, then mount — this frame becomes the warm one */
   plUI(`<div class="ld" id="pld"><img class="bg" src="${AU(`assets/hero_${k}.webp`)}" alt=""><div class="c"><svg width="74" height="74" viewBox="0 0 74 74"><circle cx="37" cy="37" r="32" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/><circle id="pring" cx="37" cy="37" r="32" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 37 37)" style="transition:stroke-dashoffset .3s"/><image href="${AU(`assets/emblem.webp`)}" x="21" y="21" width="32" height="32"/></svg><b>در حال ورود به PuttClub Gym</b><span id="ptxt">آماده‌سازی صحنهٔ سه‌بعدی…</span></div></div>`+top);
   pl.classList.add('on');
-  const qs='embed=1&p='+k+(can('gym.player.anatomy')?'':'&mus=0')+'&ex='+X+(o.kg?'&kg='+o.kg:'')+(o.reps?'&reps='+o.reps:'')+'&bar='+(plan().bar||20)+fxQS(FXM);let src='play/bench-press.html?'+qs;
+  const qs='embed=1&p='+k+(can('gym.player.anatomy')?'':'&mus=0')+'&ex='+X+(o.kg?'&kg='+o.kg:'')+(o.reps?'&reps='+o.reps:'')+'&bar='+(plan().bar||20)+playerQ()+fxQS(FXM);let src='play/bench-press.html?'+qs;
   const pu=await pkPurl();
   if(pu){src=pu+'#'+qs;playerWarm=true;}
-  else{try{const r=await fetch(AU('play/bench-press.html'),{cache:'default'});if(r.body&&r.body.getReader){const rd=r.body.getReader();let got=0;for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;const f=Math.min(.99,got/PLAYER_BYTES);const pr=$('#pring');if(!pr)return;pr.style.strokeDashoffset=201*(1-f);$('#ptxt').textContent=fa(Math.round(f*100))+'٪ · بار اول کمی طول می‌کشد';}}else await r.blob();playerWarm=true;}catch(e){}}
+  else{playerWarm=true;/* mount directly (HTTP/SW cache) — no throwaway download */}
   if(!pl.classList.contains('on'))return;
   const pr=$('#pring');if(pr)pr.style.strokeDashoffset=0;$('#ptxt')&&($('#ptxt').textContent='ساخت صحنه و نورپردازی…');
   if(PW.f){try{PW.f.remove();}catch(e){}PW.f=null;PW.ready=false;}
@@ -702,6 +847,61 @@ async function openPlayer(o){
 }
 function closePlayer(){const pl=$('#player');if(!pl.classList.contains('on'))return;pl.classList.remove('on');pwFreeze(true);
   setTimeout(()=>{if(!pl.classList.contains('on')){const u=document.getElementById('plui');if(u)u.innerHTML='';}},400);} /* keep the warm iframe mounted — only the UI layer clears */
+
+/* ---------- inline 3D in session: auto-mounts for the opened exercise (no extra tap),
+   one iframe only, frozen off-screen, expand = CSS fullscreen (no reload) ---------- */
+const IP={f:null,gi:-1,io:null,busy:false,want:-1};
+function ipObserve(slot,f){
+  if(IP.io)IP.io.disconnect();IP.io=null;
+  if(!slot||!f||!('IntersectionObserver' in window))return;
+  IP.io=new IntersectionObserver(en=>{const vis=en[0].isIntersecting||slot.classList.contains('full');
+    try{if(f.contentWindow&&f.contentWindow.__bp)f.contentWindow.__bp.freeze(!vis);}catch(e){}},{threshold:.06});
+  IP.io.observe(slot);
+}
+function ipSetEx(f,ctx){try{if(f&&f.contentWindow&&f.contentWindow.__bp){} }catch(e){}
+  try{if(f&&f.contentWindow)f.contentWindow.postMessage({t:'pcfx',ex:ctx.ex,fx:ctx.fx||{}},'*');}catch(e){}
+  setTimeout(()=>{try{if(f&&f.contentWindow&&f.contentWindow.__bp)f.contentWindow.__bp.setEx(ctx.ex,ctx.kg,ctx.reps);}catch(e){}},40);}
+async function mountInlinePlayer(gi){
+  const slot=document.getElementById('ipslot');if(!slot||!can('gym.player.form'))return;
+  const A=normActive(S.data.active);if(!A||!A.exs||!A.exs.length)return;
+  gi=clamp(gi==null?0:+gi,0,A.exs.length-1);
+  const ctx=sessCtx(gi);slot.dataset.gi=gi;
+  const nm=document.getElementById('ipname');if(nm)nm.textContent=(EX[ctx.ex]||{}).name||ctx.ex;
+  const ask=slot.querySelector('[data-act="exask"]');if(ask)ask.dataset.ex=ctx.ex;
+  if(IP.f&&IP.f.parentNode===slot){IP.gi=gi;ipSetEx(IP.f,ctx);ipObserve(slot,IP.f);return;}
+  if(IP.busy){IP.want=gi;return;}IP.busy=true;
+  try{
+    if(IP.f){IP.f.remove();IP.f=null;}
+    const pu=await pkPurl();
+    const slot2=document.getElementById('ipslot');if(!slot2||!document.body.contains(slot2))return;
+    if(+slot2.dataset.gi!==gi&&IP.gi===gi)return;
+    const k=pk();const qs='embed=1&p='+k+(can('gym.player.anatomy')?'':'&mus=0')+'&ex='+ctx.ex+(ctx.kg?'&kg='+ctx.kg:'')+(ctx.reps?'&reps='+ctx.reps:'')+'&bar='+(plan().bar||20)+playerQ()+fxQS(ctx.fx||{});
+    const f=document.createElement('iframe');f.title='نمایش سه‌بعدی حرکت';f.setAttribute('allow','fullscreen');
+    f.src=(pu||AU('play/bench-press.html'))+'#'+qs;
+    slot2.dataset.gi=gi;
+    f.addEventListener('load',()=>{slot2.classList.add('rd');const ld=slot2.querySelector('.ip-ld');if(ld){ld.style.opacity=0;setTimeout(()=>{if(ld.parentNode)ld.remove();},500);}
+      try{if(f.contentWindow&&f.contentWindow.__bp)f.contentWindow.__bp.freeze(slot2.classList.contains('full')?false:!isVisibleSlot(slot2));}catch(e){}});
+    f.addEventListener('error',()=>{const t=document.getElementById('iptxt');if(t)t.textContent='صحنهٔ سه‌بعدی در دسترس نیست — اتصال/دانلود آفلاین را بررسی کنید.';});
+    slot2.prepend(f);IP.f=f;IP.gi=gi;ipObserve(slot2,f);
+  }catch(e){const t=document.getElementById('iptxt');if(t)t.textContent='صحنهٔ سه‌بعدی لود نشد — دوباره تلاش کنید.';}
+  finally{IP.busy=false;if(IP.want>=0&&IP.want!==gi){const w=IP.want;IP.want=-1;mountInlinePlayer(w);}}
+}
+function isVisibleSlot(slot){try{const r=slot.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;}catch(e){return true;}}
+function restoreInlinePlayer(oldF){
+  const slot=document.getElementById('ipslot');
+  if(oldF&&slot){
+    slot.prepend(oldF);slot.classList.add('rd');
+    const ld=slot.querySelector('.ip-ld');if(ld)ld.remove();
+    IP.f=oldF;IP.gi=IP.gi>=0?IP.gi:0;
+    const nm=document.getElementById('ipname');const ctx=sessCtx(IP.gi);if(nm)nm.textContent=(EX[ctx.ex]||{}).name||ctx.ex;
+    ipSetEx(oldF,ctx);ipObserve(slot,oldF);return;
+  }
+  if(slot)scheduleInlinePlayer(IP.gi>=0?IP.gi:0);
+}
+function scheduleInlinePlayer(gi){setTimeout(()=>mountInlinePlayer(gi),70);}
+function closeInlinePlayer(){if(IP.io){IP.io.disconnect();IP.io=null;}if(IP.f){try{IP.f.remove();}catch(e){}IP.f=null;}IP.gi=-1;IP.busy=false;IP.want=-1;const s=document.getElementById('ipslot');if(s)s.classList.remove('full');document.body.classList.remove('ipfull');}
+/* (inlineplay/ipexpand handlers registered after ACT below) */
+
 /* ---------- sheet ---------- */
 function sheet(html){const s=$('#sheet');s.innerHTML=`<div class="bk" data-act="sheetclose"></div><div class="pn"><div class="grab"></div>${html}</div>`;requestAnimationFrame(()=>s.classList.add('on'));}
 function closeSheet(){const s=$('#sheet');s.classList.remove('on');setTimeout(()=>{if(!s.classList.contains('on'))s.innerHTML='';},450);render();}
@@ -742,6 +942,15 @@ fxsave:()=>{const g=id=>{const e=document.getElementById(id);return e?e.value:''
  const nt=g('fxd-note').trim();if(nt)fx.note=nt.slice(0,300);
  S.data.set.fx=fx;saveData();SYNC.add('settings_save',{fx_defaults:fx});toast('پیش‌فرض‌های اجرا ذخیره شد ✓');render('me');},
  logout:()=>{if(confirm('از حساب خارج می‌شوید؟'))signOut();},goadmin:()=>{if(window.PCAdmin)window.PCAdmin.openAdmin();}};
+Object.assign(ACT,{
+ inlineplay:a=>{const gi=+a.dataset.g||0;mountInlinePlayer(gi);const pb=$('#pbody');if(pb)pb.scrollTo({top:0,behavior:'smooth'});},
+ ipexpand:()=>{const s=document.getElementById('ipslot');if(!s)return;const on=s.classList.toggle('full');document.body.classList.toggle('ipfull',on);
+   try{if(IP.f&&IP.f.contentWindow&&IP.f.contentWindow.__bp)IP.f.contentWindow.__bp.freeze(!on&&!isVisibleSlot(s));}catch(e){}},
+ exask:a=>{const ex=a.dataset.ex;if(!ex)return;const A=S.data&&S.data.active;const pid=(plan()&&plan().id)||null;const wd=(A&&A.day!=null)?A.day:(S.day!=null?S.day:null);openExAsk(ex,pid,wd);},
+ qasend:a=>qaSend(a),qareply:a=>qaReply(a),qaclose:a=>qaClose(a),
+ msgseen:a=>{const id=a.dataset.id;const m=id&&S.srv&&((S.srv.messages||[]).find(x=>x.id===id));if(id&&m&&!m.read_at){SYNC.add('message_seen',{id});markMsgRead(id);render('me');}if(m&&m.exercise_code)openExAsk(m.exercise_code,null,null);},
+ msgpopok:a=>{const id=a.dataset.id;if(id){SYNC.add('message_seen',{id});markMsgRead(id);}closeSheet();setTimeout(maybePopup,650);}
+});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const f=ACT[a.dataset.act];if(f){e.preventDefault();f(a,e);}});
 document.addEventListener('input',setInput);
 document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('.sr input'))setTimeout(()=>e.target.select(),0);});
@@ -752,7 +961,7 @@ addEventListener('resize',()=>{if(S.tab==='progress'&&S.seg==='meas')drawStage()
 function showLogin(msg){$('#login').classList.remove('hide');$('#lerr').textContent=msg||'';$('#tabbar').classList.add('off');}
 function enter(){$('#login').classList.add('hide');applyEx();loadData();
   if(S.boot){mergeServer(S.boot);S.boot=null;lastRefresh=SYNC.last=Date.now();SYNC.state='ok';}else if(S.sess)refresh();
-  applyTabs();$('#tabbar').classList.remove('off');go(S.tab);if(window.PCAdmin)window.PCAdmin.onEnter();if(S.data.active)setTimeout(()=>toast('جلسهٔ نیمه‌تمام داری — از تب تمرین ادامه بده'),900);schedulePreload();}
+  applyTabs();$('#tabbar').classList.remove('off');go(S.tab);if(window.PCAdmin)window.PCAdmin.onEnter();if(S.data.active)setTimeout(()=>toast('جلسهٔ نیمه‌تمام داری — از تب تمرین ادامه بده'),900);/* v3.5: no login preload */}
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lbtn');b.disabled=true;b.innerHTML='<span class="spin"></span>';$('#lerr').textContent='';
   try{await signIn($('#lu').value,$('#lp').value);enter();}catch(err){$('#lerr').textContent=err.message;}finally{b.disabled=false;b.textContent='ورود';}});
 /* فقط حساب واقعی سایت: پروفایل نمایشیِ قدیمی (نسخه‌های پیشین) پاک می‌شود */
