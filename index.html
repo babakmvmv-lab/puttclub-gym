@@ -537,6 +537,35 @@ body.ipfull{overflow:hidden}
 .fxchip.on{border-color:var(--gold,#E9C46A);color:var(--gold,#E9C46A);background:rgba(233,196,106,.13)}
 .fxchip:active{transform:scale(.96)}
 
+/* ---------- برنامه‌های ویژه (PROGS19) ---------- */
+.st-hero{border-radius:22px;padding:22px 18px 16px;background-size:cover;background-position:center;color:#fff;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.st-hero h2{font-size:26px;font-weight:900;margin:12px 0 4px;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.pg-row{display:flex;gap:12px;align-items:center;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;margin-bottom:10px;color:inherit;font-family:inherit;cursor:pointer}
+.pg-row img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none}
+.pg-row .tx{flex:1;min-width:0}
+.pg-row b{display:block;font-size:15px;font-weight:800;line-height:1.5}
+.pg-row small{color:var(--t2);font-size:12px}
+.pg-row.locked{opacity:.5}
+.pg-row .chev{color:var(--t2);flex:none;display:flex}
+.pg-badge{flex:none;font-size:11px;font-weight:800;color:#0b0b0d;background:var(--gold);border-radius:999px;padding:5px 10px}
+.pg-lock{flex:none;color:var(--gold2);display:flex}
+.pgd-hero{position:relative;margin:4px -4px 12px;border-radius:20px;overflow:hidden}
+.pgd-hero img{width:100%;height:200px;object-fit:cover;display:block}
+.pgd-code{position:absolute;bottom:10px;inset-inline-start:12px;background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:13px;padding:4px 12px;border-radius:999px;backdrop-filter:blur(6px)}
+.pgd-meta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.pgd-meta i{font-style:normal;font-size:11px;font-weight:700;padding:5px 11px;border:1px solid var(--line);border-radius:999px;color:var(--t2);background:rgba(255,255,255,.03)}
+.pgd-goal{font-size:14px;line-height:2;color:#e8e8ef;margin:8px 2px 0}
+.pgd-sess{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.pgd-sess-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.pgd-sess-h b{font-size:15px}
+.pgd-sess-h small{color:var(--t2);font-size:11px}
+.pgd-ex{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.pgd-ex .n{width:26px;height:26px;border-radius:9px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.pgd-ex .tx{flex:1;min-width:0}
+.pgd-ex b{display:block;font-size:13.5px}
+.pgd-ex small{color:var(--t2);font-size:11.5px}
+.pgd-notes p{font-size:13px;line-height:2;margin:8px 0}
+
 /* PuttClub Gym — Staff Admin Panel (namespaced aa-*, never touches member DOM handlers) */
 #adminApp{--aa-bg:#0b0b0f;--aa-panel:#141419;--aa-panel2:#1b1b22;--aa-panel3:#23232c;--aa-bd:rgba(255,255,255,.08);--aa-bd2:rgba(255,255,255,.14);
  --aa-t1:#f5f5f7;--aa-t2:rgba(235,235,245,.68);--aa-t3:rgba(235,235,245,.42);--aa-gold:#E9C46A;--aa-gold2:#FBE3A0;--aa-grn:#3ddc97;--aa-red:#ff6b6b;--aa-blu:#64d2ff;
@@ -1197,7 +1226,7 @@ body.w2on{--w-bg:#050608;--w-bg2:#090C0E;--w-card:#0D1113;--w-card2:#12171A;--w-
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.18.0'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.0'};
 const GEO={"m":{"c":[0.1715,0.8465],"top":0.1784,"neck":[0.2733,0.4562,0.5425],"chest":[0.3353,0.385,0.615],"waist":[0.4289,0.405,0.5938],"hip":[0.5043,0.3812,0.6162],"biceps":[0.3645,0.32,0.374],"forearm":[0.4396,0.305,0.3575],"thigh":[0.5538,0.505,0.625],"calf":[0.6879,0.5312,0.6075]},"f":{"c":[0.166,0.8438],"top":0.1729,"neck":[0.288,0.465,0.5337],"chest":[0.3397,0.41,0.59],"waist":[0.4155,0.43,0.5687],"hip":[0.4857,0.39,0.6088],"biceps":[0.3664,0.3475,0.4],"forearm":[0.4333,0.3225,0.3675],"thigh":[0.5393,0.505,0.6125],"calf":[0.6821,0.54,0.6075]},"g":{"c":[0.1924,0.8479],"top":0.1993,"neck":[0.2914,0.4637,0.535],"chest":[0.343,0.405,0.595],"waist":[0.4187,0.4188,0.5813],"hip":[0.4888,0.395,0.6025],"biceps":[0.368,0.355,0.4075],"forearm":[0.4373,0.33,0.3725],"thigh":[0.5424,0.5038,0.6062],"calf":[0.6869,0.535,0.6062]},"t":{"c":[0.1931,0.8465],"top":0.2,"neck":[0.2955,0.4662,0.5325],"chest":[0.3548,0.38,0.62],"waist":[0.4444,0.3937,0.605],"hip":[0.5165,0.3912,0.6075],"biceps":[0.3825,0.3325,0.4],"forearm":[0.4545,0.31,0.3663],"thigh":[0.564,0.5012,0.615],"calf":[0.6922,0.525,0.6112]}};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -1238,7 +1267,7 @@ const MF=[['height','قد','cm'],['weight','وزن','kg'],['neck','گردن','cm
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 const S={sess:LS.get('pcgym.session',null),prof:LS.get('pcgym.profile',null),srv:LS.get('pcgym.srv',null),boot:null,data:null,tab:'summary',seg:'meas',mi:-1,day:wIdx(new Date()),skin:'fig'};
 function dataKey(){return 'pcgym.data.'+(S.prof?S.prof.user:'_');}
-function loadData(){S.data=Object.assign({v:1,logs:[],meas:[],active:null,start:null,pk:null,set:{sound:true,vib:true,fx:{}}},LS.get(dataKey(),{}));
+function loadData(){S.data=Object.assign({v:1,logs:[],meas:[],active:null,start:null,pk:null,prog:null,set:{sound:true,vib:true,fx:{}}},LS.get(dataKey(),{}));
   /* دادهٔ نمونه/نمایشی دیگر وجود ندارد؛ باقی‌ماندهٔ نسخه‌های قبلی پاک می‌شود (فقط رکوردهای s=true) */
   if(S.data.logs.some(l=>l.s)||S.data.meas.some(m=>m.s)){S.data.logs=S.data.logs.filter(l=>!l.s);S.data.meas=S.data.meas.filter(m=>!m.s);S.mi=-1;}
   delete S.data.sample;delete S.data.seeded;
@@ -1250,9 +1279,66 @@ function flushSave(){if(_saveT){clearTimeout(_saveT);_saveT=null;saveData();}}
 addEventListener('beforeunload',flushSave);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave();});
 const pk=()=>S.data&&S.data.pk||S.prof&&S.prof.pk||'m';
-const plan=()=>S.srv&&(S.srv.assigned||(S.srv.templates&&S.srv.templates[pk()]))||PLANS[pk()];
+const plan=()=>selProgPlan()||(S.srv&&(S.srv.assigned||(S.srv.templates&&S.srv.templates[pk()])))||PLANS[pk()];
 /* یک روز برنامه می‌تواند چند حرکت داشته باشد (items)؛ کلیدهای قدیمی ex/sets/... هم برای کلاینت‌های قبلی نگه داشته شده‌اند */
 function dayItems(d){if(!d)return[];if(Array.isArray(d.items)&&d.items.length)return d.items.filter(x=>x&&x.ex);return d.ex?[{ex:d.ex,sets:d.sets||3,reps:d.reps||8,kg:d.kg==null?0:d.kg,rpe:d.rpe||'',tempo:d.tempo||'',rest:d.rest==null?90:d.rest,note:d.note||'',fx:d.fx||{}}]:[];}
+/* ---------- برنامه‌های ویژهٔ پات‌کلاب: برنامهٔ انتخاب‌شده توسط عضو بالای زنجیرهٔ plan() ---------- */
+const WD19={2:[0,3],3:[0,2,4],4:[0,1,3,4]};
+const progByCode=c=>PROGS19.find(p=>p.c===c)||null;
+const canProg=p=>!!p&&can('gym.train.programs.'+p.c);
+let _spCache=null,_spKey='';
+function selProgPlan(){
+  const sel=S.data&&S.data.prog;if(!sel||!sel.code)return null;
+  const p=progByCode(sel.code);if(!p||!canProg(p))return null;
+  const key=p.c+'@'+p.ss.length+'@'+(sel.at||'');
+  if(_spKey===key&&_spCache)return _spCache;
+  const days={};(WD19[p.ss.length]||WD19[3]).forEach((wd,i)=>{const s=p.ss[i];if(!s)return;days[wd]={t:s.t,items:s.xs.map(x=>({ex:x[0],sets:x[1],reps:x[2],kg:0,rpe:'',tempo:'',rest:p.rest,note:x[3]||'',fx:{}}))};});
+  _spCache={name:p.t,lvl:p.lvl||'',weeks:p.wk||8,start:sel.at||null,coach_note:'',progCode:p.c,prog:p,days};_spKey=key;return _spCache;
+}
+const progSelLocked=()=>{const sel=S.data&&S.data.prog;if(!sel||!sel.code)return null;const p=progByCode(sel.code);return(!p||!canProg(p))?sel.code:null;};
+function pickProg(code,wantStart){
+  const p=progByCode(code);if(!p||!canProg(p)){toast('این برنامه در اشتراک شما فعال نیست');return;}
+  const A=S.data.active;
+  if(A&&A.exs&&A.exs.some(x=>x.sets.some(s=>s.done))&&!confirm('یک جلسهٔ در حال انجام دارید. با انتخاب برنامهٔ جدید آن جلسه کنار گذاشته می‌شود. ادامه می‌دهید؟'))return;
+  S.data.prog={code:p.c,at:new Date().toISOString()};S.data.active=null;saveData();closeSheet();
+  S.dayTouched=false;S.day=(WD19[p.ss.length]||WD19[3])[0];_spCache=null;_spKey='';
+  toast('برنامهٔ فعال شد: '+p.t);
+  if(wantStart)setTimeout(()=>{if(can('gym.train.session'))openSession(S.day);},150);
+}
+function vProgSection(){
+  if(!can('gym.train.programs'))return ''+lockCard('برنامه‌های ویژهٔ پات‌کلاب');
+  const f=S.progF||'all',selCode=S.data&&S.data.prog&&S.data.prog.code,lockedCode=progSelLocked();
+  const chip=(v,t)=>`<button type="button" class="lb-chip ${f===v?'on':''}" data-act="progfill" data-f="${v}" style="flex:1">${t}</button>`;
+  const row=p=>{const lk=!canProg(p),on=!lk&&selCode===p.c;
+    return `<button type="button" class="pg-row ${lk?'locked':''}" data-act="progopen" data-c="${p.c}">
+     <img src="${AU('assets/poster_'+p.c+'.jpg')}" alt="" loading="lazy">
+     <span class="tx"><b>${esc(p.t)}</b><small>${p.g==='f'?'بانوان':'آقایان'} · ${nf(p.ss.length)} جلسه در هفته · ${nf(p.wk)} هفته${p.lvl?' · '+esc(p.lvl):''}</small></span>
+     ${on?'<span class="pg-badge">برنامهٔ فعال</span>':lk?'<span class="pg-lock">'+IC.lock.replace('width="12" height="12"','width="16" height="16"')+'</span>':'<span class="chev">'+IC.chevL+'</span>'}
+    </button>`;};
+  return `<div class="sec" id="progsec"><h3>انتخاب برنامه <small style="color:var(--t2)">برنامه‌های ویژهٔ پات‌کلاب</small></h3>
+  ${lockedCode?`<div class="card" style="margin-bottom:10px;border-color:rgba(233,196,106,.4)"><div class="mc" style="color:var(--gold2)">برنامهٔ انتخاب‌شدهٔ قبلی شما (${esc(lockedCode)}) در اشتراک فعلی فعال نیست و برنامهٔ مربی/پیش‌فرض آکادمی در حال استفاده است.</div><button class="btn-ghost" style="width:100%;margin-top:8px" data-act="progclear">حذف انتخاب قبلی</button></div>`:''}
+  <div style="display:flex;gap:8px;margin-bottom:12px">${chip('all','همه')}${chip('f','بانوان')}${chip('m','آقایان')}</div>
+  ${PROGS19.filter(p=>f==='all'||p.g===f).map(row).join('')}</div>`;
+}
+function openProg(code){
+  const p=progByCode(code);if(!p)return;
+  const locked=!canProg(p),isSel=!locked&&S.data&&S.data.prog&&S.data.prog.code===code;
+  const meta=[p.g==='f'?'بانوان':'آقایان',nf(p.ss.length)+' جلسه در هفته',nf(p.wk)+' هفته',p.lvl||'',p.rest?'استراحت بین ست‌ها: '+nf(p.rest)+' ثانیه':''].filter(Boolean);
+  sheet(`<div class="pgd">
+   <div class="pgd-hero"><img src="${AU('assets/poster_'+p.c+'.jpg')}" alt=""><span class="pgd-code num" dir="ltr">${esc(p.src)}</span></div>
+   <h3 style="text-align:right">${esc(p.t)}</h3>
+   <div class="pgd-meta">${meta.map(m=>'<i>'+esc(m)+'</i>').join('')}</div>
+   ${p.goal?'<p class="pgd-goal">'+esc(p.goal)+'</p>':''}
+   <div class="sec" style="margin-top:10px"><h3 style="text-align:right">جلسات این برنامه</h3>
+   ${p.ss.map((s,si)=>'<div class="pgd-sess"><div class="pgd-sess-h"><b>'+esc(s.t||('جلسهٔ '+nf(si+1)))+'</b><small>'+nf(s.xs.length)+' حرکت</small></div>'+s.xs.map((x,xi)=>{const e=EX[x[0]]||{};return '<div class="pgd-ex"><span class="n num">'+nf(xi+1)+'</span><span class="tx"><b>'+esc(e.name||x[0])+'</b><small class="num">'+nf(x[1])+' ست × '+nf(x[2])+(x[3]?' · '+esc(x[3]):'')+'</small></span></div>';}).join('')+'</div>').join('')}
+   </div>
+   ${p.notes&&p.notes.length?'<div class="sec"><h3 style="text-align:right">نکات اجرا</h3><div class="card pgd-notes">'+p.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</div></div>':''}
+   <div style="height:16px"></div>
+   ${locked?'<div class="card locked">'+IC.lock.replace('width="12" height="12"','width="22" height="22"')+'<b>این برنامه در اشتراک شما فعال نیست</b><p>برای دسترسی به برنامه‌های ویژهٔ پات‌کلاب با آکادمی تماس بگیرید.</p></div>'
+   :isSel?'<button class="btn-ghost" style="width:100%" data-act="progclear">حذف انتخاب — بازگشت به برنامهٔ مربی</button>'
+   :'<button class="btn-gold" style="width:100%" data-act="progpick" data-c="'+p.c+'">انتخاب این برنامه</button><button class="btn-ghost" style="width:100%;margin-top:8px" data-act="progstart" data-c="'+p.c+'">انتخاب و شروع جلسهٔ اول</button>'}
+  </div>`);
+}
 /* دقیقاً معادل gym.mus_norm در دیتابیس */
 const musNorm=id=>id==='chest'?'pec':id==='delt'?'deltA':id==='tri'?'triceps':id==='adductors'?'adductor':id;
 const PC_MUS=[
@@ -1610,14 +1696,27 @@ function vTrain(){
   const sel=S.dayTouched?S.day:firstUnfinishedDay(),d=D[sel]||null,its=dayItems(d),selDate=new Date(+ws+sel*DAY);
   const loggedEx=new Set(wl.filter(l=>l.day===sel).map(l=>l.ex));
   const totSets=its.reduce((a,x)=>a+(+x.sets||0),0),daysCnt=Object.keys(D).filter(i=>dayItems(D[i]).length).length;
-  const cust=P.assigned||P.assigned===true||P.template===false;
-  return header('تمرین')+(cP?`
+  const selProg=P.prog||null;
+  const cust=!!selProg||P.assigned||P.assigned===true||P.template===false;
+  let nextDi=-1;for(let n=1;n<=7;n++){const cand=(sel+n)%7;if(dayItems(D[cand]).length){nextDi=cand;break;}}
+  const A=S.data.active;
+  const heroImg=selProg?AU('assets/poster_'+selProg.c+'.jpg'):AU('assets/hero_'+k+'.webp');
+  const startHero=cS?`<div class="sec"><div class="st-hero" style="background-image:linear-gradient(180deg,rgba(5,6,10,.28),rgba(5,6,10,.93) 80%),url('${heroImg}')">
+    <span class="chip gold">${selProg?'برنامهٔ ویژه · '+esc(selProg.src):(cust?'برنامهٔ مربی':'برنامهٔ آکادمی')}</span>
+    <h2>${d&&its.length?esc(d.t||'جلسهٔ تمرین'):'روز ریکاوری'}</h2>
+    <div class="mc" style="color:#d8d8e2">${d&&its.length?`${WDL[sel]} · ${nf(its.length)} حرکت · ${nf(totSets)} ست مجموعاً`:(nextDi>=0?`جلسهٔ بعدی شما: ${WDL[nextDi]}${(D[nextDi]||{}).t?' — '+esc(D[nextDi].t):''}`:'برای این روز حرکتی برنامه‌ریزی نشده است')}</div>
+    ${d&&its.length?`<button class="btn-gold" style="width:100%;margin-top:12px" data-act="session" data-d="${sel}">${A?'ادامهٔ جلسهٔ در جریان':loggedEx.size?'مشاهده و جلسهٔ دوباره':'شروع جلسه ('+nf(its.length)+' حرکت)'}</button>`
+    :nextDi>=0?`<button class="btn-ghost" style="width:100%;margin-top:12px;color:#fff;border-color:rgba(255,255,255,.4)" data-act="day" data-d="${nextDi}">مشاهدهٔ جلسهٔ بعدی</button>`:''}
+   </div></div>`:'';
+  return header('تمرین')+startHero+(cP?`
   <div class="ws">${WDS.map((w,i)=>`<button data-act="day" data-d="${i}" class="${i===sel?'sel':''} ${i===today?'td':''} ${done.has(i)?'dn':dayItems(D[i]).length?'pl':''}">${w}<b class="num">${fmtD.format(new Date(+ws+i*DAY))}</b><i></i></button>`).join('')}</div>
   <div class="sec" style="margin-top:16px"><div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="mt cg">${cust?'برنامهٔ مربی برای شما':'برنامهٔ پیش‌فرض آکادمی'}</div><div style="font-size:20px;font-weight:850;margin-top:4px">${esc(P.name)}</div><div class="mc">${esc(P.lvl||'')}${P.lvl?' · ':''}${nf(daysCnt)} جلسه در هفته</div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="mt cg">${selProg?'برنامهٔ ویژهٔ انتخاب‌شدهٔ شما':cust?'برنامهٔ مربی برای شما':'برنامهٔ پیش‌فرض آکادمی'}</div><div style="font-size:20px;font-weight:850;margin-top:4px">${esc(P.name)}</div><div class="mc">${esc(P.lvl||'')}${P.lvl?' · ':''}${nf(daysCnt)} جلسه در هفته</div></div>
     <div style="text-align:center"><div class="num" style="font-size:26px;font-weight:850">${nf(wk)}<span style="font-size:13px;color:var(--t2)">/${nf(P.weeks||8)}</span></div><div class="mc" style="margin:0">هفته</div></div></div>
     <div class="prog"><i style="width:${clamp(wk/(P.weeks||8)*100,0,100)}%"></i></div>
-    <div class="mc" style="margin-top:10px">${cust?`برنامهٔ تخصیص‌داده‌شده توسط مربی${P.start?' — از '+fmtDM.format(new Date(String(P.start).slice(0,10)+'T12:00:00')):''}`:`برنامهٔ پیش‌فرض آکادمی برای ${CHAR[k]} — برنامهٔ اختصاصی مربی جایگزین این می‌شود.`}</div>
+    <div class="mc" style="margin-top:10px">${selProg?'این برنامه را خودتان از بخش «انتخاب برنامه» برگزیده‌اید؛ تا وقتی انتخابتان را حذف نکنید فعال می‌ماند.':cust?`برنامهٔ تخصیص‌داده‌شده توسط مربی${P.start?' — از '+fmtDM.format(new Date(String(P.start).slice(0,10)+'T12:00:00')):''}`:`برنامهٔ پیش‌فرض آکادمی برای ${CHAR[k]} — برنامهٔ اختصاصی مربی جایگزین این می‌شود.`}</div>
+    ${selProg?`<div style="display:flex;gap:8px;margin-top:10px"><button class="btn-ghost" style="flex:1" data-act="progscroll">تغییر برنامه</button><button class="btn-ghost" style="flex:1;color:var(--t2)" data-act="progclear">حذف انتخاب</button></div>`
+    :can('gym.train.programs')?`<button class="btn-ghost" style="width:100%;margin-top:10px;color:var(--gold)" data-act="progscroll">انتخاب از برنامه‌های ویژهٔ پات‌کلاب ←</button>`:''}
     ${P.coach_note?`<div class="mc" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(233,196,106,.08);color:var(--gold2)">یادداشت مربی: ${esc(P.coach_note)}</div>`:''}
   </div></div>`:'')+`
   <div class="sec"><h3>${WDL[sel]} <small class="num" style="color:var(--t2)">${fmtDS.format(selDate)}</small></h3>
@@ -1633,7 +1732,7 @@ function vTrain(){
      ${cS?`<button class="btn-gold" style="width:100%;margin-top:6px" data-act="session" data-d="${sel}">${loggedEx.size?'مشاهده و جلسهٔ دوباره':'شروع جلسه ('+nf(its.length)+' حرکت)'}</button>`:''}`
    :`<div class="card rest-day">${IC.moon}<b>روز ریکاوری</b><p>بدن در استراحت قوی‌تر می‌شود. پیشنهاد: ۲۰ دقیقه پیاده‌روی سبک و تمرین‌های تحرک ستون فقرات سینه‌ای و لگن برای چرخش بهتر سوئینگ.</p></div>`}
   </div>
-  ${vLibrary()}`;}
+  ${vProgSection()}${vLibrary()}`;}
 /* ---------- tab: progress («پیشرفت») ---------- */
 function vProgress(){
   const SG=[['meas','اندازه‌ها','gym.progress.meas'],['str','قدرت','gym.progress.strength'],['mus','عضلات','gym.progress.muscles']].filter(x=>can(x[2]));
@@ -1881,7 +1980,7 @@ function finish(){
 /* ---------- offline package: all heavy files (3D player + images) live in IndexedDB.
    Downloaded once via the «بروزرسانی» screen; later only changed files (by hash) are fetched.
    version.json is always read fresh (no cache), so a new release is detected immediately. ---------- */
-const PKG={code:'0bb7ad927e',files:{"assets/cat_arms.webp":["d9b18f0c1b",36452],"assets/cat_back.webp":["be2b468a4b",27140],"assets/cat_chest.webp":["fa645494c2",28902],"assets/cat_core.webp":["3b38e8386d",41172],"assets/cat_golf.webp":["61441947b9",37764],"assets/cat_lower_body.webp":["33414cb4c4",43844],"assets/cat_neck.webp":["effc3a258c",10202],"assets/cat_shoulders.webp":["ff0ea38c05",37722],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"play/bench-press.html":["adcb7b7b68",18331932]}};   // what THIS build expects: {path:[hash,bytes]}
+const PKG={code:'93718c841f',files:{"assets/cat_arms.webp":["d9b18f0c1b",36452],"assets/cat_back.webp":["be2b468a4b",27140],"assets/cat_chest.webp":["fa645494c2",28902],"assets/cat_core.webp":["3b38e8386d",41172],"assets/cat_golf.webp":["61441947b9",37764],"assets/cat_lower_body.webp":["33414cb4c4",43844],"assets/cat_neck.webp":["effc3a258c",10202],"assets/cat_shoulders.webp":["ff0ea38c05",37722],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["ebe83587d8",95131],"assets/poster_M10.jpg":["67d67296de",96043],"assets/poster_M11.jpg":["4ba30a0822",99540],"assets/poster_M12.jpg":["10bccc0dd1",96286],"assets/poster_M13.jpg":["72426af6e9",94166],"assets/poster_M14.jpg":["50926cdd5d",98577],"assets/poster_M15.jpg":["1c53146206",96606],"assets/poster_W06.jpg":["561d4ed212",188728],"assets/poster_W07.jpg":["2ee150d66b",170145],"assets/poster_W08.jpg":["23e55bf821",225385],"assets/poster_W09.jpg":["659da832e5",204792],"assets/poster_W10.jpg":["af77081050",177151],"assets/poster_W11.jpg":["cbea12813c",175523],"assets/poster_W12.jpg":["db227cd101",163531],"assets/poster_W13.jpg":["c72ede5d11",158844],"assets/poster_W14.jpg":["1ca6e0b03a",174132],"assets/poster_W15.jpg":["524c050194",198389],"assets/poster_W16.jpg":["7bd157dab6",94334],"assets/poster_W17.jpg":["1623ee668b",94182],"play/bench-press.html":["adcb7b7b68",18331932]}};   // what THIS build expects: {path:[hash,bytes]}
 const PK={db:null,urls:{},meta:LS.get('pcgym.pkg')||{},checked:0,busy:false};
 function pkDB(){return PK.db||(PK.db=new Promise((ok,no)=>{const r=indexedDB.open('pcgym-pkg',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}));}
 async function pkTx(mode,fn){const db=await pkDB();return new Promise((ok,no)=>{const t=db.transaction('f',mode),st=t.objectStore('f');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
@@ -2138,7 +2237,13 @@ fxsave:()=>{const cv=f=>{const e=document.querySelector('.fxchip.on[data-f="'+f+
  const tp=cv('tempo');if(tp){const a=tp.split(',').map(Number);if(a.length===4&&a.every(n=>isFinite(n)))fx.tempo=a.map(n=>Math.min(10,Math.max(0,n)));}
  const nte=document.getElementById('fxd-note');const nt=nte?nte.value.trim():'';if(nt)fx.note=nt.slice(0,300);
  S.data.set.fx=fx;saveData();SYNC.add('settings_save',{fx_defaults:fx});toast('پیش‌فرض‌های اجرا ذخیره شد ✓');render('me');},
- logout:()=>{if(confirm('از حساب خارج می‌شوید؟'))signOut();},goadmin:()=>{if(window.PCAdmin)window.PCAdmin.openAdmin();}};
+ logout:()=>{if(confirm('از حساب خارج می‌شوید؟'))signOut();},goadmin:()=>{if(window.PCAdmin)window.PCAdmin.openAdmin();},
+ progopen:a=>openProg(a.dataset.c),
+ progfill:a=>{S.progF=a.dataset.f;render('train');},
+ progscroll:()=>{const e=$('#progsec');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},
+ progpick:a=>pickProg(a.dataset.c,false),
+ progstart:a=>pickProg(a.dataset.c,true),
+ progclear:()=>{S.data.prog=null;S.data.active=null;_spCache=null;_spKey='';saveData();closeSheet();S.dayTouched=false;render('train');toast('انتخاب برنامه حذف شد — برنامهٔ مربی/پیش‌فرض فعال است');}};
 Object.assign(ACT,{
  inlineplay:a=>{const gi=+a.dataset.g||0;mountInlinePlayer(gi);const pb=$('#pbody');if(pb)pb.scrollTo({top:0,behavior:'smooth'});},
  ipexpand:()=>{const s=document.getElementById('ipslot');if(!s)return;const on=s.classList.toggle('full');document.body.classList.toggle('ipfull',on);
@@ -2456,6 +2561,3694 @@ const LIBX={"pushup":{"name":"شنا سوئدی","en":"Push-Up","eq":"وزن ب�
 const LIBDET={};
 Object.keys(LIBDET).forEach(k=>{if(LIBX[k])LIBX[k].det=LIBDET[k];});
 
+/* ---------- برنامه‌های ویژهٔ پات‌کلاب — ۱۹ برنامه (W-06…W-17 ، M-09…M-15) ---------- */
+/* ساختار هر برنامه: {c,g,t,goal,lvl,wk,rest,notes,ss} — هر جلسه {t,xs} و هر حرکت [ex,sets,reps,note] */
+/* note = متن اصلی تکرار وقتی بازه/ثانیه‌ای است (مثل «۸ تا ۱۲»)؛ وگرنه خالی */
+const PROGS19=[
+ {
+  "c": "W06",
+  "src": "W-06",
+  "g": "f",
+  "t": "برنامه تمرینی بانوان — ۲ جلسه در هفته",
+  "goal": "عضله‌سازی، چربی‌سوزی، تناسب اندام و سلامت",
+  "lvl": "",
+  "wk": 8,
+  "rest": 75,
+  "notes": [
+   "بین ست‌ها ۶۰ تا ۹۰ ثانیه استراحت کنید.",
+   "حرکت‌ها را با فرم صحیح انجام دهید.",
+   "وزنه‌ها را متناسب با توان خود انتخاب کنید.",
+   "تغذیه مناسب، آب کافی و خواب کافی فراموش نشود.",
+   "این برنامه هفته‌ای ۲ جلسه اجرا شود."
+  ],
+  "ss": [
+   {
+    "t": "روز اول",
+    "xs": [
+     [
+      "squat",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "hip_thrust",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "bulgarian_split_squat",
+      3,
+      11,
+      "۱۰ تا ۱۲ هر پا"
+     ],
+     [
+      "leg_press",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "lying_leg_curl_machine",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "single_leg_cable_kickback",
+      3,
+      14,
+      "۱۲ تا ۱۵ هر پا"
+     ],
+     [
+      "hip_abduction",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ],
+     [
+      "standing_calf_raise",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ]
+    ]
+   },
+   {
+    "t": "روز دوم",
+    "xs": [
+     [
+      "lat_pulldown",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "cable_row",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "db_shoulder_press",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "seated_chest_press_machine",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "lateral_raise",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "high_pulley_triceps_extension",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "standing_dumbbell_curl",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "plank",
+      3,
+      45,
+      "۳۰ تا ۶۰ ثانیه"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "W07",
+  "src": "W-07",
+  "g": "f",
+  "t": "برنامه تمرینی حرفه‌ای برای بانوان — ۳ جلسه در هفته",
+  "goal": "فرم‌دهی کامل بدن، افزایش قدرت و استقامت، عضله‌سازی و چربی‌سوزی، پایین‌تنه خوش‌فرم و متناسب، بدون حرکات تکراری",
+  "lvl": "",
+  "wk": 8,
+  "rest": 67,
+  "notes": [
+   "استراحت بین ست‌ها: ۴۵ تا ۹۰ ثانیه.",
+   "مدت برنامه: ۶ تا ۸ هفته.",
+   "تغذیه مناسب برای نتیجه بهتر ضروری است.",
+   "آب کافی در طول روز مصرف کنید."
+  ],
+  "ss": [
+   {
+    "t": "جلسه اول",
+    "xs": [
+     [
+      "hack_squat_machine",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "rdl",
+      4,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "barbell_glute_bridge",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "bulgarian_split_squat",
+      3,
+      11,
+      "۱۰ تا ۱۲ هر پا"
+     ],
+     [
+      "leg_press",
+      4,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "single_leg_cable_kickback",
+      3,
+      14,
+      "۱۲ تا ۱۵ هر پا"
+     ],
+     [
+      "hip_abduction",
+      4,
+      18,
+      "۱۵ تا ۲۰"
+     ],
+     [
+      "hip_adduction",
+      4,
+      18,
+      "۱۵ تا ۲۰"
+     ],
+     [
+      "dumbbell_step_up",
+      3,
+      14,
+      "۱۲ تا ۱۵ هر پا"
+     ],
+     [
+      "single_leg_romanian_deadlift",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "cable_hip_thrust",
+      4,
+      16,
+      "۱۲ تا ۲۰"
+     ],
+     [
+      "standing_calf_raise",
+      4,
+      18,
+      "۱۵ تا ۲۰"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه دوم",
+    "xs": [
+     [
+      "wide_grip_lat_pulldown",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "cable_row",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "seated_chest_press_machine",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "standing_cable_fly",
+      3,
+      12,
+      ""
+     ],
+     [
+      "db_shoulder_press",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "rear_delt_fly",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "ez_bar_curl",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "high_pulley_triceps_extension",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "shrug",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "plank",
+      3,
+      50,
+      "۴۰ تا ۶۰ ثانیه"
+     ],
+     [
+      "cable_crunch",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه سوم",
+    "xs": [
+     [
+      "goblet_squat",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "dumbbell_front_squat",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "sumo_deadlift",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "dumbbell_front_squat",
+      3,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "walking_lunge",
+      3,
+      12,
+      "۱۲ هر پا"
+     ],
+     [
+      "inverted_row",
+      3,
+      12,
+      ""
+     ],
+     [
+      "db_incline",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "weighted_decline_sit_up",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ],
+     [
+      "dead_bug",
+      3,
+      15,
+      ""
+     ],
+     [
+      "wide_grip_push_up",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "donkey_kick",
+      3,
+      15,
+      "۱۵ هر پا"
+     ],
+     [
+      "mountain_climber",
+      3,
+      10,
+      "۱۰ دقیقه"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "W08",
+  "src": "W-08",
+  "g": "f",
+  "t": "برنامه تمرینی بانوان (وزن فعلی ۶۰ کیلوگرم) — ۸ هفته",
+  "goal": "فرم‌دهی بدن، افزایش عضله، کاهش چربی",
+  "lvl": "",
+  "wk": 8,
+  "rest": 60,
+  "notes": [
+   "گرم کردن: ۵ تا ۱۰ دقیقه قبل از تمرین (کاردیو سبک + حرکات موبیلیتی).",
+   "استراحت بین ست‌ها: ۴۵ تا ۷۵ ثانیه.",
+   "اجرای صحیح و کنترل‌شده‌ی حرکات.",
+   "پیشرفت: افزایش تدریجی وزنه یا تعداد تکرار هر ۱ تا ۲ هفته.",
+   "خواب کافی (۷ تا ۸ ساعت) و مدیریت استرس.",
+   "راهنمای تغذیه — پروتئین: ۱٫۶ تا ۲٫۲ گرم به ازای هر کیلو",
+   "کربوهیدرات پیچیده: جو دوسر، سیب‌زمینی، کینوا.",
+   "چربی‌های مفید: آووکادو، مغزها، روغن زیتون.",
+   "آب: روزانه ۲٫۵ تا ۳ لیتر."
+  ],
+  "ss": [
+   {
+    "t": "جلسه ۱",
+    "xs": [
+     [
+      "squat",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "hip_thrust",
+      4,
+      13,
+      "۱۰ تا ۱۵"
+     ],
+     [
+      "rdl",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "walking_lunge",
+      3,
+      12,
+      "۱۲ هر پا"
+     ],
+     [
+      "leg_press",
+      4,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "single_leg_cable_kickback",
+      3,
+      15,
+      "۱۵ هر پا"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه ۲",
+    "xs": [
+     [
+      "lat_pulldown",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "cable_row",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "db_shoulder_press",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "lateral_raise",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "face_pull",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "cable_crunch",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه ۳",
+    "xs": [
+     [
+      "sumo_deadlift",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "bulgarian_split_squat",
+      3,
+      11,
+      "۱۰ تا ۱۲ هر پا"
+     ],
+     [
+      "seated_chest_press_machine",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "cable_pull_through",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "hanging_knee_raise",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ],
+     [
+      "plank",
+      3,
+      53,
+      "۴۵ تا ۶۰ ثانیه"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "W09",
+  "src": "W-09",
+  "g": "f",
+  "t": "برنامه تمرین برزیلی پیشرفته (Advanced Brazilian Glutes Program)",
+  "goal": "حجم، فرم، لیفت و تفکیک باسن",
+  "lvl": "پیشرفته",
+  "wk": 8,
+  "rest": 75,
+  "notes": [
+   "تمرکز کامل بر انقباض عضلات باسن.",
+   "استراحت بین ست‌ها: ۶۰ تا ۹۰ ثانیه.",
+   "استفاده از دامنه‌ی حرکتی کامل.",
+   "حفظ فرم صحیح و کنترل حرکت.",
+   "پیشرفت تدریجی در وزنه یا تکرار.",
+   "تغذیه‌ی مناسب و دریافت پروتئین کافی.",
+   "هفته‌ی ۱ و ۲: یادگیری تکنیک و تطبیق (RPE ۷).",
+   "هفته‌ی ۳ و ۴: افزایش حجم (افزایش وزنه ۱ تا ۵ درصد).",
+   "هفته‌ی ۵ و ۶: شدت بیشتر (RPE ۸ تا ۹).",
+   "هفته‌ی ۷ و ۸: تفکیک، فرم نهایی و حفظ حجم."
+  ],
+  "ss": [
+   {
+    "t": "جلسه ۱",
+    "xs": [
+     [
+      "squat",
+      4,
+      7,
+      "۶ تا ۸"
+     ],
+     [
+      "hip_thrust",
+      5,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "rdl",
+      4,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "bulgarian_split_squat",
+      3,
+      11,
+      "۱۰ تا ۱۲ هر پا"
+     ],
+     [
+      "leg_press",
+      4,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "single_leg_cable_kickback",
+      3,
+      18,
+      "۱۵ تا ۲۰ هر پا"
+     ],
+     [
+      "hip_abduction",
+      4,
+      18,
+      "۱۵ تا ۲۰"
+     ],
+     [
+      "frog_pump",
+      3,
+      20,
+      "۲۰ + ۱۰ ثانیه مکث"
+     ],
+     [
+      "single_leg_glute_bridge",
+      3,
+      14,
+      "۱۲ تا ۱۵ هر پا"
+     ],
+     [
+      "reverse_hyperextension_machine",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه ۲",
+    "xs": [
+     [
+      "dumbbell_sumo_squat",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "reverse_lunge",
+      3,
+      12,
+      "۱۲ هر پا"
+     ],
+     [
+      "bw_step_up",
+      3,
+      11,
+      "۱۰ تا ۱۲ هر پا"
+     ],
+     [
+      "single_leg_hip_thrust",
+      3,
+      11,
+      "۱۰ تا ۱۲ هر پا"
+     ],
+     [
+      "single_leg_romanian_deadlift",
+      3,
+      14,
+      "۱۲ تا ۱۵ هر پا"
+     ],
+     [
+      "cable_hip_abduction",
+      3,
+      18,
+      "۱۵ تا ۲۰ هر پا"
+     ],
+     [
+      "single_leg_cable_kickback",
+      3,
+      18,
+      "۱۵ تا ۲۰ هر پا"
+     ],
+     [
+      "l_sit",
+      3,
+      38,
+      "۳۰ تا ۴۵ ثانیه"
+     ],
+     [
+      "glute_bridge",
+      3,
+      20,
+      ""
+     ],
+     [
+      "lateral_lunge",
+      3,
+      18,
+      "۱۵ تا ۲۰ هر سمت"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه ۳",
+    "xs": [
+     [
+      "goblet_squat",
+      4,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "walking_lunge",
+      3,
+      18,
+      "۱۵ تا ۲۰ هر پا"
+     ],
+     [
+      "hip_thrust",
+      4,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "cable_pull_through",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ],
+     [
+      "seated_hip_abduction",
+      4,
+      18,
+      "۱۵ تا ۲۰"
+     ],
+     [
+      "single_leg_cable_kickback",
+      3,
+      18,
+      "۱۵ تا ۲۰ هر پا"
+     ],
+     [
+      "fire_hydrant",
+      3,
+      18,
+      "۱۵ تا ۲۰ هر پا"
+     ],
+     [
+      "frog_pump",
+      3,
+      20,
+      ""
+     ],
+     [
+      "side_lying_hip_abduction",
+      3,
+      18,
+      "۱۵ تا ۲۰ هر پا"
+     ],
+     [
+      "glute_bridge",
+      3,
+      38,
+      "۳۰ تا ۴۵ ثانیه"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "W10",
+  "src": "W-10",
+  "g": "f",
+  "t": "ساعت شنی ۱۱",
+  "goal": "کمر باریک‌تر، فرم‌دهی باسن و ران، تقویت بالاتنه؛ فرم‌دهی بدن با الگوی ساعت شنی، افزایش قدرت و حجم عضلات، کاهش چربی و تعریف عضلات، بهبود استقامت و تناسب اندام",
+  "lvl": "",
+  "wk": 11,
+  "rest": 52,
+  "notes": [
+   "بین ست‌ها ۴۵ تا ۶۰ ثانیه استراحت کنید.",
+   "حرکات را با فرم صحیح و کنترل‌شده انجام دهید.",
+   "وزنه را متناسب با سطح آمادگی خود انتخاب کنید."
+  ],
+  "ss": [
+   {
+    "t": "جلسه ۱",
+    "xs": [
+     [
+      "squat",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "hip_thrust",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "rdl",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "leg_press",
+      4,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "cable_hip_abduction",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه ۲",
+    "xs": [
+     [
+      "lat_pulldown",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "db_shoulder_press",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "cable_row",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "seated_chest_press_machine",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "hanging_knee_raise",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه ۳",
+    "xs": [
+     [
+      "bulgarian_split_squat",
+      3,
+      11,
+      "۱۰ تا ۱۲ هر پا"
+     ],
+     [
+      "db_row",
+      3,
+      11,
+      "۱۰ تا ۱۲ هر دست"
+     ],
+     [
+      "db_incline",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "cable_lateral_raise",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "plank",
+      3,
+      53,
+      "۴۵ تا ۶۰ ثانیه"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "W11",
+  "src": "W-11",
+  "g": "f",
+  "t": "برنامه ۱۲ هفته‌ای ساعت شنی",
+  "goal": "فرم‌دهی بدن به شکل ساعت شنی، افزایش حجم و فرم باسن، باریک‌سازی و تقویت کمر، شکل‌دهی و سفت شدن ران‌ها، تعادل و تناسب اندام کلی",
+  "lvl": "",
+  "wk": 12,
+  "rest": 60,
+  "notes": [
+   "۳ جلسه در هفته (A، B، C).",
+   "استراحت بین ست‌ها: ۴۵ تا ۷۵ ثانیه.",
+   "تمرکز بر فرم صحیح و کنترل حرکت.",
+   "افزایش تدریجی وزنه هر ۲ هفته.",
+   "همراه با برنامه‌ی تغذیه‌ی اختصاصی (متن برنامه‌ی تغذیه در پوستر نیامده).",
+   "هفته‌ی ۱ تا ۴: یادگیری حرکات و ایجاد پایه (وزن متوسط).",
+   "هفته‌ی ۵ تا ۸: افزایش تدریجی وزن و حجم تمرین.",
+   "هفته‌ی ۹ تا ۱۲: بیشترین شدت و فرم‌دهی نهایی."
+  ],
+  "ss": [
+   {
+    "t": "جلسه A",
+    "xs": [
+     [
+      "hip_thrust",
+      4,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "rdl",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "single_leg_cable_kickback",
+      3,
+      14,
+      "۱۲ تا ۱۵ هر پا"
+     ],
+     [
+      "hack_squat_machine",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "cable_pull_through",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه B",
+    "xs": [
+     [
+      "goblet_squat",
+      4,
+      13,
+      "۱۰ تا ۱۵"
+     ],
+     [
+      "reverse_lunge",
+      3,
+      12,
+      "۱۲ هر پا"
+     ],
+     [
+      "dumbbell_step_up",
+      3,
+      11,
+      "۱۰ تا ۱۲ هر پا"
+     ],
+     [
+      "standing_calf_raise",
+      4,
+      18,
+      "۱۵ تا ۲۰"
+     ],
+     [
+      "hip_adduction",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه C",
+    "xs": [
+     [
+      "single_leg_hip_thrust",
+      3,
+      11,
+      "۱۰ تا ۱۲ هر پا"
+     ],
+     [
+      "bulgarian_split_squat",
+      3,
+      10,
+      "۸ تا ۱۲ هر پا"
+     ],
+     [
+      "seated_hip_abduction",
+      4,
+      18,
+      "۱۵ تا ۲۰"
+     ],
+     [
+      "pallof_press",
+      3,
+      14,
+      "۱۲ تا ۱۵ هر سمت"
+     ],
+     [
+      "side_plank",
+      3,
+      38,
+      "۳۰ تا ۴۵ ثانیه هر سمت"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "W12",
+  "src": "W-12",
+  "g": "f",
+  "t": "برنامه تمرینی بانوان — ۴ جلسه در هفته",
+  "goal": "چربی‌سوزی مؤثر، فرم بهتر، تقویت عضلات، بدن خوش‌فرم",
+  "lvl": "",
+  "wk": 8,
+  "rest": 75,
+  "notes": [
+   "استراحت بین ست‌ها: ۶۰ تا ۹۰ ثانیه.",
+   "آب کافی در طول روز.",
+   "تغذیه‌ی مناسب برای نتیجه‌ی بهتر.",
+   "۴ جلسه در هفته، به‌طور منظم."
+  ],
+  "ss": [
+   {
+    "t": "روز ۱",
+    "xs": [
+     [
+      "squat",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "rdl",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "hip_thrust",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "bulgarian_split_squat",
+      3,
+      12,
+      "۱۲ هر پا"
+     ],
+     [
+      "leg_extension",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "hip_abduction",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "single_leg_cable_kickback",
+      3,
+      15,
+      "۱۵ هر پا"
+     ],
+     [
+      "standing_calf_raise",
+      4,
+      18,
+      "۱۵ تا ۲۰"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۲",
+    "xs": [
+     [
+      "lat_pulldown",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "seated_row_machine",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "bent_over_dumbbell_row",
+      3,
+      12,
+      "۱۲ هر دست"
+     ],
+     [
+      "assisted_pull_up_machine",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "bb_curl",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "standing_dumbbell_curl",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "hammer_curl",
+      3,
+      12,
+      ""
+     ],
+     [
+      "plank",
+      3,
+      53,
+      "۴۵ تا ۶۰ ثانیه"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۳",
+    "xs": [
+     [
+      "leg_press",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "walking_lunge",
+      3,
+      12,
+      "۱۲ هر پا"
+     ],
+     [
+      "goblet_squat",
+      3,
+      12,
+      ""
+     ],
+     [
+      "bw_step_up",
+      3,
+      12,
+      "۱۲ هر پا"
+     ],
+     [
+      "leg_extension",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "hip_adduction",
+      3,
+      15,
+      ""
+     ],
+     [
+      "hip_abduction",
+      3,
+      15,
+      ""
+     ],
+     [
+      "single_leg_cable_kickback",
+      3,
+      15,
+      "۱۵ هر پا"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۴",
+    "xs": [
+     [
+      "db_bench",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "db_incline",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "lateral_raise",
+      4,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "front_raise",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "high_pulley_triceps_extension",
+      4,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "overhead_dumbbell_extension",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "triceps_dip_machine",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "rear_delt_fly",
+      3,
+      15,
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "W13",
+  "src": "W-13",
+  "g": "f",
+  "t": "برنامه تمرینی ۴ جلسه در هفته ۲",
+  "goal": "بدنی قوی‌تر، افزایش قدرت، فرم بهتر، چربی‌سوزی، سلامت بیشتر (نسخه‌ی جدید و حرفه‌ای)",
+  "lvl": "",
+  "wk": 8,
+  "rest": 67,
+  "notes": [
+   "کاردیو (اختیاری): ۲۰ تا ۳۰ دقیقه بعد از تمرین یا در روزهای استراحت.",
+   "استراحت: ۴۵ تا ۹۰ ثانیه.",
+   "تغذیه (خلاصه): پروتئین کافی، کربوهیدرات کنترل‌شده، سبزیجات و فیبر، آب کافی."
+  ],
+  "ss": [
+   {
+    "t": "جلسه ۱",
+    "xs": [
+     [
+      "hip_thrust",
+      4,
+      10,
+      ""
+     ],
+     [
+      "bulgarian_split_squat",
+      4,
+      10,
+      "۱۰ هر پا"
+     ],
+     [
+      "dumbbell_romanian_deadlift",
+      4,
+      10,
+      ""
+     ],
+     [
+      "leg_press",
+      4,
+      12,
+      ""
+     ],
+     [
+      "single_leg_cable_kickback",
+      3,
+      20,
+      "۲۰ هر پا"
+     ],
+     [
+      "leg_extension",
+      4,
+      15,
+      ""
+     ],
+     [
+      "standing_calf_raise",
+      4,
+      20,
+      ""
+     ]
+    ]
+   },
+   {
+    "t": "جلسه ۲",
+    "xs": [
+     [
+      "wide_grip_lat_pulldown",
+      4,
+      10,
+      ""
+     ],
+     [
+      "close_grip_cable_row",
+      4,
+      10,
+      ""
+     ],
+     [
+      "reverse_grip_lat_pulldown",
+      4,
+      8,
+      ""
+     ],
+     [
+      "face_pull",
+      3,
+      15,
+      ""
+     ],
+     [
+      "arm_curl_machine",
+      4,
+      12,
+      ""
+     ],
+     [
+      "hammer_curl",
+      3,
+      12,
+      ""
+     ],
+     [
+      "bb_concentration_curl",
+      3,
+      12,
+      ""
+     ]
+    ]
+   },
+   {
+    "t": "جلسه ۳",
+    "xs": [
+     [
+      "db_incline",
+      4,
+      8,
+      ""
+     ],
+     [
+      "seated_chest_press_machine",
+      4,
+      12,
+      ""
+     ],
+     [
+      "high_to_low_cable_fly",
+      3,
+      15,
+      ""
+     ],
+     [
+      "db_shoulder_press",
+      4,
+      10,
+      ""
+     ],
+     [
+      "lateral_raise",
+      3,
+      15,
+      ""
+     ],
+     [
+      "rope_pushdown",
+      4,
+      12,
+      ""
+     ],
+     [
+      "single_arm_overhead_extension",
+      3,
+      12,
+      ""
+     ]
+    ]
+   },
+   {
+    "t": "جلسه ۴",
+    "xs": [
+     [
+      "sumo_deadlift",
+      4,
+      10,
+      ""
+     ],
+     [
+      "dumbbell_step_up",
+      3,
+      12,
+      "۱۲ هر پا"
+     ],
+     [
+      "pushup",
+      4,
+      10,
+      ""
+     ],
+     [
+      "inverted_row",
+      4,
+      12,
+      ""
+     ],
+     [
+      "kettlebell_goblet_squat",
+      4,
+      15,
+      ""
+     ],
+     [
+      "shoulder_tap",
+      3,
+      20,
+      "۲۰ هر سمت"
+     ],
+     [
+      "standing_cable_crunch",
+      4,
+      15,
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "W14",
+  "src": "W-14",
+  "g": "f",
+  "t": "برنامه تمرینی فرم گلابی (ویژه بانوان)",
+  "goal": "تمرکز بر باسن، فرم پایین‌تنه و کمر باریک؛ باسن خوش‌فرم، تقویت پایین‌تنه، فرم‌دهی بدون حجیم شدن بالاتنه",
+  "lvl": "",
+  "wk": 8,
+  "rest": 75,
+  "notes": [
+   "هفته‌ای ۴ جلسه تمرین.",
+   "بین ست‌ها ۶۰ تا ۹۰ ثانیه استراحت.",
+   "وزنه‌ها به‌صورت تدریجی افزایش پیدا کند.",
+   "تغذیه‌ی سالم و پروتئین کافی.",
+   "آب کافی و خواب منظم.",
+   "نتایج مورد انتظار (متن تبلیغی پوستر): باسن خوش‌فرم و گردتر، کمر باریک‌تر، پایین‌تنه‌ی قوی‌تر، بدن متناسب و زنانه، بهبود استقامت و فرم کلی بدن."
+  ],
+  "ss": [
+   {
+    "t": "روز ۱",
+    "xs": [
+     [
+      "hip_thrust",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "rdl",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "bulgarian_split_squat",
+      3,
+      10,
+      "۱۰ هر پا"
+     ],
+     [
+      "lying_leg_curl_machine",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "single_leg_cable_kickback",
+      3,
+      15,
+      "۱۵ هر پا"
+     ],
+     [
+      "hip_abduction",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۲",
+    "xs": [
+     [
+      "lat_pulldown",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "cable_row",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "seated_chest_press_machine",
+      3,
+      12,
+      ""
+     ],
+     [
+      "db_shoulder_press",
+      3,
+      12,
+      ""
+     ],
+     [
+      "v_bar_pushdown",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "plank",
+      3,
+      45,
+      "۴۵ ثانیه"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۳",
+    "xs": [
+     [
+      "goblet_squat",
+      4,
+      12,
+      ""
+     ],
+     [
+      "walking_lunge",
+      3,
+      12,
+      "۱۲ هر پا"
+     ],
+     [
+      "leg_press",
+      4,
+      12,
+      ""
+     ],
+     [
+      "bw_step_up",
+      3,
+      12,
+      "۱۲ هر پا"
+     ],
+     [
+      "cable_reverse_lunge",
+      3,
+      15,
+      "۱۵ هر پا"
+     ],
+     [
+      "hip_abduction",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۴",
+    "xs": [
+     [
+      "single_leg_hip_thrust",
+      4,
+      10,
+      "۱۰ هر پا"
+     ],
+     [
+      "sumo_deadlift",
+      4,
+      12,
+      ""
+     ],
+     [
+      "smith_machine_squat",
+      3,
+      12,
+      ""
+     ],
+     [
+      "single_leg_cable_kickback",
+      3,
+      20,
+      "۲۰ هر پا"
+     ],
+     [
+      "fire_hydrant",
+      3,
+      20,
+      "۲۰ هر پا"
+     ],
+     [
+      "russian_twist",
+      3,
+      20,
+      "۲۰ هر طرف"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "W15",
+  "src": "W-15",
+  "g": "f",
+  "t": "ساعت شنی ۸",
+  "goal": "فرم ایده‌آل ساعت شنی، باسن خوش‌فرم و گرد، کمر باریک، ران خوش‌فرم، افزایش متابولیسم و انرژی",
+  "lvl": "",
+  "wk": 8,
+  "rest": 90,
+  "notes": [
+   "۴ جلسه در هفته؛ حرکات جدید و حرفه‌ای.",
+   "حرکات را با فرم صحیح انجام دهید."
+  ],
+  "ss": [
+   {
+    "t": "روز ۱",
+    "xs": [
+     [
+      "hip_thrust",
+      4,
+      12,
+      ""
+     ],
+     [
+      "dumbbell_sumo_squat",
+      4,
+      15,
+      ""
+     ],
+     [
+      "dumbbell_romanian_deadlift",
+      4,
+      12,
+      ""
+     ],
+     [
+      "reverse_lunge",
+      3,
+      15,
+      ""
+     ],
+     [
+      "single_leg_cable_kickback",
+      3,
+      15,
+      "۱۵ هر پا"
+     ],
+     [
+      "hip_abduction",
+      4,
+      20,
+      ""
+     ]
+    ]
+   },
+   {
+    "t": "روز ۲",
+    "xs": [
+     [
+      "wide_grip_lat_pulldown",
+      4,
+      12,
+      ""
+     ],
+     [
+      "cable_row",
+      4,
+      12,
+      ""
+     ],
+     [
+      "db_shoulder_press",
+      4,
+      12,
+      ""
+     ],
+     [
+      "face_pull",
+      3,
+      15,
+      ""
+     ],
+     [
+      "rope_cable_curl",
+      3,
+      15,
+      ""
+     ],
+     [
+      "standing_cable_crunch",
+      4,
+      15,
+      ""
+     ]
+    ]
+   },
+   {
+    "t": "روز ۳",
+    "xs": [
+     [
+      "bulgarian_split_squat",
+      4,
+      12,
+      "۱۲ هر پا"
+     ],
+     [
+      "leg_press",
+      4,
+      15,
+      ""
+     ],
+     [
+      "reverse_hyperextension_machine",
+      4,
+      15,
+      ""
+     ],
+     [
+      "dumbbell_step_up",
+      3,
+      15,
+      "۱۵ هر پا"
+     ],
+     [
+      "single_leg_cable_kickback",
+      4,
+      15,
+      "۱۵ هر پا"
+     ],
+     [
+      "cable_hip_abduction",
+      4,
+      20,
+      "۲۰ هر پا"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۴",
+    "xs": [
+     [
+      "goblet_squat",
+      4,
+      15,
+      ""
+     ],
+     [
+      "sumo_deadlift",
+      4,
+      12,
+      ""
+     ],
+     [
+      "lateral_lunge",
+      3,
+      15,
+      "۱۵ هر پا"
+     ],
+     [
+      "single_leg_glute_bridge",
+      3,
+      15,
+      "۱۵ هر پا"
+     ],
+     [
+      "donkey_kick",
+      4,
+      15,
+      "۱۵ هر پا"
+     ],
+     [
+      "plank",
+      3,
+      20,
+      "۲۰ هر طرف"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "W16",
+  "src": "W-16",
+  "g": "f",
+  "t": "ساعت شنی ۹",
+  "goal": "فرم ایده‌آل ساعت شنی، باسن خوش‌فرم و گرد، کمر باریک، ران خوش‌فرم، افزایش متابولیسم و انرژی",
+  "lvl": "",
+  "wk": 8,
+  "rest": 52,
+  "notes": [
+   "حرکات را با فرم صحیح انجام دهید.",
+   "بین ست‌ها ۴۵ تا ۶۰ ثانیه استراحت کنید.",
+   "تغذیه‌ی سالم و خواب کافی داشته باشید.",
+   "توصیه‌ی تکمیلی: ۴ جلسه در هفته، مصرف آب کافی، تغذیه‌ی سرشار از پروتئین و سبزیجات.",
+   "شعار پوستر: «بدن ایده‌آل نتیجه‌ی برنامه، استمرار و نظم است.»"
+  ],
+  "ss": [
+   {
+    "t": "روز ۱",
+    "xs": [
+     [
+      "squat",
+      4,
+      12,
+      ""
+     ],
+     [
+      "hip_thrust",
+      4,
+      15,
+      ""
+     ],
+     [
+      "rdl",
+      4,
+      12,
+      ""
+     ],
+     [
+      "bulgarian_split_squat",
+      3,
+      12,
+      "۱۲ هر پا"
+     ],
+     [
+      "lying_leg_curl_machine",
+      4,
+      15,
+      ""
+     ],
+     [
+      "single_leg_cable_kickback",
+      3,
+      15,
+      "۱۵ هر پا"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۲",
+    "xs": [
+     [
+      "lat_pulldown",
+      4,
+      12,
+      ""
+     ],
+     [
+      "cable_row",
+      4,
+      12,
+      ""
+     ],
+     [
+      "db_shoulder_press",
+      4,
+      12,
+      ""
+     ],
+     [
+      "reverse_cable_fly",
+      3,
+      15,
+      ""
+     ],
+     [
+      "lateral_raise",
+      3,
+      15,
+      ""
+     ],
+     [
+      "v_bar_pushdown",
+      4,
+      12,
+      ""
+     ]
+    ]
+   },
+   {
+    "t": "روز ۳",
+    "xs": [
+     [
+      "leg_press",
+      4,
+      15,
+      ""
+     ],
+     [
+      "dumbbell_split_squat",
+      3,
+      12,
+      "۱۲ هر پا"
+     ],
+     [
+      "hack_squat_machine",
+      4,
+      12,
+      ""
+     ],
+     [
+      "hip_adduction",
+      4,
+      15,
+      ""
+     ],
+     [
+      "bw_step_up",
+      3,
+      15,
+      "۱۵ هر پا"
+     ],
+     [
+      "cable_hip_abduction",
+      3,
+      15,
+      "۱۵ هر پا"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۴",
+    "xs": [
+     [
+      "cable_crunch",
+      4,
+      15,
+      ""
+     ],
+     [
+      "plank",
+      3,
+      20,
+      "۲۰ هر پا"
+     ],
+     [
+      "hanging_leg_raise",
+      4,
+      15,
+      ""
+     ],
+     [
+      "sumo_deadlift",
+      4,
+      12,
+      ""
+     ],
+     [
+      "mountain_climber",
+      3,
+      30,
+      "۳۰ ثانیه"
+     ],
+     [
+      "superman",
+      4,
+      15,
+      ""
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "W17",
+  "src": "W-17",
+  "g": "f",
+  "t": "ساعت شنی ۱۰",
+  "goal": "عضله‌سازی و فرم‌دهی، افزایش قدرت، کاهش چربی، فرم‌دهی و لیفت باسن، تقویت پا، بالاتنه و مرکز بدن، افزایش استقامت",
+  "lvl": "همه‌ی سطوح (مبتدی تا حرفه‌ای)",
+  "wk": 8,
+  "rest": 52,
+  "notes": [
+   "بین ست‌ها ۴۵ تا ۶۰ ثانیه استراحت کنید.",
+   "حرکات را با فرم صحیح و کنترل‌شده انجام دهید.",
+   "هفته‌ای ۴ جلسه، طبق ترتیب اجرا کنید.",
+   "هدف برنامه: فرم‌دهی عضلات، افزایش قدرت و کاهش چربی بدن.",
+   "مناسب برای: بانوان در همه‌ی سطوح (مبتدی تا حرفه‌ای)."
+  ],
+  "ss": [
+   {
+    "t": "روز ۱",
+    "xs": [
+     [
+      "bulgarian_split_squat",
+      4,
+      12,
+      ""
+     ],
+     [
+      "hip_thrust",
+      4,
+      15,
+      ""
+     ],
+     [
+      "rdl",
+      4,
+      12,
+      ""
+     ],
+     [
+      "reverse_lunge",
+      3,
+      12,
+      "۱۲ هر پا"
+     ],
+     [
+      "reverse_hyperextension_machine",
+      3,
+      15,
+      ""
+     ],
+     [
+      "single_leg_cable_kickback",
+      3,
+      15,
+      "۱۵ هر پا"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۲",
+    "xs": [
+     [
+      "lat_pulldown",
+      4,
+      12,
+      ""
+     ],
+     [
+      "db_bench",
+      4,
+      12,
+      ""
+     ],
+     [
+      "cable_row",
+      4,
+      12,
+      ""
+     ],
+     [
+      "db_shoulder_press",
+      3,
+      12,
+      ""
+     ],
+     [
+      "lateral_raise",
+      3,
+      15,
+      ""
+     ],
+     [
+      "cable_crunch",
+      3,
+      15,
+      ""
+     ]
+    ]
+   },
+   {
+    "t": "روز ۳",
+    "xs": [
+     [
+      "hack_squat_machine",
+      4,
+      15,
+      ""
+     ],
+     [
+      "leg_press",
+      4,
+      15,
+      ""
+     ],
+     [
+      "leg_extension",
+      4,
+      15,
+      ""
+     ],
+     [
+      "goblet_squat",
+      3,
+      15,
+      ""
+     ],
+     [
+      "walking_lunge",
+      3,
+      12,
+      "۱۲ هر پا"
+     ],
+     [
+      "standing_calf_raise",
+      4,
+      20,
+      ""
+     ]
+    ]
+   },
+   {
+    "t": "روز ۴",
+    "xs": [
+     [
+      "pullup",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "face_pull",
+      4,
+      15,
+      ""
+     ],
+     [
+      "standing_dumbbell_curl",
+      3,
+      12,
+      ""
+     ],
+     [
+      "high_pulley_triceps_extension",
+      3,
+      15,
+      ""
+     ],
+     [
+      "triceps_dip_machine",
+      3,
+      12,
+      ""
+     ],
+     [
+      "mountain_climber",
+      3,
+      30,
+      "۳۰ ثانیه"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "M09",
+  "src": "M-09",
+  "g": "m",
+  "t": "برنامه تمرینی آقایون — ۳ جلسه در هفته (ساده، مؤثر، نتیجه‌محور)",
+  "goal": "افزایش قدرت و حجم عضلات، تناسب اندام و فرم بهتر",
+  "lvl": "مناسب همه‌ی سطوح",
+  "wk": 8,
+  "rest": 90,
+  "notes": [
+   "۳ جلسه در هفته.",
+   "افزایش قدرت و حجم عضلات.",
+   "تناسب اندام و فرم بهتر.",
+   "قابل اجرا در باشگاه یا خانه.",
+   "مناسب همه‌ی سطوح.",
+   "شعار پوستر: Discipline today, a stronger tomorrow"
+  ],
+  "ss": [
+   {
+    "t": "روز ۱",
+    "xs": [
+     [
+      "lat_pulldown",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "close_grip_lat_pulldown",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "bb_row",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "cable_row",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "db_shoulder_press",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "lateral_raise",
+      4,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "rear_delt_fly",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "front_raise",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "v_bar_pushdown",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "overhead_dumbbell_extension",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "triceps_dip_machine",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۲",
+    "xs": [
+     [
+      "bench",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "db_incline",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "db_fly",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "seated_chest_press_machine",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "bb_curl",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "alternating_dumbbell_curl",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "bb_concentration_curl",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "cable_curl",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "bench_close",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "rope_pushdown",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "dumbbell_triceps_kickback",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۳",
+    "xs": [
+     [
+      "squat",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "leg_press",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "dumbbell_walking_lunge",
+      4,
+      11,
+      "۱۰ تا ۱۲ هر پا"
+     ],
+     [
+      "rdl",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "leg_extension",
+      4,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "leg_curl",
+      4,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "standing_calf_raise",
+      4,
+      18,
+      "۱۵ تا ۲۰"
+     ],
+     [
+      "seated_calf_raise_machine",
+      4,
+      18,
+      "۱۵ تا ۲۰"
+     ],
+     [
+      "crunch",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ],
+     [
+      "plank",
+      3,
+      10,
+      "؟ ثانیه"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "M10",
+  "src": "M-10",
+  "g": "m",
+  "t": "برنامه تمرینی حرفه‌ای آقایون — ۳ جلسه در هفته",
+  "goal": "افزایش قدرت و حجم، چربی‌سوزی و فرم بهتر",
+  "lvl": "مناسب تمام سطوح",
+  "wk": 8,
+  "rest": 90,
+  "notes": [
+   "بین جلسات حداقل ۱ روز استراحت.",
+   "وزنه‌ها را با فرم صحیح اجرا کنید.",
+   "در هر هفته تلاش کنید کمی پیشرفت داشته باشید.",
+   "تغذیه و خواب کافی را جدی بگیرید.",
+   "۶۰ تا ۷۵ دقیقه برای هر جلسه کافی است.",
+   "حرکات را بر اساس توانایی خود تنظیم کنید."
+  ],
+  "ss": [
+   {
+    "t": "روز ۱",
+    "xs": [
+     [
+      "bench",
+      4,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "db_incline",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "chest_fly_machine",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "db_shoulder_press",
+      4,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "lateral_raise",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "high_pulley_triceps_extension",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "triceps_dip_machine",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۲",
+    "xs": [
+     [
+      "squat",
+      4,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "leg_press",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "rdl",
+      4,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "leg_extension",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "leg_curl",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "standing_calf_raise",
+      4,
+      18,
+      "۱۵ تا ۲۰"
+     ],
+     [
+      "cable_crunch",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۳",
+    "xs": [
+     [
+      "bb_row",
+      4,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "lat_pulldown",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "cable_row",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "close_grip_lat_pulldown",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "face_pull",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "bb_curl",
+      4,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "hammer_curl",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "M11",
+  "src": "M-11",
+  "g": "m",
+  "t": "برنامه تمرینی فول بادی — ۳ جلسه در هفته (Full Body Workout)",
+  "goal": "عضله‌سازی، افزایش قدرت، تناسب اندام",
+  "lvl": "",
+  "wk": 8,
+  "rest": 120,
+  "notes": [
+   "برنامه‌ی هفتگی: ۳ جلسه (مثال: شنبه، دوشنبه، چهارشنبه).",
+   "استراحت بین ست‌ها: حرکات سنگین ۲ تا ۳ دقیقه؛ سایر حرکات ۶۰ تا ۹۰ ثانیه.",
+   "مدت هر جلسه: حدود ۶۰ تا ۷۵ دقیقه.",
+   "هدف: عضله‌سازی، افزایش قدرت، تناسب اندام."
+  ],
+  "ss": [
+   {
+    "t": "جلسه A",
+    "xs": [
+     [
+      "squat",
+      4,
+      7,
+      "۶ تا ۸"
+     ],
+     [
+      "bench",
+      4,
+      7,
+      "۶ تا ۸"
+     ],
+     [
+      "bb_row",
+      4,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "db_shoulder_press",
+      3,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "rdl",
+      3,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "bb_curl",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "high_pulley_triceps_extension",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "cable_crunch",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه B",
+    "xs": [
+     [
+      "deadlift",
+      4,
+      6,
+      "۵ تا ۶"
+     ],
+     [
+      "db_incline",
+      4,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "lat_pulldown",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "dumbbell_walking_lunge",
+      3,
+      11,
+      "۱۰ تا ۱۲ هر پا"
+     ],
+     [
+      "lateral_raise",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "hammer_curl",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "rope_pushdown",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "plank",
+      3,
+      53,
+      "۴۵ تا ۶۰ ثانیه"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه C",
+    "xs": [
+     [
+      "hack_squat_machine",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "seated_chest_press_machine",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "cable_row",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "hip_thrust",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "shoulder_press_machine",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "rear_delt_fly",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "cable_curl",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "revcrunch",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "M12",
+  "src": "M-12",
+  "g": "m",
+  "t": "برنامه تمرین حرفه‌ای برای آقایان — ۴ جلسه در هفته",
+  "goal": "افزایش حجم عضلانی، افزایش قدرت، بهبود فرم بدن",
+  "lvl": "متوسط تا پیشرفته",
+  "wk": 8,
+  "rest": 75,
+  "notes": [
+   "بین ست‌ها ۶۰ تا ۹۰ ثانیه استراحت کنید.",
+   "حرکات را با فرم صحیح انجام دهید.",
+   "وزنه‌ها را به تدریج افزایش دهید.",
+   "تغذیه و خواب کافی را رعایت کنید.",
+   "برنامه برای ۴ روز در هفته طراحی شده است."
+  ],
+  "ss": [
+   {
+    "t": "روز ۱",
+    "xs": [
+     [
+      "bench",
+      4,
+      8,
+      "۶ تا ۱۰"
+     ],
+     [
+      "db_incline",
+      3,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "standing_cable_fly",
+      3,
+      13,
+      "۱۰ تا ۱۵"
+     ],
+     [
+      "db_shoulder_press",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "lateral_raise",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "rear_delt_fly",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "high_pulley_triceps_extension",
+      3,
+      13,
+      "۱۰ تا ۱۵"
+     ],
+     [
+      "overhead_dumbbell_extension",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۲",
+    "xs": [
+     [
+      "pullup",
+      4,
+      8,
+      "۶ تا ۱۰"
+     ],
+     [
+      "lat_pulldown",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "cable_row",
+      3,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "db_row",
+      3,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "tbar_row",
+      3,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "face_pull",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "bb_curl",
+      3,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "incline_db_curl",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۳",
+    "xs": [
+     [
+      "squat",
+      4,
+      8,
+      "۶ تا ۱۰"
+     ],
+     [
+      "leg_press",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "rdl",
+      3,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "leg_extension",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "leg_curl",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "db_lunge",
+      3,
+      11,
+      "۱۰ تا ۱۲ هر پا"
+     ],
+     [
+      "standing_calf_raise",
+      4,
+      16,
+      "۱۲ تا ۲۰"
+     ],
+     [
+      "seated_calf_raise_machine",
+      4,
+      18,
+      "۱۵ تا ۲۰"
+     ],
+     [
+      "plank",
+      3,
+      53,
+      "۴۵ تا ۶۰ ثانیه"
+     ]
+    ]
+   },
+   {
+    "t": "روز ۴",
+    "xs": [
+     [
+      "arnold_press",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "lateral_raise_machine",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "rear_delt_machine",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "barbell_front_raise",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "ez_bar_curl",
+      3,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "hammer_curl",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "bench_close",
+      3,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "high_pulley_triceps_extension",
+      3,
+      13,
+      "۱۰ تا ۱۵"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "M13",
+  "src": "M-13",
+  "g": "m",
+  "t": "برنامه تمرین آقایان — ۴ جلسه در هفته، فول بادی (Full Body)",
+  "goal": "",
+  "lvl": "",
+  "wk": 8,
+  "rest": 75,
+  "notes": [
+   "مدت جلسه: ۶۰ تا ۹۰ دقیقه.",
+   "استراحت بین ست‌ها: ۶۰ تا ۹۰ ثانیه.",
+   "پیشرفت: افزایش تدریجی وزنه یا تکرار.",
+   "گرم کردن: ۵ تا ۱۰ دقیقه (کاردیو سبک + حرکات کششی پویا).",
+   "سرد کردن: ۵ تا ۸ دقیقه کشش ایستا.",
+   "تغذیه: پروتئین کافی، کربوهیدرات باکیفیت، چربی سالم.",
+   "آب: حداقل ۳ تا ۴ لیتر در روز.",
+   "خواب: ۷ تا ۹ ساعت در شبانه‌روز."
+  ],
+  "ss": [
+   {
+    "t": "جلسه ۱",
+    "xs": [
+     [
+      "squat",
+      4,
+      7,
+      "۶ تا ۸"
+     ],
+     [
+      "seated_chest_press_machine",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "seated_row_machine",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "rdl",
+      4,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "lateral_raise",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "leg_curl",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "bb_curl",
+      3,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "bench_dip",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه ۲",
+    "xs": [
+     [
+      "leg_press",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "ohp",
+      4,
+      7,
+      "۶ تا ۸"
+     ],
+     [
+      "bench",
+      4,
+      7,
+      "۶ تا ۸"
+     ],
+     [
+      "wide_grip_lat_pulldown",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "hip_thrust",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "seated_row_machine",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "hammer_curl",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "overhead_rope_extension",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه ۳",
+    "xs": [
+     [
+      "squat",
+      4,
+      7,
+      "۶ تا ۸"
+     ],
+     [
+      "db_incline",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "chest_fly_machine",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "cable_row",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "rdl",
+      4,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "lateral_raise",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "leg_press",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "crunch",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه ۴",
+    "xs": [
+     [
+      "deadlift",
+      4,
+      7,
+      "۶ تا ۸"
+     ],
+     [
+      "db_shoulder_press",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "seated_chest_press_machine",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "lat_pulldown",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "bulgarian_split_squat",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "cable_row",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "standing_dumbbell_curl",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "high_pulley_triceps_extension",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "M14",
+  "src": "M-14",
+  "g": "m",
+  "t": "برنامه تمرینی آقایون فوق حرفه‌ای — ۴ جلسه در هفته",
+  "goal": "",
+  "lvl": "پیشرفته",
+  "wk": 12,
+  "rest": 90,
+  "notes": [
+   "قبل از هر جلسه ۵ تا ۱۰ دقیقه گرم کردن.",
+   "حرکات را با فرم صحیح انجام دهید.",
+   "افزایش تدریجی وزنه و تکرارها.",
+   "تغذیه و خواب کافی فراموش نشود."
+  ],
+  "ss": [
+   {
+    "t": "جلسه ۱",
+    "xs": [
+     [
+      "bench_close",
+      4,
+      8,
+      "۶ تا ۱۰"
+     ],
+     [
+      "db_incline",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "chest_fly_machine",
+      3,
+      13,
+      "۱۰ تا ۱۵"
+     ],
+     [
+      "cable_crossover",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "dip_chest",
+      3,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "skull_crusher",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "high_pulley_triceps_extension",
+      3,
+      13,
+      "۱۰ تا ۱۵"
+     ],
+     [
+      "overhead_dumbbell_extension",
+      3,
+      13,
+      "۱۰ تا ۱۵"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه ۲",
+    "xs": [
+     [
+      "deadlift",
+      4,
+      7,
+      "۵ تا ۸"
+     ],
+     [
+      "pullup",
+      4,
+      8,
+      "۶ تا ۱۰"
+     ],
+     [
+      "cable_row",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "db_row",
+      3,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "lat_pulldown",
+      3,
+      13,
+      "۱۰ تا ۱۵"
+     ],
+     [
+      "cable_row",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "bb_curl",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "incline_db_curl",
+      3,
+      13,
+      "۱۰ تا ۱۵"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه ۳",
+    "xs": [
+     [
+      "squat",
+      4,
+      8,
+      "۶ تا ۱۰"
+     ],
+     [
+      "leg_press",
+      4,
+      13,
+      "۱۰ تا ۱۵"
+     ],
+     [
+      "rdl",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "walking_lunge",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "leg_extension",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "leg_curl",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "standing_calf_raise",
+      4,
+      16,
+      "۱۲ تا ۲۰"
+     ],
+     [
+      "seated_calf_raise_machine",
+      4,
+      16,
+      "۱۲ تا ۲۰"
+     ]
+    ]
+   },
+   {
+    "t": "جلسه ۴",
+    "xs": [
+     [
+      "ohp",
+      4,
+      8,
+      "۶ تا ۱۰"
+     ],
+     [
+      "db_shoulder_press",
+      4,
+      10,
+      "۸ تا ۱۲"
+     ],
+     [
+      "lateral_raise",
+      4,
+      13,
+      "۱۰ تا ۱۵"
+     ],
+     [
+      "rear_delt_fly",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "barbell_shrug",
+      4,
+      13,
+      "۱۰ تا ۱۵"
+     ],
+     [
+      "face_pull",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "cable_crunch",
+      4,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "hanging_leg_raise",
+      4,
+      15,
+      "تا ۱۵"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "c": "M15",
+  "src": "M-15",
+  "g": "m",
+  "t": "برنامه تمرینی ۴ روز در هفته (فوق‌حرفه‌ای: حجم، قدرت و تفکیک)",
+  "goal": "افزایش حجم، قدرت و تفکیک عضلانی",
+  "lvl": "فوق‌حرفه‌ای",
+  "wk": 8,
+  "rest": 120,
+  "notes": [
+   "استراحت بین ست‌ها: حرکات سنگین ۲ تا ۳ دقیقه؛ حرکات تک‌مفصلی ۶۰ تا ۹۰ ثانیه.",
+   "شدت تمرین: ۱ تا ۲ تکرار ذخیره (RIR).",
+   "پیشرفت وزنه: با تکمیل تکرارها، ۲٫۵ تا ۵ درصد افزایش.",
+   "هوازی: هفته‌ای ۲ جلسه، ۲۰ تا ۳۰ دقیقه.",
+   "خواب: ۷ تا ۹ ساعت.",
+   "مدت برنامه: ۶ تا ۸ هفته، سپس ارزیابی و تنظیم.",
+   "نکته‌ی مربی: «این برنامه حجم تمرینی بالایی دارد. اگر در ریکاوری، مفاصل [یا عملکرد] افت ایجاد شد، تعداد ست‌ها کاهش پیدا کند. تکنیک‌های [دراپ‌ست] و رست‌پاز فقط برای فرد باتجربه و بدون درد اجرا شوند.»"
+  ],
+  "ss": [
+   {
+    "t": "روز اول",
+    "xs": [
+     [
+      "db_incline",
+      4,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "bench",
+      4,
+      7,
+      "۶ تا ۸"
+     ],
+     [
+      "smith_incline",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "low_to_high_cable_fly",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "lateral_raise",
+      4,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "rope_pushdown",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "overhead_dumbbell_extension",
+      3,
+      12,
+      ""
+     ],
+     [
+      "triceps_dip_machine",
+      2,
+      10,
+      "۸ تا ۱۲"
+     ]
+    ]
+   },
+   {
+    "t": "روز دوم",
+    "xs": [
+     [
+      "wide_grip_pull_up",
+      4,
+      8,
+      "۶ تا ۱۰"
+     ],
+     [
+      "t_bar_row_machine",
+      4,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "close_grip_lat_pulldown",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "db_row",
+      3,
+      10,
+      "۱۰ هر دست"
+     ],
+     [
+      "cable_row",
+      3,
+      12,
+      ""
+     ],
+     [
+      "reverse_pec_deck",
+      3,
+      15,
+      ""
+     ],
+     [
+      "ez_bar_curl",
+      3,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "hammer_curl",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "shrug",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ]
+    ]
+   },
+   {
+    "t": "روز سوم",
+    "xs": [
+     [
+      "squat",
+      4,
+      7,
+      "۶ تا ۸"
+     ],
+     [
+      "leg_press",
+      4,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "hack_squat_machine",
+      3,
+      10,
+      ""
+     ],
+     [
+      "rdl",
+      4,
+      9,
+      "۸ تا ۱۰"
+     ],
+     [
+      "lying_leg_curl_machine",
+      3,
+      12,
+      ""
+     ],
+     [
+      "leg_extension",
+      3,
+      13,
+      "۱۰ تا ۱۵"
+     ],
+     [
+      "standing_calf_raise",
+      4,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "seated_calf_raise_machine",
+      3,
+      18,
+      "۱۵ تا ۲۰"
+     ],
+     [
+      "cb_cable_crunch",
+      3,
+      15,
+      ""
+     ],
+     [
+      "hanging_knee_raise",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ]
+    ]
+   },
+   {
+    "t": "روز چهارم",
+    "xs": [
+     [
+      "db_shoulder_press",
+      4,
+      8,
+      "۶ تا ۱۰"
+     ],
+     [
+      "cable_lateral_raise",
+      4,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "rear_delt_machine",
+      4,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "incline_chest_press_machine",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "incline_cable_fly",
+      3,
+      14,
+      "۱۲ تا ۱۵"
+     ],
+     [
+      "preacher_curl_machine",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "straight_bar_pushdown",
+      3,
+      11,
+      "۱۰ تا ۱۲"
+     ],
+     [
+      "single_arm_cable_curl",
+      2,
+      12,
+      ""
+     ],
+     [
+      "overhead_rope_extension",
+      2,
+      12,
+      ""
+     ],
+     [
+      "revcrunch",
+      3,
+      15,
+      ""
+     ],
+     [
+      "plank",
+      3,
+      53,
+      "۴۵ تا ۶۰ ثانیه"
+     ]
+    ]
+   }
+  ]
+ }
+];
+
 
 /* ---------- exercise library («کتابخانهٔ حرکات») — categories → equipment → exercise ---------- */
 Object.keys(LIBX).forEach(k=>{EX[k]=Object.assign({},EX[k]||{},LIBX[k]);});
@@ -2677,6 +6470,26 @@ const GYM_TREE=[
  {id:'gym.train.program',t:'برنامهٔ هفتگی مربی',lv:2},
  {id:'gym.train.session',t:'ثبت جلسه و ست‌ها',lv:2},
  {id:'gym.train.timer',t:'تایمر استراحت',lv:2},
+ {id:'gym.train.programs',t:'برنامه‌های ویژهٔ پات‌کلاب (انتخاب توسط عضو)',lv:2},
+ {id:'gym.train.programs.W06',t:'W-06 · برنامه تمرینی بانوان — ۲ جلسه',lv:3},
+ {id:'gym.train.programs.W07',t:'W-07 · برنامه تمرینی حرفه‌ای بانوان',lv:3},
+ {id:'gym.train.programs.W08',t:'W-08 · بانوان — وزن ۶۰ کیلو',lv:3},
+ {id:'gym.train.programs.W09',t:'W-09 · تمرین برزیلی پیشرفته (باسن)',lv:3},
+ {id:'gym.train.programs.W10',t:'W-10 · ساعت شنی ۱۱',lv:3},
+ {id:'gym.train.programs.W11',t:'W-11 · ساعت شنی ۱۲ هفته‌ای',lv:3},
+ {id:'gym.train.programs.W12',t:'W-12 · برنامه بانوان — ۴ جلسه',lv:3},
+ {id:'gym.train.programs.W13',t:'W-13 · برنامه بانوان — ۴ جلسه ۲',lv:3},
+ {id:'gym.train.programs.W14',t:'W-14 · فرم گلابی بانوان',lv:3},
+ {id:'gym.train.programs.W15',t:'W-15 · ساعت شنی ۸',lv:3},
+ {id:'gym.train.programs.W16',t:'W-16 · ساعت شنی ۹',lv:3},
+ {id:'gym.train.programs.W17',t:'W-17 · ساعت شنی ۱۰',lv:3},
+ {id:'gym.train.programs.M09',t:'M-09 · آقایان ساده و مؤثر',lv:3},
+ {id:'gym.train.programs.M10',t:'M-10 · آقایان حرفه‌ای',lv:3},
+ {id:'gym.train.programs.M11',t:'M-11 · فول‌بادی آقایان A/B/C',lv:3},
+ {id:'gym.train.programs.M12',t:'M-12 · آقایان حرفه‌ای — ۴ جلسه',lv:3},
+ {id:'gym.train.programs.M13',t:'M-13 · فول‌بادی آقایان — ۴ جلسه',lv:3},
+ {id:'gym.train.programs.M14',t:'M-14 · آقایان فوق حرفه‌ای',lv:3},
+ {id:'gym.train.programs.M15',t:'M-15 · آقایان حجم و تفکیک',lv:3},
  {id:'gym.player',t:'نمایش سه‌بعدی',lv:1},
  {id:'gym.player.form',t:'فرم صحیح حرکت (سه‌بعدی)',lv:2},
  {id:'gym.player.anatomy',t:'نمای آناتومی عضلات',lv:2},
