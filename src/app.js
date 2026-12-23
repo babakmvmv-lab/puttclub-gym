@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.12.0'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.12.1'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -583,7 +583,7 @@ function normActive(A){
     const it=list.find(x=>x.ex===A.ex)||list[0]||{ex:A.ex||'bench',sets:3,reps:10,kg:0,rest:90};
     A.exs=[{ex:A.ex||it.ex||it.exercise,sets:Array.isArray(A.sets)&&A.sets.length?A.sets.map(s=>({kg:s.kg||0,reps:s.reps||0,done:!!s.done})):Array.from({length:it.sets||3},()=>({kg:it.kg||0,reps:it.reps||10,done:false})),rest:it.rest==null?90:it.rest,repsTarget:it.reps||10,kgTarget:it.kg||0,fx:fxClean(it.fx)}];
   }
-  A.exs.forEach(it=>{it.sets=(it.sets||[]).map(s=>({kg:s.kg==null?0:s.kg,reps:s.reps==null?0:s.reps,done:!!s.done}));});
+  A.exs.forEach(it=>{it.sets=(it.sets||[]).map(s=>({...s,kg:s.kg==null?0:s.kg,reps:s.reps==null?0:s.reps,done:!!s.done}));});
   A.ex=A.exs[0].ex;A.sets=A.exs[0].sets;
   return A;
 }

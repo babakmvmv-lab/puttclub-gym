@@ -74,7 +74,7 @@ function wsOpen(di){
     const list=dayItems(d);
     A=S.data.active={start:null,gid:'G'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),day:di,ex:list[0].ex,
       exs:list.map(it=>({ex:it.ex,groupId:it.groupId||it.group||it.superset||'',rest:it.rest==null?90:+it.rest,setsTarget:+it.sets||3,repsTarget:+it.reps||10,kgTarget:+it.kg||0,rpe:it.rpe||'',tempo:it.tempo||'',note:it.note||'',fx:fxClean(it.fx),skipped:false,
-        sets:Array.from({length:clamp(+it.sets||3,1,40)},()=>({kg:+it.kg||0,reps:+it.reps||10,done:false,cid:mid('s')}))}))};
+        sets:Array.from({length:clamp(+it.sets||3,1,40)},(_,si2)=>{const pv=lastFor(di,it.ex),ps=pv&&pv.sets&&pv.sets[si2];return{kg:(ps&&ps.kg!=null)?+ps.kg:(+it.kg||0),reps:(ps&&ps.reps)?+ps.reps:(+it.reps||10),done:false,cid:mid('s')};})}))};
     A.sets=A.exs[0].sets;saveData();
   }
   WS.gi=wsFirstUndoneGi(A);WS.state='pre';WS.paused=false;
@@ -266,6 +266,7 @@ function wsLogSubmit(){
     it.sets.splice(si+1,0,{kg:nkg,reps:reps||it.repsTarget||10,done:false,drop:true,cid:mid('s')});
     saveData();wsRenderActive();wsOpenLog();toast('مرحله بعد دراپ‌ست آماده شد — بدون استراحت ادامه دهید');return;
   }
+  if(!it.kgTarget){for(let j=si+1;j<it.sets.length;j++)if(!it.sets[j].done)it.sets[j].kg=kg;}
   saveData();
   const nowExDone=wsExDone(it);
   const members=wsGroupMembers(A,WS.gi),gl=wsGroupLabel(A,WS.gi);

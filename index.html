@@ -985,7 +985,7 @@ body.ipfull{overflow:hidden}
  --w-bg:#050608;--w-bg2:#090C0E;--w-card:#0D1113;--w-card2:#12171A;--w-line:rgba(255,255,255,.10);
  --w-gold1:#F6E2A1;--w-gold2:#DFC06C;--w-gold3:#BD983F;--w-goldt:#090A0B;
  --w-em:#2DD4A0;--w-emBg:#13392A;--w-amber:#FBBF24;
- background:linear-gradient(180deg,var(--w-bg2),var(--w-bg));color:#fff;height:100dvh;display:flex;flex-direction:column;overflow:hidden;position:relative}
+ background:linear-gradient(180deg,var(--w-bg2),var(--w-bg));color:#fff;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;position:relative}
 .w2 *{box-sizing:border-box}
 .w2 .btn-gold{background:linear-gradient(135deg,var(--w-gold1) 0%,var(--w-gold2) 52%,var(--w-gold3) 100%);color:var(--w-goldt);border-radius:16px;min-height:50px;font-weight:800}
 .w2-glass{background:rgba(13,17,19,.82);border:1px solid var(--w-line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
@@ -995,7 +995,7 @@ body.w2on #rest{display:none!important}
 body.w2on #sheet .pn{background:#0D1113;border-top:1px solid rgba(255,255,255,.10)}
 
 /* ---------- 01 Pre-session ---------- */
-.w2-prestage{height:42dvh;flex:none;position:relative;overflow:hidden;background:#04070a}
+.w2-prestage{height:42vh;height:42dvh;flex:none;position:relative;overflow:hidden;background:#04070a}
 .w2-prestage .sx-player{height:100%;border-radius:0;border:0;margin:0}
 .w2-prestage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .w2-prestage .fade{position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(180deg,transparent,#050608)}
@@ -1020,7 +1020,7 @@ body.w2on #sheet .pn{background:#0D1113;border-top:1px solid rgba(255,255,255,.1
 .w2-mutehint{font-size:10.5px;color:rgba(235,235,245,.4);text-align:center;margin-top:8px}
 
 /* ---------- 02 Active stage 70/30 ---------- */
-.w2-stage70{height:70dvh;flex:none;position:relative;overflow:hidden;background:#04070a}
+.w2-stage70{height:70vh;height:70dvh;flex:none;position:relative;overflow:hidden;background:#04070a}
 .w2-stage70 .sx-player{height:100%;border-radius:0;border:0;margin:0}
 .w2-stage70 .sx-player iframe{position:absolute;inset:0}
 .w2-stage70 .ip-bar{display:none}
@@ -1048,7 +1048,7 @@ body.w2on #sheet .pn{background:#0D1113;border-top:1px solid rgba(255,255,255,.1
 .w2-dots i.cur{background:var(--w-gold1);height:20px}
 .w2-loadpill{position:absolute;bottom:14px;inset-inline:0;display:flex;justify-content:center;z-index:5;pointer-events:none}
 .w2-loadpill span{border-radius:99px;padding:8px 14px;font-size:11.5px;font-weight:800}
-.w2-dock{flex:1;min-height:30dvh;border-radius:24px 24px 0 0;margin-top:-16px;position:relative;z-index:6;background:linear-gradient(180deg,#0D1113,#090C0E);border-top:1px solid var(--w-line);padding:14px 16px calc(var(--sab) + 12px);display:flex;flex-direction:column}
+.w2-dock{flex:0 0 auto;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:24px 24px 0 0;margin-top:-16px;position:relative;z-index:6;background:linear-gradient(180deg,#0D1113,#090C0E);border-top:1px solid var(--w-line);padding:14px 16px calc(var(--sab) + 12px);display:flex;flex-direction:column}
 .w2-dock h2{font-size:21px;font-weight:850;line-height:1.35;margin:0}
 .w2-dock .en{font-size:11.5px;color:rgba(235,235,245,.5);margin-top:1px}
 .w2-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
@@ -1136,15 +1136,15 @@ body.w2on #sheet .pn{background:#0D1113;border-top:1px solid rgba(255,255,255,.1
 /* --- persistent stage (one iframe, height switches by mode) --- */
 body.w2on{--w-bg:#050608;--w-bg2:#090C0E;--w-card:#0D1113;--w-card2:#12171A;--w-line:rgba(255,255,255,.10);--w-gold1:#F6E2A1;--w-gold2:#DFC06C;--w-gold3:#BD983F;--w-goldt:#090A0B;--w-em:#2DD4A0;--w-emBg:#13392A;--w-amber:#FBBF24}
 .w2-slotwrap{position:relative;overflow:hidden;background:#04070a;flex:none}
-#push.w2mode-pre .w2-slotwrap{height:42dvh}
-#push.w2mode-act .w2-slotwrap{height:70dvh}
+#push.w2mode-pre .w2-slotwrap{height:42vh;height:42dvh}
+#push.w2mode-act .w2-slotwrap{height:70vh;height:70dvh;flex:0 1 auto;min-height:120px}
 .w2-slotwrap .sx-player{height:100%;border-radius:0;border:0;margin:0}
 .w2-slotwrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .w2-slotwrap .ip-bar{display:none}
 .w2-fade{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(180deg,transparent,#050608);pointer-events:none;z-index:3}
 #push.w2mode-act .w2-fade{display:none}
 .w2-precont{flex:1;min-height:0;display:flex;flex-direction:column}
-.w2-actcont{flex:1;min-height:0;display:flex;flex-direction:column}
+.w2-actcont{flex:1;display:flex;flex-direction:column}
 #wshud{position:absolute;inset:0;z-index:5;pointer-events:none}
 #wshud button{pointer-events:auto}
 .w2-hud .prog{background:rgba(5,6,8,.62);border:1px solid var(--w-line);border-radius:99px;padding:6px 13px;display:inline-block}
@@ -1154,7 +1154,7 @@ body.w2on{--w-bg:#050608;--w-bg2:#090C0E;--w-card:#0D1113;--w-card2:#12171A;--w-
 .w2-step .val{flex:1;min-width:0;width:60px}
 
 /* HUD placement fixes (avoid player brand/chips zone) */
-#wshud .w2-hud .prog{position:absolute;top:calc(var(--sat) + 54px);left:50%;transform:translateX(-50%);white-space:nowrap;line-height:1.9;padding:5px 16px}
+#wshud .w2-hud .prog{position:absolute;top:calc(var(--sat) + 54px);left:50%;transform:translateX(-50%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw;line-height:1.9;padding:5px 12px;font-size:11px}
 #wshud .w2-segbar{top:auto;bottom:58px}
 
 #wshud .w2-hud .prog{background:rgba(5,6,8,.88);color:#F6E2A1;border-color:rgba(223,192,108,.55)}
@@ -1197,7 +1197,7 @@ body.w2on{--w-bg:#050608;--w-bg2:#090C0E;--w-card:#0D1113;--w-card2:#12171A;--w-
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.12.0'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.12.1'};
 const GEO={"m":{"c":[0.1715,0.8465],"top":0.1784,"neck":[0.2733,0.4562,0.5425],"chest":[0.3353,0.385,0.615],"waist":[0.4289,0.405,0.5938],"hip":[0.5043,0.3812,0.6162],"biceps":[0.3645,0.32,0.374],"forearm":[0.4396,0.305,0.3575],"thigh":[0.5538,0.505,0.625],"calf":[0.6879,0.5312,0.6075]},"f":{"c":[0.166,0.8438],"top":0.1729,"neck":[0.288,0.465,0.5337],"chest":[0.3397,0.41,0.59],"waist":[0.4155,0.43,0.5687],"hip":[0.4857,0.39,0.6088],"biceps":[0.3664,0.3475,0.4],"forearm":[0.4333,0.3225,0.3675],"thigh":[0.5393,0.505,0.6125],"calf":[0.6821,0.54,0.6075]},"g":{"c":[0.1924,0.8479],"top":0.1993,"neck":[0.2914,0.4637,0.535],"chest":[0.343,0.405,0.595],"waist":[0.4187,0.4188,0.5813],"hip":[0.4888,0.395,0.6025],"biceps":[0.368,0.355,0.4075],"forearm":[0.4373,0.33,0.3725],"thigh":[0.5424,0.5038,0.6062],"calf":[0.6869,0.535,0.6062]},"t":{"c":[0.1931,0.8465],"top":0.2,"neck":[0.2955,0.4662,0.5325],"chest":[0.3548,0.38,0.62],"waist":[0.4444,0.3937,0.605],"hip":[0.5165,0.3912,0.6075],"biceps":[0.3825,0.3325,0.4],"forearm":[0.4545,0.31,0.3663],"thigh":[0.564,0.5012,0.615],"calf":[0.6922,0.525,0.6112]}};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -1777,7 +1777,7 @@ function normActive(A){
     const it=list.find(x=>x.ex===A.ex)||list[0]||{ex:A.ex||'bench',sets:3,reps:10,kg:0,rest:90};
     A.exs=[{ex:A.ex||it.ex||it.exercise,sets:Array.isArray(A.sets)&&A.sets.length?A.sets.map(s=>({kg:s.kg||0,reps:s.reps||0,done:!!s.done})):Array.from({length:it.sets||3},()=>({kg:it.kg||0,reps:it.reps||10,done:false})),rest:it.rest==null?90:it.rest,repsTarget:it.reps||10,kgTarget:it.kg||0,fx:fxClean(it.fx)}];
   }
-  A.exs.forEach(it=>{it.sets=(it.sets||[]).map(s=>({kg:s.kg==null?0:s.kg,reps:s.reps==null?0:s.reps,done:!!s.done}));});
+  A.exs.forEach(it=>{it.sets=(it.sets||[]).map(s=>({...s,kg:s.kg==null?0:s.kg,reps:s.reps==null?0:s.reps,done:!!s.done}));});
   A.ex=A.exs[0].ex;A.sets=A.exs[0].sets;
   return A;
 }
@@ -1881,7 +1881,7 @@ function finish(){
 /* ---------- offline package: all heavy files (3D player + images) live in IndexedDB.
    Downloaded once via the «بروزرسانی» screen; later only changed files (by hash) are fetched.
    version.json is always read fresh (no cache), so a new release is detected immediately. ---------- */
-const PKG={code:'68e1e356af',files:{"assets/cat_arms.webp":["d9b18f0c1b",36452],"assets/cat_back.webp":["be2b468a4b",27140],"assets/cat_chest.webp":["fa645494c2",28902],"assets/cat_core.webp":["3b38e8386d",41172],"assets/cat_golf.webp":["61441947b9",37764],"assets/cat_lower_body.webp":["33414cb4c4",43844],"assets/cat_neck.webp":["effc3a258c",10202],"assets/cat_shoulders.webp":["ff0ea38c05",37722],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"play/bench-press.html":["0530d8f2cd",18318274]}};   // what THIS build expects: {path:[hash,bytes]}
+const PKG={code:'11d5468e06',files:{"assets/cat_arms.webp":["d9b18f0c1b",36452],"assets/cat_back.webp":["be2b468a4b",27140],"assets/cat_chest.webp":["fa645494c2",28902],"assets/cat_core.webp":["3b38e8386d",41172],"assets/cat_golf.webp":["61441947b9",37764],"assets/cat_lower_body.webp":["33414cb4c4",43844],"assets/cat_neck.webp":["effc3a258c",10202],"assets/cat_shoulders.webp":["ff0ea38c05",37722],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"play/bench-press.html":["0530d8f2cd",18318274]}};   // what THIS build expects: {path:[hash,bytes]}
 const PK={db:null,urls:{},meta:LS.get('pcgym.pkg')||{},checked:0,busy:false};
 function pkDB(){return PK.db||(PK.db=new Promise((ok,no)=>{const r=indexedDB.open('pcgym-pkg',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}));}
 async function pkTx(mode,fn){const db=await pkDB();return new Promise((ok,no)=>{const t=db.transaction('f',mode),st=t.objectStore('f');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
@@ -5197,7 +5197,7 @@ function wsOpen(di){
     const list=dayItems(d);
     A=S.data.active={start:null,gid:'G'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),day:di,ex:list[0].ex,
       exs:list.map(it=>({ex:it.ex,groupId:it.groupId||it.group||it.superset||'',rest:it.rest==null?90:+it.rest,setsTarget:+it.sets||3,repsTarget:+it.reps||10,kgTarget:+it.kg||0,rpe:it.rpe||'',tempo:it.tempo||'',note:it.note||'',fx:fxClean(it.fx),skipped:false,
-        sets:Array.from({length:clamp(+it.sets||3,1,40)},()=>({kg:+it.kg||0,reps:+it.reps||10,done:false,cid:mid('s')}))}))};
+        sets:Array.from({length:clamp(+it.sets||3,1,40)},(_,si2)=>{const pv=lastFor(di,it.ex),ps=pv&&pv.sets&&pv.sets[si2];return{kg:(ps&&ps.kg!=null)?+ps.kg:(+it.kg||0),reps:(ps&&ps.reps)?+ps.reps:(+it.reps||10),done:false,cid:mid('s')};})}))};
     A.sets=A.exs[0].sets;saveData();
   }
   WS.gi=wsFirstUndoneGi(A);WS.state='pre';WS.paused=false;
@@ -5389,6 +5389,7 @@ function wsLogSubmit(){
     it.sets.splice(si+1,0,{kg:nkg,reps:reps||it.repsTarget||10,done:false,drop:true,cid:mid('s')});
     saveData();wsRenderActive();wsOpenLog();toast('مرحله بعد دراپ‌ست آماده شد — بدون استراحت ادامه دهید');return;
   }
+  if(!it.kgTarget){for(let j=si+1;j<it.sets.length;j++)if(!it.sets[j].done)it.sets[j].kg=kg;}
   saveData();
   const nowExDone=wsExDone(it);
   const members=wsGroupMembers(A,WS.gi),gl=wsGroupLabel(A,WS.gi);
