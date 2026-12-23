@@ -82,7 +82,7 @@ function inPlan(x){return Object.values((plan()&&plan().days)||{}).some(d=>dayIt
 /* train tab block: category grid */
 function vLibrary(){
   return `<div class="sec"><h3>کتابخانهٔ حرکات <small style="color:var(--t2)">Exercise Library</small></h3><div class="lb-grid">${CATS.map(c=>{const n=catEx(c.id).length;
-    return `<button class="lb-cat ${n?'on':''}" data-act="lbcat" data-c="${c.id}" style="background-image:linear-gradient(180deg,transparent 68%,rgba(8,8,10,.85) 98%),url('${AU('assets/cat_'+c.id+'.webp')}')"><span class="gl">${CATI[c.id]}</span><b>${c.fa}</b><small>${c.en}</small><i class="num">${n?`${nf(n)} حرکت · سه‌بعدی`:'به‌زودی'}</i></button>`;}).join('')}</div></div>`;
+    return `<button class="lb-cat ${n?'on':''}" data-act="lbcat" data-c="${c.id}" style="background-image:linear-gradient(180deg,transparent 68%,rgba(8,8,10,.85) 98%),url('${AU('assets/cat_'+c.id+'_'+pk()+'.webp')}'),url('${AU('assets/cat_'+c.id+'_m.webp')}')"><span class="gl">${CATI[c.id]}</span><b>${c.fa}</b><small>${c.en}</small><i class="num">${n?`${nf(n)} حرکت · سه‌بعدی`:'به‌زودی'}</i></button>`;}).join('')}</div></div>`;
 }
 const LIBF={q:'',m2:'all',mode:'all',fam:'all'};
 function openLib(cid){
@@ -114,7 +114,7 @@ function openLib(cid){
    ${fams.length>1?`<div class="lb-chips">${chip('lbfam','all',LIBF.fam==='all','همهٔ تجهیزات')}${fams.map(f=>chip('lbfam',f,LIBF.fam===f,esc(E2FA[f]||f))).join('')}</div>`:''}
   </div>`;
   $('#push').innerHTML=`<div class="bar" id="pbar"><button class="bk" data-act="back">${IC.chevR}<span>بازگشت</span></button><div class="clock">${esc(c.fa)}</div></div>
-  <div class="body" id="pbody"><div class="lb-hd" style="background-image:linear-gradient(270deg,rgba(8,8,10,.80) 28%,rgba(8,8,10,.18)),url('${AU('assets/cat_'+c.id+'.webp')}');border-radius:18px;margin:8px 16px 2px;padding:16px 18px"><span class="gl">${CATI[c.id]}</span><div><div class="k">کتابخانهٔ حرکات</div><h2>${esc(c.fa)} <small>${esc(c.en)}</small></h2>
+  <div class="body" id="pbody"><div class="lb-hd" style="background-image:linear-gradient(270deg,rgba(8,8,10,.80) 28%,rgba(8,8,10,.18)),url('${AU('assets/cat_'+c.id+'_'+pk()+'.webp')}'),url('${AU('assets/cat_'+c.id+'_m.webp')}');background-size:cover;background-position:center;border-radius:18px;margin:8px 16px 2px;padding:16px 18px"><span class="gl">${CATI[c.id]}</span><div><div class="k">کتابخانهٔ حرکات</div><h2>${esc(c.fa)} <small>${esc(c.en)}</small></h2>
    <div class="mc">${shown.length?`${nf(shown.length)} حرکت · گروه ← زیرعضله ← نوع تجهیز`:'با این فیلترها حرکتی نیست — فیلترها را تغییر دهید'}</div></div></div>${fbar}
    ${subs.map(secOf).join('')}${noSub.length?`<div class="sec"><h3>سایر حرکات <small style="color:var(--t2)">${nf(noSub.length)} حرکت</small></h3><div class="card lb-list">${noSub.map(row).join('')}</div></div>`:''}<div style="height:30px"></div></div>`;
   $('#push').classList.add('on');$('#tabbar').classList.add('off');
