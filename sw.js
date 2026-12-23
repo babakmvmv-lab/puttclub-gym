@@ -2,8 +2,8 @@
    Shell: stale-while-revalidate (instant offline start + background update).
    Static images/fonts/icons: cache-first. The 18MB 3D player is stored by app.js in
    IndexedDB («offline package»); the SW only caches the small site shell + static assets. */
-const V='pcgym-shell-20cda8845b';
-const STATIC_CACHE='pcgym-static-20cda8845b';
+const V='pcgym-shell-f2f641eb4b';
+const STATIC_CACHE='pcgym-static-f2f641eb4b';
 const CORE=['./','index.html','manifest.webmanifest','icons/favicon-64.png','icons/icon-192.png','icons/icon-512.png','icons/maskable-512.png','fonts/vazirmatn-arabic-wght-normal.woff2','fonts/vazirmatn-latin-wght-normal.woff2'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
