@@ -1,0 +1,43 @@
+// Shared Supabase mock (auth + rpc/gym_api) for tools/db_e2e.cjs and tools/test.cjs. Mock password: Golf-Pass-1
+const NODES=['gym','gym.summary','gym.summary.rings','gym.summary.next','gym.summary.metrics','gym.summary.trends','gym.summary.awards','gym.train','gym.train.program','gym.train.session','gym.train.timer','gym.player','gym.player.form','gym.player.anatomy','gym.progress','gym.progress.meas','gym.progress.strength','gym.progress.muscles'];
+const feats=off=>Object.fromEntries(NODES.map(n=>[n,!off.some(o=>n===o||n.startsWith(o+'.'))]));
+const TPL={id:'00000000-0000-4000-8000-000000000001',code:'tpl_m',name:'قدرت و توان گلف',lvl:'بزرگسال · متوسط',audience:'m',weeks:8,bar:20,guard:false,template:true,
+  days:{0:{t:'قدرت',ex:'bench',sets:4,reps:6,kg:70,rpe:'۸',tempo:'۲-۱-۱',rest:120},2:{t:'حجم',ex:'bench',sets:3,reps:10,kg:57.5,rpe:'۷',tempo:'۳-۰-۱',rest:90},5:{t:'سرعت میله',ex:'bench',sets:5,reps:3,kg:50,rpe:'۶',tempo:'انفجاری',rest:90}}};
+const SAMPLE_Q={id:'00000000-0000-4000-8000-0000000000aa',exercise_code:'bench',program_id:null,weekday:0,title:'',body:'هنگام پرس، شانه‌ام جلو می‌زند؛ چه اصلاحی انجام دهم؟',status:'answered',created_at:new Date().toISOString(),updated_at:new Date().toISOString(),last_at:new Date().toISOString(),member_id:'u-1',replies:[{id:'r1',author_role:'coach',author_name:'مربی',body:'کتف‌ها را عقب و پایین نگه دار و آرنج را ۴۵ درجه برگردان.',created_at:new Date().toISOString()}]};
+const EQSEED=[['barbell','هالتر','Barbell','barbells'],['dumbbell','دمبل','Dumbbell','dumbbells'],['bench','نیمکت','Bench','free_weights'],['leg_press','دستگاه پرس پا','Leg Press','machines'],['cable_station','سیم‌کش','Cable Station','cable'],['bodyweight','بدون تجهیز (وزن بدن)','Bodyweight','bodyweight_tools']].map(([code,name_fa,name_en,family],i)=>({code,name_fa,name_en,family,active:true,sort:i,muscles:[],description:'توضیح آزمایشی تجهیز',exercise_count:code==='barbell'?4:2,gym_count:1}));
+function mockState(o){o=o||{};return{staff:!!o.staff,access:{allowed:true,staff:!!o.staff,plan:'trial',status:'trial',end:'2026-11-04',feats:feats([])},workouts:[],meas:[],calls:[],down:false};}
+async function mock(ctx,M){
+  await ctx.route(/supabase\.co/,async r=>{const u=r.request().url();
+    if(M.down)return r.abort();
+    if(/auth\/v1\/token/.test(u)){const b=JSON.parse(r.request().postData()||'{}');
+      if(b.password&&b.password!=='Golf-Pass-1')return r.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error_code:'invalid_credentials',msg:'Invalid login credentials'})});
+      return r.fulfill({contentType:'application/json',body:JSON.stringify({access_token:'a.b.c',refresh_token:'rt',expires_in:3600,user:{id:'u-1'}})});}
+    if(/auth\/v1\/logout/.test(u))return r.fulfill({status:204,body:''});
+    if(/rpc\/gym_api/.test(u)){const b=JSON.parse(r.request().postData());M.calls.push(b);let out;
+      if(b.p_action==='bootstrap'){out={ok:true,access:M.access,profile:{username:M.staff?'admin':'p9',name:M.staff?'مدیر باشگاه':'آرمان',family:'',role:M.staff?'admin':'member',pid:9,gender:'مرد',birth:'1990-01-01',hcp:14,photo:''}};
+        if(M.access.allowed&&M.access.feats.gym)Object.assign(out,{assigned:null,settings:{},workouts:M.workouts,meas:M.meas,exercises:{},templates:{m:TPL,f:TPL,g:TPL,t:TPL},messages:[{id:'m1',kind:'popup',title:'تست پاپ‌آپ مربی',body:'وزن شروع این هفته را ۲٫۵ کیلو کمتر کن.',exercise_code:null,program_id:null,read_at:null,expires_at:null,created_at:new Date().toISOString(),from_name:'مربی'},{id:'m2',kind:'note',title:'',body:'یادداشت خوانده‌شدهٔ آزمایشی',exercise_code:'bench',program_id:null,read_at:new Date().toISOString(),expires_at:null,created_at:new Date().toISOString(),from_name:'مربی'}],unread_messages:1,questions:[SAMPLE_Q],open_questions:0,equip_codes:['barbell','dumbbell','bench'],gyms:[{id:'00000000-0000-4000-8000-0000000000bb',code:'puttclub_main',name_fa:'باشگاه اصلی پات‌کلاب',is_primary:true,equipment_codes:['barbell','dumbbell','leg_press']}]});}
+      else if(b.p_action==='workout_save'){const p=b.p_payload,d=p.sets.filter(s=>s.done&&s.kg>0&&s.reps>0);
+        const w=Object.assign({},p,{vol:d.reduce((a,s)=>a+s.kg*s.reps,0),e1rm:Math.max(0,...d.map(s=>s.kg*(1+Math.min(s.reps,12)/30))),nsets:d.length});
+        M.workouts=M.workouts.filter(x=>x.id!==p.id).concat([w]);out={ok:true,workout:w};}
+      else if(b.p_action==='meas_save'){M.meas=M.meas.filter(x=>x.id!==b.p_payload.id).concat([b.p_payload]);out={ok:true,meas:b.p_payload};}
+      else if(b.p_action==='meas_delete'){M.meas=M.meas.filter(x=>x.id!==b.p_payload.id);out={ok:true};}
+      else if(b.p_action==='ex_question_ask'){const p=b.p_payload;out={ok:true,question:{id:p.id,exercise_code:p.exercise_code,program_id:p.program_id||null,weekday:p.weekday==null?null:p.weekday,title:'',body:p.body,status:'open',created_at:new Date().toISOString(),updated_at:new Date().toISOString(),last_at:new Date().toISOString(),replies:[]}};}
+      else if(b.p_action==='ex_question_reply'){out={ok:true,question:Object.assign({},SAMPLE_Q,{status:'open',body:'سؤال آزمایشی',replies:[{id:'r2',author_role:'member',author_name:'شما',body:b.p_payload.body,created_at:new Date().toISOString()}],last_at:new Date().toISOString()})};}
+      else if(b.p_action==='ex_question_close'){out={ok:true,question:Object.assign({},SAMPLE_Q,{status:'closed',replies:[]})};}
+      else if(b.p_action==='question_reply'){out={ok:true,question:Object.assign({},SAMPLE_Q,{status:'answered'})};}
+      else if(b.p_action==='questions_inbox'){out={ok:true,questions:[Object.assign({},SAMPLE_Q,{member_name:'عضو آزمایشی',username:'p1'})]};}
+      else if(b.p_action==='equipment_list'){out={ok:true,equipment:EQSEED,gyms:[{id:'00000000-0000-4000-8000-0000000000bb',code:'puttclub_main',name_fa:'باشگاه اصلی پات‌کلاب',name_en:'PuttClub Main',logo_path:null,description:'باشگاه اصلی',active:true,equipment:EQSEED.map(q=>q.code),member_count:3}],exercise_equipment:[{exercise_code:'bench',equipment_code:'barbell',role:'required'},{exercise_code:'squat',equipment_code:'barbell',role:'required'},{exercise_code:'bench',equipment_code:'dumbbell',role:'alternative'}]};}
+      else if(b.p_action==='admin_members'){out={ok:true,members:[{username:'p1',name:'عضو آزمایشی',gender:'مرد',birth:'1990-01-01',active:true,program:'',plan:'starter',allowed:true},{username:'p2',name:'عضو دوم',gender:'زن',birth:'1995-01-01',active:true,program:'',plan:'starter',allowed:true}]};}
+      else if(b.p_action==='access_meta'){out={ok:true,nodes:[],plan_access:{trial:{},starter:{},professional:{},business:{},enterprise:{}}};}
+      else if(b.p_action==='programs'){out={ok:true,programs:[]};}
+      else if(b.p_action==='admin_stats'){out={ok:true,days:28,kpi:{users_total:2,allowed_now:2,assigned_now:0,programs_active:0,programs_tpl:0,sessions:0,sessions_prev:0,active_users:0,vol:0,vol_prev:0,sets:0,meas:0,plan_sessions:0},series:[],muscles:[],plans:[]};}
+      else if(b.p_action==='admin_member'){out={ok:true,username:'p1',profile:{username:'p1',name:'عضو آزمایشی',gender:'مرد',birth:'1990-01-01',active:true,email:'p1@example.com',hcp:12,role:'member'},access:{allowed:true,feats:{},plan:'starter'},maccess:{},sub:{plan:'starter',status:'active',start:'2026-01-01',end:'2027-01-01'},assigned:null,history:[],workouts:[],meas:[],equipment:['هالتر','دمبل'],equip_codes:['barbell','dumbbell'],messages:[{id:'mm1',kind:'popup',title:'پیام آزمایشی',body:'متن پیام عضو',exercise_code:null,read_at:null,created_at:new Date().toISOString(),from_name:'مدیر باشگاه'}],questions:[Object.assign({},SAMPLE_Q,{member_id:'u2'})],audit:[{at:new Date().toISOString(),action:'member_message_send',target:'p1',detail:{},actor_name:'مدیر باشگاه'}],gyms:[{id:'00000000-0000-4000-8000-0000000000bb',code:'puttclub_main',name_fa:'باشگاه اصلی پات‌کلاب',name_en:'',is_primary:true,equipment_codes:['barbell','dumbbell','leg_press']}]};}
+      else if(b.p_action==='member_message_send'){out={ok:true,message_id:'mx'};}
+      else if(b.p_action==='member_equipment_save'){out={ok:true,equipment:[],equipment_codes:b.p_payload.equipment_codes||[]};}
+      else if(b.p_action==='gym_save'){out={ok:true,gym_id:'00000000-0000-4000-8000-0000000000cc'};}
+      else if(b.p_action==='exercise_save'){const p=b.p_payload;out={ok:true,exercise:{name:p.name_fa,en:p.name_en,eq:p.equipment,mus:[],stab:'',cues:[],golf:'',model:'',g2:p.group_code,m2:p.muscle_code,e2:p.equip_family,pat:p.pattern,lat:p.laterality,diff:p.difficulty,comp:p.is_compound?1:0,det:{},sort2:0}};}
+      else out={ok:true};
+      return r.fulfill({contentType:'application/json',body:JSON.stringify(out)});}
+    return r.abort();});
+}
+module.exports={NODES,feats,TPL,mockState,mock};

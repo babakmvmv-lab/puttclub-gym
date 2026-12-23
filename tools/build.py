@@ -2,7 +2,7 @@
 """Builds index.html, version.json and sw.js of this app folder from src/ (inline CSS + JS + geometry + admin panel). Run from anywhere."""
 import os,re,json
 R=os.environ.get('GYM_ROOT') or os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
-sh=open(f'{R}/src/shell.html').read(); css=open(f'{R}/src/app.css').read(); js=open(f'{R}/src/app.js').read()+'\n'+open(f'{R}/src/body.js').read()+'\n'+open(f'{R}/src/lib_data.js').read()+'\n'+open(f'{R}/src/lib.js').read()
+sh=open(f'{R}/src/shell.html').read(); css=open(f'{R}/src/app.css').read(); js=open(f'{R}/src/app.js').read()+'\n'+open(f'{R}/src/body.js').read()+'\n'+open(f'{R}/src/lib_data.js').read()+'\n'+open(f'{R}/src/programs_data.js').read()+'\n'+open(f'{R}/src/lib.js').read()
 if os.path.exists(f'{R}/src/admin.css'): css+='\n'+open(f'{R}/src/admin.css').read()
 if os.path.exists(f'{R}/src/session.css'): css+='\n'+open(f'{R}/src/session.css').read()
 if os.path.exists(f'{R}/src/admin.js'): js+='\n'+open(f'{R}/src/admin.js').read()

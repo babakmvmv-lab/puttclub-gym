@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.13.0'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.3'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -44,7 +44,7 @@ const MF=[['height','قد','cm'],['weight','وزن','kg'],['neck','گردن','cm
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
 const S={sess:LS.get('pcgym.session',null),prof:LS.get('pcgym.profile',null),srv:LS.get('pcgym.srv',null),boot:null,data:null,tab:'summary',seg:'meas',mi:-1,day:wIdx(new Date()),skin:'fig'};
 function dataKey(){return 'pcgym.data.'+(S.prof?S.prof.user:'_');}
-function loadData(){S.data=Object.assign({v:1,logs:[],meas:[],active:null,start:null,pk:null,set:{sound:true,vib:true,fx:{}}},LS.get(dataKey(),{}));
+function loadData(){S.data=Object.assign({v:1,logs:[],meas:[],active:null,start:null,pk:null,prog:null,set:{sound:true,vib:true,fx:{}}},LS.get(dataKey(),{}));
   /* دادهٔ نمونه/نمایشی دیگر وجود ندارد؛ باقی‌ماندهٔ نسخه‌های قبلی پاک می‌شود (فقط رکوردهای s=true) */
   if(S.data.logs.some(l=>l.s)||S.data.meas.some(m=>m.s)){S.data.logs=S.data.logs.filter(l=>!l.s);S.data.meas=S.data.meas.filter(m=>!m.s);S.mi=-1;}
   delete S.data.sample;delete S.data.seeded;
@@ -56,9 +56,66 @@ function flushSave(){if(_saveT){clearTimeout(_saveT);_saveT=null;saveData();}}
 addEventListener('beforeunload',flushSave);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave();});
 const pk=()=>S.data&&S.data.pk||S.prof&&S.prof.pk||'m';
-const plan=()=>S.srv&&(S.srv.assigned||(S.srv.templates&&S.srv.templates[pk()]))||PLANS[pk()];
+const plan=()=>selProgPlan()||(S.srv&&(S.srv.assigned||(S.srv.templates&&S.srv.templates[pk()])))||PLANS[pk()];
 /* یک روز برنامه می‌تواند چند حرکت داشته باشد (items)؛ کلیدهای قدیمی ex/sets/... هم برای کلاینت‌های قبلی نگه داشته شده‌اند */
 function dayItems(d){if(!d)return[];if(Array.isArray(d.items)&&d.items.length)return d.items.filter(x=>x&&x.ex);return d.ex?[{ex:d.ex,sets:d.sets||3,reps:d.reps||8,kg:d.kg==null?0:d.kg,rpe:d.rpe||'',tempo:d.tempo||'',rest:d.rest==null?90:d.rest,note:d.note||'',fx:d.fx||{}}]:[];}
+/* ---------- برنامه‌های ویژهٔ پات‌کلاب: برنامهٔ انتخاب‌شده توسط عضو بالای زنجیرهٔ plan() ---------- */
+const WD19={2:[0,3],3:[0,2,4],4:[0,1,3,4]};
+const progByCode=c=>PROGS19.find(p=>p.c===c)||null;
+const canProg=p=>!!p&&can('gym.train.programs.'+p.c);
+let _spCache=null,_spKey='';
+function selProgPlan(){
+  const sel=S.data&&S.data.prog;if(!sel||!sel.code)return null;
+  const p=progByCode(sel.code);if(!p||!canProg(p))return null;
+  const key=p.c+'@'+p.ss.length+'@'+(sel.at||'');
+  if(_spKey===key&&_spCache)return _spCache;
+  const days={};(WD19[p.ss.length]||WD19[3]).forEach((wd,i)=>{const s=p.ss[i];if(!s)return;days[wd]={t:s.t,items:s.xs.map(x=>({ex:x[0],sets:x[1],reps:x[2],kg:0,rpe:'',tempo:'',rest:p.rest,note:x[3]||'',fx:{}}))};});
+  _spCache={name:p.t,lvl:p.lvl||'',weeks:p.wk||8,start:sel.at||null,coach_note:'',progCode:p.c,prog:p,days};_spKey=key;return _spCache;
+}
+const progSelLocked=()=>{const sel=S.data&&S.data.prog;if(!sel||!sel.code)return null;const p=progByCode(sel.code);return(!p||!canProg(p))?sel.code:null;};
+function pickProg(code,wantStart){
+  const p=progByCode(code);if(!p||!canProg(p)){toast('این برنامه در اشتراک شما فعال نیست');return;}
+  const A=S.data.active;
+  if(A&&A.exs&&A.exs.some(x=>x.sets.some(s=>s.done))&&!confirm('یک جلسهٔ در حال انجام دارید. با انتخاب برنامهٔ جدید آن جلسه کنار گذاشته می‌شود. ادامه می‌دهید؟'))return;
+  S.data.prog={code:p.c,at:new Date().toISOString()};S.data.active=null;saveData();closeSheet();
+  S.dayTouched=false;S.day=(WD19[p.ss.length]||WD19[3])[0];_spCache=null;_spKey='';
+  toast('برنامهٔ فعال شد: '+p.t);
+  if(wantStart)setTimeout(()=>{if(can('gym.train.session'))openSession(S.day);},150);
+}
+function vProgSection(){
+  if(!can('gym.train.programs'))return ''+lockCard('برنامه‌های ویژهٔ پات‌کلاب');
+  const f=S.progF||'all',selCode=S.data&&S.data.prog&&S.data.prog.code,lockedCode=progSelLocked();
+  const chip=(v,t)=>`<button type="button" class="lb-chip ${f===v?'on':''}" data-act="progfill" data-f="${v}" style="flex:1">${t}</button>`;
+  const row=p=>{const lk=!canProg(p),on=!lk&&selCode===p.c;
+    return `<button type="button" class="pg-row ${lk?'locked':''}" data-act="progopen" data-c="${p.c}">
+     <img src="${AU('assets/poster_'+p.c+'.jpg')}" alt="" loading="lazy">
+     <span class="tx"><b>${esc(p.t)}</b><small>${p.g==='f'?'بانوان':'آقایان'} · ${nf(p.ss.length)} جلسه در هفته · ${nf(p.wk)} هفته${p.lvl?' · '+esc(p.lvl):''}</small></span>
+     ${on?'<span class="pg-badge">برنامهٔ فعال</span>':lk?'<span class="pg-lock">'+IC.lock.replace('width="12" height="12"','width="16" height="16"')+'</span>':'<span class="chev">'+IC.chevL+'</span>'}
+    </button>`;};
+  return `<div class="sec" id="progsec"><h3>انتخاب برنامه <small style="color:var(--t2)">برنامه‌های ویژهٔ پات‌کلاب</small></h3>
+  ${lockedCode?`<div class="card" style="margin-bottom:10px;border-color:rgba(233,196,106,.4)"><div class="mc" style="color:var(--gold2)">برنامهٔ انتخاب‌شدهٔ قبلی شما (${esc(lockedCode)}) در اشتراک فعلی فعال نیست و برنامهٔ مربی/پیش‌فرض آکادمی در حال استفاده است.</div><button class="btn-ghost" style="width:100%;margin-top:8px" data-act="progclear">حذف انتخاب قبلی</button></div>`:''}
+  <div style="display:flex;gap:8px;margin-bottom:12px">${chip('all','همه')}${chip('f','بانوان')}${chip('m','آقایان')}</div>
+  ${PROGS19.filter(p=>f==='all'||p.g===f).map(row).join('')}</div>`;
+}
+function openProg(code){
+  const p=progByCode(code);if(!p)return;
+  const locked=!canProg(p),isSel=!locked&&S.data&&S.data.prog&&S.data.prog.code===code;
+  const meta=[p.g==='f'?'بانوان':'آقایان',nf(p.ss.length)+' جلسه در هفته',nf(p.wk)+' هفته',p.lvl||'',p.rest?'استراحت بین ست‌ها: '+nf(p.rest)+' ثانیه':''].filter(Boolean);
+  sheet(`<div class="pgd">
+   <div class="pgd-hero"><img src="${AU('assets/poster_'+p.c+'.jpg')}" alt=""><span class="pgd-code num" dir="ltr">${esc(p.src)}</span></div>
+   <h3 style="text-align:right">${esc(p.t)}</h3>
+   <div class="pgd-meta">${meta.map(m=>'<i>'+esc(m)+'</i>').join('')}</div>
+   ${p.goal?'<p class="pgd-goal">'+esc(p.goal)+'</p>':''}
+   <div class="sec" style="margin-top:10px"><h3 style="text-align:right">جلسات این برنامه</h3>
+   ${p.ss.map((s,si)=>'<div class="pgd-sess"><div class="pgd-sess-h"><b>'+esc(s.t||('جلسهٔ '+nf(si+1)))+'</b><small>'+nf(s.xs.length)+' حرکت</small></div>'+s.xs.map((x,xi)=>{const e=EX[x[0]]||{};return '<div class="pgd-ex"><span class="n num">'+nf(xi+1)+'</span><span class="tx"><b>'+esc(e.name||x[0])+'</b><small class="num">'+nf(x[1])+' ست × '+nf(x[2])+(x[3]?' · '+esc(x[3]):'')+'</small></span></div>';}).join('')+'</div>').join('')}
+   </div>
+   ${p.notes&&p.notes.length?'<div class="sec"><h3 style="text-align:right">نکات اجرا</h3><div class="card pgd-notes">'+p.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</div></div>':''}
+   <div style="height:16px"></div>
+   ${locked?'<div class="card locked">'+IC.lock.replace('width="12" height="12"','width="22" height="22"')+'<b>این برنامه در اشتراک شما فعال نیست</b><p>برای دسترسی به برنامه‌های ویژهٔ پات‌کلاب با آکادمی تماس بگیرید.</p></div>'
+   :isSel?'<button class="btn-ghost" style="width:100%" data-act="progclear">حذف انتخاب — بازگشت به برنامهٔ مربی</button>'
+   :'<button class="btn-gold" style="width:100%" data-act="progpick" data-c="'+p.c+'">انتخاب این برنامه</button><button class="btn-ghost" style="width:100%;margin-top:8px" data-act="progstart" data-c="'+p.c+'">انتخاب و شروع جلسهٔ اول</button>'}
+  </div>`);
+}
 /* دقیقاً معادل gym.mus_norm در دیتابیس */
 const musNorm=id=>id==='chest'?'pec':id==='delt'?'deltA':id==='tri'?'triceps':id==='adductors'?'adductor':id;
 const PC_MUS=[
@@ -416,14 +473,27 @@ function vTrain(){
   const sel=S.dayTouched?S.day:firstUnfinishedDay(),d=D[sel]||null,its=dayItems(d),selDate=new Date(+ws+sel*DAY);
   const loggedEx=new Set(wl.filter(l=>l.day===sel).map(l=>l.ex));
   const totSets=its.reduce((a,x)=>a+(+x.sets||0),0),daysCnt=Object.keys(D).filter(i=>dayItems(D[i]).length).length;
-  const cust=P.assigned||P.assigned===true||P.template===false;
-  return header('تمرین')+(cP?`
+  const selProg=P.prog||null;
+  const cust=!!selProg||P.assigned||P.assigned===true||P.template===false;
+  let nextDi=-1;for(let n=1;n<=7;n++){const cand=(sel+n)%7;if(dayItems(D[cand]).length){nextDi=cand;break;}}
+  const A=S.data.active;
+  const heroImg=selProg?AU('assets/poster_'+selProg.c+'.jpg'):AU('assets/hero_'+k+'.webp');
+  const startHero=cS?`<div class="sec"><div class="st-hero" style="background-image:linear-gradient(180deg,rgba(5,6,10,.28),rgba(5,6,10,.93) 80%),url('${heroImg}')">
+    <span class="chip gold">${selProg?'برنامهٔ ویژه · '+esc(selProg.src):(cust?'برنامهٔ مربی':'برنامهٔ آکادمی')}</span>
+    <h2>${d&&its.length?esc(d.t||'جلسهٔ تمرین'):'روز ریکاوری'}</h2>
+    <div class="mc" style="color:#d8d8e2">${d&&its.length?`${WDL[sel]} · ${nf(its.length)} حرکت · ${nf(totSets)} ست مجموعاً`:(nextDi>=0?`جلسهٔ بعدی شما: ${WDL[nextDi]}${(D[nextDi]||{}).t?' — '+esc(D[nextDi].t):''}`:'برای این روز حرکتی برنامه‌ریزی نشده است')}</div>
+    ${d&&its.length?`<button class="btn-gold" style="width:100%;margin-top:12px" data-act="session" data-d="${sel}">${A?'ادامهٔ جلسهٔ در جریان':loggedEx.size?'مشاهده و جلسهٔ دوباره':'شروع جلسه ('+nf(its.length)+' حرکت)'}</button>`
+    :nextDi>=0?`<button class="btn-ghost" style="width:100%;margin-top:12px;color:#fff;border-color:rgba(255,255,255,.4)" data-act="day" data-d="${nextDi}">مشاهدهٔ جلسهٔ بعدی</button>`:''}
+   </div></div>`:'';
+  return header('تمرین')+startHero+(cP?`
   <div class="ws">${WDS.map((w,i)=>`<button data-act="day" data-d="${i}" class="${i===sel?'sel':''} ${i===today?'td':''} ${done.has(i)?'dn':dayItems(D[i]).length?'pl':''}">${w}<b class="num">${fmtD.format(new Date(+ws+i*DAY))}</b><i></i></button>`).join('')}</div>
   <div class="sec" style="margin-top:16px"><div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="mt cg">${cust?'برنامهٔ مربی برای شما':'برنامهٔ پیش‌فرض آکادمی'}</div><div style="font-size:20px;font-weight:850;margin-top:4px">${esc(P.name)}</div><div class="mc">${esc(P.lvl||'')}${P.lvl?' · ':''}${nf(daysCnt)} جلسه در هفته</div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="mt cg">${selProg?'برنامهٔ ویژهٔ انتخاب‌شدهٔ شما':cust?'برنامهٔ مربی برای شما':'برنامهٔ پیش‌فرض آکادمی'}</div><div style="font-size:20px;font-weight:850;margin-top:4px">${esc(P.name)}</div><div class="mc">${esc(P.lvl||'')}${P.lvl?' · ':''}${nf(daysCnt)} جلسه در هفته</div></div>
     <div style="text-align:center"><div class="num" style="font-size:26px;font-weight:850">${nf(wk)}<span style="font-size:13px;color:var(--t2)">/${nf(P.weeks||8)}</span></div><div class="mc" style="margin:0">هفته</div></div></div>
     <div class="prog"><i style="width:${clamp(wk/(P.weeks||8)*100,0,100)}%"></i></div>
-    <div class="mc" style="margin-top:10px">${cust?`برنامهٔ تخصیص‌داده‌شده توسط مربی${P.start?' — از '+fmtDM.format(new Date(String(P.start).slice(0,10)+'T12:00:00')):''}`:`برنامهٔ پیش‌فرض آکادمی برای ${CHAR[k]} — برنامهٔ اختصاصی مربی جایگزین این می‌شود.`}</div>
+    <div class="mc" style="margin-top:10px">${selProg?'این برنامه را خودتان از بخش «انتخاب برنامه» برگزیده‌اید؛ تا وقتی انتخابتان را حذف نکنید فعال می‌ماند.':cust?`برنامهٔ تخصیص‌داده‌شده توسط مربی${P.start?' — از '+fmtDM.format(new Date(String(P.start).slice(0,10)+'T12:00:00')):''}`:`برنامهٔ پیش‌فرض آکادمی برای ${CHAR[k]} — برنامهٔ اختصاصی مربی جایگزین این می‌شود.`}</div>
+    ${selProg?`<div style="display:flex;gap:8px;margin-top:10px"><button class="btn-ghost" style="flex:1" data-act="progscroll">تغییر برنامه</button><button class="btn-ghost" style="flex:1;color:var(--t2)" data-act="progclear">حذف انتخاب</button></div>`
+    :can('gym.train.programs')?`<button class="btn-ghost" style="width:100%;margin-top:10px;color:var(--gold)" data-act="progscroll">انتخاب از برنامه‌های ویژهٔ پات‌کلاب ←</button>`:''}
     ${P.coach_note?`<div class="mc" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(233,196,106,.08);color:var(--gold2)">یادداشت مربی: ${esc(P.coach_note)}</div>`:''}
   </div></div>`:'')+`
   <div class="sec"><h3>${WDL[sel]} <small class="num" style="color:var(--t2)">${fmtDS.format(selDate)}</small></h3>
@@ -439,7 +509,7 @@ function vTrain(){
      ${cS?`<button class="btn-gold" style="width:100%;margin-top:6px" data-act="session" data-d="${sel}">${loggedEx.size?'مشاهده و جلسهٔ دوباره':'شروع جلسه ('+nf(its.length)+' حرکت)'}</button>`:''}`
    :`<div class="card rest-day">${IC.moon}<b>روز ریکاوری</b><p>بدن در استراحت قوی‌تر می‌شود. پیشنهاد: ۲۰ دقیقه پیاده‌روی سبک و تمرین‌های تحرک ستون فقرات سینه‌ای و لگن برای چرخش بهتر سوئینگ.</p></div>`}
   </div>
-  ${vLibrary()}`;}
+  ${vProgSection()}${vLibrary()}`;}
 /* ---------- tab: progress («پیشرفت») ---------- */
 function vProgress(){
   const SG=[['meas','اندازه‌ها','gym.progress.meas'],['str','قدرت','gym.progress.strength'],['mus','عضلات','gym.progress.muscles']].filter(x=>can(x[2]));
@@ -944,7 +1014,13 @@ fxsave:()=>{const cv=f=>{const e=document.querySelector('.fxchip.on[data-f="'+f+
  const tp=cv('tempo');if(tp){const a=tp.split(',').map(Number);if(a.length===4&&a.every(n=>isFinite(n)))fx.tempo=a.map(n=>Math.min(10,Math.max(0,n)));}
  const nte=document.getElementById('fxd-note');const nt=nte?nte.value.trim():'';if(nt)fx.note=nt.slice(0,300);
  S.data.set.fx=fx;saveData();SYNC.add('settings_save',{fx_defaults:fx});toast('پیش‌فرض‌های اجرا ذخیره شد ✓');render('me');},
- logout:()=>{if(confirm('از حساب خارج می‌شوید؟'))signOut();},goadmin:()=>{if(window.PCAdmin)window.PCAdmin.openAdmin();}};
+ logout:()=>{if(confirm('از حساب خارج می‌شوید؟'))signOut();},goadmin:()=>{if(window.PCAdmin)window.PCAdmin.openAdmin();},
+ progopen:a=>openProg(a.dataset.c),
+ progfill:a=>{S.progF=a.dataset.f;render('train');},
+ progscroll:()=>{const e=$('#progsec');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});},
+ progpick:a=>pickProg(a.dataset.c,false),
+ progstart:a=>pickProg(a.dataset.c,true),
+ progclear:()=>{S.data.prog=null;S.data.active=null;_spCache=null;_spKey='';saveData();closeSheet();S.dayTouched=false;render('train');toast('انتخاب برنامه حذف شد — برنامهٔ مربی/پیش‌فرض فعال است');}};
 Object.assign(ACT,{
  inlineplay:a=>{const gi=+a.dataset.g||0;mountInlinePlayer(gi);const pb=$('#pbody');if(pb)pb.scrollTo({top:0,behavior:'smooth'});},
  ipexpand:()=>{const s=document.getElementById('ipslot');if(!s)return;const on=s.classList.toggle('full');document.body.classList.toggle('ipfull',on);

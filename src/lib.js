@@ -82,7 +82,7 @@ function inPlan(x){return Object.values((plan()&&plan().days)||{}).some(d=>dayIt
 /* train tab block: category grid */
 function vLibrary(){
   return `<div class="sec"><h3>کتابخانهٔ حرکات <small style="color:var(--t2)">Exercise Library</small></h3><div class="lb-grid">${CATS.map(c=>{const n=catEx(c.id).length;
-    return `<button class="lb-cat ${n?'on':''}" data-act="lbcat" data-c="${c.id}" style="background-image:linear-gradient(180deg,rgba(8,8,10,.30),rgba(8,8,10,.90) 82%),url('${AU('assets/cat_'+c.id+'.webp')}')"><span class="gl">${CATI[c.id]}</span><b>${c.fa}</b><small>${c.en}</small><i class="num">${n?`${nf(n)} حرکت · سه‌بعدی`:'به‌زودی'}</i></button>`;}).join('')}</div></div>`;
+    return `<button class="lb-cat ${n?'on':''}" data-act="lbcat" data-c="${c.id}" style="background-image:linear-gradient(180deg,transparent 68%,rgba(8,8,10,.85) 98%),url('${AU('assets/cat_'+c.id+'.webp')}')"><span class="gl">${CATI[c.id]}</span><b>${c.fa}</b><small>${c.en}</small><i class="num">${n?`${nf(n)} حرکت · سه‌بعدی`:'به‌زودی'}</i></button>`;}).join('')}</div></div>`;
 }
 const LIBF={q:'',m2:'all',mode:'all',fam:'all'};
 function openLib(cid){
