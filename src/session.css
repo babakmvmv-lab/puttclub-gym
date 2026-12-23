@@ -155,14 +155,14 @@ body.w2on #sheet .pn{background:#0D1113;border-top:1px solid rgba(255,255,255,.1
 body.w2on{--w-bg:#050608;--w-bg2:#090C0E;--w-card:#0D1113;--w-card2:#12171A;--w-line:rgba(255,255,255,.10);--w-gold1:#F6E2A1;--w-gold2:#DFC06C;--w-gold3:#BD983F;--w-goldt:#090A0B;--w-em:#2DD4A0;--w-emBg:#13392A;--w-amber:#FBBF24}
 .w2-slotwrap{position:relative;overflow:hidden;background:#04070a;flex:none}
 #push.w2mode-pre .w2-slotwrap{height:38vh;height:38dvh}
-#push.w2mode-act .w2-slotwrap{height:46vh;height:46dvh;flex:none;min-height:120px}
+#push.w2mode-act .w2-slotwrap{flex:1 1 auto;height:auto;min-height:0}
 .w2-slotwrap .sx-player{height:100%;border-radius:0;border:0;margin:0}
 .w2-slotwrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .w2-slotwrap .ip-bar{display:none}
 .w2-fade{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(180deg,transparent,#050608);pointer-events:none;z-index:3}
 #push.w2mode-act .w2-fade{display:none}
 .w2-precont{flex:1;min-height:0;display:flex;flex-direction:column}
-.w2-actcont{flex:1;min-height:0;display:flex;flex-direction:column}
+.w2-actcont{flex:none;min-height:0;display:flex;flex-direction:column}
 #wshud{position:absolute;inset:0;z-index:5;pointer-events:none}
 #wshud button{pointer-events:auto}
 .w2-hud .prog{background:rgba(5,6,8,.62);border:1px solid var(--w-line);border-radius:99px;padding:6px 13px;display:inline-block}

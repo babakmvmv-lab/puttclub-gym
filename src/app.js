@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.5'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.6'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -500,7 +500,7 @@ function vTrain(){
   ${d&&its.length?`
     <div class="mc" style="margin:0 4px 10px;color:var(--t2)">${d.t?`روز «${esc(d.t)}» · `:''}${nf(its.length)} حرکت · ${nf(totSets)} ست مجموعاً${loggedEx.size?` · ${nf(loggedEx.size)} حرکت انجام شده`:''}</div>
     ${its.map((it,gi)=>{const e=EX[it.ex]||{name:it.ex,en:'',mus:[]},was=loggedEx.has(it.ex),q=eqKey(it.ex);return `<div class="card exl-item" style="margin-bottom:10px;padding:12px">
-      <div class="exrow" ${cS?`data-act="session" data-d="${sel}"`:''} style="${cS?'cursor:pointer':''}"><div class="th"><img src="${AU(`assets/hero_${k}.webp`)}" alt="" loading="lazy"></div>
+      <div class="exrow" ${cS?`data-act="session" data-d="${sel}"`:''} style="${cS?'cursor:pointer':''}">
        <div class="tx"><b>${esc(e.name)}</b><span class="num">${nf(it.sets||3)} ست × ${nf(it.reps||10)} ${isTimeEx(it.ex)?'ثانیه':'تکرار'}${it.kg>0?' · '+nf1(it.kg)+' کیلو':''}</span>
         <div class="tags">${(e.mus||[]).slice(0,3).map(m=>`<i>${esc(m[0])}</i>`).join('')}${was?`<i class="g">ثبت شد</i>`:''}</div></div>
        <div style="display:flex;align-items:center;gap:6px;flex:none">${can('gym.player.form')?`<button class="btn-ghost" data-act="libexprev" data-ex="${esc(it.ex)}" aria-label="نمای سه‌بعدی" style="padding:8px 10px;width:auto;font-size:11px">${IC.cube}</button>`:''}<span class="chev">${IC.chevL}</span></div></div>

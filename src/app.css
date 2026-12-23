@@ -138,9 +138,6 @@ svg{display:block}
 .prog{height:6px;border-radius:6px;background:#2a2a2c;overflow:hidden;margin-top:12px}
 .prog i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#c89a37,#fbe3a0)}
 .exrow{display:flex;gap:14px;align-items:center}
-.exrow .th{width:84px;height:84px;border-radius:18px;overflow:hidden;flex:none;background:#111}
-.exrow .th img{width:100%;height:100%;object-fit:cover;object-position:62% 50%;transform:scale(1.5)}
-.exl-item .th{display:none}
 .exrow .tx{flex:1;min-width:0}
 .exrow b{display:block;font-size:16px;font-weight:800}
 .exrow span{display:block;font-size:12.5px;color:var(--t2);margin-top:3px}

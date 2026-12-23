@@ -527,4 +527,12 @@
 #adminApp.aa-light .aa-me-card{background:rgba(38,32,72,.05)}
 #adminApp.aa-light .aa-nav button .aa-nc{background:rgba(38,32,72,.08)}
 #adminApp.aa-light .aa-svg .ar{fill:rgba(154,116,20,.10)}
-
+/* v3.19.6 dash/members square-ui polish */
+#adminApp .aa-kpi .up,#adminApp .aa-kpi .dn{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:800}
+#adminApp .aa-kpi .up{background:rgba(61,220,151,.14)}
+#adminApp .aa-kpi .dn{background:rgba(255,107,107,.14)}
+#adminApp .aa-chart-box{background:var(--aa-panel2);border:1px solid var(--aa-bd);border-radius:14px;padding:12px 10px 6px}
+#adminApp.aa-light .aa-kpi{background:#fff;border-color:var(--aa-bd);box-shadow:0 8px 24px rgba(60,45,110,.08)}
+#adminApp.aa-light .aa-kpi .up{background:rgba(14,159,110,.12)}
+#adminApp.aa-light .aa-kpi .dn{background:rgba(229,72,77,.12)}
+#adminApp.aa-light .aa-chart-box{background:var(--aa-panel2)}
