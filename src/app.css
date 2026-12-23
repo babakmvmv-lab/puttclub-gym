@@ -513,3 +513,9 @@ body.ipfull{overflow:hidden}
 .lb-cat{background-size:cover;background-position:center}
 .lb-cat .gl{position:relative;z-index:1}
 .lb-cat b,.lb-cat small,.lb-cat i{position:relative;z-index:1}
+
+/* v3.8 one-tap fx chips (member settings) */
+.fxchips{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}
+.fxchip{padding:8px 13px;border-radius:99px;font-size:13px;font-weight:700;background:var(--card,var(--bg));color:inherit;border:1px solid var(--line,rgba(255,255,255,.18));cursor:pointer;transition:all .15s;min-height:38px}
+.fxchip.on{border-color:var(--gold,#E9C46A);color:var(--gold,#E9C46A);background:rgba(233,196,106,.13)}
+.fxchip:active{transform:scale(.96)}

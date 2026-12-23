@@ -4,7 +4,9 @@ import os,re,json
 R=os.environ.get('GYM_ROOT') or os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 sh=open(f'{R}/src/shell.html').read(); css=open(f'{R}/src/app.css').read(); js=open(f'{R}/src/app.js').read()+'\n'+open(f'{R}/src/body.js').read()+'\n'+open(f'{R}/src/lib_data.js').read()+'\n'+open(f'{R}/src/lib.js').read()
 if os.path.exists(f'{R}/src/admin.css'): css+='\n'+open(f'{R}/src/admin.css').read()
+if os.path.exists(f'{R}/src/session.css'): css+='\n'+open(f'{R}/src/session.css').read()
 if os.path.exists(f'{R}/src/admin.js'): js+='\n'+open(f'{R}/src/admin.js').read()
+if os.path.exists(f'{R}/src/session.js'): js+='\n'+open(f'{R}/src/session.js').read()
 # cache-busting: تصویر عوض شود → آدرس عوض می‌شود (کش مرورگر/Pages نسخهٔ قدیمی را نشان ندهد)
 import hashlib as _h
 _fh=lambda *ps:_h.sha1(b''.join(open(f'{R}/'+p,'rb').read() for p in ps)).hexdigest()[:8]

@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.9.0'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.12.0'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -588,6 +588,7 @@ function normActive(A){
   return A;
 }
 function openSession(di){
+  if(typeof wsOpen==='function'){wsOpen(di);return;} /* v2 session player (src/session.js) */
   if(!can('gym.train.session')){toast('ثبت جلسه در اشتراک شما فعال نیست');return;}
   const P=plan(),d=P.days[di];if(!d||!dayItems(d).length){toast('برای این روز حرکتی برنامه‌ریزی نشده');return;}
   let A=normActive(S.data.active);
@@ -608,7 +609,7 @@ function openSession(di){
   renderSession();$('#push').classList.add('on');$('#tabbar').classList.add('off');
   clearInterval(clockT);clockT=setInterval(()=>{const c=$('#clock');if(c&&S.data.active)c.textContent=hhmmss((Date.now()-Date.parse(S.data.active.start))/1000);},1000);
 }
-function closePush(){$('#push').classList.remove('on');$('#tabbar').classList.remove('off');clearInterval(clockT);stopRest();try{closeInlinePlayer();}catch(e){}render();setTimeout(maybePopup,450);}
+function closePush(){if(typeof wsCleanup==='function')wsCleanup();$('#push').classList.remove('on');$('#tabbar').classList.remove('off');clearInterval(clockT);stopRest();try{closeInlinePlayer();}catch(e){}render();setTimeout(maybePopup,450);}
 function sessProg(){const A=S.data.active;if(!A||!A.exs)return{done:0,all:0};return{done:A.exs.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0),all:A.exs.reduce((a,it)=>a+it.sets.length,0)};}
 function renderSession(){
   const A=normActive(S.data.active);if(!A)return;const _oldIPF=(typeof IP!=='undefined'&&IP.f&&IP.f.parentNode)?IP.f:null;if(_oldIPF)_oldIPF.remove();const P=plan(),d=(P.days||{})[A.day]||{t:'جلسه'},k=pk();
@@ -777,6 +778,7 @@ async function pkEnsure(){
   return;
 }
 function pkReload(code){const k='pcgym.rl.'+code;if(sessionStorage.getItem(k)){pkMountImages();return;}sessionStorage.setItem(k,1);location.replace('./?u='+code);return new Promise(()=>{});}
+/* a release published while the omise(()=>{});}
 /* a release published while the app is open/in background → non-blocking banner only */
 async function pkRecheck(){
   if(PK.busy||Date.now()-PK.checked<45000)return;

@@ -151,6 +151,10 @@
 #adminApp .aa-fx{margin-top:11px;padding-top:10px;border-top:1px dashed var(--aa-bd)}
 #adminApp .aa-fx-t{font-size:12px;font-weight:800;color:var(--aa-gold2);margin-bottom:8px}
 #adminApp .aa-fx-t2{font-size:11px;font-weight:700;color:var(--aa-t2);margin:10px 0 6px}
+.aa-fxchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+#adminApp .aa-fxchip{padding:6px 11px;border-radius:99px;font-size:12px;font-weight:700;background:#0f0f14;border:1px solid var(--aa-bd);color:var(--aa-t2);cursor:pointer;transition:all .15s}
+#adminApp .aa-fxchip.on{border-color:rgba(233,196,106,.55);color:var(--aa-gold2);background:rgba(233,196,106,.14)}
+#adminApp .aa-fxchip:active{transform:scale(.96)}
 #adminApp .aa-mtag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;background:rgba(233,196,106,.1);border:1px solid rgba(233,196,106,.2);color:#f3d898;margin:2px 0 0 4px}
 #adminApp .aa-mtags{margin-top:7px}
 #adminApp .aa-warn{background:rgba(255,176,66,.1);border:1px solid rgba(255,176,66,.3);color:#ffd494;border-radius:12px;padding:10px 13px;font-size:12.5px;line-height:1.8;margin-top:8px}
@@ -218,6 +222,14 @@
 #adminApp .aa-catpills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #adminApp .aa-catpills button{padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;background:#0f0f14;border:1px solid var(--aa-bd);color:var(--aa-t2)}
 #adminApp .aa-catpills button.on{border-color:rgba(233,196,106,.5);color:var(--aa-gold2);background:rgba(233,196,106,.12)}
+#adminApp .aa-taxnav{margin:0 0 6px}
+#adminApp .aa-taxrow{display:flex;align-items:flex-start;gap:8px;margin-top:2px}
+#adminApp .aa-taxlbl{flex:0 0 86px;padding-top:8px;font-size:12px;font-weight:800;color:var(--aa-gold2)}
+#adminApp .aa-taxrow .aa-catpills{margin-top:4px;flex:1}
+#adminApp .aa-exsec-h{font-size:17px;font-weight:900;margin:24px 2px 4px;color:var(--aa-t1)}
+#adminApp .aa-exgrp-h{font-size:14px;font-weight:800;margin:16px 2px 4px;color:var(--aa-gold2)}
+#adminApp .aa-exsub-h{font-size:12.5px;font-weight:700;margin:12px 2px 6px;color:var(--aa-t2)}
+@media(max-width:640px){#adminApp .aa-taxlbl{flex-basis:60px}}
 
 /* Toasts inside admin shell */
 #adminApp #aaToastHost{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:210;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,480px)}
