@@ -423,12 +423,13 @@ svg{display:block}
 
 /* ---------- exercise library (v1.7) ---------- */
 .lb-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.lb-cat{position:relative;text-align:start;background:var(--card);border:0;border-radius:22px;padding:14px 14px 13px;color:var(--t1);font:inherit;overflow:hidden;min-height:118px;display:flex;flex-direction:column;align-items:flex-start}
-.lb-cat .gl{width:40px;height:40px;color:var(--t3);margin-bottom:8px}
+.lb-cat{position:relative;text-align:start;background:var(--card);border:0;border-radius:22px;padding:14px 14px 13px;color:var(--t1);font:inherit;overflow:hidden;aspect-ratio:16/10;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:12px}
+.lb-cat .gl{position:absolute;top:10px;inset-inline-start:12px;width:36px;height:36px;color:#e9c46a;margin:0;background:rgba(8,8,10,.5);border:1px solid rgba(255,255,255,.14);border-radius:11px;padding:6px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .lb-cat .gl svg{width:100%;height:100%}
-.lb-cat b{font-size:16px;font-weight:850}
+.lb-cat b{font-size:16px;font-weight:850;text-shadow:0 1px 10px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.9)}
+.lb-cat small,.lb-cat i{text-shadow:0 1px 8px rgba(0,0,0,.85)}
 .lb-cat small{font-size:11px;color:var(--t3);letter-spacing:.2px;margin-top:1px}
-.lb-cat i{font-style:normal;font-size:11px;font-weight:700;color:var(--t3);margin-top:auto;padding-top:8px}
+.lb-cat i{font-style:normal;font-size:11px;font-weight:700;color:#e9c46a;margin-top:1px;padding-top:0}
 .lb-cat.on{background:linear-gradient(150deg,#1d2a1f 0%,#151516 62%);box-shadow:inset 0 0 0 1px rgba(233,196,106,.22)}
 .lb-cat.on .gl{color:var(--gold)}
 .lb-cat.on i{color:var(--gold2)}
@@ -527,8 +528,8 @@ body.ipfull{overflow:hidden}
 .msgpop h3{color:var(--gold)}
 
 /* v3.5.0 category cinematic art on library tiles */
-.lb-cat{background-size:cover;background-position:center}
-.lb-cat .gl{position:relative;z-index:1}
+.lb-cat,.lb-cat.on{background-size:cover;background-position:center}
+.lb-cat .gl{position:absolute;z-index:1}
 .lb-cat b,.lb-cat small,.lb-cat i{position:relative;z-index:1}
 
 /* v3.8 one-tap fx chips (member settings) */
@@ -1226,7 +1227,7 @@ body.w2on{--w-bg:#050608;--w-bg2:#090C0E;--w-card:#0D1113;--w-card2:#12171A;--w-
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.1'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.2'};
 const GEO={"m":{"c":[0.1715,0.8465],"top":0.1784,"neck":[0.2733,0.4562,0.5425],"chest":[0.3353,0.385,0.615],"waist":[0.4289,0.405,0.5938],"hip":[0.5043,0.3812,0.6162],"biceps":[0.3645,0.32,0.374],"forearm":[0.4396,0.305,0.3575],"thigh":[0.5538,0.505,0.625],"calf":[0.6879,0.5312,0.6075]},"f":{"c":[0.166,0.8438],"top":0.1729,"neck":[0.288,0.465,0.5337],"chest":[0.3397,0.41,0.59],"waist":[0.4155,0.43,0.5687],"hip":[0.4857,0.39,0.6088],"biceps":[0.3664,0.3475,0.4],"forearm":[0.4333,0.3225,0.3675],"thigh":[0.5393,0.505,0.6125],"calf":[0.6821,0.54,0.6075]},"g":{"c":[0.1924,0.8479],"top":0.1993,"neck":[0.2914,0.4637,0.535],"chest":[0.343,0.405,0.595],"waist":[0.4187,0.4188,0.5813],"hip":[0.4888,0.395,0.6025],"biceps":[0.368,0.355,0.4075],"forearm":[0.4373,0.33,0.3725],"thigh":[0.5424,0.5038,0.6062],"calf":[0.6869,0.535,0.6062]},"t":{"c":[0.1931,0.8465],"top":0.2,"neck":[0.2955,0.4662,0.5325],"chest":[0.3548,0.38,0.62],"waist":[0.4444,0.3937,0.605],"hip":[0.5165,0.3912,0.6075],"biceps":[0.3825,0.3325,0.4],"forearm":[0.4545,0.31,0.3663],"thigh":[0.564,0.5012,0.615],"calf":[0.6922,0.525,0.6112]}};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -1980,7 +1981,7 @@ function finish(){
 /* ---------- offline package: all heavy files (3D player + images) live in IndexedDB.
    Downloaded once via the «بروزرسانی» screen; later only changed files (by hash) are fetched.
    version.json is always read fresh (no cache), so a new release is detected immediately. ---------- */
-const PKG={code:'5199e1924b',files:{"assets/cat_arms.webp":["d9b18f0c1b",36452],"assets/cat_back.webp":["be2b468a4b",27140],"assets/cat_chest.webp":["fa645494c2",28902],"assets/cat_core.webp":["3b38e8386d",41172],"assets/cat_golf.webp":["61441947b9",37764],"assets/cat_lower_body.webp":["33414cb4c4",43844],"assets/cat_neck.webp":["effc3a258c",10202],"assets/cat_shoulders.webp":["ff0ea38c05",37722],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["ebe83587d8",95131],"assets/poster_M10.jpg":["67d67296de",96043],"assets/poster_M11.jpg":["4ba30a0822",99540],"assets/poster_M12.jpg":["10bccc0dd1",96286],"assets/poster_M13.jpg":["72426af6e9",94166],"assets/poster_M14.jpg":["50926cdd5d",98577],"assets/poster_M15.jpg":["1c53146206",96606],"assets/poster_W06.jpg":["561d4ed212",188728],"assets/poster_W07.jpg":["2ee150d66b",170145],"assets/poster_W08.jpg":["23e55bf821",225385],"assets/poster_W09.jpg":["659da832e5",204792],"assets/poster_W10.jpg":["af77081050",177151],"assets/poster_W11.jpg":["cbea12813c",175523],"assets/poster_W12.jpg":["db227cd101",163531],"assets/poster_W13.jpg":["c72ede5d11",158844],"assets/poster_W14.jpg":["1ca6e0b03a",174132],"assets/poster_W15.jpg":["524c050194",198389],"assets/poster_W16.jpg":["7bd157dab6",94334],"assets/poster_W17.jpg":["1623ee668b",94182],"play/bench-press.html":["adcb7b7b68",18331932]}};   // what THIS build expects: {path:[hash,bytes]}
+const PKG={code:'0a4ea2aae6',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["655a2e3d21",233755],"assets/poster_M10.jpg":["0ec390688b",217227],"assets/poster_M11.jpg":["5276821c5e",188349],"assets/poster_M12.jpg":["73ffe25382",213953],"assets/poster_M13.jpg":["adc8a66825",230785],"assets/poster_M14.jpg":["06b6ae69b2",280156],"assets/poster_M15.jpg":["43b8a4e6b0",180525],"assets/poster_W06.jpg":["561d4ed212",188728],"assets/poster_W07.jpg":["2ee150d66b",170145],"assets/poster_W08.jpg":["23e55bf821",225385],"assets/poster_W09.jpg":["659da832e5",204792],"assets/poster_W10.jpg":["af77081050",177151],"assets/poster_W11.jpg":["cbea12813c",175523],"assets/poster_W12.jpg":["db227cd101",163531],"assets/poster_W13.jpg":["c72ede5d11",158844],"assets/poster_W14.jpg":["1ca6e0b03a",174132],"assets/poster_W15.jpg":["524c050194",198389],"assets/poster_W16.jpg":["0c9ed3994d",209194],"assets/poster_W17.jpg":["4d4318710b",247374],"play/bench-press.html":["adcb7b7b68",18331932]}};   // what THIS build expects: {path:[hash,bytes]}
 const PK={db:null,urls:{},meta:LS.get('pcgym.pkg')||{},checked:0,busy:false};
 function pkDB(){return PK.db||(PK.db=new Promise((ok,no)=>{const r=indexedDB.open('pcgym-pkg',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}));}
 async function pkTx(mode,fn){const db=await pkDB();return new Promise((ok,no)=>{const t=db.transaction('f',mode),st=t.objectStore('f');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
@@ -6333,7 +6334,7 @@ function inPlan(x){return Object.values((plan()&&plan().days)||{}).some(d=>dayIt
 /* train tab block: category grid */
 function vLibrary(){
   return `<div class="sec"><h3>کتابخانهٔ حرکات <small style="color:var(--t2)">Exercise Library</small></h3><div class="lb-grid">${CATS.map(c=>{const n=catEx(c.id).length;
-    return `<button class="lb-cat ${n?'on':''}" data-act="lbcat" data-c="${c.id}" style="background-image:linear-gradient(180deg,rgba(8,8,10,.30),rgba(8,8,10,.90) 82%),url('${AU('assets/cat_'+c.id+'.webp')}')"><span class="gl">${CATI[c.id]}</span><b>${c.fa}</b><small>${c.en}</small><i class="num">${n?`${nf(n)} حرکت · سه‌بعدی`:'به‌زودی'}</i></button>`;}).join('')}</div></div>`;
+    return `<button class="lb-cat ${n?'on':''}" data-act="lbcat" data-c="${c.id}" style="background-image:linear-gradient(180deg,transparent 68%,rgba(8,8,10,.85) 98%),url('${AU('assets/cat_'+c.id+'.webp')}')"><span class="gl">${CATI[c.id]}</span><b>${c.fa}</b><small>${c.en}</small><i class="num">${n?`${nf(n)} حرکت · سه‌بعدی`:'به‌زودی'}</i></button>`;}).join('')}</div></div>`;
 }
 const LIBF={q:'',m2:'all',mode:'all',fam:'all'};
 function openLib(cid){
