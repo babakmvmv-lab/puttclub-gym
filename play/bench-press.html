@@ -6870,7 +6870,7 @@ const EXD={
  landmine_press:{eq:'bb',mv:'landmine',pht:'push',def:{m:40,f:25,g:15,t:15},cam:{l:[.1,1.0,.2],r:4.4,h:1.4,yaw:-32},mus:{deltA:.8,pec:.6,triceps:.5,abs:.3}},
  front_raise:{eq:'db',mv:'frontraise',pht:'gen',useDB:1,def:{m:12,f:8,g:6,t:6},cam:{l:[.05,1.0,0],r:4.2,h:1.4,yaw:-30},mus:{deltA:1}},
  shrug:{eq:'db',mv:'shrug',pht:'gen',useDB:1,def:{m:70,f:45,g:30,t:30},cam:{l:[.05,1.1,0],r:4.2,h:1.4,yaw:-30},mus:{traps:1,forearm:.3}},
- step_up:{eq:'db',mv:'stepup',pht:'gen',useDB:1,def:{m:20,f:14,g:10,t:10},cam:{l:[.1,.9,.2],r:4.4,h:1.4,yaw:-35},mus:{quads:.8,glutes:.8,calves:.3}},
+ step_up:{eq:'db',mv:'stepup',pht:'gen',useDB:1,def:{m:20,f:14,g:10,t:10},cam:{l:[.1,.9,.2],r:4.4,h:1.4,yaw:-35},mus:{glutes:1,quads:.85,calves:.3}} /* v3.19.11 audit b5 */,
  good_morning:{eq:'bb',mv:'goodmorning',pht:'squat',useBar:1,def:{m:50,f:30,g:20,t:20},cam:{l:[.1,1.0,.2],r:4.4,h:1.4,yaw:-35},mus:{hams:1,glutes:.7,erector:.5}},
  nordic_curl:{eq:'bw',mv:'nordic',pht:'gen',def:0,cam:{l:[.1,.8,.2],r:4.4,h:1.3,yaw:-35},mus:{hams:1,calves:.4,glutes:.3}},
  reverse_hyper:{eq:'machine',mv:'revhyper',pht:'gen',def:{m:40,f:25,g:15,t:15},cam:{l:[.1,.9,.3],r:4.4,h:1.3,yaw:-40},mus:{glutes:.8,hams:.7,erector:.5}},
@@ -6910,7 +6910,7 @@ function resolveEX(code,fx){
   if(comp[ck]&&EXD[comp[ck]])return Object.assign({},EXD[comp[ck]]);
   const IM={dumbbell:'db_bench',smith:'smith_bench',machine:'machine_press'};
   if(code==='bench'&&IM[fx.impl||'']&&EXD[IM[fx.impl]])return Object.assign({},EXD[IM[fx.impl]]);
-  const RM={db_fly:{machine:'machine_fly',cable:'cable_cross_high'},straight_arm_pulldown:{dumbbell:'pullover_db',machine:'pullover_db'},squat:{dumbbell:'goblet_squat',kettlebell:'goblet_squat',machine:'pendulum_squat'},bb_row:{dumbbell:'db_row',cable:'cable_row',machine:'machine_row',bodyweight:'inverted_row'},machine_crunch:{bodyweight:'floor_crunch',cable:'cable_crunch'},captains_chair:{bodyweight:'revcrunch'},pullup:{cable:'assisted_pullup_neutral_pulldown'},calf_raise_machine:{dumbbell:'calf_db'},hip_thrust:{bodyweight:'glute_bridge'},bb_curl:{machine:'preacher_machine',dumbbell:'db_curl_sup'}};
+  const RM={db_fly:{machine:'machine_fly',cable:'cable_cross_high'},straight_arm_pulldown:{dumbbell:'pullover_db',machine:'pullover_db'},squat:{dumbbell:'goblet_squat',kettlebell:'goblet_squat',machine:'pendulum_squat'},bb_row:{dumbbell:'db_row',cable:'cable_row',machine:'machine_row',bodyweight:'inverted_row'},machine_crunch:{bodyweight:'floor_crunch',cable:'cable_crunch'},captains_chair:{bodyweight:'revcrunch'},pullup:{cable:'assisted_pullup_neutral_pulldown'},calf_raise_machine:{dumbbell:'calf_db'},hip_thrust:{bodyweight:'glute_bridge'},bb_curl:{machine:'preacher_machine',dumbbell:'db_curl_sup'},reverse_lunge:{dumbbell:'db_lunge'}}; /* v3.19.11 audit b5 */
   if(code==='bb_curl'&&fx.impl==='dumbbell'&&fx.grip_or==='neutral'&&EXD.hammer_curl)return Object.assign({},EXD.hammer_curl);
   if(code==='db_fly'&&fx.impl==='cable'&&fx.angle==='decline'&&EXD.low_cable_crossover)return Object.assign({},EXD.low_cable_crossover);
   if(code==='bench'&&fx.impl==='machine'&&fx.angle==='incline'&&EXD.pc_press_incline_bb)return Object.assign({},EXD.pc_press_incline_bb);
@@ -8328,14 +8328,14 @@ function legsTo(A,y,tau){const d=cur.dims,K=A.clone().addScaledVector(FX,d.shin*
 function solveLean(P,a,b,xT){let lo=-.1,hi=1.3;for(let i=0;i<32;i++){const m=(lo+hi)/2,{u,n}=standUN(m),x=vsum(P,1,u,a,n,-b).dot(FX);if(x<xT)lo=m;else hi=m;}return (lo+hi)/2;}
 function squatMod(goblet){return mod({trOff:goblet?0:.62,
   setup(){const d=cur.dims;this.A=V(0,d.ankleH,0);this.st=stance(this.A,FX,fxFootHalf(d,d.hipW+(goblet?.15:.12)),fxToeR((goblet?30:28)*D));},
-  at(s){const d=cur.dims,kr=goblet?.55:.5,tc=(goblet?40:EXN&&EXN.sissy?54:37)*D, /* v3.11 sissy: knees travel far forward */Kb=this.A.y+d.shin*Math.cos(goblet?38*D:33*D),lt=goblet?.15:.12,yb=Kb-(EXN&&EXN.single?.12:EXN&&EXN.sissy?.10:.035),y=lerp(this.A.y+Math.sqrt(Math.pow(legL()*.9985,2)-lt*lt),yb,s*fxDepth())-this.A.y; /* v3.10 coach depth + pistol depth */
+  at(s){const d=cur.dims,kr=goblet?.55:.5,tc=(goblet?40:EXN&&EXN.sissy?54:37)*D, /* v3.11 sissy: knees travel far forward */Kb=this.A.y+d.shin*Math.cos(goblet?38*D:33*D),lt=goblet?.15:.12,yb=(EXN&&EXN.sissy)?this.A.y+legL()*.60:Kb-(EXN&&EXN.single?.12:.035) /* v3.19.11 audit b5: sissy hips stay high, knees travel forward (was deep-squat descent) */,y=lerp(this.A.y+Math.sqrt(Math.pow(legL()*.9985,2)-lt*lt),yb,s*fxDepth())-this.A.y; /* v3.10 coach depth + pistol depth */
     const tf=m=>Math.max(2*D,Math.min(tc,kr*m));let lo=0,hi=1.9;for(let i=0;i<30;i++){const m=(lo+hi)/2;if(d.shin*Math.cos(tf(m))+d.thigh*Math.cos(m)>y)lo=m;else hi=m;}
     /* whole leg pitched forward about the ankle at lockout (ε) so the hips sit over mid-foot like a real stance */
     const ep=6*D*Math.pow(1-s,2),ce=Math.cos(ep),se=Math.sin(ep),A=this.A,rot=q=>{const dx=q.x-A.x,dy=q.y-A.y;return V(A.x+dx*ce-dy*se,A.y+dx*se+dy*ce,0);};
     const t0=tf(lo),K0=A.clone().addScaledVector(FX,d.shin*Math.sin(t0)).add(V(0,d.shin*Math.cos(t0),0)),P=rot(K0.clone().addScaledVector(FX,-d.thigh*Math.sin(lo)).setY(K0.y+d.thigh*Math.cos(lo))),tau=t0+ep;
     if(EXN&&EXN.jump){const air=Math.max(0,1-s*5.5);P.y+=.36*air*(typeof prof!=='undefined'?prof.scale:1);} /* v3.10 jump flight */
     if(EXN&&EXN.cossack)P.z+=s*cur.dims.hipW*1.05; /* v3.11 cossack: shift pelvis to stance side */
-    let lam;if(EXN&&EXN.sissy)lam=lerp(-4,-14,s)*D;else if(goblet||(EXN&&EXN.single))lam=lerp(3,EXN&&EXN.single?26:24,s)*D;else lam=comLean(this.A,P,tau,d.spine+.015,SQB()); /* v3.10b/3.11 pistol upright, sissy leaning back */
+    let lam;if(EXN&&EXN.sissy)lam=lerp(-4,-30,s)*D; /* v3.19.11 audit b5 */else if(goblet||(EXN&&EXN.single))lam=lerp(3,EXN&&EXN.single?26:24,s)*D;else lam=comLean(this.A,P,tau,d.spine+.015,SQB()); /* v3.10b/3.11 pistol upright, sissy leaning back */
     const {u,n}=standUN(lam);setTorso(P,u,n);return {P,u,n};},
   pose(s){const d=cur.dims,a=this.at(s),o=O(Object.assign({kneePole:FX.clone(),kneeOut:goblet?.5:.5},this.st));
     if(EXN.single||EXN.jump||EXN.sissy||EXN.cossack){ /* v3.10/3.11 pistol/jump/sissy/cossack: no bar, counterbalance arms */
@@ -9647,7 +9647,7 @@ MV.walklunge=mod({trOff:0,
   pose(s){const d=cur.dims,S=this.S;
     const k=s*2,u=k-Math.floor(k),step=((MVC||0)*2+Math.floor(k))&1;
     const stance=step===0?'L':'R',swing=step===0?'R':'L';
-    const dip=(this.farmer?.1:1)*Math.pow(Math.sin(Math.PI*Math.min(1,u*1.05)),.9);
+    const dip=(this.farmer?.1:1)*Math.pow(Math.sin(Math.PI*Math.min(1,u*1.6)),.9); /* v3.19.11 audit b5: bottom of the lunge coincides with split stance */
     const depth=(this.farmer?.035:.30*prof.scale)*dip;
     const lean=this.farmer?3*D:(9+5*Math.sin(Math.PI*u))*D;
     const P=V(0,this.topY-depth,0);
