@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.18'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.26'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -56,20 +56,26 @@ function flushSave(){if(_saveT){clearTimeout(_saveT);_saveT=null;saveData();}}
 addEventListener('beforeunload',flushSave);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave();});
 const pk=()=>S.data&&S.data.pk||S.prof&&S.prof.pk||'m';
-const plan=()=>selProgPlan()||(S.srv&&(S.srv.assigned||(S.srv.templates&&S.srv.templates[pk()])))||PLANS[pk()];
+const plan=()=>selProgPlan()||privatePlan()||(S.srv&&(S.srv.assigned||(S.srv.templates&&S.srv.templates[pk()])))||PLANS[pk()];
 /* یک روز برنامه می‌تواند چند حرکت داشته باشد (items)؛ کلیدهای قدیمی ex/sets/... هم برای کلاینت‌های قبلی نگه داشته شده‌اند */
 function dayItems(d){if(!d)return[];if(Array.isArray(d.items)&&d.items.length)return d.items.filter(x=>x&&x.ex);return d.ex?[{ex:d.ex,sets:d.sets||3,reps:d.reps||8,kg:d.kg==null?0:d.kg,rpe:d.rpe||'',tempo:d.tempo||'',rest:d.rest==null?90:d.rest,note:d.note||'',fx:d.fx||{}}]:[];}
 /* ---------- برنامه‌های ویژهٔ پات‌کلاب: برنامهٔ انتخاب‌شده توسط عضو بالای زنجیرهٔ plan() ---------- */
 const WD19={2:[0,3],3:[0,2,4],4:[0,1,3,4]};
 const progByCode=c=>PROGS19.find(p=>p.c===c)||null;
-const canProg=p=>!!p&&can('gym.train.programs.'+p.c);
+const myUser=()=>String((S.prof&&(S.prof.user||S.prof.username))||'').trim().toLowerCase();
+const isStaff=()=>{const r=S.prof&&S.prof.role;return r==='admin'||r==='coach';};
+const privMine=p=>!!p&&p.g==='p'&&((!!p.user&&myUser()===String(p.user).toLowerCase())||isStaff());
+const canProg=p=>!!p&&(p.g==='p'?privMine(p):can('gym.train.programs.'+p.c));
 let _spCache=null,_spKey='';
+function progToDays(p){const days={};(WD19[p.ss.length]||WD19[3]).forEach((wd,i)=>{const s=p.ss[i];if(!s)return;days[wd]={t:s.t,items:s.xs.map(x=>({ex:x[0],sets:x[1],reps:x[2],kg:0,rpe:'',tempo:x[4]||'',rest:x[5]!=null?x[5]:p.rest,note:x[3]||'',fx:{}}))};});return days;}
+let _pvCache=null,_pvKey='';
+function privatePlan(){const p=PROGS19.find(x=>x.g==='p'&&privMine(x));if(!p)return null;const key=p.c+'@'+p.ss.length;if(_pvKey===key&&_pvCache)return _pvCache;_pvCache={name:p.t,lvl:p.lvl||'',weeks:p.wk||8,start:null,coach_note:'',progCode:p.c,prog:p,priv:true,days:progToDays(p)};_pvKey=key;return _pvCache;}
 function selProgPlan(){
   const sel=S.data&&S.data.prog;if(!sel||!sel.code)return null;
   const p=progByCode(sel.code);if(!p||!canProg(p))return null;
   const key=p.c+'@'+p.ss.length+'@'+(sel.at||'');
   if(_spKey===key&&_spCache)return _spCache;
-  const days={};(WD19[p.ss.length]||WD19[3]).forEach((wd,i)=>{const s=p.ss[i];if(!s)return;days[wd]={t:s.t,items:s.xs.map(x=>({ex:x[0],sets:x[1],reps:x[2],kg:0,rpe:'',tempo:'',rest:p.rest,note:x[3]||'',fx:{}}))};});
+  const days=progToDays(p);
   _spCache={name:p.t,lvl:p.lvl||'',weeks:p.wk||8,start:sel.at||null,coach_note:'',progCode:p.c,prog:p,days};_spKey=key;return _spCache;
 }
 const progSelLocked=()=>{const sel=S.data&&S.data.prog;if(!sel||!sel.code)return null;const p=progByCode(sel.code);return(!p||!canProg(p))?sel.code:null;};
@@ -83,31 +89,32 @@ function pickProg(code,wantStart){
   if(wantStart)setTimeout(()=>{if(can('gym.train.session'))openSession(S.day);},150);
 }
 function vProgSection(){
-  if(!can('gym.train.programs'))return ''+lockCard('برنامه‌های ویژهٔ پات‌کلاب');
+  const hasPriv=PROGS19.some(p=>p.g==='p'&&privMine(p));
+  if(!can('gym.train.programs')&&!hasPriv)return ''+lockCard('برنامه‌های ویژهٔ پات‌کلاب');
   const f=S.progF||'all',selCode=S.data&&S.data.prog&&S.data.prog.code,lockedCode=progSelLocked();
   const chip=(v,t)=>`<button type="button" class="lb-chip ${f===v?'on':''}" data-act="progfill" data-f="${v}" style="flex:1">${t}</button>`;
   const row=p=>{const lk=!canProg(p),on=!lk&&selCode===p.c;
     return `<button type="button" class="pg-row ${lk?'locked':''}" data-act="progopen" data-c="${p.c}">
      <img src="${AU('assets/poster_'+p.c+'.jpg')}" alt="" loading="lazy">
-     <span class="tx"><b>${esc(p.t)}</b><small>${p.g==='f'?'بانوان':'آقایان'} · ${nf(p.ss.length)} جلسه در هفته · ${nf(p.wk)} هفته${p.lvl?' · '+esc(p.lvl):''}</small></span>
+     <span class="tx"><b>${esc(p.t)}</b><small>${p.g==='f'?'بانوان':p.g==='p'?'خصوصی':'آقایان'} · ${nf(p.ss.length)} جلسه در هفته${p.wk?' · '+nf(p.wk)+' هفته':''}${p.lvl?' · '+esc(p.lvl):''}</small></span>
      ${on?'<span class="pg-badge">برنامهٔ فعال</span>':lk?'<span class="pg-lock">'+IC.lock.replace('width="12" height="12"','width="16" height="16"')+'</span>':'<span class="chev">'+IC.chevL+'</span>'}
     </button>`;};
   return `<div class="sec" id="progsec"><h3>انتخاب برنامه <small style="color:var(--t2)">برنامه‌های ویژهٔ پات‌کلاب</small></h3>
   ${lockedCode?`<div class="card" style="margin-bottom:10px;border-color:rgba(186,252,80,.4)"><div class="mc" style="color:var(--gold2)">برنامهٔ انتخاب‌شدهٔ قبلی شما (${esc(lockedCode)}) در اشتراک فعلی فعال نیست و برنامهٔ مربی/پیش‌فرض آکادمی در حال استفاده است.</div><button class="btn-ghost" style="width:100%;margin-top:8px" data-act="progclear">حذف انتخاب قبلی</button></div>`:''}
-  <div style="display:flex;gap:8px;margin-bottom:12px">${chip('all','همه')}${chip('f','بانوان')}${chip('m','آقایان')}</div>
-  ${PROGS19.filter(p=>f==='all'||p.g===f).map(row).join('')}</div>`;
+  <div style="display:flex;gap:8px;margin-bottom:12px">${chip('all','همه')}${chip('f','بانوان')}${chip('m','آقایان')}${hasPriv?chip('p','خصوصی'):''}</div>
+  ${PROGS19.filter(p=>p.g==='p'?(f==='p'&&privMine(p)):(f==='all'||p.g===f)).map(row).join('')}</div>`;
 }
 function openProg(code){
   const p=progByCode(code);if(!p)return;
   const locked=!canProg(p),isSel=!locked&&S.data&&S.data.prog&&S.data.prog.code===code;
-  const meta=[p.g==='f'?'بانوان':'آقایان',nf(p.ss.length)+' جلسه در هفته',nf(p.wk)+' هفته',p.lvl||'',p.rest?'استراحت بین ست‌ها: '+nf(p.rest)+' ثانیه':''].filter(Boolean);
+  const meta=[p.g==='f'?'بانوان':p.g==='p'?'خصوصی':'آقایان',nf(p.ss.length)+' جلسه در هفته',p.wk?nf(p.wk)+' هفته':'',p.lvl||'',p.rest&&p.g!=='p'?'استراحت بین ست‌ها: '+nf(p.rest)+' ثانیه':''].filter(Boolean);
   sheet(`<div class="pgd">
    <div class="pgd-hero"><img src="${AU('assets/poster_'+p.c+'.jpg')}" alt=""><span class="pgd-code num" dir="ltr">${esc(p.src)}</span></div>
    <h3 style="text-align:right">${esc(p.t)}</h3>
    <div class="pgd-meta">${meta.map(m=>'<i>'+esc(m)+'</i>').join('')}</div>
    ${p.goal?'<p class="pgd-goal">'+esc(p.goal)+'</p>':''}
    <div class="sec" style="margin-top:10px"><h3 style="text-align:right">جلسات این برنامه</h3>
-   ${p.ss.map((s,si)=>'<div class="pgd-sess"><div class="pgd-sess-h"><b>'+esc(s.t||('جلسهٔ '+nf(si+1)))+'</b><small>'+nf(s.xs.length)+' حرکت</small></div>'+s.xs.map((x,xi)=>{const e=EX[x[0]]||{};return '<div class="pgd-ex"><span class="n num">'+nf(xi+1)+'</span><span class="tx"><b>'+esc(e.name||x[0])+'</b><small class="num">'+nf(x[1])+' ست × '+nf(x[2])+(x[3]?' · '+esc(x[3]):'')+'</small></span></div>';}).join('')+'</div>').join('')}
+   ${p.ss.map((s,si)=>'<div class="pgd-sess"><div class="pgd-sess-h"><b>'+esc(s.t||('جلسهٔ '+nf(si+1)))+'</b><small>'+nf(s.xs.length)+' حرکت</small></div>'+s.xs.map((x,xi)=>{const e=EX[x[0]]||{};return '<div class="pgd-ex"><span class="n num">'+nf(xi+1)+'</span><span class="tx"><b>'+esc(e.name||x[0])+'</b><small class="num">'+nf(x[1])+' ست'+(x[2]?' × '+nf(x[2]):'')+(x[3]?' · '+esc(x[3]):'')+(x[4]?' · <span dir="ltr">'+esc(x[4])+'</span>':'')+(x[5]!=null?' · استراحت '+nf(x[5]>=60&&x[5]%60===0?x[5]/60:x[5])+(x[5]>=60&&x[5]%60===0?' دقیقه':' ثانیه'):'')+'</small></span></div>';}).join('')+'</div>').join('')}
    </div>
    ${p.notes&&p.notes.length?'<div class="sec"><h3 style="text-align:right">نکات اجرا</h3><div class="card pgd-notes">'+p.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</div></div>':''}
    <div style="height:16px"></div>
@@ -479,7 +486,7 @@ function vTrain(){
   const A=S.data.active;
   const heroImg=selProg?AU('assets/poster_'+selProg.c+'.jpg'):AU('assets/hero_'+k+'.webp');
   const startHero=cS?`<div class="sec"><div class="st-hero" style="background-image:linear-gradient(180deg,rgba(5,6,10,.28),rgba(5,6,10,.93) 80%),url('${heroImg}')">
-    <span class="chip gold">${selProg?'برنامهٔ ویژه · '+esc(selProg.src):(cust?'برنامهٔ مربی':'برنامهٔ آکادمی')}</span>
+    <span class="chip gold">${P.priv?'برنامهٔ خصوصی · '+esc(P.prog.src):selProg?'برنامهٔ ویژه · '+esc(selProg.src):(cust?'برنامهٔ مربی':'برنامهٔ آکادمی')}</span>
     <h2>${d&&its.length?esc(d.t||'جلسهٔ تمرین'):'روز ریکاوری'}</h2>
     <div class="mc" style="color:#d8d8e2">${d&&its.length?`${WDL[sel]} · ${nf(its.length)} حرکت · ${nf(totSets)} ست مجموعاً`:(nextDi>=0?`جلسهٔ بعدی شما: ${WDL[nextDi]}${(D[nextDi]||{}).t?' — '+esc(D[nextDi].t):''}`:'برای این روز حرکتی برنامه‌ریزی نشده است')}</div>
     ${d&&its.length?`<button class="btn-gold" style="width:100%;margin-top:12px" data-act="session" data-d="${sel}">${A?'ادامهٔ جلسهٔ در جریان':loggedEx.size?'مشاهده و جلسهٔ دوباره':'شروع جلسه ('+nf(its.length)+' حرکت)'}</button>`
@@ -488,27 +495,14 @@ function vTrain(){
   return header('تمرین')+startHero+(cP?`
   <div class="ws">${WDS.map((w,i)=>`<button data-act="day" data-d="${i}" class="${i===sel?'sel':''} ${i===today?'td':''} ${done.has(i)?'dn':dayItems(D[i]).length?'pl':''}">${w}<b class="num">${fmtD.format(new Date(+ws+i*DAY))}</b><i></i></button>`).join('')}</div>
   <div class="sec" style="margin-top:16px"><div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="mt cg">${selProg?'برنامهٔ ویژهٔ انتخاب‌شدهٔ شما':cust?'برنامهٔ مربی برای شما':'برنامهٔ پیش‌فرض آکادمی'}</div><div style="font-size:20px;font-weight:850;margin-top:4px">${esc(P.name)}</div><div class="mc">${esc(P.lvl||'')}${P.lvl?' · ':''}${nf(daysCnt)} جلسه در هفته</div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="mt cg">${P.priv?'برنامهٔ خصوصی شما':selProg?'برنامهٔ ویژهٔ انتخاب‌شدهٔ شما':cust?'برنامهٔ مربی برای شما':'برنامهٔ پیش‌فرض آکادمی'}</div><div style="font-size:20px;font-weight:850;margin-top:4px">${esc(P.name)}</div><div class="mc">${esc(P.lvl||'')}${P.lvl?' · ':''}${nf(daysCnt)} جلسه در هفته</div></div>
     <div style="text-align:center"><div class="num" style="font-size:26px;font-weight:850">${nf(wk)}<span style="font-size:13px;color:var(--t2)">/${nf(P.weeks||8)}</span></div><div class="mc" style="margin:0">هفته</div></div></div>
     <div class="prog"><i style="width:${clamp(wk/(P.weeks||8)*100,0,100)}%"></i></div>
-    <div class="mc" style="margin-top:10px">${selProg?'این برنامه را خودتان از بخش «انتخاب برنامه» برگزیده‌اید؛ تا وقتی انتخابتان را حذف نکنید فعال می‌ماند.':cust?`برنامهٔ تخصیص‌داده‌شده توسط مربی${P.start?' — از '+fmtDM.format(new Date(String(P.start).slice(0,10)+'T12:00:00')):''}`:`برنامهٔ پیش‌فرض آکادمی برای ${CHAR[k]} — برنامهٔ اختصاصی مربی جایگزین این می‌شود.`}</div>
-    ${selProg?`<div style="display:flex;gap:8px;margin-top:10px"><button class="btn-ghost" style="flex:1" data-act="progscroll">تغییر برنامه</button><button class="btn-ghost" style="flex:1;color:var(--t2)" data-act="progclear">حذف انتخاب</button></div>`
+    <div class="mc" style="margin-top:10px">${P.priv?'این برنامهٔ اختصاصی شماست و آکادمی آن را برای شما تنظیم کرده است؛ برای استفاده از برنامهٔ دیگری، از بخش «انتخاب برنامه» آن را برگزینید.':selProg?'این برنامه را خودتان از بخش «انتخاب برنامه» برگزیده‌اید؛ تا وقتی انتخابتان را حذف نکنید فعال می‌ماند.':cust?`برنامهٔ تخصیص‌داده‌شده توسط مربی${P.start?' — از '+fmtDM.format(new Date(String(P.start).slice(0,10)+'T12:00:00')):''}`:`برنامهٔ پیش‌فرض آکادمی برای ${CHAR[k]} — برنامهٔ اختصاصی مربی جایگزین این می‌شود.`}</div>
+    ${(S.data.prog&&S.data.prog.code)?`<div style="display:flex;gap:8px;margin-top:10px"><button class="btn-ghost" style="flex:1" data-act="progscroll">تغییر برنامه</button><button class="btn-ghost" style="flex:1;color:var(--t2)" data-act="progclear">حذف انتخاب</button></div>`
     :can('gym.train.programs')?`<button class="btn-ghost" style="width:100%;margin-top:10px;color:var(--gold)" data-act="progscroll">انتخاب از برنامه‌های ویژهٔ پات‌کلاب ←</button>`:''}
     ${P.coach_note?`<div class="mc" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(186,252,80,.08);color:var(--gold2)">یادداشت مربی: ${esc(P.coach_note)}</div>`:''}
   </div></div>`:'')+`
-  <div class="sec"><h3>${WDL[sel]} <small class="num" style="color:var(--t2)">${fmtDS.format(selDate)}</small></h3>
-  ${d&&its.length?`
-    <div class="mc" style="margin:0 4px 10px;color:var(--t2)">${d.t?`روز «${esc(d.t)}» · `:''}${nf(its.length)} حرکت · ${nf(totSets)} ست مجموعاً${loggedEx.size?` · ${nf(loggedEx.size)} حرکت انجام شده`:''}</div>
-    ${its.map((it,gi)=>{const e=EX[it.ex]||{name:it.ex,en:'',mus:[]},was=loggedEx.has(it.ex),q=eqKey(it.ex);return `<div class="card exl-item" style="margin-bottom:10px;padding:12px">
-      <div class="exrow" ${cS?`data-act="session" data-d="${sel}"`:''} style="${cS?'cursor:pointer':''}">
-       <div class="tx"><b>${esc(e.name)}</b><span class="num">${nf(it.sets||3)} ست × ${nf(it.reps||10)} ${isTimeEx(it.ex)?'ثانیه':'تکرار'}${it.kg>0?' · '+nf1(it.kg)+' کیلو':''}</span>
-        <div class="tags">${(e.mus||[]).slice(0,3).map(m=>`<i>${esc(m[0])}</i>`).join('')}${was?`<i class="g">ثبت شد</i>`:''}</div></div>
-       <div style="display:flex;align-items:center;gap:6px;flex:none">${can('gym.player.form')?`<button class="btn-ghost" data-act="libexprev" data-ex="${esc(it.ex)}" aria-label="نمای سه‌بعدی" style="padding:8px 10px;width:auto;font-size:11px">${IC.cube}</button>`:''}<span class="chev">${IC.chevL}</span></div></div>
-      ${it.note?`<div class="mc" style="margin:8px 2px 0;color:var(--gold2)">${esc(it.note)}</div>`:''}
-    </div>`;}).join('')}
-     ${cS?`<button class="btn-gold" style="width:100%;margin-top:6px" data-act="session" data-d="${sel}">${loggedEx.size?'مشاهده و جلسهٔ دوباره':'شروع جلسه ('+nf(its.length)+' حرکت)'}</button>`:''}`
-   :`<div class="card rest-day">${IC.moon}<b>روز ریکاوری</b><p>بدن در استراحت قوی‌تر می‌شود. پیشنهاد: ۲۰ دقیقه پیاده‌روی سبک و تمرین‌های تحرک ستون فقرات سینه‌ای و لگن برای چرخش بهتر سوئینگ.</p></div>`}
-  </div>
   ${vProgSection()}${vLibrary()}`;}
 /* ---------- tab: progress («پیشرفت») ---------- */
 function vProgress(){
@@ -812,7 +806,7 @@ async function pkDownload(manual){
     const target=(R&&R.files)?R:PKG;const files=target.files;const isNew=!!(R&&R.code!==PKG.code);
     const need=pkNeeds(files);PK.need=need;
     if(!need.length){
-      if(isNew){pkShowBar('نسخهٔ جدید برنامه آماده است.',100,'نصب نسخهٔ جدید');const bb=document.querySelector('#pkbar .pk-go');if(bb)bb.onclick=()=>pkInstall(R);if(manual&&!(S.data&&S.data.active))await pkInstall(R);}
+      if(isNew){pkShowBar('نسخهٔ جدید برنامه آماده است.',100,'نصب نسخهٔ جدید');const bb=document.querySelector('#pkbar .pk-go');if(bb)bb.onclick=()=>pkInstall(R);if(manual)await pkInstall(R);}
       else pkHideBar();
       return;
     }
@@ -821,13 +815,14 @@ async function pkDownload(manual){
     const total=need.reduce((a,p)=>a+files[p][1],0);let got=0;
     const prog=()=>pkShowBar('در حال دانلود بروزرسانی… '+mb(got)+' از '+mb(total)+' مگابایت',100*got/Math.max(1,total),'در حال دانلود…');
     prog();
+    let _pkw=0;
     for(const p of need){
       const [h]=files[p];const r=await fetch(p+'?v='+h,{cache:'no-store',signal:ctl?ctl.signal:undefined});
       if(!r.ok)throw new Error(p+' '+r.status);
       const parts=[];const rd=r.body&&r.body.getReader?r.body.getReader():null;
       if(rd){for(;;){const {done:d,value}=await rd.read();if(d)break;parts.push(value);got+=value.length;PK.lastProg=Date.now();prog();}}
       else{const ab=await r.arrayBuffer();parts.push(new Uint8Array(ab));got+=ab.byteLength;PK.lastProg=Date.now();}
-      await pkPut(p,new Blob(parts,{type:mimeOf(p)}));PK.meta[p]=h;LS.set('pcgym.pkg',PK.meta);PK.lastProg=Date.now();
+      await pkPut(p,new Blob(parts,{type:mimeOf(p)}));PK.meta[p]=h;if(++_pkw%4===0)LS.set('pcgym.pkg',PK.meta);PK.lastProg=Date.now();
     }
     for(const p of Object.keys(PK.meta))if(!files[p]){delete PK.meta[p];pkDel(p).catch(()=>{});}LS.set('pcgym.pkg',PK.meta);
     PK.need=[];
@@ -835,7 +830,7 @@ async function pkDownload(manual){
     if(!(typeof IP!=='undefined'&&IP.f))pkDropWarm();
     await pkMountImages();
     if(isNew){
-      if(PK.wantInstall&&!(S.data&&S.data.active)){await pkInstall(R);return;}
+      if(PK.wantInstall){await pkInstall(R);return;}
       pkShowBar('نسخهٔ جدید دانلود شد ✓',100,'نصب نسخهٔ جدید');const bb=document.querySelector('#pkbar .pk-go');if(bb)bb.onclick=()=>pkInstall(R);
     }else{pkShowBar('آماده‌سازی آفلاین کامل شد ✓',100,'');setTimeout(pkHideBar,2200);}
     if(window.PCAdmin&&PCAdmin.onRefresh)PCAdmin.onRefresh();
@@ -844,7 +839,6 @@ async function pkDownload(manual){
 }
 async function pkInstall(R){ /* v3.19.16 one-click install: fresh shell into the SW cache, then a single reload lands on the new build */
   if(!R||!R.code)return;
-  if(typeof S!=='undefined'&&S.data&&S.data.active){pkShowBar('نسخهٔ جدید پس از پایان تمرین نصب می‌شود.',100,'نصب پس از تمرین');const bb=document.querySelector('#pkbar .pk-go');if(bb)bb.onclick=()=>pkInstall(R);return;}
   pkShowBar('در حال نصب نسخهٔ جدید…',100,'');
   try{
     const resp=await fetch('./index.html?u='+R.code,{cache:'no-store'});
@@ -1084,4 +1078,4 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 addEventListener('pageshow',e=>{if(e.persisted)pkRecheck();});
 setInterval(()=>{if(document.visibilityState==='visible'&&S.sess&&Date.now()-lastRefresh>300000)refresh();},60000);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
-  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||(S.data&&S.data.active))return;reloaded=true;location.reload();});}
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload();});}
