@@ -9123,10 +9123,10 @@ MV.rdl=mod({trOff:.62,
     return {c,C:V(xb,yb,0)};},
   pose(s){const r=this.solve(s*fxDepth()),C=r.C /* v3.11d coach depth scales hinge ROM */,o=O(Object.assign({kneePole:FX.clone(),kneeOut:.12},this.st));
     if(EXN.single){const dd=cur.dims;o.feet={L:this.st.feet.L.clone(),R:G.P.clone().addScaledVector(G.lat,-dd.hipW*.9).add(nz(vsum(XX,-1,WY,.55)).multiplyScalar(legL()*.9))};o.toeDir={L:o.toeDir.L,R:nz(vsum(XX,-1,WY,.35))};o.toeFree=true;} /* v3.11 single-leg hinge: free leg trails back */
-    for(const [sd,sg] of [['L',1],['R',-1]]){const pole=vsum(XX,1,WY,-.2,ZZ,sg*.5);o.hands[sd]=gripW(V(C.x,C.y,sg*this.gz),sg,XX,pole);o.palm[sd]=EXN.trap?V(0,-1,0):XX.clone();o.elbowPoles[sd]=pole;} /* v3.16 trap: palms down on side rails (3rd hit = bbrow, never trap) */
+    for(const [sd,sg] of [['L',1],['R',-1]]){const pole=vsum(XX,1,WY,-.2,ZZ,sg*.5);if(EXN.eq==='cable'){o.hands[sd]=V(C.x,C.y+WDX()*.4,sg*.05);o.palm[sd]=V(0,-1,0);o.elbowPoles[sd]=vsum(WY,-.6,XX,-.4,ZZ,sg*.4);}else{o.hands[sd]=gripW(V(C.x,C.y,sg*this.gz),sg,XX,pole);o.palm[sd]=EXN.trap?V(0,-1,0):XX.clone();o.elbowPoles[sd]=pole;}} /* v3.19.8 audit b2: cable variants hold the rope together at the centre */ /* v3.16 trap: palms down on side rails (3rd hit = bbrow, never trap) */
     o.bar=C;o.headFlex=-.12*s;o.contact={bones:/Thigh|Calf|Pelvis|Spine$/};return o;},
-  equip(){if(EXN.trap){this.hx=trapHex(eqG);this.tp=(LOADI.plates||[]).map(kg=>{const p=plateMesh(kg);eqG.add(p);return p;});}},
-  update(o,J){if(EXN.trap){bar.visible=false; /* v3.16b hide straight bar (useBar) */ if(this.hx)this.hx.position.set(o.bar.x,o.bar.y,0);if(this.tp)placePlates(this.tp,V(o.bar.x-.42,o.bar.y,0),ZZ);return;}putBar(J,o);}}); /* v3.16 trap bar */
+  equip(){if(EXN.trap){this.hx=trapHex(eqG);this.tp=(LOADI.plates||[]).map(kg=>{const p=plateMesh(kg);eqG.add(p);return p;});}else if(EXN.eq==='cable'){this.tw=tower1(eqG,-1.05,.16,0);this.rope=ropeSet(eqG);const o1=this.pose(1),m1=o1.bar.clone();this.L1=pulLen(this.tw.info,m1.addScaledVector(nz(this.tw.pul.clone().sub(m1)),.16));}}, /* v3.19.8 audit b2: low pulley + rope for cable pull-through / cable RDL (was: empty hands) */
+  update(o,J){if(EXN.eq==='cable'&&this.tw){const a=gC(J,o,'L'),b=gC(J,o,'R'),m=a.clone().add(b).multiplyScalar(.5),A=m.clone().addScaledVector(nz(this.tw.pul.clone().sub(m)),.16);const L=drawRope(this.rope,this.tw.pul,A,a,b,this.tw.info);this.tw.st.lift(.02+Math.max(0,(L-this.L1)/2));return;}if(EXN.trap){bar.visible=false; /* v3.16b hide straight bar (useBar) */ if(this.hx)this.hx.position.set(o.bar.x,o.bar.y,0);if(this.tp)placePlates(this.tp,V(o.bar.x-.42,o.bar.y,0),ZZ);return;}putBar(J,o);}}); /* v3.16 trap bar */
 
 /* Conventional deadlift (E4 contact rebuild): plates on the floor at the start, bar over mid-foot touching the shins, shoulders a
    little ahead of the bar, arms vertical; the bar travels straight up sliding on the shins and thighs (measured leg front profile,
@@ -9140,10 +9140,10 @@ MV.deadlift=mod({trOff:.62,
     return {c,C:V(xb,yb,0)};},
   pose(s){const r=this.solve(s*fxDepth()),C=r.C /* v3.11d coach depth scales hinge ROM */,o=O(Object.assign({kneePole:FX.clone(),kneeOut:.2},this.st));
     if(EXN.single){const dd=cur.dims;o.feet={L:this.st.feet.L.clone(),R:G.P.clone().addScaledVector(G.lat,-dd.hipW*.9).add(nz(vsum(XX,-1,WY,.55)).multiplyScalar(legL()*.9))};o.toeDir={L:o.toeDir.L,R:nz(vsum(XX,-1,WY,.35))};o.toeFree=true;} /* v3.11 single-leg hinge: free leg trails back */
-    for(const [sd,sg] of [['L',1],['R',-1]]){const pole=vsum(XX,1,WY,-.2,ZZ,sg*.5);o.hands[sd]=gripW(V(C.x,C.y,sg*this.gz),sg,XX,pole);o.palm[sd]=EXN.trap?V(0,-1,0):XX.clone();o.elbowPoles[sd]=pole;} /* v3.16 trap: palms down on side rails (3rd hit = bbrow, never trap) */
+    for(const [sd,sg] of [['L',1],['R',-1]]){const pole=vsum(XX,1,WY,-.2,ZZ,sg*.5);if(EXN.eq==='cable'){o.hands[sd]=V(C.x,C.y+WDX()*.4,sg*.05);o.palm[sd]=V(0,-1,0);o.elbowPoles[sd]=vsum(WY,-.6,XX,-.4,ZZ,sg*.4);}else{o.hands[sd]=gripW(V(C.x,C.y,sg*this.gz),sg,XX,pole);o.palm[sd]=EXN.trap?V(0,-1,0):XX.clone();o.elbowPoles[sd]=pole;}} /* v3.19.8 audit b2: cable variants hold the rope together at the centre */ /* v3.16 trap: palms down on side rails (3rd hit = bbrow, never trap) */
     o.bar=C;o.headFlex=-.1*s;o.contact={bones:/Thigh|Calf|Pelvis|Spine$/};return o;},
-  equip(){if(EXN.trap){this.hx=trapHex(eqG);this.tp=(LOADI.plates||[]).map(kg=>{const p=plateMesh(kg);eqG.add(p);return p;});}},
-  update(o,J){if(EXN.trap){bar.visible=false; /* v3.16b hide straight bar (useBar) */ if(this.hx)this.hx.position.set(o.bar.x,o.bar.y,0);if(this.tp)placePlates(this.tp,V(o.bar.x-.42,o.bar.y,0),ZZ);return;}putBar(J,o);}}); /* v3.16 trap bar */
+  equip(){if(EXN.trap){this.hx=trapHex(eqG);this.tp=(LOADI.plates||[]).map(kg=>{const p=plateMesh(kg);eqG.add(p);return p;});}else if(EXN.eq==='cable'){this.tw=tower1(eqG,-1.05,.16,0);this.rope=ropeSet(eqG);const o1=this.pose(1),m1=o1.bar.clone();this.L1=pulLen(this.tw.info,m1.addScaledVector(nz(this.tw.pul.clone().sub(m1)),.16));}}, /* v3.19.8 audit b2: low pulley + rope for cable pull-through / cable RDL (was: empty hands) */
+  update(o,J){if(EXN.eq==='cable'&&this.tw){const a=gC(J,o,'L'),b=gC(J,o,'R'),m=a.clone().add(b).multiplyScalar(.5),A=m.clone().addScaledVector(nz(this.tw.pul.clone().sub(m)),.16);const L=drawRope(this.rope,this.tw.pul,A,a,b,this.tw.info);this.tw.st.lift(.02+Math.max(0,(L-this.L1)/2));return;}if(EXN.trap){bar.visible=false; /* v3.16b hide straight bar (useBar) */ if(this.hx)this.hx.position.set(o.bar.x,o.bar.y,0);if(this.tp)placePlates(this.tp,V(o.bar.x-.42,o.bar.y,0),ZZ);return;}putBar(J,o);}}); /* v3.16 trap bar */
 
 function trapHex(g){const grp=new THREE.Group();g.add(grp);const pts=[[.38,.18],[.05,.32],[-.42,.34],[-.42,-.34],[.05,-.32],[.38,-.18]];
 for(let i=0;i<6;i++){const a=pts[i],b=pts[(i+1)%6];cyl(V(a[0],0,a[1]),V(b[0],0,b[1]),.024,M.alu,grp,12);}
@@ -10726,9 +10726,10 @@ MV.stepup=mod({trOff:0,
  update(o,J){placeDB(J,o);}});
 MV.goodmorning=mod({trOff:.62,
  setup(){const d=cur.dims;this.st=stance(V(0,d.ankleH,0),FX,d.hipW+.03,10*D);},
- pose(s){const d=cur.dims,h=hingeP(lerp(4,76,s)*D,lerp(5,13,s)*D,.03),o=O(Object.assign({kneePole:FX.clone(),kneeOut:.12},this.st));
-  const C=vsum(h.P,1,h.u,d.spine*.85,h.n,-prof.back-.03);
-  for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=wristFor(C.clone().addScaledVector(G.lat,sg*(d.shW*1.05)),nz(vsum(h.u,1,h.n,.3)),h.n);o.palm[sd]=h.n.clone();o.elbowPoles[sd]=vsum(h.u,-.7,h.n,-.5,G.lat,sg*.9);}
+ pose(s){const d=cur.dims,tau=lerp(5,11,s)*D,m=lerp(3,30,s)*D,lam=lerp(4,76,s)*D,A=V(0,d.ankleH,0),K=A.clone().addScaledVector(FX,d.shin*Math.sin(tau)).add(V(0,d.shin*Math.cos(tau),0)),P=K.clone().addScaledVector(FX,-d.thigh*Math.sin(m)).setY(K.y+d.thigh*Math.cos(m)),{u,n}=standUN(lam);setTorso(P,u,n); /* v3.19.8 audit b2: explicit hip hinge (soft knees, hips pushed back) — hingeP shoulder solve forced a deep squat fold */
+  const o=O(Object.assign({kneePole:FX.clone(),kneeOut:.12},this.st));
+  const C=vsum(P,1,u,d.spine*.85,n,-prof.back-.03);
+  for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=wristFor(C.clone().addScaledVector(G.lat,sg*(d.shW*1.05)),nz(vsum(u,1,n,.3)),n);o.palm[sd]=n.clone();o.elbowPoles[sd]=vsum(u,-.7,n,-.5,G.lat,sg*.9);}
   o.bar=C;return o;},
  update(o,J){putBar(J,o);}});
 MV.nordic=mod({trOff:0,
@@ -10999,7 +11000,7 @@ MV.birddog=mod({trOff:0,
 MV.kbswing=mod({trOff:.5,
  setup(){const d=cur.dims;this.st=stance(V(0,d.ankleH,0),FX,d.hipW+.06,12*D);},
  pose(s){const d=cur.dims,h=hingeP(lerp(4,64,s)*D,lerp(5,15,s)*D,.04);const o=O(Object.assign({kneePole:FX.clone(),kneeOut:.18},this.st));
-  const Gp=vsum(G.P,1,G.u,lerp(-.02,-.42,s),G.n,lerp(.36,.24,s));
+  let Gp=vsum(G.P,1,G.u,lerp(-.02,-.42,s),G.n,lerp(.36,.24,s));{const T=G.S.clone().addScaledVector(FX,armL()*.8).addScaledVector(WY,armL()*.03),fl=Math.pow(Math.max(0,1-s*1.7),1.5);Gp.lerp(T,fl);} /* v3.19.8 audit b2: bell floats to chest height at lockout instead of hanging at the thighs */
   for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=Gp.clone().addScaledVector(G.lat,sg*.045);o.palm[sd]=G.n.clone();o.elbowPoles[sd]=vsum(WY,-.8,G.lat,sg*.5);}
   o.bar=Gp.clone();this.sw=s;return o;},
  equip(){const g=eqG;this.kb=new THREE.Group();g.add(this.kb);dbG[0].visible=dbG[1].visible=false;
