@@ -8136,20 +8136,23 @@ function pulSolve(info,A){const C=info.C,S=info.S(),r=PUL_R;
   const dA=Math.max(r+.02,A.distanceTo(C)),cA=Math.acos(Math.min(1,r/dA)),sA=Math.sin(cA);
   const ew=new THREE.Vector3().crossVectors(n,u).normalize();
   let offA=u.clone().multiplyScalar(Math.cos(cA)).addScaledVector(ew,sA);
-  {const alt=u.clone().multiplyScalar(Math.cos(cA)).addScaledVector(ew,-sA);
-   const sc=x=>x.dot(v)+(info.prevA?2*x.dot(info.prevA):0);
-   if(sc(alt)>sc(offA))offA=alt;}
+  const offAalt=u.clone().multiplyScalar(Math.cos(cA)).addScaledVector(ew,-sA);
+  {const sc=x=>x.dot(v)+(info.prevA?2*x.dot(info.prevA):0);
+   if(sc(offAalt)>sc(offA))offA=offAalt;}
+  const offAother=offA===offAalt?u.clone().multiplyScalar(Math.cos(cA)).addScaledVector(ew,sA):offAalt;
   const dS=Math.max(r+.02,S.distanceTo(C)),cS=Math.acos(Math.min(1,r/dS)),sS=Math.sin(cS);
   const ewS=new THREE.Vector3().crossVectors(n,v).normalize();
   let offS=v.clone().multiplyScalar(Math.cos(cS)).addScaledVector(ewS,sS);
   {const alt=v.clone().multiplyScalar(Math.cos(cS)).addScaledVector(ewS,-sS);
    const sc=x=>-x.dot(u)+(info.prevS?2*x.dot(info.prevS):0);
    if(sc(alt)>sc(offS))offS=alt;}
-  const Tout=C.clone().addScaledVector(offA,r),Tin=C.clone().addScaledVector(offS,r);
+  let Tout=C.clone().addScaledVector(offA,r);const Tin=C.clone().addScaledVector(offS,r);
   let ax=n.clone();const tArr=Tin.clone().sub(S);
   if(new THREE.Vector3().crossVectors(ax,offS).normalize().dot(tArr)<0)ax.negate();
   let wrap=Math.atan2(new THREE.Vector3().crossVectors(offS,offA).normalize().dot(ax),offS.dot(offA));
   if(wrap<0)wrap+=2*Math.PI;
+  /* v3.19.24 audit: tangent heuristics can pick the far-side exit tangent, forcing a ~300deg wrap (cable coiled around the pulley — the 'crooked cable' look). If wrap exceeds a half turn, try the other exit tangent and keep the shorter wrap. */
+  if(wrap>Math.PI){let w2=Math.atan2(new THREE.Vector3().crossVectors(offS,offAother).normalize().dot(ax),offS.dot(offAother));if(w2<0)w2+=2*Math.PI;if(w2<wrap){offA=offAother.clone();Tout=C.clone().addScaledVector(offA,r);wrap=w2;}}
   const len=S.distanceTo(Tin)+r*wrap+Tout.distanceTo(A);
   return {Tin,Tout,ax,wrap,offS,offA,len,S};}
 function pulLen(info,A){return pulSolve(info,A).len;}
@@ -8697,17 +8700,17 @@ MV.mrow=mod({trOff:0,
   update(o,J,s){for(const [sd,sg] of [['L',1],['R',-1]]){const c=gC(J,o,sd),h=this.h[sg];setTube(h.g,c.clone().add(V(0,-.07,0)),c.clone().add(V(0,.07,0)));setTube(h.a,c.clone().add(V(0,.07,0)),V(this.P.x-.95,1.02,sg*.22)); /* v3.9: pulley at column mid-height (was crossing the face) */}this.stk.lift((1-s)*.28);}});
 MV.pulldown=mod({trOff:0,
   setup(){const d=cur.dims;this.P=V(.12,.57,0);if(EXN.hk){const Af=V(-d.thigh*.98,d.ankleH,d.hipW+.02),PbY=Af.y+d.shin*.985,kx=.07;const Arx=kx+Math.sqrt(Math.max(.01,d.shin*d.shin-Math.pow(Math.max(.02,PbY-Math.sqrt(Math.max(.01,d.thigh*d.thigh-kx*kx))-.14),2)));this.hk={Af,Ar:V(Arx,.15,-(d.hipW+.01))};this.P=V(0,PbY,0);}},
-  pose(s){const d=cur.dims;let u,n;if(EXN.hk){({u,n}=standUN(6*D));setTorso(this.P,u,n);}else({u,n}=seatedFrame(this.P,13));
-    const g=d.shW*((fxOn()&&FXO.grip!=null)?FXO.grip:(EXN.gw||((EXN.solo||EXN.hk)?1.15:1.75))),dz=g-d.shW,rv=Math.sqrt(Math.max(.02,Math.pow(armL()*((((fxOn()&&FXO.grip!=null)?FXO.grip:EXN.gw)&&((fxOn()&&FXO.grip!=null)?FXO.grip:EXN.gw)<.8)?.8:.985)+WDX()*.5,2)-dz*dz));
-    const gwv=(fxOn()&&FXO.grip!=null)?FXO.grip:(EXN.gw||((EXN.solo||EXN.hk)?1.15:1.75)),C1=vsum(G.S,1,u,rv,n,(gwv<.8?.18:(gwv<1.3?.12:.05))),C0=vsum(G.S,1,n,prof.chestF+(gwv<.8?.3:(gwv<1.3?.18:.06)),u,(gwv<1.3?-.07:.05)),C=C0.clone().lerp(C1,s).addScaledVector(n,(gwv<1.3?.09:.06)*Math.sin(Math.PI*s));const ax=this.P.x-d.thigh*.95;
+  pose(s){const d=cur.dims;let u,n;if(EXN.hk){({u,n}=standUN(lerp(17,5,s)*D));setTorso(this.P,u,n);}else({u,n}=seatedFrame(this.P,lerp(17,5,s))); /* v3.19.24 audit: recline 17deg contracted -> 5deg stretched (was fixed 13deg: overhead hands landed behind head, cable tilted back) */
+    const g=d.shW*((fxOn()&&FXO.grip!=null)?FXO.grip:(EXN.gw||((EXN.solo||EXN.hk)?1.15:1.75))),dz=g-d.shW,rv=Math.sqrt(Math.max(.02,Math.pow(armL()*((((fxOn()&&FXO.grip!=null)?FXO.grip:EXN.gw)&&((fxOn()&&FXO.grip!=null)?FXO.grip:EXN.gw)<.8)?.8:.975)+WDX()*.9,2)-dz*dz));
+    const gwv=(fxOn()&&FXO.grip!=null)?FXO.grip:(EXN.gw||((EXN.solo||EXN.hk)?1.15:1.75)),C1=vsum(G.S,1,u,rv,n,(gwv<.8?.20:(gwv<1.3?.14:.08))),C0=vsum(G.S,1,n,prof.chestF+(gwv<.8?.32:(gwv<1.3?.20:.12)),u,-.16),C=C0.clone().lerp(C1,s).addScaledVector(n,(gwv<1.3?.09:.06)*Math.sin(Math.PI*s));const ax=this.P.x-d.thigh*.95;
     const o=EXN.hk?O({feet:{L:this.hk.Af.clone(),R:this.hk.Ar.clone()},toeDir:{L:rotV(FX,WY,.12),R:nz(V(-.75,-.66,0))},toeFree:true,kneePole:FX.clone(),kneeOut:.1}):O({feet:{L:V(ax,d.ankleH,d.hipW+.08),R:V(ax,d.ankleH,-(d.hipW+.08))},toeDir:{L:V(-1,0,.25),R:V(-1,0,-.25)},kneePole:nz(V(-.5,1,0)),kneeOut:.2});
-    const wsg=(fxOn()&&FXO.uni)?altSg():(EXN.ws==='L'?1:-1);
+    const wsg=(fxOn()&&FXO.uni)?altSg():(EXN.ws==='L'?1:-1);const pdy=lerp(-1.05,.5,s),pdx=lerp(Math.max(.22,Math.min(.5,g*.55)),.95+g*.45,s),pdz=lerp(-.28,-.05,s); /* v3.19.24: elbows drive DOWN to ribs at contraction (lat-led), up-out at stretch */
     for(const [sd,sg] of [['L',1],['R',-1]]){
       if(((EXN.solo||EXN.hk)||(fxOn()&&FXO.uni))&&sg===-wsg){const rest=vsum(this.P,1,G.lat,sg*(d.hipW+.19),u,.02,n,.06);o.hands[sd]=rest;o.palm[sd]=n.clone();o.elbowPoles[sd]=vsum(u,-1,G.lat,sg*.2,n,-.1);(o.free=o.free||{})[sd]=true;continue;}
-      o.hands[sd]=vsum(C,1,G.lat,sg*g,u,-WDX()*.9,n,-PXX()*.9);o.palm[sd]=(fxOn()&&FXO.grip_or==='supinated')?nz(vsum(n,-1,u,.4)):(fxOn()&&FXO.grip_or==='neutral')?G.lat.clone().multiplyScalar(-sg):(EXN.gp==='neu'?G.lat.clone().multiplyScalar(-sg):EXN.gp==='sup'?nz(vsum(n,-1,u,.4)):n.clone());o.elbowPoles[sd]=vsum(u,-.6,G.lat,sg*.9,n,-.25);if(EXN.gp==='sup'||(fxOn()&&FXO.grip_or==='supinated'))o.hands[sd].addScaledVector(n,.1);}o.bar=C;o.headFlex=-.3*(1-s);return o;}, /* v3.19.9 audit b3: chin tuck at contraction (head was thrown back) */
+      o.hands[sd]=vsum(C,1,G.lat,sg*g,u,-WDX()*.9,n,-PXX()*.9);o.palm[sd]=(fxOn()&&FXO.grip_or==='supinated')?nz(vsum(n,-1,u,.4)):(fxOn()&&FXO.grip_or==='neutral')?G.lat.clone().multiplyScalar(-sg):(EXN.gp==='neu'?G.lat.clone().multiplyScalar(-sg):EXN.gp==='sup'?nz(vsum(n,-1,u,.4)):n.clone());o.elbowPoles[sd]=vsum(u,pdy,G.lat,sg*pdx,n,pdz);if(EXN.gp==='sup'||(fxOn()&&FXO.grip_or==='supinated'))o.hands[sd].addScaledVector(n,.1);}o.bar=C;o.headFlex=.2*(1-s);return o;}, /* v3.19.24 audit: chin tucks down at contraction (was -.3: sign threw head BACK) */
   equip(){const g=eqG,P=this.P,d=cur.dims;if(EXN.hk){mat(eqG,-.08,0,1.7,.85);}else{seatAt(g,P,WY,FX,0,.42);const K=P.clone().add(V(-d.thigh*.95,.11,0));for(const sg of [1,-1]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.2,20),M.leather);m.rotation.x=Math.PI/2;m.position.set(K.x,K.y+.04,sg*.14);g.add(m);}
-    cyl(V(K.x,K.y+.04,0),V(P.x-.5,K.y+.04,0),.025,M.alu,g);}const cx=P.x-.62;rbox(.12,2.45,.14,.03,M.white,cx,1.225,0,g);rbox(.7,.1,.12,.03,M.white,cx+.32,2.42,0,g);this.pul=V(P.x-.02,2.33,0);
-    const wh=pulWheel(g);wh.position.copy(this.pul).add(V(0,.03,0));this.stk=mkStack(g,V(cx-.28,0,0),Math.PI/2);this.solo=!!(EXN.solo||EXN.hk);this.cb=this.solo?null:((EXN.hnd==='v'||EXN.gp==='neu')?null:cableBar(g,1.2));this.hd=(this.solo||EXN.hnd==='v'||EXN.gp==='neu')?handleSet(g):null;this.ng=!this.solo&&EXN.gp==='neu'&&EXN.hnd!=='v'?{gL:tubeM(g,.016,M.rubber,16),gR:tubeM(g,.016,M.rubber,16),a:tubeM(g,.006,M.steel,8),b:tubeM(g,.006,M.steel,8)}:null;if(this.ng){this.hd.grip.visible=false;this.hd.a.visible=false;this.hd.b.visible=false;}this.info={C:this.pul.clone().add(V(0,.03,0)),wheel:wh,arc:pulArcTubes(g),segIn:tubeM(g,.0035,cableM,8),ratio:1,S:()=>V(cx-.28,this.stk.top+.2+this.stk.mov.position.y,0)};
+    cyl(V(K.x,K.y+.04,0),V(P.x-.5,K.y+.04,0),.025,M.alu,g);}const cx=P.x-.62,pulX=Math.max(.02,Math.min(.34,this.pose(1).bar.x));rbox(.12,2.45,.14,.03,M.white,cx,1.225,0,g);rbox(pulX-cx+.3,.13,.15,.03,M.white,(cx+pulX)/2+.03,2.42,0,g);this.pul=V(pulX,2.33,0); /* v3.19.24: pulley over the stretched bar so cable hangs vertical at top */
+    const wh=pulWheel(g);wh.position.copy(this.pul).add(V(0,.03,0));this.stk=mkStack(g,V(cx-.28,0,0),Math.PI/2);this.solo=!!(EXN.solo||EXN.hk);this.cb=this.solo?null:((EXN.hnd==='v'||EXN.gp==='neu')?null:cableBar(g,1.2));this.hd=(this.solo||EXN.hnd==='v'||EXN.gp==='neu')?handleSet(g):null;this.ng=!this.solo&&EXN.gp==='neu'&&EXN.hnd!=='v'?{gL:tubeM(g,.016,M.rubber,16),gR:tubeM(g,.016,M.rubber,16),a:tubeM(g,.006,M.steel,8),b:tubeM(g,.006,M.steel,8)}:null;if(this.ng){this.hd.grip.visible=false;this.hd.a.visible=false;this.hd.b.visible=false;}this.info={C:this.pul.clone().add(V(0,.03,0)),wheel:wh,arc:pulArcTubes(g),segIn:tubeM(g,.0035,cableM,8),ratio:1,S:()=>V(cx+.03,2.35,0) /* v3.19.24: segIn inside boom at column (was stack-top point: 300deg wrap + cable slicing diagonally through air) */};
     try{badge(g,'PUTTCLUB','LAT PULLDOWN',.34,.1,cx+.065,1.55,0,Math.PI/2);}catch(e){}const o1=this.pose(1);this.L1=pulLen(this.info,this.solo?o1.hands[EXN.ws||'R'].clone().addScaledVector(nz(this.pul.clone().sub(o1.hands[EXN.ws||'R'])),.09):o1.bar);},
   update(o,J){const a=gC(J,o,'L'),b=gC(J,o,'R');let L;if(this.solo){const ws=EXN.ws||'R',gc=ws==='R'?b:a,j=J[ws],f2=nz(j.wr.clone().sub(j.el)),ax=nz(new THREE.Vector3().crossVectors(f2,o.palm[ws]||f2));const A=gc.clone().addScaledVector(nz(this.pul.clone().sub(gc)),.09);setTube(this.hd.grip,gc.clone().addScaledVector(ax,-.07),gc.clone().addScaledVector(ax,.07));setTube(this.hd.a,gc.clone().addScaledVector(ax,-.07),A);setTube(this.hd.b,gc.clone().addScaledVector(ax,.07),A);const gg=drawPul(this.info,A);setTube(this.hd.c,gg.Tout,A);L=gg.len;}else if(this.ng){const C=a.clone().add(b).multiplyScalar(.5),aw=nz(this.pul.clone().sub(C)),A=C.clone().addScaledVector(aw,.075);const tAx=(sd)=>{try{const j=J[sd],f=nz(j.wr.clone().sub(j.el));return nz(new THREE.Vector3().crossVectors(f,o.palm[sd]));}catch(e){return new THREE.Vector3(1,0,0);}};const ga=tAx('L'),gb=tAx('R');setTube(this.ng.gL,a.clone().addScaledVector(ga,-.065),a.clone().addScaledVector(ga,.065));setTube(this.ng.gR,b.clone().addScaledVector(gb,-.065),b.clone().addScaledVector(gb,.065));setTube(this.ng.a,a,A);setTube(this.ng.b,b,A);const gg=drawPul(this.info,A);setTube(this.hd.c,gg.Tout,A);L=gg.len;}else if(this.hd){const C=a.clone().add(b).multiplyScalar(.5);L=drawHandle(this.hd,this.pul,C,nz(a.clone().sub(b)),nz(this.pul.clone().sub(C)),this.info,a.distanceTo(b)/2);}else L=drawCBar(this.cb,this.pul,a,b,0,this.info);this.stk.lift(.02+Math.max(0,L-this.L1));}});
 MV.crow=mod({trOff:0,
@@ -10658,15 +10661,16 @@ MV.ohcable=ohExtMod({eq:'cable'});MV.ohcable1=ohExtMod({eq:'cable',one:true});
 MV.ohdb=ohExtMod({eq:'db'});MV.ohdb1=ohExtMod({eq:'db',one:true});MV.ohbb=ohExtMod({eq:'bbl'}); /* v3.19.18 single-arm DB overhead */
 function platedMod(){return mod({trOff:0,
   setup(){this.P=V(.12,.57,0);const d=cur.dims;this.gz=d.shW*1.35;},
-  pose(s){const d=cur.dims,{u,n}=seatedFrame(this.P,13);
-    const dz=this.gz-d.shW,e1=Math.sqrt(Math.max(.02,Math.pow(armL()*.985+d.wd*.5,2)-dz*dz));
-    const C1=vsum(G.S,1,u,e1,n,.05),C0=vsum(G.S,1,n,prof.chestF+.06,u,.05),C=C0.clone().lerp(C1,s).addScaledVector(n,.06*Math.sin(Math.PI*s));
+  pose(s){const d=cur.dims,{u,n}=seatedFrame(this.P,lerp(17,5,s)); /* v3.19.24 audit: lat-led elbow drive + phase recline like MV.pulldown (was old clone) */
+    const dz=this.gz-d.shW,e1=Math.sqrt(Math.max(.02,Math.pow(armL()*.975+WDX()*.9,2)-dz*dz));
+    const C1=vsum(G.S,1,u,e1,n,.08),C0=vsum(G.S,1,n,prof.chestF+.12,u,-.16),C=C0.clone().lerp(C1,s).addScaledVector(n,.06*Math.sin(Math.PI*s));
+    const pdy=lerp(-1.05,.5,s),pdx=lerp(Math.max(.22,Math.min(.5,this.gz*.55)),.95+this.gz*.45,s),pdz=lerp(-.28,-.05,s);
     const axo=this.P.x-d.thigh*.95;
     const o=O({feet:{L:V(axo,d.ankleH,d.hipW+.08),R:V(axo,d.ankleH,-(d.hipW+.08))},toeDir:{L:V(-1,0,.25),R:V(-1,0,-.25)},kneePole:nz(V(-.5,1,0)),kneeOut:.2});
     const wsg=EXN.ws==='L'?1:-1;
     for(const [sd,sg] of [['L',1],['R',-1]]){
       if(EXN.pl1&&sg===-wsg){o.hands[sd]=vsum(this.P,1,G.lat,sg*(d.hipW+.19),u,.02,n,.06);o.palm[sd]=n.clone();o.elbowPoles[sd]=vsum(u,-1,G.lat,sg*.2,n,-.1);(o.free=o.free||{})[sd]=true;continue;}
-      o.hands[sd]=vsum(C,1,G.lat,sg*this.gz,u,-d.wd*.9,n,-d.px*.9);o.palm[sd]=n.clone();o.elbowPoles[sd]=vsum(u,-.6,G.lat,sg*.9,n,-.25);}
+      o.hands[sd]=vsum(C,1,G.lat,sg*this.gz,u,-WDX()*.9,n,-PXX()*.9);o.palm[sd]=n.clone();o.elbowPoles[sd]=vsum(u,pdy,G.lat,sg*pdx,n,pdz);}
     o.bar=C;return o;},
   equip(){const g=eqG,P=this.P,d=cur.dims;seatAt(g,P,WY,FX,0,.42);
     const K=P.clone().add(V(-d.thigh*.95,.11,0));for(const sg of [1,-1]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.2,20),M.leather);m.rotation.x=Math.PI/2;m.position.set(K.x,K.y+.04,sg*.14);g.add(m);}
