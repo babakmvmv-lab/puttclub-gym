@@ -8483,14 +8483,14 @@ MV.sidelie=mod({trOff:0,
   /* v3.13 side-lying hip abduction/adduction + copenhagen plank: lying on right side on the floor (head +X), left leg on top */
   setup(){this.P=V(-.05,.21,0);},
   pose(s){const d=cur.dims;
-    if(EXN.coph){const P=V(-.05,.6,0);setTorso(P,V(1,0,0),V(0,0,-1));
+    if(EXN.coph){const P=V(-.05,.62+.03*s,0);setTorso(P,nz(V(1,.22,0)),V(0,0,-1));
       const o=O({kneePole:V(0,0,-1),kneeOut:.04,toeFree:true,headFlex:.25});o.feet={};o.toeDir={}; /* v3.13 */
       const hipR=vsum(P,1,G.lat,-d.hipW),hipL=vsum(P,1,G.lat,d.hipW);
-      const a=lerp(-22,-4,s*fxDepth())*D,dirB=nz(vsum(V(-1,0,0),Math.cos(a),WY,Math.sin(a)));
+      const a=lerp(-58,-38,s*fxDepth())*D,dirB=nz(vsum(V(-1,0,0),Math.cos(a),WY,Math.sin(a)));
       o.feet.R=hipR.clone().addScaledVector(dirB,legL()*.97);o.toeDir.R=V(-1,-.2,0);
-      o.feet.L=hipL.clone().addScaledVector(nz(V(-1,-.15,0)),legL()*.97);o.toeDir.L=V(-1,-.05,0);
+      o.feet.L=hipL.clone().addScaledVector(nz(V(-1,-.1,0)),legL()*.97);o.toeDir.L=V(-1,-.05,0);
       o.ank={L:o.feet.L,R:o.feet.R};
-      o.hands.R=vsum(G.S,1,G.lat,-d.shW,V(0,0,-1),.22);o.hands.R.y=.04;o.palm.R=V(0,-1,0);o.elbowPoles.R=vsum(WY,-1,V(0,0,-1),-.4);
+      o.hands.R=vsum(G.S,1,G.lat,-d.shW,V(0,0,-1),.04);o.hands.R.y=BENCH_TOP+.03;o.palm.R=V(0,-1,0);o.elbowPoles.R=vsum(WY,-1,V(0,0,-1),-.4);
       o.hands.L=vsum(P,1,G.lat,d.hipW+.02,V(0,0,1),-.06);o.palm.L=G.lat.clone().negate();o.elbowPoles.L=vsum(WY,1,G.lat,.4);
       o.bar=o.feet.R.clone();return o;}
     setTorso(this.P,nz(V(1,.15,0)),V(0,0,-1));
