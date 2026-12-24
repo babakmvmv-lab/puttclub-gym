@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.9'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.10'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -93,7 +93,7 @@ function vProgSection(){
      ${on?'<span class="pg-badge">برنامهٔ فعال</span>':lk?'<span class="pg-lock">'+IC.lock.replace('width="12" height="12"','width="16" height="16"')+'</span>':'<span class="chev">'+IC.chevL+'</span>'}
     </button>`;};
   return `<div class="sec" id="progsec"><h3>انتخاب برنامه <small style="color:var(--t2)">برنامه‌های ویژهٔ پات‌کلاب</small></h3>
-  ${lockedCode?`<div class="card" style="margin-bottom:10px;border-color:rgba(233,196,106,.4)"><div class="mc" style="color:var(--gold2)">برنامهٔ انتخاب‌شدهٔ قبلی شما (${esc(lockedCode)}) در اشتراک فعلی فعال نیست و برنامهٔ مربی/پیش‌فرض آکادمی در حال استفاده است.</div><button class="btn-ghost" style="width:100%;margin-top:8px" data-act="progclear">حذف انتخاب قبلی</button></div>`:''}
+  ${lockedCode?`<div class="card" style="margin-bottom:10px;border-color:rgba(186,252,80,.4)"><div class="mc" style="color:var(--gold2)">برنامهٔ انتخاب‌شدهٔ قبلی شما (${esc(lockedCode)}) در اشتراک فعلی فعال نیست و برنامهٔ مربی/پیش‌فرض آکادمی در حال استفاده است.</div><button class="btn-ghost" style="width:100%;margin-top:8px" data-act="progclear">حذف انتخاب قبلی</button></div>`:''}
   <div style="display:flex;gap:8px;margin-bottom:12px">${chip('all','همه')}${chip('f','بانوان')}${chip('m','آقایان')}</div>
   ${PROGS19.filter(p=>f==='all'||p.g===f).map(row).join('')}</div>`;
 }
@@ -494,7 +494,7 @@ function vTrain(){
     <div class="mc" style="margin-top:10px">${selProg?'این برنامه را خودتان از بخش «انتخاب برنامه» برگزیده‌اید؛ تا وقتی انتخابتان را حذف نکنید فعال می‌ماند.':cust?`برنامهٔ تخصیص‌داده‌شده توسط مربی${P.start?' — از '+fmtDM.format(new Date(String(P.start).slice(0,10)+'T12:00:00')):''}`:`برنامهٔ پیش‌فرض آکادمی برای ${CHAR[k]} — برنامهٔ اختصاصی مربی جایگزین این می‌شود.`}</div>
     ${selProg?`<div style="display:flex;gap:8px;margin-top:10px"><button class="btn-ghost" style="flex:1" data-act="progscroll">تغییر برنامه</button><button class="btn-ghost" style="flex:1;color:var(--t2)" data-act="progclear">حذف انتخاب</button></div>`
     :can('gym.train.programs')?`<button class="btn-ghost" style="width:100%;margin-top:10px;color:var(--gold)" data-act="progscroll">انتخاب از برنامه‌های ویژهٔ پات‌کلاب ←</button>`:''}
-    ${P.coach_note?`<div class="mc" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(233,196,106,.08);color:var(--gold2)">یادداشت مربی: ${esc(P.coach_note)}</div>`:''}
+    ${P.coach_note?`<div class="mc" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(186,252,80,.08);color:var(--gold2)">یادداشت مربی: ${esc(P.coach_note)}</div>`:''}
   </div></div>`:'')+`
   <div class="sec"><h3>${WDL[sel]} <small class="num" style="color:var(--t2)">${fmtDS.format(selDate)}</small></h3>
   ${d&&its.length?`
@@ -595,7 +595,7 @@ function vMuscles(){
   const active=order.filter(m=>sets[m.id]>0);
   const shown=(active.length?active:PC_MUS.slice(0,3)).slice(0,20);
   const maxV=Math.max(hi,...shown.map(m=>sets[m.id]||0));
-  return `<div class="sec" style="margin-top:16px"><div class="card" style="padding:0;overflow:hidden"><div style="position:relative;height:340px;background:radial-gradient(60% 60% at 50% 30%,rgba(233,196,106,.1),transparent 70%)">
+  return `<div class="sec" style="margin-top:16px"><div class="card" style="padding:0;overflow:hidden"><div style="position:relative;height:340px;background:radial-gradient(60% 60% at 50% 30%,rgba(186,252,80,.1),transparent 70%)">
      <img src="${AU(`assets/mus_${k}.webp`)}" alt="" style="position:absolute;left:50%;top:6px;height:330px;transform:translateX(-50%)">
      <div style="position:absolute;top:14px;right:16px"><div class="mt c3">ریکاوری عضلات هدف</div><div class="mv num">${nf(recovery())}<small>٪</small></div></div>
      </div><div class="mc" style="padding:0 16px 14px;margin:0">آنالیز بار تمرینی بر اساس ۲۰ گروه عضلانی استاندارد — یکپارچه با گزارش‌های مربی</div></div></div>

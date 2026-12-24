@@ -722,14 +722,14 @@ function vDash(){
  const bars=ser.map((x,i)=>{
    const cx=padL+slotW*i+slotW/2,h1=(+x.sessions||0)/maxS*(H-padB-padT);
    const d=x.d||'';
-   return `<rect x="${(cx-bw/2).toFixed(1)}" y="${(H-padB-h1).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,h1).toFixed(1)}" rx="3" fill="#E9C46A" opacity=".9"><title>${E(d)} — ${FN(x.sessions)} جلسه واقعی (${FN(x.users)} عضو)</title></rect>`;
+   return `<rect x="${(cx-bw/2).toFixed(1)}" y="${(H-padB-h1).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,h1).toFixed(1)}" rx="3" fill="#BAFC50" opacity=".9"><title>${E(d)} — ${FN(x.sessions)} جلسه واقعی (${FN(x.users)} عضو)</title></rect>`;
  }).join('');
  const planPts=ser.map((x,i)=>(padL+slotW*i+slotW/2).toFixed(1)+','+(H-padB-(+x.plan||0)/maxS*(H-padB-padT)).toFixed(1)).join(' ');
  const planDots=ser.map((x,i)=>{const cx=padL+slotW*i+slotW/2,cy=H-padB-(+x.plan||0)/maxS*(H-padB-padT);return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.6" fill="#121218" stroke="#74DE45" stroke-width="1.8"><title>جلسات طبق برنامه در ${E(x.d||'')} : ${FN(x.plan)}</title></circle>`;}).join('');
  const dayLabels=ser.map((x,i)=>{if(!(ser.length<=7||i%Math.ceil(ser.length/12)===0))return '';const cx=padL+slotW*i+slotW/2;return `<text x="${cx.toFixed(1)}" y="${H-7}" text-anchor="middle" font-size="10" fill="rgba(235,235,245,.55)">${E(String(x.d||'').slice(5))}</text>`;}).join('');
  const maxVol=Math.max(1,...ser.map(x=>+x.vol||0)),VH=160;
  const volDayLabels=ser.map((x,i)=>{if(!(ser.length<=7||i%Math.ceil(ser.length/12)===0))return '';const cx=padL+slotW*i+slotW/2;return `<text x="${cx.toFixed(1)}" y="154" text-anchor="middle" font-size="10" fill="rgba(235,235,245,.55)">${E(String(x.d||'').slice(5))}</text>`;}).join('');
- const volBars=ser.map((x,i)=>{const cx=padL+slotW*i+slotW/2,vh=(+x.vol||0)/maxVol*(VH-36);return `<rect x="${(cx-bw/2).toFixed(1)}" y="${(VH-24-vh).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,vh).toFixed(1)}" rx="3" fill="rgba(233,196,106,.45)"><title>${E(x.d||'')} — حجم ${FN(x.vol)} kg</title></rect>`;}).join('');
+ const volBars=ser.map((x,i)=>{const cx=padL+slotW*i+slotW/2,vh=(+x.vol||0)/maxVol*(VH-36);return `<rect x="${(cx-bw/2).toFixed(1)}" y="${(VH-24-vh).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,vh).toFixed(1)}" rx="3" fill="rgba(186,252,80,.45)"><title>${E(x.d||'')} — حجم ${FN(x.vol)} kg</title></rect>`;}).join('');
  const e1Top=(Array.isArray(top)?top:[]).slice().sort((a,b)=>(+b.best_e1rm||0)-(+a.best_e1rm||0)).slice(0,6);
  const m20=mus20Summary(s.mus,s.days||ST.statsDays||28);
  const ACT_FA={program_save:'ذخیرهٔ برنامه',program_duplicate:'کپی برنامه',program_archive:'آرشیو برنامه',program_restore:'بازگردانی برنامه',assign:'تخصیص تکی',assign_bulk:'تخصیص گروهی',unassign:'لغو تخصیص',plan_access_save:'تنظیم دسترسی پلن',member_access_save:'تنظیم دسترسی عضو'};
@@ -759,7 +759,7 @@ function vDash(){
    <div class="aa-card-hd"><h3>۱۲ هفتهٔ اخیر <small>جلسات هفتگی از شنبه</small></h3></div>
    ${wk.length?`<div style="display:grid;grid-template-columns:repeat(${wk.length},minmax(0,1fr));gap:6px;align-items:end;height:210px;padding-top:10px">${wk.map((w,i)=>`<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px" title="${E(w.wk)} — ${FN(w.sessions)} جلسه، حجم ${FN(w.vol)} کیلو">
      <span style="font-size:10px;color:var(--aa-gold2)" class="num">${FN(w.sessions)}</span>
-     <div style="width:100%;max-width:30px;height:${Math.max(4,Math.round((+w.sessions||0)/maxWk*140))}px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#FBE3A0,#B48A2C)"></div>
+     <div style="width:100%;max-width:30px;height:${Math.max(4,Math.round((+w.sessions||0)/maxWk*140))}px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#E4FF9E,#84CC16)"></div>
      <span style="font-size:9.5px;color:var(--aa-t3)" dir="ltr">${E(String(w.wk||'').slice(5))}</span></div>`).join('')}</div>`:'<div class="aa-empty">دادهٔ هفتگی نیست.</div>'}
   </div>
  </div>
@@ -883,7 +883,7 @@ function memberListHTML(){
   </div>
   ${fm.map(m=>{const ma=m.maccess||{},s=ST.sel.has(m.username);
    const adh=m.adh_28d==null?null:Math.max(0,Math.min(100,+m.adh_28d||0));
-   return `<div class="aa-mrow"${s?' style="background:rgba(233,196,106,.045)"':''}>
+   return `<div class="aa-mrow"${s?' style="background:rgba(186,252,80,.045)"':''}>
     <div><input type="checkbox" data-af="selOne" data-u="${E(m.username)}"${s?' checked':''} aria-label="انتخاب ${E(m.name||m.username)}"></div>
     <div class="aa-mcell"><div class="aa-person"><span class="aa-ava">${E(initials(m.name,m.username))}</span><div class="tx"><b>${E(m.name||m.username)}</b><small>@${E(m.username)}</small></div></div></div>
     <div class="aa-mcell">${subStatusPill(m)}${m.sub&&m.sub.end?`<div class="aa-dim" style="margin-top:3px">تا ${fmtD(m.sub.end)}</div>`:''}</div>
@@ -1112,7 +1112,7 @@ function vMemberModalBody(){
    </div>`).join('')}</div>`:'<div class="aa-muted">هنوز تمرینی از این عضو ثبت نشده است.</div>'}
   <div style="margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)">
    <div class="aa-muted" style="font-size:12px">تعداد اندازه‌گیری‌ها: <b class="num">${FN(ms.length)}</b>${lastM&&lastM.weight?` · آخرین وزن: <b class="num">${FN(lastM.weight,1)} kg</b> (${fmtD(lastM.date)})`:''}</div>
-   ${(()=>{const wm=ms.filter(m=>m&&+m.weight>0).slice(-12);if(wm.length<2)return '';const lo=Math.min(...wm.map(m=>+m.weight))-1,hi=Math.max(...wm.map(m=>+m.weight))+1,sp=wm.map((m,i)=>((12+i*276/Math.max(1,wm.length-1)).toFixed(1))+','+(64-(+m.weight-lo)/Math.max(0.1,hi-lo)*52).toFixed(1)).join(' ');return `<div style="margin-top:6px"><svg viewBox="0 0 300 72" style="width:100%;max-width:340px;height:72px" role="img" aria-label="روند وزن"><polyline points="${sp}" fill="none" stroke="#E9C46A" stroke-width="2"/><text x="8" y="68" font-size="10" fill="rgba(235,235,245,.5)">${E(fmtD(wm[0].date))}</text><text x="292" y="68" text-anchor="end" font-size="10" fill="rgba(235,235,245,.5)">${E(fmtD(wm[wm.length-1].date))}</text></svg></div>`;})()}
+   ${(()=>{const wm=ms.filter(m=>m&&+m.weight>0).slice(-12);if(wm.length<2)return '';const lo=Math.min(...wm.map(m=>+m.weight))-1,hi=Math.max(...wm.map(m=>+m.weight))+1,sp=wm.map((m,i)=>((12+i*276/Math.max(1,wm.length-1)).toFixed(1))+','+(64-(+m.weight-lo)/Math.max(0.1,hi-lo)*52).toFixed(1)).join(' ');return `<div style="margin-top:6px"><svg viewBox="0 0 300 72" style="width:100%;max-width:340px;height:72px" role="img" aria-label="روند وزن"><polyline points="${sp}" fill="none" stroke="#BAFC50" stroke-width="2"/><text x="8" y="68" font-size="10" fill="rgba(235,235,245,.5)">${E(fmtD(wm[0].date))}</text><text x="292" y="68" text-anchor="end" font-size="10" fill="rgba(235,235,245,.5)">${E(fmtD(wm[wm.length-1].date))}</text></svg></div>`;})()}
    ${ms.length?`<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${ms.slice(-5).reverse().map(m=>`<span class="aa-pill" style="font-size:11px">${fmtD(m.date)}${m.weight?' · '+FN(m.weight,1)+'kg':''}${m.waist?' · کمر '+FN(m.waist,1):''}</span>`).join('')}</div>`:''}
   </div>
  </div>`;
@@ -1168,7 +1168,7 @@ function planMatrixHTML(){
    </div>`;}).join('')}</div>`;
 }
 function vPlans(){
- const tabBtns=PLANS.map(p=>`<button type="button" class="${ST.selPlan===p?'on':''}" style="padding:9px 15px;border-radius:11px;font-weight:750;font-size:13px;${ST.selPlan===p?'background:rgba(233,196,106,.18);color:var(--aa-gold2);box-shadow:inset 0 0 0 1px rgba(233,196,106,.4)':'background:rgba(255,255,255,.03);color:var(--aa-t2)'}" data-aa="plSel" data-v="${p}">${E(PLAN_LBL[p])}</button>`).join('');
+ const tabBtns=PLANS.map(p=>`<button type="button" class="${ST.selPlan===p?'on':''}" style="padding:9px 15px;border-radius:11px;font-weight:750;font-size:13px;${ST.selPlan===p?'background:rgba(186,252,80,.18);color:var(--aa-gold2);box-shadow:inset 0 0 0 1px rgba(186,252,80,.4)':'background:rgba(255,255,255,.03);color:var(--aa-t2)'}" data-aa="plSel" data-v="${p}">${E(PLAN_LBL[p])}</button>`).join('');
  return `<div class="aa-card" style="margin-bottom:14px">
   <div class="aa-card-hd" style="margin-bottom:10px"><h3>پیش‌فرض دسترسی پلن‌ها <small>۱۸ گره باشگاه — ذخیره در gym.plan_access (فقط باشگاه)</small></h3></div>
   <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${tabBtns}</div>
@@ -1223,7 +1223,7 @@ function progListHTML(){
  if(ST.progsLoading&&!ST.progs)return `<span class="aa-spin"></span>`;
  if(ST.progsErr&&!ST.progs)return `<div class="aa-empty">${E(ST.progsErr)} <div style="margin-top:10px"><button class="aa-btn" data-aa="refresh">تلاش دوباره</button></div></div>`;
  const pills=[['all','همه'],['tpl','قالب‌های کتابخانه‌ای'],['custom','برنامه‌های سفارشی'],['arch','آرشیوشده']];
- return `<div class="aa-card-hd" style="margin-bottom:12px"><div style="display:flex;gap:7px;flex-wrap:wrap">${pills.map(([v,l])=>`<button class="aa-btn sm ${ST.pType===v?'aa-btn-out':''}" data-aa="pType" data-v="${v}" style="${ST.pType===v?'border-color:rgba(233,196,106,.7)':''}">${l}</button>`).join('')}</div><span class="aa-muted">${FN(list.length)} برنامه</span></div>
+ return `<div class="aa-card-hd" style="margin-bottom:12px"><div style="display:flex;gap:7px;flex-wrap:wrap">${pills.map(([v,l])=>`<button class="aa-btn sm ${ST.pType===v?'aa-btn-out':''}" data-aa="pType" data-v="${v}" style="${ST.pType===v?'border-color:rgba(186,252,80,.7)':''}">${l}</button>`).join('')}</div><span class="aa-muted">${FN(list.length)} برنامه</span></div>
  ${list.length?`<div class="aa-pgrid">${list.map(p=>{
    const days=p.days||{},totItems=Object.keys(days).reduce((a,k)=>a+progItems(days[k]).length,0);
    return `<div class="aa-pcard${p.active===false?' arch':''}" data-pcard="${E(p.code)}">
@@ -1704,7 +1704,7 @@ function asListHTML(){
  if(ST.membersErr&&!ST.members)return `<div class="aa-empty" style="margin:14px">${E(ST.membersErr)}</div>`;
  const rows=cand.length?cand.slice(0,500).map(m=>{
    const grp=memberGroup(m),on=ST.asSel.has(m.username);
-   return `<div class="aa-arow" style="${on?'background:rgba(233,196,106,.05)':''}">
+   return `<div class="aa-arow" style="${on?'background:rgba(186,252,80,.05)':''}">
     <div><input type="checkbox" data-af="asOne" data-u="${E(m.username)}"${on?' checked':''} aria-label="انتخاب ${E(m.name||m.username)}"></div>
     <div class="aa-person"><span class="aa-ava" style="width:32px;height:32px;font-size:12px">${E(initials(m.name,m.username))}</span><div class="tx"><b>${E(m.name||m.username)}</b><small>@${E(m.username)}</small></div></div>
     <div class="aa-hide-sm"><span class="aa-pill">${E(AUD_SHORT[grp]||grp)}</span></div>
@@ -2434,7 +2434,7 @@ document.addEventListener('change',e=>{
   case 'fAcc':ST.fAcc=v;renderMemberListOnly();break;
   case 'fSub':ST.fSub=v;renderMemberListOnly();break;
   case 'fGender':ST.fGender=v;renderMemberListOnly();break;
-  case 'selOne':{if(t.checked)ST.sel.add(t.dataset.u);else ST.sel.delete(t.dataset.u);const r=t.closest('.aa-mrow');if(r)r.style.background=t.checked?'rgba(233,196,106,.045)':'';renderBulkBarOnly();break;}
+  case 'selOne':{if(t.checked)ST.sel.add(t.dataset.u);else ST.sel.delete(t.dataset.u);const r=t.closest('.aa-mrow');if(r)r.style.background=t.checked?'rgba(186,252,80,.045)':'';renderBulkBarOnly();break;}
   case 'selPage':{const fm=filteredMembers();fm.forEach(m=>{if(t.checked)ST.sel.add(m.username);else ST.sel.delete(m.username);});renderMemberListOnly();break;}
   case 'pAud':ST.pAud=v;renderProgListOnly();break;
   case 'plAll':ST.plAll=!!t.checked;break;
@@ -2446,7 +2446,7 @@ document.addEventListener('change',e=>{
   case 'edActive':if(ST.ed)ST.ed.active=!!t.checked;break;
   case 'itEx':{if(!ST.ed)break;syncEdInputs();const it=ST.ed.days[ST.ed.wd].items[+t.dataset.gi];if(it){it.ex=v;it.kg=defKgSafe(v,ST.ed.audience||'m');refreshEdDay();}break;}
   case 'asAud':ST.asAud[v]=!!t.checked;renderAsListOnly();break;
-  case 'asOne':{if(t.checked)ST.asSel.add(t.dataset.u);else ST.asSel.delete(t.dataset.u);const r=t.closest('.aa-arow');if(r)r.style.background=t.checked?'rgba(233,196,106,.05)':'';updateAsLabels();break;}
+  case 'asOne':{if(t.checked)ST.asSel.add(t.dataset.u);else ST.asSel.delete(t.dataset.u);const r=t.closest('.aa-arow');if(r)r.style.background=t.checked?'rgba(186,252,80,.05)':'';updateAsLabels();break;}
   case 'asProg':ST.asProg=v;{const p=(ST.progs||[]).find(x=>x.code===v);if(p&&p.audience&&['m','f','g','t'].includes(p.audience))ST.asAud={m:false,f:false,g:false,t:false,[p.audience]:true};}if(ST.view==='assign')renderView();break;
   case 'asStart':ST.asStart=v;break;
  }
