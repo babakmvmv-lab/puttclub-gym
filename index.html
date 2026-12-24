@@ -1105,6 +1105,108 @@ body.ipfull{overflow:hidden}
 #adminApp.aa-light .aa-kpi .dn{background:rgba(229,72,77,.12)}
 #adminApp.aa-light .aa-chart-box{background:var(--aa-panel2)}
 
+/* ===== v3.19.17 member Overview: Dark Frosted Glass design system (liquid-glass tokens) ===== */
+#adminApp .aa-ov.aa-ovx{grid-template-columns:300px minmax(0,1fr);grid-template-areas:"top top" "pick main";--g-line:rgba(148,197,255,.16);--g-cy:#22d3ee;--g-te:#2dd4bf;--g-tx:#eaf4ff;--g-dim:rgba(207,230,255,.62);position:relative;border-radius:26px;padding:16px;border:1px solid var(--g-line);color:var(--g-tx);background:radial-gradient(900px 520px at 88% -10%,rgba(34,211,238,.20),transparent 60%),radial-gradient(760px 560px at -12% 112%,rgba(45,212,191,.15),transparent 60%),radial-gradient(520px 300px at 45% 118%,rgba(59,130,246,.12),transparent 65%),linear-gradient(160deg,#0c1c34,#071222 55%,#0a1d36)}
+#adminApp .aa-ov.aa-ovx .ovx-topbar{grid-area:top;display:flex;align-items:center;gap:12px;padding:12px 16px}
+#adminApp .aa-ov.aa-ovx .aa-ov-pick{grid-area:pick;position:sticky;top:12px}
+#adminApp .aa-ov.aa-ovx .aa-ov-main{grid-area:main;min-width:0}
+#adminApp .aa-ovx .aa-card{background:linear-gradient(155deg,rgba(255,255,255,.075),rgba(255,255,255,.02));border:1px solid var(--g-line);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 18px 42px rgba(2,8,20,.38);backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);color:var(--g-tx);animation:ovxIn .5s ease both}
+@keyframes ovxIn{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){#adminApp .aa-ovx .aa-card{animation:none}}
+#adminApp .aa-ovx .aa-muted{color:var(--g-dim)}
+#adminApp .aa-ovx .ovx-logo{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:14px;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.35);color:#67e8f9}
+#adminApp .aa-ovx .ovx-logo svg{width:20px;height:20px}
+#adminApp .aa-ovx .ovx-brandtx b{display:block;font-size:15px}
+#adminApp .aa-ovx .ovx-brandtx small{color:var(--g-dim);font-size:11px}
+#adminApp .aa-ovx .ovx-topbar input{flex:1;min-width:140px;height:44px;border-radius:99px;background:rgba(4,12,24,.5);border:1px solid var(--g-line);color:var(--g-tx);padding:0 16px;font:inherit;font-size:13px;outline:none}
+#adminApp .aa-ovx .ovx-topbar input:focus{border-color:rgba(34,211,238,.55)}
+#adminApp .aa-ovx .aa-ov-list{display:flex;flex-direction:column;gap:8px;max-height:62vh;overflow:auto;padding-inline-end:2px}
+#adminApp .aa-ovx .aa-ov-m{display:flex;gap:10px;align-items:center;width:100%;text-align:right;background:rgba(255,255,255,.045);border:1px solid rgba(148,197,255,.12);border-radius:16px;padding:9px 10px;color:var(--g-tx);cursor:pointer;font:inherit}
+#adminApp .aa-ovx .aa-ov-m.on{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.12)}
+#adminApp .aa-ovx .aa-ov-mtx{flex:1;min-width:0;display:flex;flex-direction:column}
+#adminApp .aa-ovx .aa-ov-mtx b{font-size:13px}
+#adminApp .aa-ovx .aa-ov-mtx small{font-size:10.5px;color:var(--g-dim)}
+#adminApp .aa-ovx .aa-ov-mside{display:flex;flex-direction:column;align-items:center;flex:none}
+#adminApp .aa-ovx .aa-ov-mside .num{font-size:15px;font-weight:800;color:#67e8f9}
+#adminApp .aa-ovx .aa-ov-mside small{font-size:9px;color:var(--g-dim)}
+#adminApp .aa-ovx .ovx-hero{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px;padding:16px}
+#adminApp .aa-ovx .ovx-id{display:flex;gap:12px;align-items:center;min-width:0;flex:1}
+#adminApp .aa-ovx .ovx-idtx h3{margin:0;font-size:19px}
+#adminApp .aa-ovx .ovx-dim{color:var(--g-dim)}
+#adminApp .aa-ovx .aa-ov-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#adminApp .aa-ovx .aa-pill{background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.28);color:#a5f3fc;border-radius:99px;padding:3px 10px;font-size:10.5px;font-weight:700}
+#adminApp .aa-ovx .aa-pill.grn{background:rgba(186,252,80,.12);border-color:rgba(186,252,80,.35);color:#d9f99d}
+#adminApp .aa-ovx .ovx-ringwrap{position:relative;width:104px;height:104px;flex:none}
+#adminApp .aa-ovx .ovx-ring{width:104px;height:104px;transform:rotate(-90deg)}
+#adminApp .aa-ovx .ovx-ring circle{fill:none;stroke-width:7;stroke-linecap:round}
+#adminApp .aa-ovx .ovx-ringbg{stroke:rgba(148,197,255,.16)}
+#adminApp .aa-ovx .ovx-ringfg{stroke:#22d3ee;filter:drop-shadow(0 0 6px rgba(34,211,238,.55))}
+#adminApp .aa-ovx .ovx-ringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#adminApp .aa-ovx .ovx-ringc b{font-size:19px}
+#adminApp .aa-ovx .ovx-ringc small{font-size:8.5px;color:var(--g-dim);text-align:center;padding:0 8px}
+#adminApp .aa-ovx .ovx-hmeta{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;flex:none}
+#adminApp .aa-ovx .ovx-hmeta span{display:flex;flex-direction:column}
+#adminApp .aa-ovx .ovx-hmeta small{font-size:10px;color:var(--g-dim)}
+#adminApp .aa-ovx .ovx-hmeta b{font-size:13.5px}
+#adminApp .aa-ovx .ovx-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+#adminApp .aa-ovx .ovx-tile{position:relative;padding:14px;display:flex;flex-direction:column;gap:2px}
+#adminApp .aa-ovx .ovx-tic{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:rgba(34,211,238,.13);border:1px solid rgba(34,211,238,.30);color:#67e8f9;margin-bottom:6px}
+#adminApp .aa-ovx .ovx-tic svg{width:20px;height:20px}
+#adminApp .aa-ovx .ovx-tlb{font-size:11px;color:var(--g-dim);font-weight:700}
+#adminApp .aa-ovx .ovx-tval{font-size:24px;font-weight:850;line-height:1.2}
+#adminApp .aa-ovx .ovx-tval small{font-size:12px;color:var(--g-dim)}
+#adminApp .aa-ovx .aa-delta{display:inline-flex;align-self:flex-start;border-radius:99px;padding:2px 9px;font-size:10.5px;font-weight:800;margin-top:2px}
+#adminApp .aa-ovx .aa-delta.up{background:rgba(45,212,160,.15);color:#6ee7b7}
+#adminApp .aa-ovx .aa-delta.dn{background:rgba(248,113,113,.13);color:#fca5a5}
+#adminApp .aa-ovx .aa-delta.flat{background:rgba(148,197,255,.12);color:var(--g-dim)}
+#adminApp .aa-ovx .aa-spark{width:100%;height:30px;margin-top:auto}
+#adminApp .aa-ovx .aa-spark polyline{stroke:#22d3ee}
+#adminApp .aa-ovx .ovx-grid3{display:grid;grid-template-columns:1.2fr .95fr 1fr;gap:14px;margin-bottom:14px}
+#adminApp .aa-ovx .ovx-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#adminApp .aa-ovx .ovx-chart{padding:16px}
+#adminApp .aa-ovx .aa-chart-h h3{display:flex;align-items:center;gap:8px;margin:0;font-size:14.5px}
+#adminApp .aa-ovx .ovx-hic{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:10px;background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.28);color:#5eead4}
+#adminApp .aa-ovx .ovx-hic svg{width:17px;height:17px}
+#adminApp .aa-ovx .aa-chart-h p{margin:3px 0 0;font-size:11px;color:var(--g-dim)}
+#adminApp .aa-ovx .aa-svg .b{fill:rgba(56,189,248,.45)}
+#adminApp .aa-ovx .aa-svg .b.best{fill:#e0f7ff}
+#adminApp .aa-ovx .aa-svg .gl{stroke:rgba(148,197,255,.13)}
+#adminApp .aa-ovx .aa-svg .bv{fill:#bae6fd}
+#adminApp .aa-ovx .aa-svg .bl{fill:rgba(207,230,255,.5)}
+#adminApp .aa-ovx .aa-svg .ln{stroke:#22d3ee}
+#adminApp .aa-ovx .aa-svg .ar{fill:rgba(34,211,238,.13)}
+#adminApp .aa-ovx .aa-svg .dt{fill:#a5f3fc;stroke:#0b1a30}
+#adminApp .aa-ovx .aa-hm0{background:rgba(148,197,255,.09)!important}
+#adminApp .aa-ovx .aa-hm1{background:#0e7490}
+#adminApp .aa-ovx .aa-hm2{background:#0891b2}
+#adminApp .aa-ovx .aa-hm3{background:#22d3ee}
+#adminApp .aa-ovx .aa-hm4{background:#a5f3fc;box-shadow:0 0 6px rgba(34,211,238,.5)}
+#adminApp .aa-ovx .ovx-dwrap{display:flex;gap:14px;align-items:center}
+#adminApp .aa-ovx .ovx-donut{width:118px;height:118px;flex:none}
+#adminApp .aa-ovx .ovx-dlegwrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+#adminApp .aa-ovx .ovx-dleg{display:flex;align-items:center;gap:7px;font-size:11.5px}
+#adminApp .aa-ovx .ovx-dleg i{width:9px;height:9px;border-radius:3px;flex:none}
+#adminApp .aa-ovx .ovx-dlegnm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#adminApp .aa-ovx .ovx-dleg b{color:#a5f3fc}
+#adminApp .aa-ovx .ovx-dleg small{color:var(--g-dim);font-size:10px}
+#adminApp .aa-ovx .aa-minibar{height:6px;border-radius:99px;background:rgba(148,197,255,.12);overflow:hidden;margin:5px 0 3px}
+#adminApp .aa-ovx .aa-minibar i{display:block;height:100%;background:linear-gradient(90deg,#0ea5b7,#22d3ee);border-radius:99px}
+#adminApp .aa-ovx .ovx-ex{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid rgba(148,197,255,.08)}
+#adminApp .aa-ovx .ovx-ex:last-child{border-bottom:0}
+#adminApp .aa-ovx .ovx-exn{width:26px;height:26px;flex:none;display:grid;place-items:center;border-radius:9px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.28);color:#67e8f9;font-size:11px;font-weight:800}
+#adminApp .aa-ovx .ovx-extx{flex:1;min-width:0}
+#adminApp .aa-ovx .ovx-exr{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#adminApp .aa-ovx .ovx-exr b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#adminApp .aa-ovx .ovx-rec{font-size:10.5px;font-weight:800;color:#a5f3fc;background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.25);padding:2px 8px;border-radius:99px;flex:none}
+#adminApp .aa-ovx .ovx-extx small{font-size:10px;color:var(--g-dim)}
+#adminApp .aa-ovx .ovx-ins{margin:0;padding-inline-start:18px;font-size:12.5px;line-height:2;color:#dbeafe}
+#adminApp .aa-ovx .ovx-wline{margin-top:10px;border-top:1px solid rgba(148,197,255,.10);padding-top:8px}
+#adminApp .aa-ovx .ovx-wline .aa-ov-sub2{font-size:11px;color:var(--g-dim)}
+@media(max-width:1150px){#adminApp .aa-ovx .ovx-grid3{grid-template-columns:1fr 1fr}#adminApp .aa-ovx .ovx-kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){#adminApp .aa-ov.aa-ovx{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "main" "pick";padding:12px}#adminApp .aa-ov.aa-ovx .aa-ov-pick{position:static}#adminApp .aa-ovx .ovx-grid3,#adminApp .aa-ovx .ovx-grid2{grid-template-columns:1fr}#adminApp .aa-ovx .aa-ov-list{max-height:240px}#adminApp .aa-ovx .ovx-hmeta{grid-template-columns:repeat(4,1fr);width:100%}}
+/* v3.19.17 topbar wrap: search drops below title on phones */
+@media(max-width:860px){#adminApp .aa-ovx .ovx-topbar{flex-wrap:wrap}#adminApp .aa-ovx .ovx-topbar input{flex:1 1 100%}}
+
 /* ===== Workout Session Player v2 (poster 2.0) — scoped under .w2 so the rest of the app is untouched ===== */
 .w2{
  --w-bg:#050608;--w-bg2:#090C0E;--w-card:#0D1113;--w-card2:#12171A;--w-line:rgba(255,255,255,.10);
@@ -1286,6 +1388,53 @@ body.w2on{--w-bg:#050608;--w-bg2:#090C0E;--w-card:#0D1113;--w-card2:#12171A;--w-
 #wshud .w2-hud .prog{background:rgba(5,6,8,.88);color:#F6E2A1;border-color:rgba(186,252,80,.55)}
 
 #wshud .w2-hud .prog{height:auto;overflow:visible;line-height:1.7}
+
+/* v3.19.17: compact dock fits the 30% frame without scroll (stage stays 70dvh) + fullscreen exit */
+#push.w2mode-act .w2-dock{padding:9px 15px calc(var(--sab) + 7px)}
+.w2-docktop{display:flex;align-items:center;gap:10px;margin-bottom:3px}
+.w2-docktop .w2-segbar{flex:1;margin:0}
+.w2-dockday{font-size:10px;font-weight:800;color:var(--w-gold1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#push.w2mode-act .w2-dock h2{font-size:17px;line-height:1.28}
+#push.w2mode-act .w2-dock .en{font-size:10.5px;margin-top:0}
+.w2-repbox{padding:5px 10px;min-width:58px}
+.w2-repbox b{font-size:14px}
+.w2-tags{margin-top:5px}
+.w2-tag{font-size:10px;padding:3px 9px}
+.w2-boxes{margin-top:8px;padding:6px 2px}
+.w2-box small{font-size:9.5px}
+.w2-box b{font-size:13.5px}
+.w2-box .w2-loadpill{display:block;margin-top:1px;font-size:9px;color:var(--w-gold1);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w2-coachnote{font-size:10.5px;line-height:1.55;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.w2-actrow{margin-top:8px}
+.w2-actrow button{min-height:38px}
+.w2-dock .btn-gold{margin-top:8px;min-height:44px;font-size:14.5px}
+.w2-skiprow{margin-top:5px}
+.w2-skiprow button{padding:5px 0;font-size:11px}
+.w2-fexit{display:none}
+body.ipfull .w2-fexit{display:grid;place-items:center;position:fixed;top:calc(var(--sat) + 10px);inset-inline-start:12px;z-index:170;width:46px;height:46px;border-radius:50%;background:rgba(13,17,19,.74);border:1px solid rgba(186,252,80,.55);color:#BAFC50;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body.ipfull #wshud{display:none!important}
+body.ipfull .w2-slotwrap{overflow:visible}
+/* v3.19.17b: tighter dock — fits 30% frame even with load-pill sub-line + coach note */
+#push.w2mode-act .w2-dock{padding:7px 15px calc(var(--sab) + 5px)}
+.w2-docktop{margin-bottom:2px}
+.w2-dockday{font-size:9.5px;line-height:1.2}
+#push.w2mode-act .w2-dock h2{font-size:15.5px;line-height:1.22}
+#push.w2mode-act .w2-dock .en{font-size:10px;line-height:1.3}
+.w2-repbox{display:flex;align-items:center;gap:6px;padding:4px 11px;min-width:0}
+.w2-repbox small{display:inline;font-size:9px;line-height:1.2;white-space:nowrap}
+.w2-repbox b{font-size:13px;line-height:1.2}
+.w2-tags{margin-top:4px}
+.w2-tag{padding:2px 9px;line-height:1.35}
+.w2-boxes{margin-top:6px;padding:4px 2px}
+.w2-box small{font-size:9.5px;line-height:1.2}
+.w2-box b{font-size:13px;line-height:1.2}
+.w2-box .w2-loadpill{font-size:9px;line-height:1.25}
+.w2-coachnote{-webkit-line-clamp:1;margin-top:5px}
+.w2-actrow{margin-top:6px}
+.w2-actrow button{min-height:34px}
+.w2-dock .btn-gold{margin-top:6px;min-height:40px}
+.w2-skiprow{margin-top:3px}
+.w2-skiprow button{padding:3px 0;line-height:1.3}
 </style>
 </head>
 <body>
@@ -1323,7 +1472,7 @@ body.w2on{--w-bg:#050608;--w-bg2:#090C0E;--w-card:#0D1113;--w-card2:#12171A;--w-
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.16'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.17'};
 const GEO={"m":{"c":[0.1715,0.8465],"top":0.1784,"neck":[0.2733,0.4562,0.5425],"chest":[0.3353,0.385,0.615],"waist":[0.4289,0.405,0.5938],"hip":[0.5043,0.3812,0.6162],"biceps":[0.3645,0.32,0.374],"forearm":[0.4396,0.305,0.3575],"thigh":[0.5538,0.505,0.625],"calf":[0.6879,0.5312,0.6075]},"f":{"c":[0.166,0.8438],"top":0.1729,"neck":[0.288,0.465,0.5337],"chest":[0.3397,0.41,0.59],"waist":[0.4155,0.43,0.5687],"hip":[0.4857,0.39,0.6088],"biceps":[0.3664,0.3475,0.4],"forearm":[0.4333,0.3225,0.3675],"thigh":[0.5393,0.505,0.6125],"calf":[0.6821,0.54,0.6075]},"g":{"c":[0.1924,0.8479],"top":0.1993,"neck":[0.2914,0.4637,0.535],"chest":[0.343,0.405,0.595],"waist":[0.4187,0.4188,0.5813],"hip":[0.4888,0.395,0.6025],"biceps":[0.368,0.355,0.4075],"forearm":[0.4373,0.33,0.3725],"thigh":[0.5424,0.5038,0.6062],"calf":[0.6869,0.535,0.6062]},"t":{"c":[0.1931,0.8465],"top":0.2,"neck":[0.2955,0.4662,0.5325],"chest":[0.3548,0.38,0.62],"waist":[0.4444,0.3937,0.605],"hip":[0.5165,0.3912,0.6075],"biceps":[0.3825,0.3325,0.4],"forearm":[0.4545,0.31,0.3663],"thigh":[0.564,0.5012,0.615],"calf":[0.6922,0.525,0.6112]}};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -2077,12 +2226,12 @@ function finish(){
 /* ---------- offline package: all heavy files (3D player + images) live in IndexedDB.
    Downloaded once via the «بروزرسانی» screen; later only changed files (by hash) are fetched.
    version.json is always read fresh (no cache), so a new release is detected immediately. ---------- */
-const PKG={code:'9b9b2d9087',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_arms_f.webp":["48b0961d3d",80178],"assets/cat_arms_g.webp":["91d4740a81",82918],"assets/cat_arms_m.webp":["55f102d26a",63266],"assets/cat_arms_t.webp":["1e46f36fdc",81464],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_back_f.webp":["a7905e7866",131794],"assets/cat_back_g.webp":["b49818377c",97760],"assets/cat_back_m.webp":["7eedda9928",48740],"assets/cat_back_t.webp":["1fbb7b538c",139886],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_chest_f.webp":["358b698849",122808],"assets/cat_chest_g.webp":["47765b151f",100462],"assets/cat_chest_m.webp":["f3272672fa",49214],"assets/cat_chest_t.webp":["ec98fb7244",97432],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_core_f.webp":["a72b712491",68160],"assets/cat_core_g.webp":["50bc152f69",72382],"assets/cat_core_m.webp":["5e15fdfe18",108148],"assets/cat_core_t.webp":["06da9399d6",82482],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_golf_f.webp":["0e939a2a82",130810],"assets/cat_golf_g.webp":["8bb68586af",85512],"assets/cat_golf_m.webp":["2c54535d96",59480],"assets/cat_golf_t.webp":["59fa8c2211",83182],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_f.webp":["8a7a499154",118686],"assets/cat_lower_body_g.webp":["553d2dd046",98406],"assets/cat_lower_body_m.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_t.webp":["f7e7335a3d",116696],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_neck_f.webp":["ed6d3d92da",75562],"assets/cat_neck_g.webp":["b674ad0d58",85044],"assets/cat_neck_m.webp":["b7e0720f95",66804],"assets/cat_neck_t.webp":["08972b6def",92136],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/cat_shoulders_f.webp":["9779997e46",118886],"assets/cat_shoulders_g.webp":["7de743b516",107290],"assets/cat_shoulders_m.webp":["ad485f98df",64958],"assets/cat_shoulders_t.webp":["dc454223e3",127640],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["5068a8886a",244666],"assets/poster_M10.jpg":["f91aef05fb",293889],"assets/poster_M11.jpg":["dc642aed73",300653],"assets/poster_M12.jpg":["5c87777aca",252605],"assets/poster_M13.jpg":["5701e37e7e",302165],"assets/poster_M14.jpg":["40da4b68c9",236320],"assets/poster_M15.jpg":["5b518878ba",299947],"assets/poster_W06.jpg":["d0939a367f",245071],"assets/poster_W07.jpg":["8a6bc0016c",262100],"assets/poster_W08.jpg":["9da015ade7",222122],"assets/poster_W09.jpg":["73b2ea917d",287490],"assets/poster_W10.jpg":["fb55ddd31b",251426],"assets/poster_W11.jpg":["bc3ef5d593",224606],"assets/poster_W12.jpg":["24e7c3788a",247816],"assets/poster_W13.jpg":["654966c062",257367],"assets/poster_W14.jpg":["b7f894bc1a",194883],"assets/poster_W15.jpg":["1da90db2be",189497],"assets/poster_W16.jpg":["58fa7047ac",243654],"assets/poster_W17.jpg":["3817bf9303",249688],"play/bench-press.html":["7de5ab8242",18338005]}};   // what THIS build expects: {path:[hash,bytes]}
+const PKG={code:'bbd54373f2',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_arms_f.webp":["48b0961d3d",80178],"assets/cat_arms_g.webp":["91d4740a81",82918],"assets/cat_arms_m.webp":["55f102d26a",63266],"assets/cat_arms_t.webp":["1e46f36fdc",81464],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_back_f.webp":["a7905e7866",131794],"assets/cat_back_g.webp":["b49818377c",97760],"assets/cat_back_m.webp":["7eedda9928",48740],"assets/cat_back_t.webp":["1fbb7b538c",139886],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_chest_f.webp":["358b698849",122808],"assets/cat_chest_g.webp":["47765b151f",100462],"assets/cat_chest_m.webp":["f3272672fa",49214],"assets/cat_chest_t.webp":["ec98fb7244",97432],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_core_f.webp":["a72b712491",68160],"assets/cat_core_g.webp":["50bc152f69",72382],"assets/cat_core_m.webp":["5e15fdfe18",108148],"assets/cat_core_t.webp":["06da9399d6",82482],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_golf_f.webp":["0e939a2a82",130810],"assets/cat_golf_g.webp":["8bb68586af",85512],"assets/cat_golf_m.webp":["2c54535d96",59480],"assets/cat_golf_t.webp":["59fa8c2211",83182],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_f.webp":["8a7a499154",118686],"assets/cat_lower_body_g.webp":["553d2dd046",98406],"assets/cat_lower_body_m.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_t.webp":["f7e7335a3d",116696],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_neck_f.webp":["ed6d3d92da",75562],"assets/cat_neck_g.webp":["b674ad0d58",85044],"assets/cat_neck_m.webp":["b7e0720f95",66804],"assets/cat_neck_t.webp":["08972b6def",92136],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/cat_shoulders_f.webp":["9779997e46",118886],"assets/cat_shoulders_g.webp":["7de743b516",107290],"assets/cat_shoulders_m.webp":["ad485f98df",64958],"assets/cat_shoulders_t.webp":["dc454223e3",127640],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["5068a8886a",244666],"assets/poster_M10.jpg":["f91aef05fb",293889],"assets/poster_M11.jpg":["dc642aed73",300653],"assets/poster_M12.jpg":["5c87777aca",252605],"assets/poster_M13.jpg":["5701e37e7e",302165],"assets/poster_M14.jpg":["40da4b68c9",236320],"assets/poster_M15.jpg":["5b518878ba",299947],"assets/poster_W06.jpg":["d0939a367f",245071],"assets/poster_W07.jpg":["8a6bc0016c",262100],"assets/poster_W08.jpg":["9da015ade7",222122],"assets/poster_W09.jpg":["73b2ea917d",287490],"assets/poster_W10.jpg":["fb55ddd31b",251426],"assets/poster_W11.jpg":["bc3ef5d593",224606],"assets/poster_W12.jpg":["24e7c3788a",247816],"assets/poster_W13.jpg":["654966c062",257367],"assets/poster_W14.jpg":["b7f894bc1a",194883],"assets/poster_W15.jpg":["1da90db2be",189497],"assets/poster_W16.jpg":["58fa7047ac",243654],"assets/poster_W17.jpg":["3817bf9303",249688],"assets/audio/done.mp3":["33a4fc7c17",10989],"assets/audio/down.mp3":["7daaddd2f9",7821],"assets/audio/go.mp3":["247d60ba93",7053],"assets/audio/n1.mp3":["579530c5ed",5421],"assets/audio/n2.mp3":["ecda3281de",4269],"assets/audio/n3.mp3":["f1a4047a83",5229],"assets/audio/n4.mp3":["6d4984e151",4749],"assets/audio/n5.mp3":["7340e0b183",5613],"assets/audio/ready.mp3":["060cb2826b",10989],"play/bench-press.html":["fccea5bbfb",18339107]}};   // what THIS build expects: {path:[hash,bytes]}
 const PK={db:null,urls:{},meta:LS.get('pcgym.pkg')||{},checked:0,busy:false};
 function pkDB(){return PK.db||(PK.db=new Promise((ok,no)=>{const r=indexedDB.open('pcgym-pkg',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}));}
 async function pkTx(mode,fn){const db=await pkDB();return new Promise((ok,no)=>{const t=db.transaction('f',mode),st=t.objectStore('f');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
 const pkGet=p=>pkTx('readonly',st=>st.get(p)),pkPut=(p,v)=>pkTx('readwrite',st=>{st.put(v,p);}),pkDel=p=>pkTx('readwrite',st=>{st.delete(p);});
-const MIMEX={webp:'image/webp',png:'image/png',html:'text/html;charset=utf-8',jpg:'image/jpeg'};
+const MIMEX={mp3:'audio/mpeg',webp:'image/webp',png:'image/png',html:'text/html;charset=utf-8',jpg:'image/jpeg'};
 const mimeOf=p=>MIMEX[p.split('.').pop()]||'application/octet-stream';
 function AU(p){return PK.urls[p]||(p+'?v='+((PKG.files[p]||[])[0]||''));}
 const pkHave=files=>Object.keys(files).filter(p=>PK.meta[p]===files[p][0]);
@@ -9155,32 +9304,64 @@ function loadOv(u,force){
  call('admin_member',{username:u}).then(r=>{if(ST.ovUser!==u)return;ST.ovData=r;ST.ovLoading=false;renderView();})
  .catch(e=>{if(ST.ovUser!==u)return;ST.ovLoading=false;ST.ovErr=(e&&e.message)||'خطا در دریافت اطلاعات عضو';renderView();});
 }
+const OVIC={
+cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+bb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12h20M6 8v8M18 8v8M9.5 6v12M14.5 6v12"/></svg>',
+layers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12.5l9 4.5 9-4.5M3 17l9 4.5 9-4.5"/></svg>',
+flame:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c.8 3-2.2 4.6-2.2 7a4.3 4.3 0 0 0 8.6 0c0-1.2-.5-2.2-1.2-3.2 2.2 1.4 3.4 3.4 3.4 5.9A7.2 7.2 0 1 1 4.8 17c0-4.2 3-6.4 5.4-8.6-.1 2 .6 3.3 1.8 3.9C11.6 10 11.4 6.4 12 3z"/></svg>',
+trend:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/></svg>',
+pie:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6.5 4" stroke-linecap="round"/></svg>',
+trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 0-2 4h-1"/></svg>',
+grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>'};
 function ovDash(r){
  const A=ovAgg(r),p=r.profile||{},u=r.username||ST.ovUser||'';
  const delta=A.sP28>0?Math.round((A.s28-A.sP28)/A.sP28*100):null;
  const chip=delta==null?'<span class="aa-delta flat">—</span>':(delta>=0?'<span class="aa-delta up">▲ '+FN(delta)+'%</span>':'<span class="aa-delta dn">▼ '+FN(Math.abs(delta))+'%</span>');
  const ag=ageSafe(p.birth);
- const exRows=A.exs.slice(0,8).map(x=>{const nm=(EX[x.ex]||{}).name||x.ex;const share=A.totVol>0?Math.round(x.vol/A.totVol*100):0;
+ const cons=Math.max(0,Math.min(100,Math.round(A.s28/28*100)));
+ const RC=2*Math.PI*30,rdash=(cons/100*RC).toFixed(1);
+ const ring='<svg class="ovx-ring" viewBox="0 0 76 76"><circle class="ovx-ringbg" cx="38" cy="38" r="30"/><circle class="ovx-ringfg" cx="38" cy="38" r="30" stroke-dasharray="'+rdash+' '+RC.toFixed(1)+'"/></svg>';
+ const cols=['#22d3ee','#2dd4bf','#a5b4fc','#fbbf24','#BAFC50','#5b7ba6'];
+ const segs=A.exs.slice(0,5).map(x=>({nm:(EX[x.ex]||{}).name||x.ex,vol:x.vol}));
+ if(A.totVol>0&&A.exs.length>5){const rest=A.exs.slice(5).reduce((a,x)=>a+x.vol,0);if(rest>0)segs.push({nm:'سایر حرکات',vol:rest});}
+ const DC=2*Math.PI*34;let off=0;
+ const dsegs=segs.map((x,i)=>{const share=A.totVol>0?x.vol/A.totVol:0;const len=Math.max(0,share*DC-2);const c='<circle cx="42" cy="42" r="34" fill="none" stroke="'+cols[i%cols.length]+'" stroke-width="11" stroke-dasharray="'+len.toFixed(1)+' '+DC.toFixed(1)+'" stroke-dashoffset="'+(-off).toFixed(1)+'"/>';off+=share*DC;return c;}).join('');
+ const donut='<svg class="ovx-donut" viewBox="0 0 84 84"><g transform="rotate(-90 42 42)">'+dsegs+'</g></svg>';
+ const dleg=segs.map((x,i)=>{const sh=A.totVol>0?Math.round(x.vol/A.totVol*100):0;return '<div class="ovx-dleg"><i style="background:'+cols[i%cols.length]+'"></i><span class="ovx-dlegnm">'+E(x.nm)+'</span><b class="num">'+FN(sh)+'%</b><small class="num">'+FN(Math.round(x.vol))+' kg</small></div>';}).join('');
+ const exRows=A.exs.slice(0,6).map((x,i)=>{const nm=(EX[x.ex]||{}).name||x.ex;const share=A.totVol>0?Math.round(x.vol/A.totVol*100):0;
   const rec=x.bestKg>0?FN(x.bestKg,1)+' kg'+(x.bestReps?' × '+FN(x.bestReps):''):(x.best1>0?FN(x.best1,1)+' e1RM':'—');
-  return '<div class="aa-ov-ex"><div class="aa-ov-exr"><b>'+E(nm)+'</b><span class="aa-pill num">'+FN(x.n)+' جلسه</span><span class="aa-ov-rec num">'+rec+'</span></div>'
-  +'<div class="aa-minibar"><i style="width:'+share+'%"></i></div><small class="aa-dim">حجم کل <span class="num">'+FN(Math.round(x.vol))+' kg</span> · '+FN(share)+'% از کل تمرین</small></div>';}).join('');
- return '<div class="aa-ov-dash">'
- +'<div class="aa-card aa-ov-head"><span class="aa-ava" style="width:52px;height:52px;font-size:18px">'+E(initials(p.name||'',u))+'</span>'
- +'<div class="aa-ov-headtx"><h3>'+E(p.name||u)+' <small class="ltr aa-dim">@'+E(u)+'</small></h3>'
- +'<div class="aa-ov-chips">'+(p.gender?'<span class="aa-pill">'+E(p.gender)+'</span>':'')+(ag!=null?'<span class="aa-pill num">'+FN(ag)+' ساله</span>':'')+((r.sub&&r.sub.plan)?'<span class="aa-pill grn">'+E(OV_PLAN[r.sub.plan]||r.sub.plan)+'</span>':'')+(r.assigned&&r.assigned.code?'<span class="aa-pill">'+E(r.assigned.code)+' · '+E(r.assigned.name||'')+'</span>':'')+(A.lastDate?'<span class="aa-pill">آخرین تمرین: '+E(fmtD(A.lastDate))+'</span>':'')+'</div></div></div>'
- +'<div class="aa-ov-stats">'
- +'<div class="aa-card aa-stat"><span class="aa-stat-l">جلسات تمرین</span><span class="aa-stat-n">'+FN(A.sessions)+'</span>'+chip+'<small class="aa-dim">'+FN(A.s28)+' جلسه در ۲۸ روز اخیر</small>'+ovSpark(A.weeks.map(w=>w.cnt))+'</div>'
- +'<div class="aa-card aa-stat"><span class="aa-stat-l">حجم کل تمرین</span><span class="aa-stat-n">'+FN(Math.round(A.totVol))+' <small>kg</small></span><small class="aa-dim">میانگین هر جلسه: <span class="num">'+FN(A.sessions?Math.round(A.totVol/A.sessions):0)+' kg</span></small></div>'
- +'<div class="aa-card aa-stat"><span class="aa-stat-l">ست‌های انجام‌شده</span><span class="aa-stat-n">'+FN(A.totSets)+'</span><small class="aa-dim">'+(A.exs.length?FN(A.exs.length)+' حرکت مختلف در سوابق':'بدون سابقهٔ ست')+'</small></div>'
- +'<div class="aa-card aa-stat"><span class="aa-stat-l">استریک تمرین</span><span class="aa-stat-n">'+FN(A.streak)+' <small>روز</small></span><small class="aa-dim">روزهای فعال ۲۸ روز اخیر: <span class="num">'+FN(A.s28)+'</span></small></div>'
+  return '<div class="ovx-ex"><span class="ovx-exn">'+FN(i+1)+'</span><div class="ovx-extx"><div class="ovx-exr"><b>'+E(nm)+'</b><span class="ovx-rec num">'+rec+'</span></div><div class="aa-minibar"><i style="width:'+share+'%"></i></div><small>حجم <span class="num">'+FN(Math.round(x.vol))+' kg</span> · <span class="num">'+FN(share)+'%</span> · '+FN(x.n)+' جلسه</small></div></div>';}).join('');
+ const wt=A.wts;const wtTxt=wt.length>=2?('<span class="num">'+FN(wt[wt.length-1].w,1)+' kg</span>'):(wt.length===1?'<span class="num">'+FN(wt[0].w,1)+' kg</span>':'ثبت نشده');
+ const bestEx=A.exs[0];
+ const insights=[
+  delta!=null&&delta!==0?('روند ۲۸ روز اخیر نسبت به دورهٔ قبل <b class="num">'+(delta>0?'+':'−')+FN(Math.abs(delta))+'٪</b> '+(delta>0?'رشد کرده است؛ استمرار را حفظ کند.':'افت کرده است؛ برای بازگشت به ریتم، جلسه‌های کوتاه‌تر پیشنهاد می‌شود.')):null,
+  A.bestWeek.vol>0?('بهترین هفته: <b class="num">'+FN(A.bestWeek.vol)+' kg</b> حجم ('+E(fmtD(A.bestWeek.start))+').'):null,
+  bestEx?('پرحجم‌ترین حرکت: <b>'+E((EX[bestEx.ex]||{}).name||bestEx.ex)+'</b> با رکورد <span class="num">'+(bestEx.bestKg>0?FN(bestEx.bestKg,1)+' kg'+(bestEx.bestReps?' × '+FN(bestEx.bestReps):''):FN(bestEx.best1,1)+' e1RM')+'</span>.'):null,
+  A.streak>1?('استریک فعلی <b class="num">'+FN(A.streak)+' روز</b> است — زنجیره را نشکند.'):null,
+  wt.length>=2?('روند وزن: از <span class="num">'+FN(wt[0].w,1)+' kg</span> به <span class="num">'+FN(wt[wt.length-1].w,1)+' kg</span> رسیده است.'):null
+ ].filter(Boolean).map(t=>'<li>'+t+'</li>').join('');
+ const tile=(ic,lb,val,sub,spark)=>'<div class="aa-card ovx-tile"><span class="ovx-tic">'+ic+'</span><span class="ovx-tlb">'+lb+'</span><span class="ovx-tval num">'+val+'</span>'+(sub||'')+(spark||'')+'</div>';
+ const chips=(p.gender?'<span class="aa-pill">'+E(p.gender)+'</span>':'')+(ag!=null?'<span class="aa-pill num">'+FN(ag)+' ساله</span>':'')+((r.sub&&r.sub.plan)?'<span class="aa-pill grn">'+E(OV_PLAN[r.sub.plan]||r.sub.plan)+'</span>':'')+(r.assigned&&r.assigned.code?'<span class="aa-pill">'+E(r.assigned.code)+' · '+E(r.assigned.name||'')+'</span>':'')+(A.lastDate?'<span class="aa-pill">آخرین تمرین: '+E(fmtD(A.lastDate))+'</span>':'');
+ return '<div class="aa-ov-dash ovx-dash">'
+ +'<div class="aa-card ovx-hero"><div class="ovx-id"><span class="aa-ava" style="width:56px;height:56px;font-size:19px">'+E(initials(p.name||'',u))+'</span><div class="ovx-idtx"><h3>'+E(p.name||u)+' <small class="ltr ovx-dim">@'+E(u)+'</small></h3><div class="aa-ov-chips">'+chips+'</div></div></div>'
+ +'<div class="ovx-ringwrap">'+ring+'<div class="ovx-ringc"><b class="num">'+FN(cons)+'%</b><small>استمرار ۲۸ روز اخیر</small></div></div>'
+ +'<div class="ovx-hmeta"><span><small>جلسه فعال ۲۸ روز</small><b class="num">'+FN(A.s28)+' / ۲۸</b></span><span><small>مجموع ست‌ها</small><b class="num">'+FN(A.totSets)+'</b></span><span><small>حرکت‌های مختلف</small><b class="num">'+FN(A.exs.length)+'</b></span><span><small>آخرین وزن بدن</small><b>'+wtTxt+'</b></span></div></div>'
+ +'<div class="ovx-kpis">'
+ +tile(OVIC.cal,'جلسات تمرین',FN(A.sessions),chip+'<small class="ovx-dim">'+FN(A.s28)+' جلسه در ۲۸ روز اخیر</small>',ovSpark(A.weeks.map(w=>w.cnt)))
+ +tile(OVIC.bb,'حجم کل تمرین',FN(Math.round(A.totVol))+' <small>kg</small>','<small class="ovx-dim">میانگین هر جلسه: <span class="num">'+FN(A.sessions?Math.round(A.totVol/A.sessions):0)+' kg</span></small>',ovSpark(A.weeks.map(w=>w.vol)))
+ +tile(OVIC.layers,'ست‌های انجام‌شده',FN(A.totSets),'<small class="ovx-dim">'+(A.exs.length?FN(A.exs.length)+' حرکت مختلف در سوابق':'بدون سابقهٔ ست')+'</small>',ovSpark(A.weeks.map(w=>w.cnt*2)))
+ +tile(OVIC.flame,'استریک تمرین',FN(A.streak)+' <small>روز</small>','<small class="ovx-dim">روزهای فعال ۲۸ روز اخیر: <span class="num">'+FN(A.s28)+'</span></small>',ovSpark(A.heat.slice(-28).map(h=>h.vol)))
  +'</div>'
- +'<div class="aa-ov-grid2">'
- +'<div class="aa-card aa-chart"><div class="aa-chart-h"><div><h3>حجم تمرین هفتگی</h3><p>۱۲ هفتهٔ اخیر — مجموع kg × تکرار</p></div>'+(A.bestWeek.vol>0?'<span class="aa-pill grn">بهترین هفته: <span class="num">'+FN(A.bestWeek.vol)+' kg</span></span>':'')+'</div>'+ovBars(A.weeks)+'</div>'
- +'<div class="aa-card aa-chart"><div class="aa-chart-h"><div><h3>نقشۀ روزهای تمرین</h3><p>استمرار حضور در تمرین</p></div><span class="aa-pill num">'+FN(A.streak)+' روز استریک</span></div>'+ovHeat(A)+'</div>'
+ +'<div class="ovx-grid3">'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.trend+'</span>حجم تمرین هفتگی</h3><p>۱۲ هفتهٔ اخیر — مجموع kg × تکرار</p></div>'+(A.bestWeek.vol>0?'<span class="aa-pill grn">بهترین هفته: <span class="num">'+FN(A.bestWeek.vol)+' kg</span></span>':'')+'</div>'+ovBars(A.weeks)+'</div>'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.pie+'</span>توزیع حجم حرکات</h3><p>سهم هر حرکت از حجم کل سوابق</p></div></div><div class="ovx-dwrap">'+donut+'<div class="ovx-dlegwrap">'+(dleg||'<div class="aa-muted">داده‌ای نیست.</div>')+'</div></div></div>'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.trophy+'</span>حرکات برتر و رکوردها</h3><p>بر اساس حجم کل در سوابق ثبت‌شده</p></div></div>'+(exRows||'<div class="aa-muted">هنوز تمرین ثبت‌شده‌ای برای این عضو وجود ندارد.</div>')+'</div>'
  +'</div>'
- +'<div class="aa-ov-grid2">'
- +'<div class="aa-card aa-chart"><div class="aa-chart-h"><div><h3>روند وزن بدن</h3><p>از روی ثبت‌های اندازه‌گیری عضو</p></div></div>'+ovLine(A.wts)+'</div>'
- +'<div class="aa-card aa-chart"><div class="aa-chart-h"><div><h3>حرکات برتر و رکوردها</h3><p>بر اساس حجم کل در سوابق ثبت‌شده</p></div></div>'+(exRows||'<div class="aa-muted">هنوز تمرین ثبت‌شده‌ای برای این عضو وجود ندارد.</div>')+'</div>'
+ +'<div class="ovx-grid2">'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.grid+'</span>نقشهٔ استمرار تمرین</h3><p>هر خانه یک روز — ۱۷ هفتهٔ اخیر</p></div><span class="aa-pill num">'+FN(A.streak)+' روز استریک</span></div>'+ovHeat(A)+'</div>'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.user+'</span>جمع‌بندی مربی</h3><p>تحلیل خودکار از سوابق همین عضو</p></div></div>'+(insights?'<ul class="ovx-ins">'+insights+'</ul>':'<div class="aa-muted">برای جمع‌بندی خودکار، سوابق تمرین کافی ثبت نشده است.</div>')+'<div class="ovx-wline">'+ovLine(A.wts)+'</div></div>'
  +'</div></div>';
 }
 function vOverview(){
@@ -9188,9 +9369,9 @@ function vOverview(){
   :ST.ovErr?'<div class="aa-card aa-ov-empty">'+E(ST.ovErr)+'<button class="aa-btn sm" data-aa="ovpick" data-u="'+E(ST.ovUser)+'" style="margin-top:8px">تلاش دوباره</button></div>'
   :ST.ovData?ovDash(ST.ovData)
   :'<div class="aa-card aa-ov-empty"><div class="aa-ov-big">◈</div><b>عضوی را از فهرست انتخاب کنید</b><p>تمام تحلیل‌های تمرین او — جلسات، حجم، رکوردها، استمرار و روند وزن — این‌جا با نمودار نمایش داده می‌شود.</p></div>';
- return '<div class="aa-ov">'
+ return '<div class="aa-ov aa-ovx"><div class="ovx-topbar aa-card"><span class="ovx-logo">'+OVIC.search+'</span><div class="ovx-brandtx"><b>نمای کلی عضو</b><small>تحلیل تمرین، حجم، رکوردها و استمرار</small></div><input data-ovq="1" type="search" placeholder="جستجو در اعضا: نام، نام کاربری، برنامه…" value="'+E(ST.ovQ||'')+'"></div>'
  +'<div class="aa-ov-pick aa-card"><div class="aa-ov-pickh"><h3>انتخاب عضو</h3><span class="aa-pill num">'+FN((ST.members||[]).length)+' عضو</span></div>'
- +'<input data-ovq="1" type="search" placeholder="جستجو: نام، نام کاربری، برنامه…" value="'+E(ST.ovQ||'')+'">'
+ 
  +'<div id="aaOvList" class="aa-ov-list">'+ovListHtml()+'</div></div>'
  +'<div class="aa-ov-main">'+right+'</div></div>';
 }
@@ -9230,7 +9411,7 @@ function wsEnsureStage(){
     w=document.createElement('div');w.id='wsslotwrap';w.className='w2-slotwrap';
     w.innerHTML=wsPlayerSlotInner()
       +`<div id="wsprehead" class="w2-prehead"><button class="w2-iconbtn" data-act="back" aria-label="بازگشت">${IC.chevR}</button><span style="width:40px"></span><button class="w2-iconbtn" id="wssoundbtn" data-act="ws-sound" aria-label="صدا">${S.data.set.sound?WS_SND_ON:WS_SND_OFF}</button></div>`
-      +`<div class="w2-fade" id="wsfade"></div><div id="wshud" style="display:none"></div>`;
+      +`<div class="w2-fade" id="wsfade"></div><div id="wshud" style="display:none"></div><button type="button" id="wsfexit" class="w2-fexit" data-act="ws-full" aria-label="خروج از تمام‌صفحه"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`;
     push.prepend(w);
   }
   if(!$('#wspre')){const p=document.createElement('div');p.id='wspre';p.className='w2-precont';push.appendChild(p);}
@@ -9297,7 +9478,7 @@ function wsRenderPre(){
   const pre=$('#wspre');pre.style.display='flex';
   pre.innerHTML=`
    <div class="w2-prebody">
-    ${hasDone?`<div class="w2-resume w2-glass"><span style="flex:1"><b>ادامه جلسه ناتمام</b><span class="w2mut" style="display:block;font-size:11.5px">${nf(sp.done)} از ${nf(sp.all)} ست ثبت شده است</span></span><button data-act="ws-restart">شروع مجدد</button><button data-act="ws-start" style="background:linear-gradient(135deg,#F6E2A1,#BD983F);color:#090A0B;border:0">ادامه</button></div>`:''}
+    ${hasDone?`<div class="w2-resume w2-glass"><span style="flex:1"><b>ادامه جلسه ناتمام</b><span class="w2mut" style="display:block;font-size:11.5px">${nf(sp.done)} از ${nf(sp.all)} ست ثبت شده است</span></span><button data-act="ws-restart">شروع مجدد</button><button class="btn-gold" data-act="ws-start" style="height:38px;min-height:38px;font-size:12.5px;padding:0 18px">ادامه</button></div>`:''}
     <div class="w2mut" style="font-size:12px;font-weight:700">${esc(wsCleanDayTitle(d.t))}</div>
     <h2 style="font-size:24px;font-weight:850;margin:3px 0 2px">${esc((EX[A.exs[0].ex]||{}).name||'جلسه')}${A.exs.length>1?' و '+nf(A.exs.length-1)+' حرکت دیگر':''}</h2>
     <div class="w2mut" style="font-size:12.5px">${A.exs.length>1?nf(A.exs.length)+' حرکت'+(ssCount?' · '+nf(ssCount)+' سوپرست':''):esc((EX[A.exs[0].ex]||{}).eq||'')}</div>
@@ -9316,7 +9497,7 @@ function wsRenderPre(){
 function wsStart(){ /* v3.19.12: fullscreen handled by dvh layout + installed standalone (requestFullscreen removed: hangs headless capture) */
   const A=wsA();if(!A)return;
   if(!A.start){A.start=new Date().toISOString();}saveData();
-  WS.state='active';wsWakeOn();wsActx();
+  WS.state='active';wsWakeOn();wsActx();if(((S.data.set.vTempo||{}).mode==='voice'))wsVPrime();
   WS.gi=wsFirstUndoneGi(A);
   wsRenderActive();
   if(A.restEndAt&&A.restEndAt>Date.now())wsShowRest(true);
@@ -9363,19 +9544,17 @@ function wsRenderActive(){
     `;
   const act=$('#wsact');act.style.display='flex';
   act.innerHTML=`<div class="w2-dock">
-    <div class="w2-segbar">${seg}</div>
-    <div class="w2mut" style="font-size:11px;font-weight:800;color:var(--w-gold1)">${gl?`سوپرست ${gl} · `:''}${esc(wsCleanDayTitle(d.t))}</div>
+    <div class="w2-docktop"><div class="w2-segbar">${seg}</div><div class="w2mut w2-dockday">${gl?`سوپرست ${gl} · `:''}${esc(wsCleanDayTitle(d.t))}</div></div>
     <div class="w2-dockhead"><div style="flex:1;min-width:0"><h2>${esc(e.name)}</h2>
     <div class="en">${e.en?`<span class="w2-ltr">${esc(e.en)}</span> · `:''}${esc(e.eq||'')}</div></div><div class="w2-repbox w2-glass"><small>${isLastSetOfEx&&it.sets.length>1?'آخرین ست':'تکرار ست'}</small><b><span class="w2-ltr">${nf(s.reps||it.repsTarget||0)}</span></b></div></div>
     <div class="w2-tags">${tp?`<span class="w2-tag gold">تمپو <span class="w2-ltr">${tp.map(p=>p.s).join('-')}</span></span>`:``}${(e.mus||[]).slice(0,3).map((m,i)=>`<span class="w2-tag ${i?'':'gold'}">${esc(m[0])}</span>`).join('')}${it.sets.some(z=>z.done)?`<span class="w2-tag gold">${nf(it.sets.filter(z=>z.done).length)}/${nf(it.sets.length)} ست</span>`:''}${it.skipped?'<span class="w2-tag">رد شد</span>':''}</div>
     ${gl&&grpNext>=0?`<div class="w2-chipedge gold">سوپرست ${gl} · بعدی بدون استراحت: ${esc((EX[A.exs[grpNext].ex]||{}).name||A.exs[grpNext].ex)}</div>`:gl?`<div class="w2-chipedge gold">سوپرست ${gl} · آخرین حرکت جفت</div>`:''}
     <div class="w2-boxes">
       <div class="w2-box"><small>ست فعلی</small><b>${nf(si+1)} از ${nf(it.sets.length)}</b></div>
-      <div class="w2-box"><small>هدف ست</small><b><span class="w2-ltr">${nf1(s.kg||0)} kg × ${nf(s.reps||0)}</span></b></div>
+      <div class="w2-box"><small>هدف ست</small><b><span class="w2-ltr">${nf1(s.kg||0)} kg × ${nf(s.reps||0)}</span></b>${showLoad?`<small class="w2-loadpill">بار هدف: <span class="w2-ltr">${nf1(s.kg||it.kgTarget||0)} kg</span> | ${esc(li.txt)}</small>`:''}</div>
       <div class="w2-box"><small>${gl?'پس از جفت':'استراحت'}</small><b>${mmss(it.rest||90)}</b></div>
     </div>
-    ${showLoad?`<div class="w2-loadpill"><span class="w2-glass">بار هدف: <span class="w2-ltr">${nf1(s.kg||it.kgTarget||0)} kg</span> | ${esc(li.txt)}</span></div>`:''}
-    ${it.note?`<div class="w2mut" style="font-size:11.5px;margin-top:8px">یادداشت مربی: ${esc(it.note)}</div>`:''}
+    ${it.note?`<div class="w2mut w2-coachnote">یادداشت مربی: ${esc(it.note)}</div>`:''}
     <div class="w2-actrow">      <button class="w2-glass" data-act="exask" data-ex="${esc(it.ex)}">${IC.chat}<span>مربی AI</span></button>
       <button class="w2-glass" data-act="ws-voiceopen">${IC.timer}<span>تمپو صوتی</span>${vt.mode&&vt.mode!=='off'?'<i class="dot"></i>':''}</button>
       <button class="w2-glass" data-act="ws-angle">${IC.cube}<span>زاویه</span></button>
@@ -9650,31 +9829,48 @@ function wsOpenVoice(){
    </div>
    <div class="w2-swrow"><span>کاهش خودکار موزیک گوشی (Audio Ducking)<span class="w2mut" style="display:block;font-size:11px">در iOS مرورگر اجازه کم‌کردن صدای اپ‌های دیگر را نمی‌دهد؛ فقط صدای داخل اپ مدیریت می‌شود.</span></span><button class="w2-sw ${vs.duck?'on':''}" data-act="ws-vduck" aria-label="Audio Ducking"></button></div>
    <div class="w2-swrow"><span>اعلام شماره چرخه تمپو<span class="w2mut" style="display:block;font-size:11px">شمارنده چرخه‌های تمپوی صوتی است؛ تشخیص تکرار واقعی کاربر از دوربین در این نسخه فعال نیست.</span></span><button class="w2-sw ${vs.cycle?'on':''}" data-act="ws-vcycle" aria-label="اعلام چرخه"></button></div>
-   <div class="w2mut" style="font-size:11px;margin-top:9px;text-align:center">کوچ تمپو راهنمای زمانی مستقل است و با فاز انیمیشن سه‌بعدی همگام نمی‌شود (موتور پخش فاز حرکت را اعلام نمی‌کند).</div>`);
+   <div class="w2mut" style="font-size:11px;margin-top:9px;text-align:center">کوچ تمپو با صدای مربی و شمارش ثانیه‌به‌ثانیه، انیمیشن سه‌بعدی را هم‌فاز می‌کند: «با شمارش من اجرا کن» ← پایین ۱، ۲، ۳ ← مکث ← حرکت و شمارش بالا ← مکث.</div>`);
 }
-function wsVoiceStop(){clearTimeout(WS.voiceT);WS.voiceT=null;WS._vtPhase=-1;try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}}
-function wsVoiceStart(){
-  const vs=S.data.set.vTempo;if(!vs||vs.mode==='off'||WS.state==='rest'||WS.state==='complete'||WS.state==='pre'){wsVoiceStop();return;}
+const WS_VCLIPS={};
+function wsVClip(n){if(WS_VCLIPS[n])return WS_VCLIPS[n];try{const a=new Audio(AU('assets/audio/'+n+'.mp3'));a.preload='auto';WS_VCLIPS[n]=a;}catch(e){}return WS_VCLIPS[n];}
+function wsVPrime(){['ready','n1','n2','n3','n4','n5','go','down','done'].forEach(n=>{const a=wsVClip(n);if(a)try{a.load();}catch(e){}});const r=wsVClip('ready');if(r){try{r.volume=.01;const p=r.play();if(p)p.then(()=>{try{r.pause();r.currentTime=0;}catch(e){}r.volume=1;},()=>{r.volume=1;});}catch(e){}}}
+function wsVSay(n){const a=wsVClip(n);if(!a)return false;try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});return true;}catch(e){return false;}}
+function wsVoiceStop(){if(WS._vIv){clearInterval(WS._vIv);WS._vIv=null;}WS._vStart=0;WS._vcKey='';WS._vtPhase=-1;try{const f=IP.f;if(f&&f.contentWindow&&f.contentWindow.__bp&&f.contentWindow.__bp.setS)f.contentWindow.__bp.setS(null);}catch(e){}try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}}
+function wsVoiceStart(lead){
+  const vs=S.data.set.vTempo;if(!vs||vs.mode==='off'||WS.state!=='active'||WS.paused){wsVoiceStop();return;}
   const A=wsA();if(!A||!A.start)return;
   const it=A.exs[WS.gi];const tp=wsTempoParts(it.tempo);if(!tp)return;
-  wsVoiceStop();WS.voiceCycle=0;
-  const phases=tp.map((p,i)=>({...p,i})).filter(p=>p.s>0);
-  if(!phases.length)return;
-  let idx=0;
-  const step=()=>{
-    if((S.data.set.vTempo||{}).mode==='off'||WS.state==='rest')return;
-    const ph=phases[idx%phases.length];WS._vtPhase=ph.i;
-    const tl=$('#wsvtl');if(tl)$$('.ph',tl).forEach((el,i)=>el.classList.toggle('live',i===ph.i));
-    const vs2=wsVSet();
-    if(vs2.mode==='voice'&&'speechSynthesis' in window){
-      try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(ph.i===0?'دم':ph.i===2?'بازدم':'مکث');u.lang='fa-IR';u.rate=1;window.speechSynthesis.speak(u);}catch(e){wsTone(ph.i===2?880:ph.i===0?520:700,.14);}
-    }else wsTone(ph.i===2?880:ph.i===0?520:700,.14,'sine',.15);
-    if(ph.i===2&&vs2.cycle){WS.voiceCycle++;if(vs2.mode==='voice'&&'speechSynthesis' in window)setTimeout(()=>{try{const u=new SpeechSynthesisUtterance('چرخه '+WS.voiceCycle);u.lang='fa-IR';window.speechSynthesis.speak(u);}catch(e){}},Math.min(900,ph.s*1000));}
-    idx++;WS.voiceT=setTimeout(step,Math.max(180,ph.s*1000));
-  };
-  step();
+  wsVoiceStop();
+  const durs=tp.map(p=>Math.max(0,+p.s||0));const T=durs.reduce((a,b)=>a+b,0);if(!T)return;
+  WS._vDurs=durs;WS._vT=T;WS._vTitles=tp.map(p=>p.t);WS._vcKey='';WS.voiceCycle=0;
+  WS._vStart=Date.now()+(lead===false?150:1150);
+  if(vs.mode==='voice'&&lead!==false)wsVSay('ready');
+  try{const f=IP.f;if(f&&f.contentWindow&&f.contentWindow.__bp&&f.contentWindow.__bp.freeze)f.contentWindow.__bp.freeze(false);}catch(e){}
+  WS._vIv=setInterval(wsVoiceTick,100);wsVoiceTick();
 }
-
+function wsVoiceTick(){
+  const vs=S.data.set.vTempo;if(!vs||vs.mode==='off'||WS.state!=='active'||WS.paused||!WS._vStart)return;
+  const now=Date.now();if(now<WS._vStart)return;
+  const el=(now-WS._vStart)/1000,T=WS._vT,durs=WS._vDurs;if(!T||!durs)return;
+  const x=el%T,cyc=Math.floor(el/T);let acc=0,pi=3,loc=0;
+  for(let i=0;i<4;i++){const d=durs[i]||0;if(d>0&&x<acc+d){pi=i;loc=x-acc;break;}acc+=d;}
+  const d=durs[pi]||1,pr=Math.min(1,loc/d),ez=pr*pr*(3-2*pr);
+  const sv=pi===0?ez:pi===1?1:pi===2?1-ez:0;
+  const kk=['ecc','pause','con','lock'][pi];
+  try{const f=IP.f,cw=f&&f.contentWindow;if(cw&&cw.__bp){if(cw.__bp.freeze)cw.__bp.freeze(false);if(cw.__bp.setS)cw.__bp.setS(sv,WS._vTitles[pi],kk,cyc);}}catch(e){}
+  WS._vtPhase=pi;WS.voiceCycle=cyc;
+  const tl=$('#wsvtl');if(tl)$$('.ph',tl).forEach((el2,i)=>el2.classList.toggle('live',i===pi));
+  const sec=Math.floor(loc),key=cyc+'/'+pi+'/'+sec;
+  if(key!==WS._vcKey){WS._vcKey=key;wsVoiceCue(pi,sec,cyc,vs);}
+}
+function wsVoiceCue(pi,sec,cyc,vs){
+  const nums=['n1','n2','n3','n4','n5'];
+  if(vs.mode==='beep'){wsTone(sec===0?(pi===2?880:pi===0?520:700):660,sec===0?.16:.07,'sine',sec===0?.15:.08);return;}
+  if(pi===0){if(sec<5)wsVSay(nums[sec]);else wsTone(660,.07,'sine',.07);}
+  else if(pi===2){if(sec===0)wsVSay('go');else if(sec-1<5)wsVSay(nums[sec-1]);}
+  else if(sec===0){if(pi===3&&vs.cycle)wsVSay(nums[Math.min(4,Math.max(0,cyc))]);else wsTone(587,.2,'sine',.11);}
+  else if(sec-1<5)wsVSay(nums[sec-1]);
+}
 /* ---------- 10 Safe exit / menu / offline ---------- */
 function wsOpenMenu(){
   const A=wsA();if(!A)return;const sp=wsProg();
@@ -9714,7 +9910,7 @@ Object.assign(ACT,{
   'ws-menulist':()=>{const A=wsA();sheet(`<div class="w2-sh-title">لیست حرکات جلسه</div><div class="w2-sh-sub">${esc(wsCleanDayTitle(((plan().days||{})[A.day]||{}).t))}</div>`+A.exs.map((x,i)=>{const gl=wsGroupLabel(A,i);return `<div class="w2-swaprow" style="cursor:default"><span class="n" style="width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:var(--w-card2);font-weight:850;font-size:12px;flex:none">${gl||nf(i+1)}</span><span style="flex:1"><b style="font-size:13.5px">${esc((EX[x.ex]||{}).name||x.ex)}</b><span class="w2mut" style="display:block;font-size:11px">${nf(x.sets.filter(s=>s.done).length)}/${nf(x.sets.length)} ست${x.skipped?' · رد شد':''}</span></span>${i===WS.gi?'<span class="w2-badge em">در حال انجام</span>':wsExDone(x)?'<span class="w2-badge em">کامل</span>':''}</div>`;}).join(''));},
   'ws-angle':()=>{const A=wsA();openPlayer(sessCtx(WS.gi));},
   'ws-full':()=>{const s=document.getElementById('ipslot');if(!s)return;const on=s.classList.toggle('full');document.body.classList.toggle('ipfull',on);try{if(IP.f&&IP.f.contentWindow&&IP.f.contentWindow.__bp){if(IP.f.contentWindow.__bp.setHud)IP.f.contentWindow.__bp.setHud(on);if(IP.f.contentWindow.__bp.freeze)IP.f.contentWindow.__bp.freeze(!on&&!isVisibleSlot(s));}}catch(e){}},
-  'ws-pause':()=>{WS.paused=!WS.paused;try{if(IP.f&&IP.f.contentWindow&&IP.f.contentWindow.__bp&&IP.f.contentWindow.__bp.freeze)IP.f.contentWindow.__bp.freeze(WS.paused);}catch(e){}const b=$('#wspausebtn');if(b)b.innerHTML=(WS.paused?WS_PLAY:WS_PAUSE)+`<span>${WS.paused?'ادامه':'مکث'}</span>`;haptic(12);},
+  'ws-pause':()=>{WS.paused=!WS.paused;try{if(IP.f&&IP.f.contentWindow&&IP.f.contentWindow.__bp&&IP.f.contentWindow.__bp.freeze)IP.f.contentWindow.__bp.freeze(WS.paused);}catch(e){}if(WS.paused)wsVoiceStop();else wsVoiceStart(false);const b=$('#wspausebtn');if(b)b.innerHTML=(WS.paused?WS_PLAY:WS_PAUSE)+`<span>${WS.paused?'ادامه':'مکث'}</span>`;haptic(12);},
   'ws-logopen':()=>{wsVoiceStop();wsOpenLog();},
   'ws-kgm':()=>{WS.log.kg=clamp(Math.round((WS.log.kg-2.5)*2)/2,0,600);wsLogRefreshDyn();},
   'ws-kgp':()=>{WS.log.kg=clamp(Math.round((WS.log.kg+2.5)*2)/2,0,600);wsLogRefreshDyn();},
@@ -9734,7 +9930,7 @@ Object.assign(ACT,{
   'ws-swaptoday':()=>wsSwapToday(),
   'ws-swapperm':()=>toast('تغییر دائمی برنامه از اپ عضو در دسترس نیست — توسط مربی در پنل انجام می‌شود؛ «فقط امروز» را انتخاب کنید',4200),
   'ws-voiceopen':()=>wsOpenVoice(),
-  'ws-vmode':a=>{const vs=wsVSet();vs.mode=a.dataset.m;saveData();wsOpenVoice();if(vs.mode!=='off'){wsActx();if(WS.state==='active')wsVoiceStart();}else wsVoiceStop();},
+  'ws-vmode':a=>{const vs=wsVSet();vs.mode=a.dataset.m;saveData();wsOpenVoice();if(vs.mode!=='off'){wsActx();if(vs.mode==='voice')wsVPrime();if(WS.state==='active')wsVoiceStart();}else wsVoiceStop();},
   'ws-vduck':a=>{const vs=wsVSet();vs.duck=!vs.duck;saveData();a.classList.toggle('on',vs.duck);toast('در این مرورگر فقط صدای داخل اپ مدیریت می‌شود؛ موزیک گوشی در iOS قابل‌کم‌کردن از داخل مرورگر نیست',4200);},
   'ws-vcycle':a=>{const vs=wsVSet();vs.cycle=!vs.cycle;saveData();a.classList.toggle('on',vs.cycle);},
   'ws-syncinfo':()=>{toast(esc(syncText()),4200);},

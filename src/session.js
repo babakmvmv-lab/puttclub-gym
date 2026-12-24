@@ -32,7 +32,7 @@ function wsEnsureStage(){
     w=document.createElement('div');w.id='wsslotwrap';w.className='w2-slotwrap';
     w.innerHTML=wsPlayerSlotInner()
       +`<div id="wsprehead" class="w2-prehead"><button class="w2-iconbtn" data-act="back" aria-label="بازگشت">${IC.chevR}</button><span style="width:40px"></span><button class="w2-iconbtn" id="wssoundbtn" data-act="ws-sound" aria-label="صدا">${S.data.set.sound?WS_SND_ON:WS_SND_OFF}</button></div>`
-      +`<div class="w2-fade" id="wsfade"></div><div id="wshud" style="display:none"></div>`;
+      +`<div class="w2-fade" id="wsfade"></div><div id="wshud" style="display:none"></div><button type="button" id="wsfexit" class="w2-fexit" data-act="ws-full" aria-label="خروج از تمام‌صفحه"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>`;
     push.prepend(w);
   }
   if(!$('#wspre')){const p=document.createElement('div');p.id='wspre';p.className='w2-precont';push.appendChild(p);}
@@ -99,7 +99,7 @@ function wsRenderPre(){
   const pre=$('#wspre');pre.style.display='flex';
   pre.innerHTML=`
    <div class="w2-prebody">
-    ${hasDone?`<div class="w2-resume w2-glass"><span style="flex:1"><b>ادامه جلسه ناتمام</b><span class="w2mut" style="display:block;font-size:11.5px">${nf(sp.done)} از ${nf(sp.all)} ست ثبت شده است</span></span><button data-act="ws-restart">شروع مجدد</button><button data-act="ws-start" style="background:linear-gradient(135deg,#F6E2A1,#BD983F);color:#090A0B;border:0">ادامه</button></div>`:''}
+    ${hasDone?`<div class="w2-resume w2-glass"><span style="flex:1"><b>ادامه جلسه ناتمام</b><span class="w2mut" style="display:block;font-size:11.5px">${nf(sp.done)} از ${nf(sp.all)} ست ثبت شده است</span></span><button data-act="ws-restart">شروع مجدد</button><button class="btn-gold" data-act="ws-start" style="height:38px;min-height:38px;font-size:12.5px;padding:0 18px">ادامه</button></div>`:''}
     <div class="w2mut" style="font-size:12px;font-weight:700">${esc(wsCleanDayTitle(d.t))}</div>
     <h2 style="font-size:24px;font-weight:850;margin:3px 0 2px">${esc((EX[A.exs[0].ex]||{}).name||'جلسه')}${A.exs.length>1?' و '+nf(A.exs.length-1)+' حرکت دیگر':''}</h2>
     <div class="w2mut" style="font-size:12.5px">${A.exs.length>1?nf(A.exs.length)+' حرکت'+(ssCount?' · '+nf(ssCount)+' سوپرست':''):esc((EX[A.exs[0].ex]||{}).eq||'')}</div>
@@ -118,7 +118,7 @@ function wsRenderPre(){
 function wsStart(){ /* v3.19.12: fullscreen handled by dvh layout + installed standalone (requestFullscreen removed: hangs headless capture) */
   const A=wsA();if(!A)return;
   if(!A.start){A.start=new Date().toISOString();}saveData();
-  WS.state='active';wsWakeOn();wsActx();
+  WS.state='active';wsWakeOn();wsActx();if(((S.data.set.vTempo||{}).mode==='voice'))wsVPrime();
   WS.gi=wsFirstUndoneGi(A);
   wsRenderActive();
   if(A.restEndAt&&A.restEndAt>Date.now())wsShowRest(true);
@@ -165,19 +165,17 @@ function wsRenderActive(){
     `;
   const act=$('#wsact');act.style.display='flex';
   act.innerHTML=`<div class="w2-dock">
-    <div class="w2-segbar">${seg}</div>
-    <div class="w2mut" style="font-size:11px;font-weight:800;color:var(--w-gold1)">${gl?`سوپرست ${gl} · `:''}${esc(wsCleanDayTitle(d.t))}</div>
+    <div class="w2-docktop"><div class="w2-segbar">${seg}</div><div class="w2mut w2-dockday">${gl?`سوپرست ${gl} · `:''}${esc(wsCleanDayTitle(d.t))}</div></div>
     <div class="w2-dockhead"><div style="flex:1;min-width:0"><h2>${esc(e.name)}</h2>
     <div class="en">${e.en?`<span class="w2-ltr">${esc(e.en)}</span> · `:''}${esc(e.eq||'')}</div></div><div class="w2-repbox w2-glass"><small>${isLastSetOfEx&&it.sets.length>1?'آخرین ست':'تکرار ست'}</small><b><span class="w2-ltr">${nf(s.reps||it.repsTarget||0)}</span></b></div></div>
     <div class="w2-tags">${tp?`<span class="w2-tag gold">تمپو <span class="w2-ltr">${tp.map(p=>p.s).join('-')}</span></span>`:``}${(e.mus||[]).slice(0,3).map((m,i)=>`<span class="w2-tag ${i?'':'gold'}">${esc(m[0])}</span>`).join('')}${it.sets.some(z=>z.done)?`<span class="w2-tag gold">${nf(it.sets.filter(z=>z.done).length)}/${nf(it.sets.length)} ست</span>`:''}${it.skipped?'<span class="w2-tag">رد شد</span>':''}</div>
     ${gl&&grpNext>=0?`<div class="w2-chipedge gold">سوپرست ${gl} · بعدی بدون استراحت: ${esc((EX[A.exs[grpNext].ex]||{}).name||A.exs[grpNext].ex)}</div>`:gl?`<div class="w2-chipedge gold">سوپرست ${gl} · آخرین حرکت جفت</div>`:''}
     <div class="w2-boxes">
       <div class="w2-box"><small>ست فعلی</small><b>${nf(si+1)} از ${nf(it.sets.length)}</b></div>
-      <div class="w2-box"><small>هدف ست</small><b><span class="w2-ltr">${nf1(s.kg||0)} kg × ${nf(s.reps||0)}</span></b></div>
+      <div class="w2-box"><small>هدف ست</small><b><span class="w2-ltr">${nf1(s.kg||0)} kg × ${nf(s.reps||0)}</span></b>${showLoad?`<small class="w2-loadpill">بار هدف: <span class="w2-ltr">${nf1(s.kg||it.kgTarget||0)} kg</span> | ${esc(li.txt)}</small>`:''}</div>
       <div class="w2-box"><small>${gl?'پس از جفت':'استراحت'}</small><b>${mmss(it.rest||90)}</b></div>
     </div>
-    ${showLoad?`<div class="w2-loadpill"><span class="w2-glass">بار هدف: <span class="w2-ltr">${nf1(s.kg||it.kgTarget||0)} kg</span> | ${esc(li.txt)}</span></div>`:''}
-    ${it.note?`<div class="w2mut" style="font-size:11.5px;margin-top:8px">یادداشت مربی: ${esc(it.note)}</div>`:''}
+    ${it.note?`<div class="w2mut w2-coachnote">یادداشت مربی: ${esc(it.note)}</div>`:''}
     <div class="w2-actrow">      <button class="w2-glass" data-act="exask" data-ex="${esc(it.ex)}">${IC.chat}<span>مربی AI</span></button>
       <button class="w2-glass" data-act="ws-voiceopen">${IC.timer}<span>تمپو صوتی</span>${vt.mode&&vt.mode!=='off'?'<i class="dot"></i>':''}</button>
       <button class="w2-glass" data-act="ws-angle">${IC.cube}<span>زاویه</span></button>
@@ -452,31 +450,48 @@ function wsOpenVoice(){
    </div>
    <div class="w2-swrow"><span>کاهش خودکار موزیک گوشی (Audio Ducking)<span class="w2mut" style="display:block;font-size:11px">در iOS مرورگر اجازه کم‌کردن صدای اپ‌های دیگر را نمی‌دهد؛ فقط صدای داخل اپ مدیریت می‌شود.</span></span><button class="w2-sw ${vs.duck?'on':''}" data-act="ws-vduck" aria-label="Audio Ducking"></button></div>
    <div class="w2-swrow"><span>اعلام شماره چرخه تمپو<span class="w2mut" style="display:block;font-size:11px">شمارنده چرخه‌های تمپوی صوتی است؛ تشخیص تکرار واقعی کاربر از دوربین در این نسخه فعال نیست.</span></span><button class="w2-sw ${vs.cycle?'on':''}" data-act="ws-vcycle" aria-label="اعلام چرخه"></button></div>
-   <div class="w2mut" style="font-size:11px;margin-top:9px;text-align:center">کوچ تمپو راهنمای زمانی مستقل است و با فاز انیمیشن سه‌بعدی همگام نمی‌شود (موتور پخش فاز حرکت را اعلام نمی‌کند).</div>`);
+   <div class="w2mut" style="font-size:11px;margin-top:9px;text-align:center">کوچ تمپو با صدای مربی و شمارش ثانیه‌به‌ثانیه، انیمیشن سه‌بعدی را هم‌فاز می‌کند: «با شمارش من اجرا کن» ← پایین ۱، ۲، ۳ ← مکث ← حرکت و شمارش بالا ← مکث.</div>`);
 }
-function wsVoiceStop(){clearTimeout(WS.voiceT);WS.voiceT=null;WS._vtPhase=-1;try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}}
-function wsVoiceStart(){
-  const vs=S.data.set.vTempo;if(!vs||vs.mode==='off'||WS.state==='rest'||WS.state==='complete'||WS.state==='pre'){wsVoiceStop();return;}
+const WS_VCLIPS={};
+function wsVClip(n){if(WS_VCLIPS[n])return WS_VCLIPS[n];try{const a=new Audio(AU('assets/audio/'+n+'.mp3'));a.preload='auto';WS_VCLIPS[n]=a;}catch(e){}return WS_VCLIPS[n];}
+function wsVPrime(){['ready','n1','n2','n3','n4','n5','go','down','done'].forEach(n=>{const a=wsVClip(n);if(a)try{a.load();}catch(e){}});const r=wsVClip('ready');if(r){try{r.volume=.01;const p=r.play();if(p)p.then(()=>{try{r.pause();r.currentTime=0;}catch(e){}r.volume=1;},()=>{r.volume=1;});}catch(e){}}}
+function wsVSay(n){const a=wsVClip(n);if(!a)return false;try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});return true;}catch(e){return false;}}
+function wsVoiceStop(){if(WS._vIv){clearInterval(WS._vIv);WS._vIv=null;}WS._vStart=0;WS._vcKey='';WS._vtPhase=-1;try{const f=IP.f;if(f&&f.contentWindow&&f.contentWindow.__bp&&f.contentWindow.__bp.setS)f.contentWindow.__bp.setS(null);}catch(e){}try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}}
+function wsVoiceStart(lead){
+  const vs=S.data.set.vTempo;if(!vs||vs.mode==='off'||WS.state!=='active'||WS.paused){wsVoiceStop();return;}
   const A=wsA();if(!A||!A.start)return;
   const it=A.exs[WS.gi];const tp=wsTempoParts(it.tempo);if(!tp)return;
-  wsVoiceStop();WS.voiceCycle=0;
-  const phases=tp.map((p,i)=>({...p,i})).filter(p=>p.s>0);
-  if(!phases.length)return;
-  let idx=0;
-  const step=()=>{
-    if((S.data.set.vTempo||{}).mode==='off'||WS.state==='rest')return;
-    const ph=phases[idx%phases.length];WS._vtPhase=ph.i;
-    const tl=$('#wsvtl');if(tl)$$('.ph',tl).forEach((el,i)=>el.classList.toggle('live',i===ph.i));
-    const vs2=wsVSet();
-    if(vs2.mode==='voice'&&'speechSynthesis' in window){
-      try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(ph.i===0?'دم':ph.i===2?'بازدم':'مکث');u.lang='fa-IR';u.rate=1;window.speechSynthesis.speak(u);}catch(e){wsTone(ph.i===2?880:ph.i===0?520:700,.14);}
-    }else wsTone(ph.i===2?880:ph.i===0?520:700,.14,'sine',.15);
-    if(ph.i===2&&vs2.cycle){WS.voiceCycle++;if(vs2.mode==='voice'&&'speechSynthesis' in window)setTimeout(()=>{try{const u=new SpeechSynthesisUtterance('چرخه '+WS.voiceCycle);u.lang='fa-IR';window.speechSynthesis.speak(u);}catch(e){}},Math.min(900,ph.s*1000));}
-    idx++;WS.voiceT=setTimeout(step,Math.max(180,ph.s*1000));
-  };
-  step();
+  wsVoiceStop();
+  const durs=tp.map(p=>Math.max(0,+p.s||0));const T=durs.reduce((a,b)=>a+b,0);if(!T)return;
+  WS._vDurs=durs;WS._vT=T;WS._vTitles=tp.map(p=>p.t);WS._vcKey='';WS.voiceCycle=0;
+  WS._vStart=Date.now()+(lead===false?150:1150);
+  if(vs.mode==='voice'&&lead!==false)wsVSay('ready');
+  try{const f=IP.f;if(f&&f.contentWindow&&f.contentWindow.__bp&&f.contentWindow.__bp.freeze)f.contentWindow.__bp.freeze(false);}catch(e){}
+  WS._vIv=setInterval(wsVoiceTick,100);wsVoiceTick();
 }
-
+function wsVoiceTick(){
+  const vs=S.data.set.vTempo;if(!vs||vs.mode==='off'||WS.state!=='active'||WS.paused||!WS._vStart)return;
+  const now=Date.now();if(now<WS._vStart)return;
+  const el=(now-WS._vStart)/1000,T=WS._vT,durs=WS._vDurs;if(!T||!durs)return;
+  const x=el%T,cyc=Math.floor(el/T);let acc=0,pi=3,loc=0;
+  for(let i=0;i<4;i++){const d=durs[i]||0;if(d>0&&x<acc+d){pi=i;loc=x-acc;break;}acc+=d;}
+  const d=durs[pi]||1,pr=Math.min(1,loc/d),ez=pr*pr*(3-2*pr);
+  const sv=pi===0?ez:pi===1?1:pi===2?1-ez:0;
+  const kk=['ecc','pause','con','lock'][pi];
+  try{const f=IP.f,cw=f&&f.contentWindow;if(cw&&cw.__bp){if(cw.__bp.freeze)cw.__bp.freeze(false);if(cw.__bp.setS)cw.__bp.setS(sv,WS._vTitles[pi],kk,cyc);}}catch(e){}
+  WS._vtPhase=pi;WS.voiceCycle=cyc;
+  const tl=$('#wsvtl');if(tl)$$('.ph',tl).forEach((el2,i)=>el2.classList.toggle('live',i===pi));
+  const sec=Math.floor(loc),key=cyc+'/'+pi+'/'+sec;
+  if(key!==WS._vcKey){WS._vcKey=key;wsVoiceCue(pi,sec,cyc,vs);}
+}
+function wsVoiceCue(pi,sec,cyc,vs){
+  const nums=['n1','n2','n3','n4','n5'];
+  if(vs.mode==='beep'){wsTone(sec===0?(pi===2?880:pi===0?520:700):660,sec===0?.16:.07,'sine',sec===0?.15:.08);return;}
+  if(pi===0){if(sec<5)wsVSay(nums[sec]);else wsTone(660,.07,'sine',.07);}
+  else if(pi===2){if(sec===0)wsVSay('go');else if(sec-1<5)wsVSay(nums[sec-1]);}
+  else if(sec===0){if(pi===3&&vs.cycle)wsVSay(nums[Math.min(4,Math.max(0,cyc))]);else wsTone(587,.2,'sine',.11);}
+  else if(sec-1<5)wsVSay(nums[sec-1]);
+}
 /* ---------- 10 Safe exit / menu / offline ---------- */
 function wsOpenMenu(){
   const A=wsA();if(!A)return;const sp=wsProg();
@@ -516,7 +531,7 @@ Object.assign(ACT,{
   'ws-menulist':()=>{const A=wsA();sheet(`<div class="w2-sh-title">لیست حرکات جلسه</div><div class="w2-sh-sub">${esc(wsCleanDayTitle(((plan().days||{})[A.day]||{}).t))}</div>`+A.exs.map((x,i)=>{const gl=wsGroupLabel(A,i);return `<div class="w2-swaprow" style="cursor:default"><span class="n" style="width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:var(--w-card2);font-weight:850;font-size:12px;flex:none">${gl||nf(i+1)}</span><span style="flex:1"><b style="font-size:13.5px">${esc((EX[x.ex]||{}).name||x.ex)}</b><span class="w2mut" style="display:block;font-size:11px">${nf(x.sets.filter(s=>s.done).length)}/${nf(x.sets.length)} ست${x.skipped?' · رد شد':''}</span></span>${i===WS.gi?'<span class="w2-badge em">در حال انجام</span>':wsExDone(x)?'<span class="w2-badge em">کامل</span>':''}</div>`;}).join(''));},
   'ws-angle':()=>{const A=wsA();openPlayer(sessCtx(WS.gi));},
   'ws-full':()=>{const s=document.getElementById('ipslot');if(!s)return;const on=s.classList.toggle('full');document.body.classList.toggle('ipfull',on);try{if(IP.f&&IP.f.contentWindow&&IP.f.contentWindow.__bp){if(IP.f.contentWindow.__bp.setHud)IP.f.contentWindow.__bp.setHud(on);if(IP.f.contentWindow.__bp.freeze)IP.f.contentWindow.__bp.freeze(!on&&!isVisibleSlot(s));}}catch(e){}},
-  'ws-pause':()=>{WS.paused=!WS.paused;try{if(IP.f&&IP.f.contentWindow&&IP.f.contentWindow.__bp&&IP.f.contentWindow.__bp.freeze)IP.f.contentWindow.__bp.freeze(WS.paused);}catch(e){}const b=$('#wspausebtn');if(b)b.innerHTML=(WS.paused?WS_PLAY:WS_PAUSE)+`<span>${WS.paused?'ادامه':'مکث'}</span>`;haptic(12);},
+  'ws-pause':()=>{WS.paused=!WS.paused;try{if(IP.f&&IP.f.contentWindow&&IP.f.contentWindow.__bp&&IP.f.contentWindow.__bp.freeze)IP.f.contentWindow.__bp.freeze(WS.paused);}catch(e){}if(WS.paused)wsVoiceStop();else wsVoiceStart(false);const b=$('#wspausebtn');if(b)b.innerHTML=(WS.paused?WS_PLAY:WS_PAUSE)+`<span>${WS.paused?'ادامه':'مکث'}</span>`;haptic(12);},
   'ws-logopen':()=>{wsVoiceStop();wsOpenLog();},
   'ws-kgm':()=>{WS.log.kg=clamp(Math.round((WS.log.kg-2.5)*2)/2,0,600);wsLogRefreshDyn();},
   'ws-kgp':()=>{WS.log.kg=clamp(Math.round((WS.log.kg+2.5)*2)/2,0,600);wsLogRefreshDyn();},
@@ -536,7 +551,7 @@ Object.assign(ACT,{
   'ws-swaptoday':()=>wsSwapToday(),
   'ws-swapperm':()=>toast('تغییر دائمی برنامه از اپ عضو در دسترس نیست — توسط مربی در پنل انجام می‌شود؛ «فقط امروز» را انتخاب کنید',4200),
   'ws-voiceopen':()=>wsOpenVoice(),
-  'ws-vmode':a=>{const vs=wsVSet();vs.mode=a.dataset.m;saveData();wsOpenVoice();if(vs.mode!=='off'){wsActx();if(WS.state==='active')wsVoiceStart();}else wsVoiceStop();},
+  'ws-vmode':a=>{const vs=wsVSet();vs.mode=a.dataset.m;saveData();wsOpenVoice();if(vs.mode!=='off'){wsActx();if(vs.mode==='voice')wsVPrime();if(WS.state==='active')wsVoiceStart();}else wsVoiceStop();},
   'ws-vduck':a=>{const vs=wsVSet();vs.duck=!vs.duck;saveData();a.classList.toggle('on',vs.duck);toast('در این مرورگر فقط صدای داخل اپ مدیریت می‌شود؛ موزیک گوشی در iOS قابل‌کم‌کردن از داخل مرورگر نیست',4200);},
   'ws-vcycle':a=>{const vs=wsVSet();vs.cycle=!vs.cycle;saveData();a.classList.toggle('on',vs.cycle);},
   'ws-syncinfo':()=>{toast(esc(syncText()),4200);},

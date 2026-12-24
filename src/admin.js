@@ -2570,32 +2570,64 @@ function loadOv(u,force){
  call('admin_member',{username:u}).then(r=>{if(ST.ovUser!==u)return;ST.ovData=r;ST.ovLoading=false;renderView();})
  .catch(e=>{if(ST.ovUser!==u)return;ST.ovLoading=false;ST.ovErr=(e&&e.message)||'خطا در دریافت اطلاعات عضو';renderView();});
 }
+const OVIC={
+cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+bb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12h20M6 8v8M18 8v8M9.5 6v12M14.5 6v12"/></svg>',
+layers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12.5l9 4.5 9-4.5M3 17l9 4.5 9-4.5"/></svg>',
+flame:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c.8 3-2.2 4.6-2.2 7a4.3 4.3 0 0 0 8.6 0c0-1.2-.5-2.2-1.2-3.2 2.2 1.4 3.4 3.4 3.4 5.9A7.2 7.2 0 1 1 4.8 17c0-4.2 3-6.4 5.4-8.6-.1 2 .6 3.3 1.8 3.9C11.6 10 11.4 6.4 12 3z"/></svg>',
+trend:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/></svg>',
+pie:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6.5 4" stroke-linecap="round"/></svg>',
+trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 2 4h1M17 6h3a2 2 0 0 0-2 4h-1"/></svg>',
+grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>'};
 function ovDash(r){
  const A=ovAgg(r),p=r.profile||{},u=r.username||ST.ovUser||'';
  const delta=A.sP28>0?Math.round((A.s28-A.sP28)/A.sP28*100):null;
  const chip=delta==null?'<span class="aa-delta flat">—</span>':(delta>=0?'<span class="aa-delta up">▲ '+FN(delta)+'%</span>':'<span class="aa-delta dn">▼ '+FN(Math.abs(delta))+'%</span>');
  const ag=ageSafe(p.birth);
- const exRows=A.exs.slice(0,8).map(x=>{const nm=(EX[x.ex]||{}).name||x.ex;const share=A.totVol>0?Math.round(x.vol/A.totVol*100):0;
+ const cons=Math.max(0,Math.min(100,Math.round(A.s28/28*100)));
+ const RC=2*Math.PI*30,rdash=(cons/100*RC).toFixed(1);
+ const ring='<svg class="ovx-ring" viewBox="0 0 76 76"><circle class="ovx-ringbg" cx="38" cy="38" r="30"/><circle class="ovx-ringfg" cx="38" cy="38" r="30" stroke-dasharray="'+rdash+' '+RC.toFixed(1)+'"/></svg>';
+ const cols=['#22d3ee','#2dd4bf','#a5b4fc','#fbbf24','#BAFC50','#5b7ba6'];
+ const segs=A.exs.slice(0,5).map(x=>({nm:(EX[x.ex]||{}).name||x.ex,vol:x.vol}));
+ if(A.totVol>0&&A.exs.length>5){const rest=A.exs.slice(5).reduce((a,x)=>a+x.vol,0);if(rest>0)segs.push({nm:'سایر حرکات',vol:rest});}
+ const DC=2*Math.PI*34;let off=0;
+ const dsegs=segs.map((x,i)=>{const share=A.totVol>0?x.vol/A.totVol:0;const len=Math.max(0,share*DC-2);const c='<circle cx="42" cy="42" r="34" fill="none" stroke="'+cols[i%cols.length]+'" stroke-width="11" stroke-dasharray="'+len.toFixed(1)+' '+DC.toFixed(1)+'" stroke-dashoffset="'+(-off).toFixed(1)+'"/>';off+=share*DC;return c;}).join('');
+ const donut='<svg class="ovx-donut" viewBox="0 0 84 84"><g transform="rotate(-90 42 42)">'+dsegs+'</g></svg>';
+ const dleg=segs.map((x,i)=>{const sh=A.totVol>0?Math.round(x.vol/A.totVol*100):0;return '<div class="ovx-dleg"><i style="background:'+cols[i%cols.length]+'"></i><span class="ovx-dlegnm">'+E(x.nm)+'</span><b class="num">'+FN(sh)+'%</b><small class="num">'+FN(Math.round(x.vol))+' kg</small></div>';}).join('');
+ const exRows=A.exs.slice(0,6).map((x,i)=>{const nm=(EX[x.ex]||{}).name||x.ex;const share=A.totVol>0?Math.round(x.vol/A.totVol*100):0;
   const rec=x.bestKg>0?FN(x.bestKg,1)+' kg'+(x.bestReps?' × '+FN(x.bestReps):''):(x.best1>0?FN(x.best1,1)+' e1RM':'—');
-  return '<div class="aa-ov-ex"><div class="aa-ov-exr"><b>'+E(nm)+'</b><span class="aa-pill num">'+FN(x.n)+' جلسه</span><span class="aa-ov-rec num">'+rec+'</span></div>'
-  +'<div class="aa-minibar"><i style="width:'+share+'%"></i></div><small class="aa-dim">حجم کل <span class="num">'+FN(Math.round(x.vol))+' kg</span> · '+FN(share)+'% از کل تمرین</small></div>';}).join('');
- return '<div class="aa-ov-dash">'
- +'<div class="aa-card aa-ov-head"><span class="aa-ava" style="width:52px;height:52px;font-size:18px">'+E(initials(p.name||'',u))+'</span>'
- +'<div class="aa-ov-headtx"><h3>'+E(p.name||u)+' <small class="ltr aa-dim">@'+E(u)+'</small></h3>'
- +'<div class="aa-ov-chips">'+(p.gender?'<span class="aa-pill">'+E(p.gender)+'</span>':'')+(ag!=null?'<span class="aa-pill num">'+FN(ag)+' ساله</span>':'')+((r.sub&&r.sub.plan)?'<span class="aa-pill grn">'+E(OV_PLAN[r.sub.plan]||r.sub.plan)+'</span>':'')+(r.assigned&&r.assigned.code?'<span class="aa-pill">'+E(r.assigned.code)+' · '+E(r.assigned.name||'')+'</span>':'')+(A.lastDate?'<span class="aa-pill">آخرین تمرین: '+E(fmtD(A.lastDate))+'</span>':'')+'</div></div></div>'
- +'<div class="aa-ov-stats">'
- +'<div class="aa-card aa-stat"><span class="aa-stat-l">جلسات تمرین</span><span class="aa-stat-n">'+FN(A.sessions)+'</span>'+chip+'<small class="aa-dim">'+FN(A.s28)+' جلسه در ۲۸ روز اخیر</small>'+ovSpark(A.weeks.map(w=>w.cnt))+'</div>'
- +'<div class="aa-card aa-stat"><span class="aa-stat-l">حجم کل تمرین</span><span class="aa-stat-n">'+FN(Math.round(A.totVol))+' <small>kg</small></span><small class="aa-dim">میانگین هر جلسه: <span class="num">'+FN(A.sessions?Math.round(A.totVol/A.sessions):0)+' kg</span></small></div>'
- +'<div class="aa-card aa-stat"><span class="aa-stat-l">ست‌های انجام‌شده</span><span class="aa-stat-n">'+FN(A.totSets)+'</span><small class="aa-dim">'+(A.exs.length?FN(A.exs.length)+' حرکت مختلف در سوابق':'بدون سابقهٔ ست')+'</small></div>'
- +'<div class="aa-card aa-stat"><span class="aa-stat-l">استریک تمرین</span><span class="aa-stat-n">'+FN(A.streak)+' <small>روز</small></span><small class="aa-dim">روزهای فعال ۲۸ روز اخیر: <span class="num">'+FN(A.s28)+'</span></small></div>'
+  return '<div class="ovx-ex"><span class="ovx-exn">'+FN(i+1)+'</span><div class="ovx-extx"><div class="ovx-exr"><b>'+E(nm)+'</b><span class="ovx-rec num">'+rec+'</span></div><div class="aa-minibar"><i style="width:'+share+'%"></i></div><small>حجم <span class="num">'+FN(Math.round(x.vol))+' kg</span> · <span class="num">'+FN(share)+'%</span> · '+FN(x.n)+' جلسه</small></div></div>';}).join('');
+ const wt=A.wts;const wtTxt=wt.length>=2?('<span class="num">'+FN(wt[wt.length-1].w,1)+' kg</span>'):(wt.length===1?'<span class="num">'+FN(wt[0].w,1)+' kg</span>':'ثبت نشده');
+ const bestEx=A.exs[0];
+ const insights=[
+  delta!=null&&delta!==0?('روند ۲۸ روز اخیر نسبت به دورهٔ قبل <b class="num">'+(delta>0?'+':'−')+FN(Math.abs(delta))+'٪</b> '+(delta>0?'رشد کرده است؛ استمرار را حفظ کند.':'افت کرده است؛ برای بازگشت به ریتم، جلسه‌های کوتاه‌تر پیشنهاد می‌شود.')):null,
+  A.bestWeek.vol>0?('بهترین هفته: <b class="num">'+FN(A.bestWeek.vol)+' kg</b> حجم ('+E(fmtD(A.bestWeek.start))+').'):null,
+  bestEx?('پرحجم‌ترین حرکت: <b>'+E((EX[bestEx.ex]||{}).name||bestEx.ex)+'</b> با رکورد <span class="num">'+(bestEx.bestKg>0?FN(bestEx.bestKg,1)+' kg'+(bestEx.bestReps?' × '+FN(bestEx.bestReps):''):FN(bestEx.best1,1)+' e1RM')+'</span>.'):null,
+  A.streak>1?('استریک فعلی <b class="num">'+FN(A.streak)+' روز</b> است — زنجیره را نشکند.'):null,
+  wt.length>=2?('روند وزن: از <span class="num">'+FN(wt[0].w,1)+' kg</span> به <span class="num">'+FN(wt[wt.length-1].w,1)+' kg</span> رسیده است.'):null
+ ].filter(Boolean).map(t=>'<li>'+t+'</li>').join('');
+ const tile=(ic,lb,val,sub,spark)=>'<div class="aa-card ovx-tile"><span class="ovx-tic">'+ic+'</span><span class="ovx-tlb">'+lb+'</span><span class="ovx-tval num">'+val+'</span>'+(sub||'')+(spark||'')+'</div>';
+ const chips=(p.gender?'<span class="aa-pill">'+E(p.gender)+'</span>':'')+(ag!=null?'<span class="aa-pill num">'+FN(ag)+' ساله</span>':'')+((r.sub&&r.sub.plan)?'<span class="aa-pill grn">'+E(OV_PLAN[r.sub.plan]||r.sub.plan)+'</span>':'')+(r.assigned&&r.assigned.code?'<span class="aa-pill">'+E(r.assigned.code)+' · '+E(r.assigned.name||'')+'</span>':'')+(A.lastDate?'<span class="aa-pill">آخرین تمرین: '+E(fmtD(A.lastDate))+'</span>':'');
+ return '<div class="aa-ov-dash ovx-dash">'
+ +'<div class="aa-card ovx-hero"><div class="ovx-id"><span class="aa-ava" style="width:56px;height:56px;font-size:19px">'+E(initials(p.name||'',u))+'</span><div class="ovx-idtx"><h3>'+E(p.name||u)+' <small class="ltr ovx-dim">@'+E(u)+'</small></h3><div class="aa-ov-chips">'+chips+'</div></div></div>'
+ +'<div class="ovx-ringwrap">'+ring+'<div class="ovx-ringc"><b class="num">'+FN(cons)+'%</b><small>استمرار ۲۸ روز اخیر</small></div></div>'
+ +'<div class="ovx-hmeta"><span><small>جلسه فعال ۲۸ روز</small><b class="num">'+FN(A.s28)+' / ۲۸</b></span><span><small>مجموع ست‌ها</small><b class="num">'+FN(A.totSets)+'</b></span><span><small>حرکت‌های مختلف</small><b class="num">'+FN(A.exs.length)+'</b></span><span><small>آخرین وزن بدن</small><b>'+wtTxt+'</b></span></div></div>'
+ +'<div class="ovx-kpis">'
+ +tile(OVIC.cal,'جلسات تمرین',FN(A.sessions),chip+'<small class="ovx-dim">'+FN(A.s28)+' جلسه در ۲۸ روز اخیر</small>',ovSpark(A.weeks.map(w=>w.cnt)))
+ +tile(OVIC.bb,'حجم کل تمرین',FN(Math.round(A.totVol))+' <small>kg</small>','<small class="ovx-dim">میانگین هر جلسه: <span class="num">'+FN(A.sessions?Math.round(A.totVol/A.sessions):0)+' kg</span></small>',ovSpark(A.weeks.map(w=>w.vol)))
+ +tile(OVIC.layers,'ست‌های انجام‌شده',FN(A.totSets),'<small class="ovx-dim">'+(A.exs.length?FN(A.exs.length)+' حرکت مختلف در سوابق':'بدون سابقهٔ ست')+'</small>',ovSpark(A.weeks.map(w=>w.cnt*2)))
+ +tile(OVIC.flame,'استریک تمرین',FN(A.streak)+' <small>روز</small>','<small class="ovx-dim">روزهای فعال ۲۸ روز اخیر: <span class="num">'+FN(A.s28)+'</span></small>',ovSpark(A.heat.slice(-28).map(h=>h.vol)))
  +'</div>'
- +'<div class="aa-ov-grid2">'
- +'<div class="aa-card aa-chart"><div class="aa-chart-h"><div><h3>حجم تمرین هفتگی</h3><p>۱۲ هفتهٔ اخیر — مجموع kg × تکرار</p></div>'+(A.bestWeek.vol>0?'<span class="aa-pill grn">بهترین هفته: <span class="num">'+FN(A.bestWeek.vol)+' kg</span></span>':'')+'</div>'+ovBars(A.weeks)+'</div>'
- +'<div class="aa-card aa-chart"><div class="aa-chart-h"><div><h3>نقشۀ روزهای تمرین</h3><p>استمرار حضور در تمرین</p></div><span class="aa-pill num">'+FN(A.streak)+' روز استریک</span></div>'+ovHeat(A)+'</div>'
+ +'<div class="ovx-grid3">'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.trend+'</span>حجم تمرین هفتگی</h3><p>۱۲ هفتهٔ اخیر — مجموع kg × تکرار</p></div>'+(A.bestWeek.vol>0?'<span class="aa-pill grn">بهترین هفته: <span class="num">'+FN(A.bestWeek.vol)+' kg</span></span>':'')+'</div>'+ovBars(A.weeks)+'</div>'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.pie+'</span>توزیع حجم حرکات</h3><p>سهم هر حرکت از حجم کل سوابق</p></div></div><div class="ovx-dwrap">'+donut+'<div class="ovx-dlegwrap">'+(dleg||'<div class="aa-muted">داده‌ای نیست.</div>')+'</div></div></div>'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.trophy+'</span>حرکات برتر و رکوردها</h3><p>بر اساس حجم کل در سوابق ثبت‌شده</p></div></div>'+(exRows||'<div class="aa-muted">هنوز تمرین ثبت‌شده‌ای برای این عضو وجود ندارد.</div>')+'</div>'
  +'</div>'
- +'<div class="aa-ov-grid2">'
- +'<div class="aa-card aa-chart"><div class="aa-chart-h"><div><h3>روند وزن بدن</h3><p>از روی ثبت‌های اندازه‌گیری عضو</p></div></div>'+ovLine(A.wts)+'</div>'
- +'<div class="aa-card aa-chart"><div class="aa-chart-h"><div><h3>حرکات برتر و رکوردها</h3><p>بر اساس حجم کل در سوابق ثبت‌شده</p></div></div>'+(exRows||'<div class="aa-muted">هنوز تمرین ثبت‌شده‌ای برای این عضو وجود ندارد.</div>')+'</div>'
+ +'<div class="ovx-grid2">'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.grid+'</span>نقشهٔ استمرار تمرین</h3><p>هر خانه یک روز — ۱۷ هفتهٔ اخیر</p></div><span class="aa-pill num">'+FN(A.streak)+' روز استریک</span></div>'+ovHeat(A)+'</div>'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.user+'</span>جمع‌بندی مربی</h3><p>تحلیل خودکار از سوابق همین عضو</p></div></div>'+(insights?'<ul class="ovx-ins">'+insights+'</ul>':'<div class="aa-muted">برای جمع‌بندی خودکار، سوابق تمرین کافی ثبت نشده است.</div>')+'<div class="ovx-wline">'+ovLine(A.wts)+'</div></div>'
  +'</div></div>';
 }
 function vOverview(){
@@ -2603,9 +2635,9 @@ function vOverview(){
   :ST.ovErr?'<div class="aa-card aa-ov-empty">'+E(ST.ovErr)+'<button class="aa-btn sm" data-aa="ovpick" data-u="'+E(ST.ovUser)+'" style="margin-top:8px">تلاش دوباره</button></div>'
   :ST.ovData?ovDash(ST.ovData)
   :'<div class="aa-card aa-ov-empty"><div class="aa-ov-big">◈</div><b>عضوی را از فهرست انتخاب کنید</b><p>تمام تحلیل‌های تمرین او — جلسات، حجم، رکوردها، استمرار و روند وزن — این‌جا با نمودار نمایش داده می‌شود.</p></div>';
- return '<div class="aa-ov">'
+ return '<div class="aa-ov aa-ovx"><div class="ovx-topbar aa-card"><span class="ovx-logo">'+OVIC.search+'</span><div class="ovx-brandtx"><b>نمای کلی عضو</b><small>تحلیل تمرین، حجم، رکوردها و استمرار</small></div><input data-ovq="1" type="search" placeholder="جستجو در اعضا: نام، نام کاربری، برنامه…" value="'+E(ST.ovQ||'')+'"></div>'
  +'<div class="aa-ov-pick aa-card"><div class="aa-ov-pickh"><h3>انتخاب عضو</h3><span class="aa-pill num">'+FN((ST.members||[]).length)+' عضو</span></div>'
- +'<input data-ovq="1" type="search" placeholder="جستجو: نام، نام کاربری، برنامه…" value="'+E(ST.ovQ||'')+'">'
+ 
  +'<div id="aaOvList" class="aa-ov-list">'+ovListHtml()+'</div></div>'
  +'<div class="aa-ov-main">'+right+'</div></div>';
 }

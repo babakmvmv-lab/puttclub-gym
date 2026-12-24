@@ -7867,10 +7867,16 @@ document.getElementById('cam').onclick=function(){auto=!auto;this.classList.togg
 document.getElementById('hl').onclick=function(){hl=!hl;this.classList.toggle('on',hl);document.getElementById('musLeg').classList.toggle('on',hl);};
 /* ?mus=0 → نمای آناتومی عضلات در اشتراک این عضو خاموش است (ماتریس دسترسی «باشگاه پات کلاب») */
 if(QP.get('mus')==='0'){const b=document.getElementById('hl');if(b)b.style.display='none';}
-let drag=null;
-R.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:camYaw,h:camH};R.domElement.setPointerCapture(e.pointerId);});
-R.domElement.addEventListener('pointermove',e=>{if(!drag)return;camYaw=drag.yaw-(e.clientX-drag.x)*.008;camH=Math.min(3,Math.max(.4,drag.h+(e.clientY-drag.y)*.006));});
-R.domElement.addEventListener('pointerup',()=>drag=null);
+let drag=null;const _ptrs=new Map();let _pinch=null; /* v3.19.17: two-finger pinch zoom on mobile + one-finger orbit */
+R.domElement.style.touchAction='none';
+R.domElement.addEventListener('pointerdown',e=>{R.domElement.style.touchAction='none';_ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{R.domElement.setPointerCapture(e.pointerId);}catch(_e){}
+ if(_ptrs.size===2){const p=[..._ptrs.values()];_pinch={d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1,r:camR};drag=null;}
+ else drag={x:e.clientX,y:e.clientY,yaw:camYaw,h:camH};});
+R.domElement.addEventListener('pointermove',e=>{if(!_ptrs.has(e.pointerId))return;_ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(_pinch&&_ptrs.size>=2){const p=[..._ptrs.values()];const _d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1;camR=Math.min(6,Math.max(1.5,_pinch.r*_pinch.d/_d));return;}
+ if(!drag)return;camYaw=drag.yaw-(e.clientX-drag.x)*.008;camH=Math.min(3,Math.max(.4,drag.h+(e.clientY-drag.y)*.006));});
+const _ptrUp=e=>{_ptrs.delete(e.pointerId);if(_ptrs.size<2)_pinch=null;if(_ptrs.size===1){const p=[..._ptrs.values()][0];drag={x:p.x,y:p.y,yaw:camYaw,h:camH};}else if(!_ptrs.size)drag=null;};
+R.domElement.addEventListener('pointerup',_ptrUp);R.domElement.addEventListener('pointercancel',_ptrUp);
 R.domElement.addEventListener('wheel',e=>{e.preventDefault();camR=Math.min(6,Math.max(1.6,camR*(1+Math.sign(e.deltaY)*.08)));},{passive:false});
 function resize(){rx.setSize(stage.clientWidth,stage.clientHeight);}
 addEventListener('resize',resize);
@@ -7902,7 +7908,7 @@ let LEG_ROWS=['pec','deltA','triceps'];
 function setMusRows(){LEG_ROWS=EXN.mus?Object.entries(EXN.mus).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]):(EXN.grip<1.2&&EXN.eq==='bb'?['triceps','pec','deltA']:['pec','deltA','triceps']); /* v3.19.10 audit b4: close-grip bench — triceps is the target muscle, list it first (muscle emphasis) */const el=document.getElementById('musLeg');if(!el)return;
   el.querySelectorAll('.mr').forEach(x=>x.remove());el.insertAdjacentHTML('beforeend',LEG_ROWS.map(n=>`<div class="mr" id="ml_${n}"><span>${(SB.MUS_FA&&SB.MUS_FA[n])||n}</span><i></i><b>—</b></div>`).join(''));}
 window.__bp={cur:()=>cur,applyProfile,setS:null,freeze:null,setHud:v=>{document.body.classList.toggle('hudshow',!!v)},mus:v=>{hl=!!v;document.getElementById('hl').classList.toggle('on',hl);document.getElementById('musLeg').classList.toggle('on',hl);}};let camOverride=null;window.__bp.cam=(p,l)=>{camOverride=p?{p:V(...p),l:V(...l)}:null;};
-let forceS=null;window.__bp.setS=v=>{forceS=v;};
+let forceS=null,forcePh=null,forceK=null,forceCyc=0;window.__bp.setS=(v,ph,k,cyc)=>{forceS=v==null?null:+v;forcePh=ph||null;forceK=k||null;forceCyc=cyc||0;};window.__bp.cam=()=>({r:camR,yaw:camYaw,h:camH}); /* v3.19.17: parent-driven phase sync for voice tempo */
 window.__bp.setEx=(k,kg,reps)=>{if(!EXD[k])return false;if(reps!=null)REPQ=Math.max(0,parseInt(reps)||0);EXK=k;EXN=resolveEX(k,FXOFOR===k?FXO:null)||EXD[k];LOADQ=kg>0?kg:null;applyProfile(cur.pk);return {k,load:LOADI};};window.__bp.ex=()=>({k:EXK,load:LOADI,G,fx:fxOn()?FXO:{}});
 /* standing pose — used only to render progress-screen figures (window.__bp.stand(true)) */
 /* Anatomy-of-Motion studio: soft grey-blue radial backdrop with fine grain, wrap-around soft light */
@@ -7931,7 +7937,7 @@ function frame(now){
   requestAnimationFrame(frame);
   if(frozen){t0=now-paused;return;}
   if(playing)paused=now-t0;const el=paused/1000*speed;
-  if(typeof MC!=='undefined')MC.tick(now);let f=(typeof MC!=='undefined'&&!window.MC_OFF)?MC.phase(el):phaseOf(el);if(forceS!==null)f={s:forceS,ph:f.ph,cyc:f.cyc,k:window.__forceK||'con'};
+  if(typeof MC!=='undefined')MC.tick(now);let f=(typeof MC!=='undefined'&&!window.MC_OFF)?MC.phase(el):phaseOf(el);if(forceS!==null)f={s:forceS,ph:forcePh||f.ph,cyc:forceCyc,k:forceK||window.__forceK||'con'};
   benchLoads(f.k||'con',f.s);const LD=SBU.uLoad.value;for(let i=0;i<24;i++)LD[i]+=(LOADT[i]-LD[i])*.12;
   musV+=((hl?1:0)-musV)*(1-Math.exp(-Math.max(0,Math.min(.6,(now-(window.__musT||now))/1000))*7));window.__musT=now;SBU.uMus.value=musV<.002?0:musV;
   {if(cur._shm===undefined){cur._shm=[];cur.obj.traverse(o=>{if(o.isMesh&&o.material&&o.material.customProgramCacheKey&&String(o.material.customProgramCacheKey()).indexOf('sbShell')===0)cur._shm.push(o);});}const shw=musV<.5;for(const m of cur._shm)m.visible=shw;if(cur.shells)for(const m of cur.shells)m.visible=shw;} /* v3.9b: embed rig shells[] empty — collect sbShell garment meshes from group */

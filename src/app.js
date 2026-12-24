@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.16'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.17'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -762,7 +762,7 @@ const PK={db:null,urls:{},meta:LS.get('pcgym.pkg')||{},checked:0,busy:false};
 function pkDB(){return PK.db||(PK.db=new Promise((ok,no)=>{const r=indexedDB.open('pcgym-pkg',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}));}
 async function pkTx(mode,fn){const db=await pkDB();return new Promise((ok,no)=>{const t=db.transaction('f',mode),st=t.objectStore('f');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
 const pkGet=p=>pkTx('readonly',st=>st.get(p)),pkPut=(p,v)=>pkTx('readwrite',st=>{st.put(v,p);}),pkDel=p=>pkTx('readwrite',st=>{st.delete(p);});
-const MIMEX={webp:'image/webp',png:'image/png',html:'text/html;charset=utf-8',jpg:'image/jpeg'};
+const MIMEX={mp3:'audio/mpeg',webp:'image/webp',png:'image/png',html:'text/html;charset=utf-8',jpg:'image/jpeg'};
 const mimeOf=p=>MIMEX[p.split('.').pop()]||'application/octet-stream';
 function AU(p){return PK.urls[p]||(p+'?v='+((PKG.files[p]||[])[0]||''));}
 const pkHave=files=>Object.keys(files).filter(p=>PK.meta[p]===files[p][0]);

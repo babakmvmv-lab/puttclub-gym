@@ -14,9 +14,11 @@ _iv=_fh('icons/apple-touch-icon.png','icons/icon-192.png','icons/favicon-64.png'
 # offline package: every heavy file with content hash + size; version.json is read fresh by the app
 _pk={}
 for _d in ['assets','play']:
-    for _f in sorted(os.listdir(f'{R}/{_d}')):
-        if _f.endswith(('.webp','.png','.jpg','.html')):
-            _b=open(f'{R}/{_d}/{_f}','rb').read();_pk[f'{_d}/{_f}']=[_h.sha1(_b).hexdigest()[:10],len(_b)]
+    for _dp,_dn,_fs in os.walk(f'{R}/{_d}'):
+        for _f in sorted(_fs):
+            if _f.endswith(('.webp','.png','.jpg','.html','.mp3')):
+                _rel=os.path.relpath(os.path.join(_dp,_f),R).replace(os.sep,'/')
+                _b=open(os.path.join(_dp,_f),'rb').read();_pk[_rel]=[_h.sha1(_b).hexdigest()[:10],len(_b)]
 _code=_h.sha1((sh+css+js+json.dumps(_pk,sort_keys=True)).encode()).hexdigest()[:10]
 assert js.count('/*CODEV*/')==1 and js.count('/*PKGFILES*/')==1
 js=js.replace('/*CODEV*/',_code).replace('/*PKGFILES*/',json.dumps(_pk,separators=(',',':')))
