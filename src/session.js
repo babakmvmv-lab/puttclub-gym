@@ -160,7 +160,7 @@ function wsRenderActive(){
   hud.innerHTML=`
     <div class="w2-hud"><button class="w2-iconbtn" data-act="ws-menu" aria-label="منوی جلسه" style="font-size:19px;font-weight:900">${WS_DOTS}</button>
      <div class="mid"><span class="prog">حرکت ${nf(WS.gi+1)} از ${nf(A.exs.length)} · ${nf(sp.done)}/${nf(sp.all)} ست کامل · <span class="clock" id="wsclock">${A.start?hhmmss((Date.now()-Date.parse(A.start))/1000):'۰۰:۰۰'}</span></span></div>
-     <span style="width:40px;flex:none"></span></div>
+     <button class="w2-iconbtn" data-act="ws-full" aria-label="نمایش تمام‌صفحه سه‌بعدی"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     ${WS.toastMsg?`<div class="w2-toast">${esc(WS.toastMsg)}</div>`:''}
     `;
   const act=$('#wsact');act.style.display='flex';
@@ -515,6 +515,7 @@ Object.assign(ACT,{
   'ws-menu':()=>wsOpenMenu(),
   'ws-menulist':()=>{const A=wsA();sheet(`<div class="w2-sh-title">لیست حرکات جلسه</div><div class="w2-sh-sub">${esc(wsCleanDayTitle(((plan().days||{})[A.day]||{}).t))}</div>`+A.exs.map((x,i)=>{const gl=wsGroupLabel(A,i);return `<div class="w2-swaprow" style="cursor:default"><span class="n" style="width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:var(--w-card2);font-weight:850;font-size:12px;flex:none">${gl||nf(i+1)}</span><span style="flex:1"><b style="font-size:13.5px">${esc((EX[x.ex]||{}).name||x.ex)}</b><span class="w2mut" style="display:block;font-size:11px">${nf(x.sets.filter(s=>s.done).length)}/${nf(x.sets.length)} ست${x.skipped?' · رد شد':''}</span></span>${i===WS.gi?'<span class="w2-badge em">در حال انجام</span>':wsExDone(x)?'<span class="w2-badge em">کامل</span>':''}</div>`;}).join(''));},
   'ws-angle':()=>{const A=wsA();openPlayer(sessCtx(WS.gi));},
+  'ws-full':()=>{const s=document.getElementById('ipslot');if(!s)return;const on=s.classList.toggle('full');document.body.classList.toggle('ipfull',on);try{if(IP.f&&IP.f.contentWindow&&IP.f.contentWindow.__bp){if(IP.f.contentWindow.__bp.setHud)IP.f.contentWindow.__bp.setHud(on);if(IP.f.contentWindow.__bp.freeze)IP.f.contentWindow.__bp.freeze(!on&&!isVisibleSlot(s));}}catch(e){}},
   'ws-pause':()=>{WS.paused=!WS.paused;try{if(IP.f&&IP.f.contentWindow&&IP.f.contentWindow.__bp&&IP.f.contentWindow.__bp.freeze)IP.f.contentWindow.__bp.freeze(WS.paused);}catch(e){}const b=$('#wspausebtn');if(b)b.innerHTML=(WS.paused?WS_PLAY:WS_PAUSE)+`<span>${WS.paused?'ادامه':'مکث'}</span>`;haptic(12);},
   'ws-logopen':()=>{wsVoiceStop();wsOpenLog();},
   'ws-kgm':()=>{WS.log.kg=clamp(Math.round((WS.log.kg-2.5)*2)/2,0,600);wsLogRefreshDyn();},

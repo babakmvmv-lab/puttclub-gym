@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.13'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.14'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -1024,7 +1024,7 @@ fxsave:()=>{const cv=f=>{const e=document.querySelector('.fxchip.on[data-f="'+f+
 Object.assign(ACT,{
  inlineplay:a=>{const gi=+a.dataset.g||0;mountInlinePlayer(gi);const pb=$('#pbody');if(pb)pb.scrollTo({top:0,behavior:'smooth'});},
  ipexpand:()=>{const s=document.getElementById('ipslot');if(!s)return;const on=s.classList.toggle('full');document.body.classList.toggle('ipfull',on);
-   try{if(IP.f&&IP.f.contentWindow&&IP.f.contentWindow.__bp)IP.f.contentWindow.__bp.freeze(!on&&!isVisibleSlot(s));}catch(e){}},
+   try{if(IP.f&&IP.f.contentWindow&&IP.f.contentWindow.__bp)IP.f.contentWindow.__bp.freeze(!on&&!isVisibleSlot(s));if(IP.f.contentWindow.__bp.setHud)IP.f.contentWindow.__bp.setHud(on);}catch(e){}},
  exask:a=>{const ex=a.dataset.ex;if(!ex)return;const A=S.data&&S.data.active;const pid=(plan()&&plan().id)||null;const wd=(A&&A.day!=null)?A.day:(S.day!=null?S.day:null);openExAsk(ex,pid,wd);},
  qasend:a=>qaSend(a),qareply:a=>qaReply(a),qaclose:a=>qaClose(a),
  msgseen:a=>{const id=a.dataset.id;const m=id&&S.srv&&((S.srv.messages||[]).find(x=>x.id===id));if(id&&m&&!m.read_at){SYNC.add('message_seen',{id});markMsgRead(id);render('me');}if(m&&m.exercise_code)openExAsk(m.exercise_code,null,null);},

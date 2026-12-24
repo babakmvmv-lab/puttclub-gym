@@ -108,6 +108,7 @@ body.embed .hud-ld{top:calc(env(safe-area-inset-top,0px) + 96px)}
 body.bodyv .hud-ld{display:none!important}
 body.embed .dock{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
 body.embed .gauges{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)}
+body.embed:not(.hudshow) .hud-top,body.embed:not(.hudshow) .hud-ld,body.embed:not(.hudshow) .gauges,body.embed:not(.hudshow) .phase,body.embed:not(.hudshow) #phase,body.embed:not(.hudshow) .musleg,body.embed:not(.hudshow) .dock{display:none!important} /* v3.19.14: embedded HUD off - parent app owns session UI; full/standalone unchanged */
 </style>
 </head>
 <body>
@@ -7900,7 +7901,7 @@ function benchLoads(k,s){
 let LEG_ROWS=['pec','deltA','triceps'];
 function setMusRows(){LEG_ROWS=EXN.mus?Object.entries(EXN.mus).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]):(EXN.grip<1.2&&EXN.eq==='bb'?['triceps','pec','deltA']:['pec','deltA','triceps']); /* v3.19.10 audit b4: close-grip bench — triceps is the target muscle, list it first (muscle emphasis) */const el=document.getElementById('musLeg');if(!el)return;
   el.querySelectorAll('.mr').forEach(x=>x.remove());el.insertAdjacentHTML('beforeend',LEG_ROWS.map(n=>`<div class="mr" id="ml_${n}"><span>${(SB.MUS_FA&&SB.MUS_FA[n])||n}</span><i></i><b>—</b></div>`).join(''));}
-window.__bp={cur:()=>cur,applyProfile,setS:null,freeze:null,mus:v=>{hl=!!v;document.getElementById('hl').classList.toggle('on',hl);document.getElementById('musLeg').classList.toggle('on',hl);}};let camOverride=null;window.__bp.cam=(p,l)=>{camOverride=p?{p:V(...p),l:V(...l)}:null;};
+window.__bp={cur:()=>cur,applyProfile,setS:null,freeze:null,setHud:v=>{document.body.classList.toggle('hudshow',!!v)},mus:v=>{hl=!!v;document.getElementById('hl').classList.toggle('on',hl);document.getElementById('musLeg').classList.toggle('on',hl);}};let camOverride=null;window.__bp.cam=(p,l)=>{camOverride=p?{p:V(...p),l:V(...l)}:null;};
 let forceS=null;window.__bp.setS=v=>{forceS=v;};
 window.__bp.setEx=(k,kg,reps)=>{if(!EXD[k])return false;if(reps!=null)REPQ=Math.max(0,parseInt(reps)||0);EXK=k;EXN=resolveEX(k,FXOFOR===k?FXO:null)||EXD[k];LOADQ=kg>0?kg:null;applyProfile(cur.pk);return {k,load:LOADI};};window.__bp.ex=()=>({k:EXK,load:LOADI,G,fx:fxOn()?FXO:{}});
 /* standing pose — used only to render progress-screen figures (window.__bp.stand(true)) */
