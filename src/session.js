@@ -115,7 +115,7 @@ function wsRenderPre(){
    <div class="w2-prefoot"><button class="btn-gold" data-act="ws-start">${hasDone?'ادامه جلسه تمرین ←':'شروع جلسه تمرین ←'}</button><div class="w2-mutehint">با شروع جلسه صفحه خاموش نمی‌شود (Wake Lock) و تایمر کل جلسه آغاز می‌شود.</div></div>`;
   wsKickPlayer(WS.gi);
 }
-function wsStart(){
+function wsStart(){ /* v3.19.12: fullscreen handled by dvh layout + installed standalone (requestFullscreen removed: hangs headless capture) */
   const A=wsA();if(!A)return;
   if(!A.start){A.start=new Date().toISOString();}saveData();
   WS.state='active';wsWakeOn();wsActx();

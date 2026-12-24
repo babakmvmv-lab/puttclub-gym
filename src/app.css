@@ -10,13 +10,13 @@
  --ease:cubic-bezier(.32,.72,0,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#000;color:var(--t1);font-family:Vazirmatn,-apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+html{height:100dvh}body{margin:0;height:100dvh;height:-webkit-fill-available;position:fixed;inset:0;width:100%;background:#000; /* v3.19.12: true fullscreen app dimensions (dvh + pinned body) */color:var(--t1);font-family:Vazirmatn,-apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 body{overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input{font:inherit;color:inherit}
 svg{display:block}
 .num{font-feature-settings:"tnum" 1}
-#app{position:relative;height:100%;max-width:560px;margin:0 auto;overflow:hidden;background:#000}
+#app{position:relative;height:100%;height:100dvh;max-width:560px;margin:0 auto;overflow:hidden;background:#000}
 @media(min-width:600px){#app{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 30px 120px rgba(0,0,0,.8)}}
 .hide{display:none!important}
 
