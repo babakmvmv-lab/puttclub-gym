@@ -167,13 +167,13 @@ function wsRenderActive(){
   act.innerHTML=`<div class="w2-dock">
     <div class="w2-docktop"><div class="w2-segbar">${seg}</div><div class="w2mut w2-dockday">${gl?`سوپرست ${gl} · `:''}${esc(wsCleanDayTitle(d.t))}</div></div>
     <div class="w2-dockhead"><div style="flex:1;min-width:0"><h2>${esc(e.name)}</h2>
-    <div class="en">${e.en?`<span class="w2-ltr">${esc(e.en)}</span> · `:''}${esc(e.eq||'')}</div></div><div class="w2-repbox w2-glass"><small>${isLastSetOfEx&&it.sets.length>1?'آخرین ست':'تکرار ست'}</small><b><span class="w2-ltr">${nf(s.reps||it.repsTarget||0)}</span></b></div></div>
+    <div class="en">${e.en?`<span class="w2-ltr">${esc(e.en)}</span> · `:''}${esc(e.eq||'')}</div></div><div class="w2-repbox w2-glass"><small>تکرار باقی‌مانده</small><b><span class="w2-ltr" id="wsrepnum">${nf(s.reps||it.repsTarget||0)}</span></b></div></div>
     <div class="w2-tags">${tp?`<span class="w2-tag gold">تمپو <span class="w2-ltr">${tp.map(p=>p.s).join('-')}</span></span>`:``}${(e.mus||[]).slice(0,3).map((m,i)=>`<span class="w2-tag ${i?'':'gold'}">${esc(m[0])}</span>`).join('')}${it.sets.some(z=>z.done)?`<span class="w2-tag gold">${nf(it.sets.filter(z=>z.done).length)}/${nf(it.sets.length)} ست</span>`:''}${it.skipped?'<span class="w2-tag">رد شد</span>':''}</div>
-    ${gl&&grpNext>=0?`<div class="w2-chipedge gold">سوپرست ${gl} · بعدی بدون استراحت: ${esc((EX[A.exs[grpNext].ex]||{}).name||A.exs[grpNext].ex)}</div>`:gl?`<div class="w2-chipedge gold">سوپرست ${gl} · آخرین حرکت جفت</div>`:''}
+    ${gl&&grpNext>=0?`<div class="w2-chipedge gold">سوپرست ${gl} · حرکت بعدی پس از ۱۵ ثانیه: ${esc((EX[A.exs[grpNext].ex]||{}).name||A.exs[grpNext].ex)}</div>`:gl?`<div class="w2-chipedge gold">سوپرست ${gl} · آخرین حرکت جفت</div>`:''}
     <div class="w2-boxes">
       <div class="w2-box"><small>ست فعلی</small><b>${nf(si+1)} از ${nf(it.sets.length)}</b></div>
       <div class="w2-box"><small>هدف ست</small><b><span class="w2-ltr">${nf1(s.kg||0)} kg × ${nf(s.reps||0)}</span></b>${showLoad?`<small class="w2-loadpill">بار هدف: <span class="w2-ltr">${nf1(s.kg||it.kgTarget||0)} kg</span> | ${esc(li.txt)}</small>`:''}</div>
-      <div class="w2-box"><small>${gl?'پس از جفت':'استراحت'}</small><b>${mmss(it.rest||90)}</b></div>
+      <div class="w2-box"><small>${gl?(grpNext>=0?'بین دو حرکت':'پس از جفت'):'استراحت'}</small><b>${gl&&grpNext>=0?'۱۵ ثانیه':mmss(it.rest||90)}</b></div>
     </div>
     ${it.note?`<div class="w2mut w2-coachnote">یادداشت مربی: ${esc(it.note)}</div>`:''}
     <div class="w2-actrow">      <button class="w2-glass" data-act="exask" data-ex="${esc(it.ex)}">${IC.chat}<span>مربی AI</span></button>
@@ -203,7 +203,7 @@ function wsLogBtnText(it,si,type){
   if(type==='dropset')return '✓ ثبت و افزودن مرحله دراپ';
   const gl=wsGroupLabel(A,WS.gi),members=wsGroupMembers(A,WS.gi);
   const lastSet=si>=it.sets.length-1;
-  if(gl&&lastSet&&members.indexOf(WS.gi)<members.length-1)return '✓ ثبت و حرکت فوری به A2';
+  if(gl&&lastSet&&members.indexOf(WS.gi)<members.length-1)return '✓ ثبت و حرکت بعدی پس از ۱۵ ثانیه';
   if(lastSet&&wsNextExIdx(A,WS.gi)<0&&!wsGroupOf(it))return '✓ ثبت و پایان جلسه';
   if(lastSet&&wsNextExIdx(A,WS.gi)<0)return '✓ ثبت و پایان جلسه';
   return `✓ ثبت و شروع استراحت (${mmss(it.rest||90)})`;
@@ -265,8 +265,10 @@ function wsLogSubmit(){
   const grpPos=gl?members.indexOf(WS.gi):-1;
   if(nowExDone){
     if(gl&&grpPos<members.length-1){
+      const nx2=members[grpPos+1];
+      if(can('gym.train.timer')){wsStartRest(15,{gi:nx2,exChanged:true,prevGi:WS.gi});return;} /* v3.19.27: superset = 15s breather between pair members (was: instant jump) */
       const prevName=(EX[it.ex]||{}).name||it.ex;
-      WS.gi=members[grpPos+1];WS.toastMsg=`✓ ${prevName} کامل شد (${nf(it.sets.filter(z=>z.done).length)}/${nf(it.sets.length)}) • حرکت بعدی بدون استراحت`;
+      WS.gi=nx2;WS.toastMsg=`✓ ${prevName} کامل شد (${nf(it.sets.filter(z=>z.done).length)}/${nf(it.sets.length)}) • حرکت بعدی`;
       saveData();wsRenderActive();return;
     }
     const nx=wsNextExIdx(A,WS.gi);
@@ -307,7 +309,7 @@ function wsShowRest(resume){
    <div class="w2-ringnum"><b id="wsrestnum">۰۰:۰۰</b><span>استراحت مربی · از ${mmss(A.restDur||90)}</span></div></div>
    <div class="w2-restctl"><button class="pm" data-act="ws-restminus">−۱۵ ث</button><button class="skip" data-act="ws-restskip">رد کردن استراحت ⏭</button><button class="pm" data-act="ws-restplus">+۱۵ ث</button></div>
    <div class="w2-restnote">${S.data.set.sound?'بوق و لرزش ۵ ثانیه آخر • فعال روی قفل‌صفحه':'صدای پایان استراحت در تنظیمات خاموش است • تایمر روی قفل‌صفحه دقیق می‌ماند'}</div>
-   <div class="w2-nextcard w2-glass"><span class="th">${IC.cube}</span><span style="flex:1;min-width:0"><span class="w2mut" style="font-size:11px;font-weight:800">${nl.top}${nl.gl?' · سوپرست '+nl.gl:''}</span><b style="display:block;font-size:14.5px">${esc(nl.name)}</b><span class="w2mut" style="font-size:11.5px">${esc(nl.sub)}</span></span><span style="font-size:10.5px;font-weight:800;color:var(--w-em);text-align:left">${ctx.exChanged?'● ویدیو ۳D<br>پیش‌بارگذاری شد':'● آماده'}</span></div>`;
+   `;
   const host=$('#push .w2')||$('#push');host.appendChild(el);
   clearInterval(WS.restT);WS._restLastSec=-1;
   const tick=()=>{
@@ -454,39 +456,53 @@ function wsOpenVoice(){
 }
 const WS_VCLIPS={};
 function wsVClip(n){if(WS_VCLIPS[n])return WS_VCLIPS[n];try{const a=new Audio(AU('assets/audio/'+n+'.mp3'));a.preload='auto';WS_VCLIPS[n]=a;}catch(e){}return WS_VCLIPS[n];}
-function wsVPrime(){['ready','n1','n2','n3','n4','n5','go','down','done'].forEach(n=>{const a=wsVClip(n);if(a)try{a.load();}catch(e){}});const r=wsVClip('ready');if(r){try{r.volume=.01;const p=r.play();if(p)p.then(()=>{try{r.pause();r.currentTime=0;}catch(e){}r.volume=1;},()=>{r.volume=1;});}catch(e){}}}
-function wsVSay(n){const a=wsVClip(n);if(!a)return false;try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});return true;}catch(e){return false;}}
+function wsVPrime(){try{wsActx();}catch(e){}
+  ['ready','n1','n2','n3','n4','n5','go','down','done','twoleft','lastrep'].forEach(n=>{const a=wsVClip(n);if(!a)return;try{a.load();a.volume=.01;const p=a.play();if(p)p.then(()=>{try{a.pause();a.currentTime=0;}catch(e){}a.volume=1;},()=>{a.volume=1;});}catch(e){try{a.volume=1;}catch(e2){}}});}
+function wsVSay(n){const a=wsVClip(n);if(!a)return false;try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{try{a.currentTime=0;const p2=a.play();if(p2&&p2.catch)p2.catch(()=>{});}catch(e){}});return true;}catch(e){return false;}}
 function wsVoiceStop(){if(WS._vIv){clearInterval(WS._vIv);WS._vIv=null;}WS._vStart=0;WS._vcKey='';WS._vtPhase=-1;try{const f=IP.f;if(f&&f.contentWindow&&f.contentWindow.__bp&&f.contentWindow.__bp.setS)f.contentWindow.__bp.setS(null);}catch(e){}try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}}
 function wsVoiceStart(lead){
-  const vs=S.data.set.vTempo;if(!vs||vs.mode==='off'||WS.state!=='active'||WS.paused){wsVoiceStop();return;}
+  const vs=wsVSet();if(WS.state!=='active'||WS.paused){wsVoiceStop();return;}
   const A=wsA();if(!A||!A.start)return;
   const it=A.exs[WS.gi];const tp=wsTempoParts(it.tempo);if(!tp)return;
   wsVoiceStop();
   const durs=tp.map(p=>Math.max(0,+p.s||0));const T=durs.reduce((a,b)=>a+b,0);if(!T)return;
-  WS._vDurs=durs;WS._vT=T;WS._vTitles=tp.map(p=>p.t);WS._vcKey='';WS.voiceCycle=0;
+  WS._vDurs=durs;WS._vT=T;WS._vTitles=tp.map(p=>p.t);WS._vcKey='';WS.voiceCycle=0;WS._vDone=false;WS._lastCyc=-1;{const si2=wsSetIdx(it),sd2=it.sets[si2];WS._repTarget=clamp(Math.round(+((sd2&&sd2.reps)||it.repsTarget||10))||10,1,300);wsRepBoxShow(WS._repTarget);}
   WS._vStart=Date.now()+(lead===false?150:1150);
   if(vs.mode==='voice'&&lead!==false)wsVSay('ready');
   try{const f=IP.f;if(f&&f.contentWindow&&f.contentWindow.__bp&&f.contentWindow.__bp.freeze)f.contentWindow.__bp.freeze(false);}catch(e){}
   WS._vIv=setInterval(wsVoiceTick,100);wsVoiceTick();
 }
+function wsRepBoxShow(rem){const el=document.getElementById('wsrepnum');if(el)el.textContent=nf(rem);}
+function wsVoiceFinish(){
+  if(WS._vIv){clearInterval(WS._vIv);WS._vIv=null;}
+  WS._vDone=true;const vs=S.data.set.vTempo||{};
+  try{const f=IP.f,cw=f&&f.contentWindow;if(cw&&cw.__bp){if(cw.__bp.setS)cw.__bp.setS(0,WS._vTitles&&WS._vTitles[3],'lock',Math.max(0,(WS._repTarget||1)-1));if(cw.__bp.freeze)cw.__bp.freeze(true);}}catch(e){}
+  wsRepBoxShow(0);
+  if(vs.mode==='voice')wsVSay('done');else if(vs.mode==='beep')wsTone(880,.25,'sine',.15);
+  haptic([40,60,40]);
+}
 function wsVoiceTick(){
-  const vs=S.data.set.vTempo;if(!vs||vs.mode==='off'||WS.state!=='active'||WS.paused||!WS._vStart)return;
+  const vs=wsVSet();if(WS.state!=='active'||WS.paused||!WS._vStart||WS._vDone)return;
   const now=Date.now();if(now<WS._vStart)return;
   const el=(now-WS._vStart)/1000,T=WS._vT,durs=WS._vDurs;if(!T||!durs)return;
-  const x=el%T,cyc=Math.floor(el/T);let acc=0,pi=3,loc=0;
+  const tgt=WS._repTarget||10;if(el>=tgt*T){wsVoiceFinish();return;}const x=el%T,cyc=Math.floor(el/T);let acc=0,pi=3,loc=0;
   for(let i=0;i<4;i++){const d=durs[i]||0;if(d>0&&x<acc+d){pi=i;loc=x-acc;break;}acc+=d;}
   const d=durs[pi]||1,pr=Math.min(1,loc/d),ez=pr*pr*(3-2*pr);
   const sv=pi===0?ez:pi===1?1:pi===2?1-ez:0;
   const kk=['ecc','pause','con','lock'][pi];
   try{const f=IP.f,cw=f&&f.contentWindow;if(cw&&cw.__bp){if(cw.__bp.freeze)cw.__bp.freeze(false);if(cw.__bp.setS)cw.__bp.setS(sv,WS._vTitles[pi],kk,cyc);}}catch(e){}
-  WS._vtPhase=pi;WS.voiceCycle=cyc;
+  WS._vtPhase=pi;WS.voiceCycle=cyc;if(cyc!==WS._lastCyc){WS._lastCyc=cyc;wsRepBoxShow(Math.max(0,tgt-cyc));}
   const tl=$('#wsvtl');if(tl)$$('.ph',tl).forEach((el2,i)=>el2.classList.toggle('live',i===pi));
   const sec=Math.floor(loc),key=cyc+'/'+pi+'/'+sec;
   if(key!==WS._vcKey){WS._vcKey=key;wsVoiceCue(pi,sec,cyc,vs);}
 }
 function wsVoiceCue(pi,sec,cyc,vs){
   const nums=['n1','n2','n3','n4','n5'];
-  if(vs.mode==='beep'){wsTone(sec===0?(pi===2?880:pi===0?520:700):660,sec===0?.16:.07,'sine',sec===0?.15:.08);return;}
+  const rem=(WS._repTarget||10)-cyc;
+  if(vs.mode==='beep'){if(pi===0&&sec===0&&rem<=2){wsTone(rem===1?1046:880,.3,'sine',.16);return;}wsTone(sec===0?(pi===2?880:pi===0?520:700):660,sec===0?.16:.07,'sine',sec===0?.15:.08);return;}
+  if(vs.mode!=='voice')return;
+  if(pi===0&&sec===0&&rem===2){wsVSay('twoleft');return;}
+  if(pi===0&&sec===0&&rem===1){wsVSay('lastrep');return;}
   if(pi===0){if(sec<5)wsVSay(nums[sec]);else wsTone(660,.07,'sine',.07);}
   else if(pi===2){if(sec===0)wsVSay('go');else if(sec-1<5)wsVSay(nums[sec-1]);}
   else if(sec===0){if(pi===3&&vs.cycle)wsVSay(nums[Math.min(4,Math.max(0,cyc))]);else wsTone(587,.2,'sine',.11);}
@@ -551,7 +567,7 @@ Object.assign(ACT,{
   'ws-swaptoday':()=>wsSwapToday(),
   'ws-swapperm':()=>toast('تغییر دائمی برنامه از اپ عضو در دسترس نیست — توسط مربی در پنل انجام می‌شود؛ «فقط امروز» را انتخاب کنید',4200),
   'ws-voiceopen':()=>wsOpenVoice(),
-  'ws-vmode':a=>{const vs=wsVSet();vs.mode=a.dataset.m;saveData();wsOpenVoice();if(vs.mode!=='off'){wsActx();if(vs.mode==='voice')wsVPrime();if(WS.state==='active')wsVoiceStart();}else wsVoiceStop();},
+  'ws-vmode':a=>{const vs=wsVSet();vs.mode=a.dataset.m;saveData();wsOpenVoice();if(vs.mode!=='off'){wsActx();if(vs.mode==='voice')wsVPrime();if(WS.state==='active')wsVoiceStart();}else if(WS.state==='active')wsVoiceStart(false);},
   'ws-vduck':a=>{const vs=wsVSet();vs.duck=!vs.duck;saveData();a.classList.toggle('on',vs.duck);toast('در این مرورگر فقط صدای داخل اپ مدیریت می‌شود؛ موزیک گوشی در iOS قابل‌کم‌کردن از داخل مرورگر نیست',4200);},
   'ws-vcycle':a=>{const vs=wsVSet();vs.cycle=!vs.cycle;saveData();a.classList.toggle('on',vs.cycle);},
   'ws-syncinfo':()=>{toast(esc(syncText()),4200);},

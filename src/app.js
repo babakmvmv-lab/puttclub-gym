@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.26'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.27'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -67,7 +67,7 @@ const isStaff=()=>{const r=S.prof&&S.prof.role;return r==='admin'||r==='coach';}
 const privMine=p=>!!p&&p.g==='p'&&((!!p.user&&myUser()===String(p.user).toLowerCase())||isStaff());
 const canProg=p=>!!p&&(p.g==='p'?privMine(p):can('gym.train.programs.'+p.c));
 let _spCache=null,_spKey='';
-function progToDays(p){const days={};(WD19[p.ss.length]||WD19[3]).forEach((wd,i)=>{const s=p.ss[i];if(!s)return;days[wd]={t:s.t,items:s.xs.map(x=>({ex:x[0],sets:x[1],reps:x[2],kg:0,rpe:'',tempo:x[4]||'',rest:x[5]!=null?x[5]:p.rest,note:x[3]||'',fx:{}}))};});return days;}
+function progToDays(p){const days={};(WD19[p.ss.length]||WD19[3]).forEach((wd,i)=>{const s=p.ss[i];if(!s)return;days[wd]={t:s.t,items:(()=>{const its=s.xs.map(x=>({ex:x[0],sets:x[1],reps:x[2],kg:0,rpe:'',tempo:x[4]||'',rest:x[5]!=null?x[5]:p.rest,note:x[3]||'',fx:{}}));its.forEach((it,idx)=>{const m=/سوپرست\s*\(\s*([0-9۰-۹]+)\s*از\s*([0-9۰-۹]+)\s*\)/.exec(it.note||'');if(m){const pd=x=>parseInt(String(x).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)),10),k=pd(m[1]);if(k>=1&&k<=pd(m[2]))it.groupId='SS_'+wd+'_'+(idx-(k-1));}});return its;})() /* v3.19.27: pair program superset notes (سوپرست ۱ از ۲) into a session group so the pair runs back-to-back with a 15s breather */};});return days;}
 let _pvCache=null,_pvKey='';
 function privatePlan(){const p=PROGS19.find(x=>x.g==='p'&&privMine(x));if(!p)return null;const key=p.c+'@'+p.ss.length;if(_pvKey===key&&_pvCache)return _pvCache;_pvCache={name:p.t,lvl:p.lvl||'',weeks:p.wk||8,start:null,coach_note:'',progCode:p.c,prog:p,priv:true,days:progToDays(p)};_pvKey=key;return _pvCache;}
 function selProgPlan(){
