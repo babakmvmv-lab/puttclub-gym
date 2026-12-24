@@ -1472,7 +1472,7 @@ body.ipfull .w2-slotwrap{overflow:visible}
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.22'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.23'};
 const GEO={"m":{"c":[0.1715,0.8465],"top":0.1784,"neck":[0.2733,0.4562,0.5425],"chest":[0.3353,0.385,0.615],"waist":[0.4289,0.405,0.5938],"hip":[0.5043,0.3812,0.6162],"biceps":[0.3645,0.32,0.374],"forearm":[0.4396,0.305,0.3575],"thigh":[0.5538,0.505,0.625],"calf":[0.6879,0.5312,0.6075]},"f":{"c":[0.166,0.8438],"top":0.1729,"neck":[0.288,0.465,0.5337],"chest":[0.3397,0.41,0.59],"waist":[0.4155,0.43,0.5687],"hip":[0.4857,0.39,0.6088],"biceps":[0.3664,0.3475,0.4],"forearm":[0.4333,0.3225,0.3675],"thigh":[0.5393,0.505,0.6125],"calf":[0.6821,0.54,0.6075]},"g":{"c":[0.1924,0.8479],"top":0.1993,"neck":[0.2914,0.4637,0.535],"chest":[0.343,0.405,0.595],"waist":[0.4187,0.4188,0.5813],"hip":[0.4888,0.395,0.6025],"biceps":[0.368,0.355,0.4075],"forearm":[0.4373,0.33,0.3725],"thigh":[0.5424,0.5038,0.6062],"calf":[0.6869,0.535,0.6062]},"t":{"c":[0.1931,0.8465],"top":0.2,"neck":[0.2955,0.4662,0.5325],"chest":[0.3548,0.38,0.62],"waist":[0.4444,0.3937,0.605],"hip":[0.5165,0.3912,0.6075],"biceps":[0.3825,0.3325,0.4],"forearm":[0.4545,0.31,0.3663],"thigh":[0.564,0.5012,0.615],"calf":[0.6922,0.525,0.6112]}};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -1525,20 +1525,26 @@ function flushSave(){if(_saveT){clearTimeout(_saveT);_saveT=null;saveData();}}
 addEventListener('beforeunload',flushSave);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave();});
 const pk=()=>S.data&&S.data.pk||S.prof&&S.prof.pk||'m';
-const plan=()=>selProgPlan()||(S.srv&&(S.srv.assigned||(S.srv.templates&&S.srv.templates[pk()])))||PLANS[pk()];
+const plan=()=>selProgPlan()||privatePlan()||(S.srv&&(S.srv.assigned||(S.srv.templates&&S.srv.templates[pk()])))||PLANS[pk()];
 /* یک روز برنامه می‌تواند چند حرکت داشته باشد (items)؛ کلیدهای قدیمی ex/sets/... هم برای کلاینت‌های قبلی نگه داشته شده‌اند */
 function dayItems(d){if(!d)return[];if(Array.isArray(d.items)&&d.items.length)return d.items.filter(x=>x&&x.ex);return d.ex?[{ex:d.ex,sets:d.sets||3,reps:d.reps||8,kg:d.kg==null?0:d.kg,rpe:d.rpe||'',tempo:d.tempo||'',rest:d.rest==null?90:d.rest,note:d.note||'',fx:d.fx||{}}]:[];}
 /* ---------- برنامه‌های ویژهٔ پات‌کلاب: برنامهٔ انتخاب‌شده توسط عضو بالای زنجیرهٔ plan() ---------- */
 const WD19={2:[0,3],3:[0,2,4],4:[0,1,3,4]};
 const progByCode=c=>PROGS19.find(p=>p.c===c)||null;
-const canProg=p=>!!p&&can('gym.train.programs.'+p.c);
+const myUser=()=>String((S.prof&&S.prof.username)||'').toLowerCase();
+const isStaff=()=>{const r=S.prof&&S.prof.role;return r==='admin'||r==='coach';};
+const privMine=p=>!!p&&p.g==='p'&&((!!p.user&&myUser()===String(p.user).toLowerCase())||isStaff());
+const canProg=p=>!!p&&(p.g==='p'?privMine(p):can('gym.train.programs.'+p.c));
 let _spCache=null,_spKey='';
+function progToDays(p){const days={};(WD19[p.ss.length]||WD19[3]).forEach((wd,i)=>{const s=p.ss[i];if(!s)return;days[wd]={t:s.t,items:s.xs.map(x=>({ex:x[0],sets:x[1],reps:x[2],kg:0,rpe:'',tempo:x[4]||'',rest:x[5]!=null?x[5]:p.rest,note:x[3]||'',fx:{}}))};});return days;}
+let _pvCache=null,_pvKey='';
+function privatePlan(){const p=PROGS19.find(x=>x.g==='p'&&privMine(x));if(!p)return null;const key=p.c+'@'+p.ss.length;if(_pvKey===key&&_pvCache)return _pvCache;_pvCache={name:p.t,lvl:p.lvl||'',weeks:p.wk||8,start:null,coach_note:'',progCode:p.c,prog:p,priv:true,days:progToDays(p)};_pvKey=key;return _pvCache;}
 function selProgPlan(){
   const sel=S.data&&S.data.prog;if(!sel||!sel.code)return null;
   const p=progByCode(sel.code);if(!p||!canProg(p))return null;
   const key=p.c+'@'+p.ss.length+'@'+(sel.at||'');
   if(_spKey===key&&_spCache)return _spCache;
-  const days={};(WD19[p.ss.length]||WD19[3]).forEach((wd,i)=>{const s=p.ss[i];if(!s)return;days[wd]={t:s.t,items:s.xs.map(x=>({ex:x[0],sets:x[1],reps:x[2],kg:0,rpe:'',tempo:'',rest:p.rest,note:x[3]||'',fx:{}}))};});
+  const days=progToDays(p);
   _spCache={name:p.t,lvl:p.lvl||'',weeks:p.wk||8,start:sel.at||null,coach_note:'',progCode:p.c,prog:p,days};_spKey=key;return _spCache;
 }
 const progSelLocked=()=>{const sel=S.data&&S.data.prog;if(!sel||!sel.code)return null;const p=progByCode(sel.code);return(!p||!canProg(p))?sel.code:null;};
@@ -1552,31 +1558,32 @@ function pickProg(code,wantStart){
   if(wantStart)setTimeout(()=>{if(can('gym.train.session'))openSession(S.day);},150);
 }
 function vProgSection(){
-  if(!can('gym.train.programs'))return ''+lockCard('برنامه‌های ویژهٔ پات‌کلاب');
+  const hasPriv=PROGS19.some(p=>p.g==='p'&&privMine(p));
+  if(!can('gym.train.programs')&&!hasPriv)return ''+lockCard('برنامه‌های ویژهٔ پات‌کلاب');
   const f=S.progF||'all',selCode=S.data&&S.data.prog&&S.data.prog.code,lockedCode=progSelLocked();
   const chip=(v,t)=>`<button type="button" class="lb-chip ${f===v?'on':''}" data-act="progfill" data-f="${v}" style="flex:1">${t}</button>`;
   const row=p=>{const lk=!canProg(p),on=!lk&&selCode===p.c;
     return `<button type="button" class="pg-row ${lk?'locked':''}" data-act="progopen" data-c="${p.c}">
      <img src="${AU('assets/poster_'+p.c+'.jpg')}" alt="" loading="lazy">
-     <span class="tx"><b>${esc(p.t)}</b><small>${p.g==='f'?'بانوان':'آقایان'} · ${nf(p.ss.length)} جلسه در هفته · ${nf(p.wk)} هفته${p.lvl?' · '+esc(p.lvl):''}</small></span>
+     <span class="tx"><b>${esc(p.t)}</b><small>${p.g==='f'?'بانوان':p.g==='p'?'خصوصی':'آقایان'} · ${nf(p.ss.length)} جلسه در هفته${p.wk?' · '+nf(p.wk)+' هفته':''}${p.lvl?' · '+esc(p.lvl):''}</small></span>
      ${on?'<span class="pg-badge">برنامهٔ فعال</span>':lk?'<span class="pg-lock">'+IC.lock.replace('width="12" height="12"','width="16" height="16"')+'</span>':'<span class="chev">'+IC.chevL+'</span>'}
     </button>`;};
   return `<div class="sec" id="progsec"><h3>انتخاب برنامه <small style="color:var(--t2)">برنامه‌های ویژهٔ پات‌کلاب</small></h3>
   ${lockedCode?`<div class="card" style="margin-bottom:10px;border-color:rgba(186,252,80,.4)"><div class="mc" style="color:var(--gold2)">برنامهٔ انتخاب‌شدهٔ قبلی شما (${esc(lockedCode)}) در اشتراک فعلی فعال نیست و برنامهٔ مربی/پیش‌فرض آکادمی در حال استفاده است.</div><button class="btn-ghost" style="width:100%;margin-top:8px" data-act="progclear">حذف انتخاب قبلی</button></div>`:''}
-  <div style="display:flex;gap:8px;margin-bottom:12px">${chip('all','همه')}${chip('f','بانوان')}${chip('m','آقایان')}</div>
-  ${PROGS19.filter(p=>f==='all'||p.g===f).map(row).join('')}</div>`;
+  <div style="display:flex;gap:8px;margin-bottom:12px">${chip('all','همه')}${chip('f','بانوان')}${chip('m','آقایان')}${hasPriv?chip('p','خصوصی'):''}</div>
+  ${PROGS19.filter(p=>p.g==='p'?(f==='p'&&privMine(p)):(f==='all'||p.g===f)).map(row).join('')}</div>`;
 }
 function openProg(code){
   const p=progByCode(code);if(!p)return;
   const locked=!canProg(p),isSel=!locked&&S.data&&S.data.prog&&S.data.prog.code===code;
-  const meta=[p.g==='f'?'بانوان':'آقایان',nf(p.ss.length)+' جلسه در هفته',nf(p.wk)+' هفته',p.lvl||'',p.rest?'استراحت بین ست‌ها: '+nf(p.rest)+' ثانیه':''].filter(Boolean);
+  const meta=[p.g==='f'?'بانوان':p.g==='p'?'خصوصی':'آقایان',nf(p.ss.length)+' جلسه در هفته',p.wk?nf(p.wk)+' هفته':'',p.lvl||'',p.rest&&p.g!=='p'?'استراحت بین ست‌ها: '+nf(p.rest)+' ثانیه':''].filter(Boolean);
   sheet(`<div class="pgd">
    <div class="pgd-hero"><img src="${AU('assets/poster_'+p.c+'.jpg')}" alt=""><span class="pgd-code num" dir="ltr">${esc(p.src)}</span></div>
    <h3 style="text-align:right">${esc(p.t)}</h3>
    <div class="pgd-meta">${meta.map(m=>'<i>'+esc(m)+'</i>').join('')}</div>
    ${p.goal?'<p class="pgd-goal">'+esc(p.goal)+'</p>':''}
    <div class="sec" style="margin-top:10px"><h3 style="text-align:right">جلسات این برنامه</h3>
-   ${p.ss.map((s,si)=>'<div class="pgd-sess"><div class="pgd-sess-h"><b>'+esc(s.t||('جلسهٔ '+nf(si+1)))+'</b><small>'+nf(s.xs.length)+' حرکت</small></div>'+s.xs.map((x,xi)=>{const e=EX[x[0]]||{};return '<div class="pgd-ex"><span class="n num">'+nf(xi+1)+'</span><span class="tx"><b>'+esc(e.name||x[0])+'</b><small class="num">'+nf(x[1])+' ست × '+nf(x[2])+(x[3]?' · '+esc(x[3]):'')+'</small></span></div>';}).join('')+'</div>').join('')}
+   ${p.ss.map((s,si)=>'<div class="pgd-sess"><div class="pgd-sess-h"><b>'+esc(s.t||('جلسهٔ '+nf(si+1)))+'</b><small>'+nf(s.xs.length)+' حرکت</small></div>'+s.xs.map((x,xi)=>{const e=EX[x[0]]||{};return '<div class="pgd-ex"><span class="n num">'+nf(xi+1)+'</span><span class="tx"><b>'+esc(e.name||x[0])+'</b><small class="num">'+nf(x[1])+' ست'+(x[2]?' × '+nf(x[2]):'')+(x[3]?' · '+esc(x[3]):'')+(x[4]?' · <span dir="ltr">'+esc(x[4])+'</span>':'')+(x[5]!=null?' · استراحت '+nf(x[5]>=60&&x[5]%60===0?x[5]/60:x[5])+(x[5]>=60&&x[5]%60===0?' دقیقه':' ثانیه'):'')+'</small></span></div>';}).join('')+'</div>').join('')}
    </div>
    ${p.notes&&p.notes.length?'<div class="sec"><h3 style="text-align:right">نکات اجرا</h3><div class="card pgd-notes">'+p.notes.map(n=>'<p>'+esc(n)+'</p>').join('')+'</div></div>':''}
    <div style="height:16px"></div>
@@ -1948,7 +1955,7 @@ function vTrain(){
   const A=S.data.active;
   const heroImg=selProg?AU('assets/poster_'+selProg.c+'.jpg'):AU('assets/hero_'+k+'.webp');
   const startHero=cS?`<div class="sec"><div class="st-hero" style="background-image:linear-gradient(180deg,rgba(5,6,10,.28),rgba(5,6,10,.93) 80%),url('${heroImg}')">
-    <span class="chip gold">${selProg?'برنامهٔ ویژه · '+esc(selProg.src):(cust?'برنامهٔ مربی':'برنامهٔ آکادمی')}</span>
+    <span class="chip gold">${P.priv?'برنامهٔ خصوصی · '+esc(P.prog.src):selProg?'برنامهٔ ویژه · '+esc(selProg.src):(cust?'برنامهٔ مربی':'برنامهٔ آکادمی')}</span>
     <h2>${d&&its.length?esc(d.t||'جلسهٔ تمرین'):'روز ریکاوری'}</h2>
     <div class="mc" style="color:#d8d8e2">${d&&its.length?`${WDL[sel]} · ${nf(its.length)} حرکت · ${nf(totSets)} ست مجموعاً`:(nextDi>=0?`جلسهٔ بعدی شما: ${WDL[nextDi]}${(D[nextDi]||{}).t?' — '+esc(D[nextDi].t):''}`:'برای این روز حرکتی برنامه‌ریزی نشده است')}</div>
     ${d&&its.length?`<button class="btn-gold" style="width:100%;margin-top:12px" data-act="session" data-d="${sel}">${A?'ادامهٔ جلسهٔ در جریان':loggedEx.size?'مشاهده و جلسهٔ دوباره':'شروع جلسه ('+nf(its.length)+' حرکت)'}</button>`
@@ -1957,11 +1964,11 @@ function vTrain(){
   return header('تمرین')+startHero+(cP?`
   <div class="ws">${WDS.map((w,i)=>`<button data-act="day" data-d="${i}" class="${i===sel?'sel':''} ${i===today?'td':''} ${done.has(i)?'dn':dayItems(D[i]).length?'pl':''}">${w}<b class="num">${fmtD.format(new Date(+ws+i*DAY))}</b><i></i></button>`).join('')}</div>
   <div class="sec" style="margin-top:16px"><div class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="mt cg">${selProg?'برنامهٔ ویژهٔ انتخاب‌شدهٔ شما':cust?'برنامهٔ مربی برای شما':'برنامهٔ پیش‌فرض آکادمی'}</div><div style="font-size:20px;font-weight:850;margin-top:4px">${esc(P.name)}</div><div class="mc">${esc(P.lvl||'')}${P.lvl?' · ':''}${nf(daysCnt)} جلسه در هفته</div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div class="mt cg">${P.priv?'برنامهٔ خصوصی شما':selProg?'برنامهٔ ویژهٔ انتخاب‌شدهٔ شما':cust?'برنامهٔ مربی برای شما':'برنامهٔ پیش‌فرض آکادمی'}</div><div style="font-size:20px;font-weight:850;margin-top:4px">${esc(P.name)}</div><div class="mc">${esc(P.lvl||'')}${P.lvl?' · ':''}${nf(daysCnt)} جلسه در هفته</div></div>
     <div style="text-align:center"><div class="num" style="font-size:26px;font-weight:850">${nf(wk)}<span style="font-size:13px;color:var(--t2)">/${nf(P.weeks||8)}</span></div><div class="mc" style="margin:0">هفته</div></div></div>
     <div class="prog"><i style="width:${clamp(wk/(P.weeks||8)*100,0,100)}%"></i></div>
-    <div class="mc" style="margin-top:10px">${selProg?'این برنامه را خودتان از بخش «انتخاب برنامه» برگزیده‌اید؛ تا وقتی انتخابتان را حذف نکنید فعال می‌ماند.':cust?`برنامهٔ تخصیص‌داده‌شده توسط مربی${P.start?' — از '+fmtDM.format(new Date(String(P.start).slice(0,10)+'T12:00:00')):''}`:`برنامهٔ پیش‌فرض آکادمی برای ${CHAR[k]} — برنامهٔ اختصاصی مربی جایگزین این می‌شود.`}</div>
-    ${selProg?`<div style="display:flex;gap:8px;margin-top:10px"><button class="btn-ghost" style="flex:1" data-act="progscroll">تغییر برنامه</button><button class="btn-ghost" style="flex:1;color:var(--t2)" data-act="progclear">حذف انتخاب</button></div>`
+    <div class="mc" style="margin-top:10px">${P.priv?'این برنامهٔ اختصاصی شماست و آکادمی آن را برای شما تنظیم کرده است؛ برای استفاده از برنامهٔ دیگری، از بخش «انتخاب برنامه» آن را برگزینید.':selProg?'این برنامه را خودتان از بخش «انتخاب برنامه» برگزیده‌اید؛ تا وقتی انتخابتان را حذف نکنید فعال می‌ماند.':cust?`برنامهٔ تخصیص‌داده‌شده توسط مربی${P.start?' — از '+fmtDM.format(new Date(String(P.start).slice(0,10)+'T12:00:00')):''}`:`برنامهٔ پیش‌فرض آکادمی برای ${CHAR[k]} — برنامهٔ اختصاصی مربی جایگزین این می‌شود.`}</div>
+    ${(S.data.prog&&S.data.prog.code)?`<div style="display:flex;gap:8px;margin-top:10px"><button class="btn-ghost" style="flex:1" data-act="progscroll">تغییر برنامه</button><button class="btn-ghost" style="flex:1;color:var(--t2)" data-act="progclear">حذف انتخاب</button></div>`
     :can('gym.train.programs')?`<button class="btn-ghost" style="width:100%;margin-top:10px;color:var(--gold)" data-act="progscroll">انتخاب از برنامه‌های ویژهٔ پات‌کلاب ←</button>`:''}
     ${P.coach_note?`<div class="mc" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(186,252,80,.08);color:var(--gold2)">یادداشت مربی: ${esc(P.coach_note)}</div>`:''}
   </div></div>`:'')+`
@@ -2213,7 +2220,7 @@ function finish(){
 /* ---------- offline package: all heavy files (3D player + images) live in IndexedDB.
    Downloaded once via the «بروزرسانی» screen; later only changed files (by hash) are fetched.
    version.json is always read fresh (no cache), so a new release is detected immediately. ---------- */
-const PKG={code:'459756f4db',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_arms_f.webp":["48b0961d3d",80178],"assets/cat_arms_g.webp":["91d4740a81",82918],"assets/cat_arms_m.webp":["55f102d26a",63266],"assets/cat_arms_t.webp":["1e46f36fdc",81464],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_back_f.webp":["a7905e7866",131794],"assets/cat_back_g.webp":["b49818377c",97760],"assets/cat_back_m.webp":["7eedda9928",48740],"assets/cat_back_t.webp":["1fbb7b538c",139886],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_chest_f.webp":["358b698849",122808],"assets/cat_chest_g.webp":["47765b151f",100462],"assets/cat_chest_m.webp":["f3272672fa",49214],"assets/cat_chest_t.webp":["ec98fb7244",97432],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_core_f.webp":["a72b712491",68160],"assets/cat_core_g.webp":["50bc152f69",72382],"assets/cat_core_m.webp":["5e15fdfe18",108148],"assets/cat_core_t.webp":["06da9399d6",82482],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_golf_f.webp":["0e939a2a82",130810],"assets/cat_golf_g.webp":["8bb68586af",85512],"assets/cat_golf_m.webp":["2c54535d96",59480],"assets/cat_golf_t.webp":["59fa8c2211",83182],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_f.webp":["8a7a499154",118686],"assets/cat_lower_body_g.webp":["553d2dd046",98406],"assets/cat_lower_body_m.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_t.webp":["f7e7335a3d",116696],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_neck_f.webp":["ed6d3d92da",75562],"assets/cat_neck_g.webp":["b674ad0d58",85044],"assets/cat_neck_m.webp":["b7e0720f95",66804],"assets/cat_neck_t.webp":["08972b6def",92136],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/cat_shoulders_f.webp":["9779997e46",118886],"assets/cat_shoulders_g.webp":["7de743b516",107290],"assets/cat_shoulders_m.webp":["ad485f98df",64958],"assets/cat_shoulders_t.webp":["dc454223e3",127640],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["5068a8886a",244666],"assets/poster_M10.jpg":["f91aef05fb",293889],"assets/poster_M11.jpg":["dc642aed73",300653],"assets/poster_M12.jpg":["5c87777aca",252605],"assets/poster_M13.jpg":["5701e37e7e",302165],"assets/poster_M14.jpg":["40da4b68c9",236320],"assets/poster_M15.jpg":["5b518878ba",299947],"assets/poster_W06.jpg":["d0939a367f",245071],"assets/poster_W07.jpg":["8a6bc0016c",262100],"assets/poster_W08.jpg":["9da015ade7",222122],"assets/poster_W09.jpg":["73b2ea917d",287490],"assets/poster_W10.jpg":["fb55ddd31b",251426],"assets/poster_W11.jpg":["bc3ef5d593",224606],"assets/poster_W12.jpg":["24e7c3788a",247816],"assets/poster_W13.jpg":["654966c062",257367],"assets/poster_W14.jpg":["b7f894bc1a",194883],"assets/poster_W15.jpg":["1da90db2be",189497],"assets/poster_W16.jpg":["58fa7047ac",243654],"assets/poster_W17.jpg":["3817bf9303",249688],"assets/audio/done.mp3":["33a4fc7c17",10989],"assets/audio/down.mp3":["7daaddd2f9",7821],"assets/audio/go.mp3":["247d60ba93",7053],"assets/audio/lastrep.mp3":["4ac5b73488",8109],"assets/audio/n1.mp3":["579530c5ed",5421],"assets/audio/n2.mp3":["ecda3281de",4269],"assets/audio/n3.mp3":["f1a4047a83",5229],"assets/audio/n4.mp3":["6d4984e151",4749],"assets/audio/n5.mp3":["7340e0b183",5613],"assets/audio/ready.mp3":["060cb2826b",10989],"assets/audio/twoleft.mp3":["1c8868cd82",10701],"play/bench-press.html":["bf90a7eadd",18357506]}};   // what THIS build expects: {path:[hash,bytes]}
+const PKG={code:'c827bc81a6',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_arms_f.webp":["48b0961d3d",80178],"assets/cat_arms_g.webp":["91d4740a81",82918],"assets/cat_arms_m.webp":["55f102d26a",63266],"assets/cat_arms_t.webp":["1e46f36fdc",81464],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_back_f.webp":["a7905e7866",131794],"assets/cat_back_g.webp":["b49818377c",97760],"assets/cat_back_m.webp":["7eedda9928",48740],"assets/cat_back_t.webp":["1fbb7b538c",139886],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_chest_f.webp":["358b698849",122808],"assets/cat_chest_g.webp":["47765b151f",100462],"assets/cat_chest_m.webp":["f3272672fa",49214],"assets/cat_chest_t.webp":["ec98fb7244",97432],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_core_f.webp":["a72b712491",68160],"assets/cat_core_g.webp":["50bc152f69",72382],"assets/cat_core_m.webp":["5e15fdfe18",108148],"assets/cat_core_t.webp":["06da9399d6",82482],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_golf_f.webp":["0e939a2a82",130810],"assets/cat_golf_g.webp":["8bb68586af",85512],"assets/cat_golf_m.webp":["2c54535d96",59480],"assets/cat_golf_t.webp":["59fa8c2211",83182],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_f.webp":["8a7a499154",118686],"assets/cat_lower_body_g.webp":["553d2dd046",98406],"assets/cat_lower_body_m.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_t.webp":["f7e7335a3d",116696],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_neck_f.webp":["ed6d3d92da",75562],"assets/cat_neck_g.webp":["b674ad0d58",85044],"assets/cat_neck_m.webp":["b7e0720f95",66804],"assets/cat_neck_t.webp":["08972b6def",92136],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/cat_shoulders_f.webp":["9779997e46",118886],"assets/cat_shoulders_g.webp":["7de743b516",107290],"assets/cat_shoulders_m.webp":["ad485f98df",64958],"assets/cat_shoulders_t.webp":["dc454223e3",127640],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["5068a8886a",244666],"assets/poster_M10.jpg":["f91aef05fb",293889],"assets/poster_M11.jpg":["dc642aed73",300653],"assets/poster_M12.jpg":["5c87777aca",252605],"assets/poster_M13.jpg":["5701e37e7e",302165],"assets/poster_M14.jpg":["40da4b68c9",236320],"assets/poster_M15.jpg":["5b518878ba",299947],"assets/poster_P01.jpg":["4de816e9d0",204519],"assets/poster_W06.jpg":["d0939a367f",245071],"assets/poster_W07.jpg":["8a6bc0016c",262100],"assets/poster_W08.jpg":["9da015ade7",222122],"assets/poster_W09.jpg":["73b2ea917d",287490],"assets/poster_W10.jpg":["fb55ddd31b",251426],"assets/poster_W11.jpg":["bc3ef5d593",224606],"assets/poster_W12.jpg":["24e7c3788a",247816],"assets/poster_W13.jpg":["654966c062",257367],"assets/poster_W14.jpg":["b7f894bc1a",194883],"assets/poster_W15.jpg":["1da90db2be",189497],"assets/poster_W16.jpg":["58fa7047ac",243654],"assets/poster_W17.jpg":["3817bf9303",249688],"assets/audio/done.mp3":["33a4fc7c17",10989],"assets/audio/down.mp3":["7daaddd2f9",7821],"assets/audio/go.mp3":["247d60ba93",7053],"assets/audio/lastrep.mp3":["4ac5b73488",8109],"assets/audio/n1.mp3":["579530c5ed",5421],"assets/audio/n2.mp3":["ecda3281de",4269],"assets/audio/n3.mp3":["f1a4047a83",5229],"assets/audio/n4.mp3":["6d4984e151",4749],"assets/audio/n5.mp3":["7340e0b183",5613],"assets/audio/ready.mp3":["060cb2826b",10989],"assets/audio/twoleft.mp3":["1c8868cd82",10701],"play/bench-press.html":["bf90a7eadd",18357506]}};   // what THIS build expects: {path:[hash,bytes]}
 const PK={db:null,urls:{},meta:LS.get('pcgym.pkg')||{},checked:0,busy:false};
 function pkDB(){return PK.db||(PK.db=new Promise((ok,no)=>{const r=indexedDB.open('pcgym-pkg',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}));}
 async function pkTx(mode,fn){const db=await pkDB();return new Promise((ok,no)=>{const t=db.transaction('f',mode),st=t.objectStore('f');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
@@ -6512,7 +6519,271 @@ const PROGS19=[
     ]
    }
   ]
- }
+ },
+{
+ "c": "P01",
+ "src": "P-01",
+ "g": "p",
+ "user": "Elhamtalebi",
+ "t": "برنامه خصوصی برای الهام طالبی ورژن ۱",
+ "goal": "",
+ "lvl": "",
+ "wk": 0,
+ "rest": 90,
+ "notes": [
+  "گرم‌کردن ابتدای هر جلسه: ۵ تا ۱۰ دقیقه (نوع حرکت در متن نیامده است).",
+  "سردکردن: روز اول ۵ دقیقه کششی؛ روز دوم و سوم در متن نیامده است."
+ ],
+ "ss": [
+  {
+   "t": "روز اول: پایین‌تنه، دست‌ها، شکم و پهلو",
+   "xs": [
+    [
+     "leg_press",
+     3,
+     15,
+     "پاها جمع؛ پایین صفحه؛ دامنهٔ کامل",
+     "3-1-2-1",
+     120
+    ],
+    [
+     "hack_squat_machine",
+     3,
+     15,
+     "پاها عرض لگن؛ بالای صفحه؛ دامنهٔ کامل",
+     "3-1-2-1",
+     60
+    ],
+    [
+     "leg_extension",
+     3,
+     15,
+     "دامنهٔ کامل",
+     "2-1-2-0",
+     60
+    ],
+    [
+     "hip_abduction",
+     3,
+     15,
+     "بدن رو به جلو؛ دست‌ها روی سرینی؛ دامنهٔ کامل",
+     "1-0-1-0",
+     45
+    ],
+    [
+     "preacher_curl_machine",
+     3,
+     10,
+     "دامنهٔ کامل",
+     "2-1-2-0",
+     60
+    ],
+    [
+     "overhead_triceps_extension_machine",
+     3,
+     10,
+     "دامنهٔ کامل؛ بدن به جلو، باسن به عقب، دست بالای سر",
+     "1-0-2-1",
+     60
+    ],
+    [
+     "dumbbell_wrist_curl",
+     2,
+     20,
+     "",
+     "",
+     30
+    ],
+    [
+     "crunch",
+     3,
+     0,
+     "تا ناتوانی؛ تمرکزی",
+     "",
+     60
+    ]
+   ]
+  },
+  {
+   "t": "روز دوم: بالاتنه، شکم و پهلو",
+   "xs": [
+    [
+     "chest_fly_machine",
+     2,
+     10,
+     "دامنهٔ کامل",
+     "3-2-2-1",
+     60
+    ],
+    [
+     "db_incline",
+     2,
+     8,
+     "روی نیمکت شیب ۳۰ درجه",
+     "2-1-2-1",
+     60
+    ],
+    [
+     "lateral_raise",
+     2,
+     8,
+     "دامنهٔ کامل",
+     "2-1-2-0",
+     60
+    ],
+    [
+     "db_shoulder_press",
+     2,
+     8,
+     "دامنهٔ کامل",
+     "3-0-2-0",
+     60
+    ],
+    [
+     "rear_delt_fly",
+     2,
+     8,
+     "نشسته روی نیمکت صاف؛ دامنهٔ کامل",
+     "2-1-2-0",
+     60
+    ],
+    [
+     "barbell_shrug",
+     2,
+     10,
+     "شراگ دست از پشت؛ دامنهٔ کامل",
+     "3-2-1-0",
+     60
+    ],
+    [
+     "seated_row_machine",
+     2,
+     10,
+     "دامنهٔ کامل",
+     "3-2-2-1",
+     60
+    ],
+    [
+     "dumbbell_romanian_deadlift",
+     2,
+     8,
+     "دامنهٔ کامل",
+     "3-1-2-1",
+     120
+    ],
+    [
+     "back_extension",
+     2,
+     15,
+     "دامنهٔ کامل؛ دست‌ها از پشت روی فیله",
+     "3-1-3-2",
+     45
+    ],
+    [
+     "crunch",
+     4,
+     0,
+     "تا ناتوانی",
+     "",
+     30
+    ]
+   ]
+  },
+  {
+   "t": "روز سوم: پایین‌تنه، دست‌ها، شکم و پهلو، ذوزنقه‌ای",
+   "xs": [
+    [
+     "leg_press",
+     3,
+     15,
+     "پاها عرض شانه؛ وسط صفحه؛ دامنهٔ کامل",
+     "3-1-2-0",
+     60
+    ],
+    [
+     "hack_squat_machine",
+     3,
+     15,
+     "پاها جمع؛ پایین صفحه؛ دامنهٔ کامل",
+     "3-1-2-0",
+     120
+    ],
+    [
+     "lying_leg_curl_machine",
+     3,
+     15,
+     "دامنهٔ کامل",
+     "2-0-2-0",
+     60
+    ],
+    [
+     "hip_adduction",
+     3,
+     10,
+     "سوپرست (۱ از ۲): ابتدا داخل ران؛ بلافاصله خارج ران؛ دامنهٔ کامل",
+     "2-0-2-0",
+     60
+    ],
+    [
+     "hip_abduction",
+     3,
+     10,
+     "سوپرست (۲ از ۲): بلافاصله خارج ران؛ دامنهٔ کامل",
+     "2-0-2-0",
+     60
+    ],
+    [
+     "shrug",
+     2,
+     10,
+     "دامنهٔ کامل",
+     "3-1-1-0",
+     60
+    ],
+    [
+     "y_raise",
+     3,
+     10,
+     "روی زمین",
+     "3-1-1-0",
+     45
+    ],
+    [
+     "ez_bar_cable_curl",
+     3,
+     10,
+     "دستگیرهٔ EZ؛ دامنهٔ کامل",
+     "2-1-1-0",
+     60
+    ],
+    [
+     "straight_bar_pushdown",
+     3,
+     10,
+     "میلهٔ صاف؛ پرونیشن؛ دامنهٔ کامل",
+     "2-1-1-1",
+     60
+    ],
+    [
+     "wrist_curl",
+     3,
+     15,
+     "",
+     "",
+     30
+    ],
+    [
+     "crunch",
+     5,
+     0,
+     "تا ناتوانی",
+     "",
+     45
+    ]
+   ]
+  }
+ ]
+}
 ];
 
 
