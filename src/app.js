@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.15'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.16'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -802,34 +802,66 @@ function pkShowBar(txt,pct,btn){
 }
 function pkHideBar(){const b=document.getElementById('pkbar');if(b)b.classList.remove('on');}
 async function pkDownload(manual){
-  if(PK.busy)return;PK.busy=true;
+  if(PK.busy){PK.wantInstall=true;if(Date.now()-(PK.lastProg||0)>8000&&PK.ctl){try{PK.ctl.abort();}catch(e){}}return;}
+  PK.busy=true;PK.wantInstall=!!manual;PK.lastProg=Date.now();
+  const ctl=('AbortController' in window)?new AbortController():null;PK.ctl=ctl;
+  const wd=setInterval(()=>{if(Date.now()-(PK.lastProg||0)>20000&&PK.ctl){try{PK.ctl.abort();}catch(e){}}},1000); /* v3.19.16: stall watchdog - a hung fetch must never lock the button */
   try{
-    let R=PK.remote;try{if(!R||manual!==false)R=await pkRemote();}catch(e){}
-    const useRemote=R&&R.files&&R.code===PKG.code;const files=useRemote?R.files:PKG.files;
-    PK.remote=R||PK.remote;
+    let R=null;try{R=await pkRemote();}catch(e){}
+    if(R)PK.remote=R;
+    const target=(R&&R.files)?R:PKG;const files=target.files;const isNew=!!(R&&R.code!==PKG.code);
     const need=pkNeeds(files);PK.need=need;
-    if(!need.length){if(R&&R.code!==PKG.code)pkShowBar('نسخهٔ جدید برنامه آماده است.',null,'بارگذاری نسخهٔ جدید');else pkHideBar();return;}
+    if(!need.length){
+      if(isNew){pkShowBar('نسخهٔ جدید برنامه آماده است.',100,'نصب نسخهٔ جدید');const bb=document.querySelector('#pkbar .pk-go');if(bb)bb.onclick=()=>pkInstall(R);if(manual&&!(S.data&&S.data.active))await pkInstall(R);}
+      else pkHideBar();
+      return;
+    }
     if(!navigator.onLine&&!await pkRemoteOK()){pkShowBar('برای تکمیل دانلود آفلاین به اینترنت نیاز است؛ برنامه بدون آن هم کامل کار می‌کند.',null,manual?'تلاش دوباره':'دانلود');return;}
     try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
     const total=need.reduce((a,p)=>a+files[p][1],0);let got=0;
-    pkShowBar('در حال آماده‌سازی آفلاین… '+szT(total),0,'');
+    const prog=()=>pkShowBar('در حال دانلود بروزرسانی… '+mb(got)+' از '+mb(total)+' مگابایت',100*got/Math.max(1,total),'در حال دانلود…');
+    prog();
     for(const p of need){
-      const [h]=files[p];const r=await fetch(p+'?v='+h,{cache:'no-store'});
+      const [h]=files[p];const r=await fetch(p+'?v='+h,{cache:'no-store',signal:ctl?ctl.signal:undefined});
       if(!r.ok)throw new Error(p+' '+r.status);
       const parts=[];const rd=r.body&&r.body.getReader?r.body.getReader():null;
-      if(rd){for(;;){const {done:d,value}=await rd.read();if(d)break;parts.push(value);got+=value.length;pkShowBar('در حال آماده‌سازی آفلاین… '+mb(got)+' از '+mb(total)+' مگابایت',100*got/Math.max(1,total),'');}}
-      else{const ab=await r.arrayBuffer();parts.push(new Uint8Array(ab));got+=ab.byteLength;}
-      await pkPut(p,new Blob(parts,{type:mimeOf(p)}));PK.meta[p]=h;LS.set('pcgym.pkg',PK.meta);
+      if(rd){for(;;){const {done:d,value}=await rd.read();if(d)break;parts.push(value);got+=value.length;PK.lastProg=Date.now();prog();}}
+      else{const ab=await r.arrayBuffer();parts.push(new Uint8Array(ab));got+=ab.byteLength;PK.lastProg=Date.now();}
+      await pkPut(p,new Blob(parts,{type:mimeOf(p)}));PK.meta[p]=h;LS.set('pcgym.pkg',PK.meta);PK.lastProg=Date.now();
     }
     for(const p of Object.keys(PK.meta))if(!files[p]){delete PK.meta[p];pkDel(p).catch(()=>{});}LS.set('pcgym.pkg',PK.meta);
     PK.need=[];
-    if(R&&R.code!==PKG.code){pkShowBar('نسخهٔ جدید دانلود شد و آمادهٔ بارگذاری است.',100,'بارگذاری نسخهٔ جدید');const bb=document.querySelector('#pkbar .pk-go');if(bb)bb.onclick=()=>pkReload(R.code);return;}
     Object.values(PK.urls).forEach(u=>URL.revokeObjectURL(u));PK.urls={};
     if(!(typeof IP!=='undefined'&&IP.f))pkDropWarm();
-    await pkMountImages();pkShowBar('آماده‌سازی آفلاین کامل شد ✓',100,'');setTimeout(pkHideBar,2200);
+    await pkMountImages();
+    if(isNew){
+      if(PK.wantInstall&&!(S.data&&S.data.active)){await pkInstall(R);return;}
+      pkShowBar('نسخهٔ جدید دانلود شد ✓',100,'نصب نسخهٔ جدید');const bb=document.querySelector('#pkbar .pk-go');if(bb)bb.onclick=()=>pkInstall(R);
+    }else{pkShowBar('آماده‌سازی آفلاین کامل شد ✓',100,'');setTimeout(pkHideBar,2200);}
     if(window.PCAdmin&&PCAdmin.onRefresh)PCAdmin.onRefresh();
-  }catch(e){pkShowBar('دانلود آفلاین ناتمام ماند — اتصال را بررسی کنید و دوباره بزنید.',null,'تلاش دوباره');}
-  finally{PK.busy=false;}
+  }catch(e){pkShowBar('دانلود ناتمام ماند — اتصال را بررسی کنید و دوباره بزنید.',null,'تلاش دوباره');}
+  finally{clearInterval(wd);PK.busy=false;PK.ctl=null;}
+}
+async function pkInstall(R){ /* v3.19.16 one-click install: fresh shell into the SW cache, then a single reload lands on the new build */
+  if(!R||!R.code)return;
+  if(typeof S!=='undefined'&&S.data&&S.data.active){pkShowBar('نسخهٔ جدید پس از پایان تمرین نصب می‌شود.',100,'نصب پس از تمرین');const bb=document.querySelector('#pkbar .pk-go');if(bb)bb.onclick=()=>pkInstall(R);return;}
+  pkShowBar('در حال نصب نسخهٔ جدید…',100,'');
+  try{
+    const resp=await fetch('./index.html?u='+R.code,{cache:'no-store'});
+    if(resp.ok&&window.caches){const names=await caches.keys();const cn=names.find(n=>n.indexOf('pcgym-shell-')===0);
+      if(cn){const c=await caches.open(cn);await c.put('index.html',resp.clone());await c.put('./index.html',resp.clone());}}
+  }catch(e){}
+  try{const reg=await navigator.serviceWorker.getRegistration();if(reg)reg.update().catch(()=>{});}catch(e){}
+  pkReload(R.code);
+}
+function pkReload(code){
+  const k='pcgym.rl.'+code;
+  if(sessionStorage.getItem(k)){ /* already reloaded once but still on the old shell: drop SW+caches and reload fresh - never a dead button */
+    sessionStorage.removeItem(k);
+    (async()=>{try{const names=await caches.keys();await Promise.all(names.map(n=>caches.delete(n)));const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.unregister();}catch(e){}location.replace('./?u='+code+'&t='+Date.now());})();
+    return;
+  }
+  sessionStorage.setItem(k,'1');location.replace('./?u='+code);
 }
 async function pkRemoteOK(){try{await pkRemote();return true;}catch(e){return false;}}
 function pkScheduleDownload(){setTimeout(()=>{if(document.visibilityState==='visible')pkDownload(false).catch(()=>{});},1500);}
@@ -847,7 +879,7 @@ async function pkEnsure(){
   else if(PK.need&&PK.need.length){pkShowBar('بخشی از داده‌های آفلاین (صحنهٔ سه‌بعدی/تصاویر) هنوز دانلود نشده است.',null,'دانلود آفلاین');if(navigator.onLine!==false)pkScheduleDownload();}
   return;
 }
-function pkReload(code){const k='pcgym.rl.'+code;if(sessionStorage.getItem(k)){pkMountImages();return;}sessionStorage.setItem(k,1);location.replace('./?u='+code);return new Promise(()=>{});}
+/* pkReload defined with pkInstall above (v3.19.16) */
 /* a release published while the omise(()=>{});}
 /* a release published while the app is open/in background → non-blocking banner only */
 async function pkRecheck(){
@@ -856,7 +888,7 @@ async function pkRecheck(){
   try{const R=await pkRemote();PK.remote=R;
     const need=pkNeeds(R.files||{});
     if(R.code!==PKG.code||need.length){PK.need=need;
-      if(R.code!==PKG.code&&!need.length){pkShowBar('نسخهٔ جدید برنامه آماده است.',null,'بارگذاری نسخهٔ جدید');const bb=document.querySelector('#pkbar .pk-go');if(bb)bb.onclick=()=>pkReload(R.code);}
+      if(R.code!==PKG.code&&!need.length){pkShowBar('نسخهٔ جدید برنامه آماده است.',100,'نصب نسخهٔ جدید');const bb=document.querySelector('#pkbar .pk-go');if(bb)bb.onclick=()=>pkInstall(R);}
       else if(need.length){pkShowBar('بروزرسانی آفلاین در پس‌زمینه دانلود می‌شود.',null,'دانلود');pkScheduleDownload();}
     }}catch(e){}
 }
