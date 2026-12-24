@@ -161,33 +161,27 @@ function wsRenderActive(){
     <div class="w2-hud"><button class="w2-iconbtn" data-act="ws-menu" aria-label="منوی جلسه" style="font-size:19px;font-weight:900">${WS_DOTS}</button>
      <div class="mid"><span class="prog">حرکت ${nf(WS.gi+1)} از ${nf(A.exs.length)} · ${nf(sp.done)}/${nf(sp.all)} ست کامل · <span class="clock" id="wsclock">${A.start?hhmmss((Date.now()-Date.parse(A.start))/1000):'۰۰:۰۰'}</span></span></div>
      <span style="width:40px;flex:none"></span></div>
-    <div class="w2-segbar">${seg}</div>
-    <div class="w2-rail">
-      <button class="w2-glass" data-act="exask" data-ex="${esc(it.ex)}">${IC.chat}<span>مربی AI</span></button>
-      <button class="w2-glass" data-act="ws-voiceopen">${IC.timer}<span>تمپو صوتی</span>${vt.mode&&vt.mode!=='off'?'<i class="dot"></i>':''}</button>
-      <button class="w2-glass" data-act="ws-angle">${IC.cube}<span>زاویه</span></button>
-      <button class="w2-glass" data-act="ws-pause" id="wspausebtn">${WS.paused?WS_PLAY:WS_PAUSE}<span>${WS.paused?'ادامه':'مکث'}</span></button>
-    </div>
-    <div class="w2-edge">
-      <div class="w2-repbox w2-glass"><small>${isLastSetOfEx&&it.sets.length>1?'آخرین ست':'تکرار ست'}</small><b><span class="w2-ltr">${nf(s.reps||it.repsTarget||0)}</span></b></div>
-      ${tp?`<div class="w2-chipedge w2-glass">تمپو <span class="w2-ltr">${tp.map(p=>p.s).join('-')}</span></div>`:''}
-      ${gl&&grpNext>=0?`<div class="w2-chipedge gold">سوپرست ${gl} · بعدی بدون استراحت: ${esc((EX[A.exs[grpNext].ex]||{}).name||A.exs[grpNext].ex)}</div>`:gl?`<div class="w2-chipedge gold">سوپرست ${gl} · آخرین حرکت جفت</div>`:''}
-    </div>
-    ${dots?`<div class="w2-dots">${dots}</div>`:''}
-    ${showLoad?`<div class="w2-loadpill"><span class="w2-glass">بار هدف: <span class="w2-ltr">${nf1(s.kg||it.kgTarget||0)} kg</span> | ${esc(li.txt)}</span></div>`:''}
-    ${WS.toastMsg?`<div class="w2-toast">${esc(WS.toastMsg)}</div>`:''}`;
+    ${WS.toastMsg?`<div class="w2-toast">${esc(WS.toastMsg)}</div>`:''}
+    `;
   const act=$('#wsact');act.style.display='flex';
   act.innerHTML=`<div class="w2-dock">
+    <div class="w2-segbar">${seg}</div>
     <div class="w2mut" style="font-size:11px;font-weight:800;color:var(--w-gold1)">${gl?`سوپرست ${gl} · `:''}${esc(wsCleanDayTitle(d.t))}</div>
-    <h2>${esc(e.name)}</h2>
-    <div class="en">${e.en?`<span class="w2-ltr">${esc(e.en)}</span> · `:''}${esc(e.eq||'')}</div>
-    <div class="w2-tags">${(e.mus||[]).slice(0,3).map((m,i)=>`<span class="w2-tag ${i?'':'gold'}">${esc(m[0])}</span>`).join('')}${it.sets.some(z=>z.done)?`<span class="w2-tag gold">${nf(it.sets.filter(z=>z.done).length)}/${nf(it.sets.length)} ست</span>`:''}${it.skipped?'<span class="w2-tag">رد شد</span>':''}</div>
+    <div class="w2-dockhead"><div style="flex:1;min-width:0"><h2>${esc(e.name)}</h2>
+    <div class="en">${e.en?`<span class="w2-ltr">${esc(e.en)}</span> · `:''}${esc(e.eq||'')}</div></div><div class="w2-repbox w2-glass"><small>${isLastSetOfEx&&it.sets.length>1?'آخرین ست':'تکرار ست'}</small><b><span class="w2-ltr">${nf(s.reps||it.repsTarget||0)}</span></b></div></div>
+    <div class="w2-tags">${tp?`<span class="w2-tag gold">تمپو <span class="w2-ltr">${tp.map(p=>p.s).join('-')}</span></span>`:``}${(e.mus||[]).slice(0,3).map((m,i)=>`<span class="w2-tag ${i?'':'gold'}">${esc(m[0])}</span>`).join('')}${it.sets.some(z=>z.done)?`<span class="w2-tag gold">${nf(it.sets.filter(z=>z.done).length)}/${nf(it.sets.length)} ست</span>`:''}${it.skipped?'<span class="w2-tag">رد شد</span>':''}</div>
+    ${gl&&grpNext>=0?`<div class="w2-chipedge gold">سوپرست ${gl} · بعدی بدون استراحت: ${esc((EX[A.exs[grpNext].ex]||{}).name||A.exs[grpNext].ex)}</div>`:gl?`<div class="w2-chipedge gold">سوپرست ${gl} · آخرین حرکت جفت</div>`:''}
     <div class="w2-boxes">
       <div class="w2-box"><small>ست فعلی</small><b>${nf(si+1)} از ${nf(it.sets.length)}</b></div>
       <div class="w2-box"><small>هدف ست</small><b><span class="w2-ltr">${nf1(s.kg||0)} kg × ${nf(s.reps||0)}</span></b></div>
       <div class="w2-box"><small>${gl?'پس از جفت':'استراحت'}</small><b>${mmss(it.rest||90)}</b></div>
     </div>
+    ${showLoad?`<div class="w2-loadpill"><span class="w2-glass">بار هدف: <span class="w2-ltr">${nf1(s.kg||it.kgTarget||0)} kg</span> | ${esc(li.txt)}</span></div>`:''}
     ${it.note?`<div class="w2mut" style="font-size:11.5px;margin-top:8px">یادداشت مربی: ${esc(it.note)}</div>`:''}
+    <div class="w2-actrow">      <button class="w2-glass" data-act="exask" data-ex="${esc(it.ex)}">${IC.chat}<span>مربی AI</span></button>
+      <button class="w2-glass" data-act="ws-voiceopen">${IC.timer}<span>تمپو صوتی</span>${vt.mode&&vt.mode!=='off'?'<i class="dot"></i>':''}</button>
+      <button class="w2-glass" data-act="ws-angle">${IC.cube}<span>زاویه</span></button>
+      <button class="w2-glass" data-act="ws-pause" id="wspausebtn">${WS.paused?WS_PLAY:WS_PAUSE}<span>${WS.paused?'ادامه':'مکث'}</span></button></div>
     <button class="btn-gold" data-act="ws-logopen">${btnLabel}</button>
     <div class="w2-skiprow"><button data-act="ws-addset">+ افزودن ست</button><button data-act="ws-skipex">${it.skipped?'بازگرداندن این حرکت':'رد کردن این حرکت'}</button></div>
    </div>`;
