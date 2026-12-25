@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.46'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.47'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -924,7 +924,7 @@ async function openPlayer(o){
   const top=`<div class="top"><button class="gbtn" data-act="closeplayer" aria-label="بستن">${IC.x}</button><div class="tt">${XN}<small>${CHAR[k]}${o.kg?` · ${nf1(o.kg)} کیلو`:''}</small></div><span style="width:40px"></span></div>`;
   let cw=null;try{cw=PW.f&&PW.ready&&PW.key===key&&PW.f.parentNode===pl?PW.f.contentWindow:null;}catch(e){cw=null;}
   if(cw&&cw.__bp&&cw.__bp.setEx){ /* warm: instant open — same iframe, just switch exercise/fx inside */
-    plUI(top);pl.classList.add('on');PW.f.classList.add('rd');pwFreeze(false);
+    plUI(top);pl.classList.add('on');PW.f.classList.add('rd');try{PW.f.style.pointerEvents='';}catch(e){}pwFreeze(false);
     try{cw.postMessage({t:'pcfx',ex:X,fx:FXM},'*');}catch(e){}
     setTimeout(()=>{try{cw.__bp.setEx(X,o.kg,o.reps);}catch(e){}},40); /* after the fx message so guard warm-up bakes with the right fx */
     return;
@@ -944,7 +944,7 @@ async function openPlayer(o){
   PW.f=f;PW.key=key;PW.ready=false;f.addEventListener('load',()=>{if(PW.f===f)PW.ready=true;});
   pl.insertBefore(f,document.getElementById('plui'));
 }
-function closePlayer(){const pl=$('#player');if(!pl.classList.contains('on'))return;pl.classList.remove('on');pwFreeze(true);
+function closePlayer(){const pl=$('#player');if(!pl.classList.contains('on'))return;pl.classList.remove('on');pwFreeze(true);try{if(PW.f)PW.f.style.pointerEvents='none';}catch(e){}
   setTimeout(()=>{if(!pl.classList.contains('on')){const u=document.getElementById('plui');if(u)u.innerHTML='';}},400);healSoon();} /* keep the warm iframe mounted — only the UI layer clears */
 
 /* ---------- inline 3D in session: auto-mounts for the opened exercise (no extra tap),
@@ -1012,6 +1012,20 @@ function fixScroll(deep){try{const sc=[...document.querySelectorAll('.tab.on,#pb
 let _healArm=0;
 function healSoon(){_healArm=Date.now()+5000;setTimeout(()=>fixScroll(false),0);setTimeout(()=>fixScroll(false),350);setTimeout(()=>fixScroll(true),800);} /* retry after transitions settle + arm first-touch self-heal */
 document.addEventListener('touchend',()=>{if(_healArm&&Date.now()<_healArm){_healArm=0;fixScroll(true);}},{passive:true});
+try{const _po=null&&new MutationObserver(()=>{const pp=$('#push');if(!pp)return;if(pp.classList.contains('on')){setTimeout(()=>{if(pp.classList.contains('on'))pp.classList.add('still');},480);}else pp.classList.remove('still');});_po.observe($('#push'),{attributes:true,attributeFilter:['class']});}catch(e){} /* v3.19.47: demote .push transform after slide-in so #pbody's scroller is no longer under a transformed ancestor */
+function scrollDiag(){try{const q=s2=>{const e=$(s2);if(!e)return s2+' = -';const cs=getComputedStyle(e);return s2+'\n clientH='+e.clientHeight+' scrollH='+e.scrollHeight+' st='+Math.round(e.scrollTop)+' oy='+cs.overflowY+' ta='+cs.touchAction;};
+  const vv=window.visualViewport;const ep=document.elementFromPoint(innerWidth/2,innerHeight/2);let chain=[],n=ep;while(n&&chain.length<4){chain.push(n.tagName+(n.id?'#'+n.id:'')+'.'+String(n.className).split(' ')[0]);n=n.parentElement;}
+  const app=$('#app');
+  sheet(`<h3>تشخیص اسکرول</h3><p class="s">اسکرین‌شات بگیر و بفرست</p><pre style="direction:ltr;text-align:left;font-size:13px;line-height:1.8;white-space:pre-wrap">dpr=${devicePixelRatio} inner=${innerWidth}x${innerHeight}
+vv=${vv?Math.round(vv.width)+'x'+Math.round(vv.height)+' s='+vv.scale+' off='+Math.round(vv.offsetTop):'-'}
+#app clientH=${app?app.clientHeight:'-'}
+${q('.tab.on')}
+${q('#pbody')}
+centerEl=${chain.join(' < ')}
+push=${$('#push')?.className} sheet=${$('#sheet')?.className} player=${$('#player')?.className}
+body=${document.body.className}</pre><button class="btn-gold" style="width:100%" data-act="sheetclose">بستن</button>`);
+}catch(e){toast('خطا در تشخیص: '+e.message);}} /* v3.19.47 hidden diagnostic: triple-tap anywhere */
+let _lpT=null,_lpX=0,_lpY=0;if(false)document.addEventListener('touchstart',e=>{const t=e.touches&&e.touches[0];if(!t)return;_lpX=t.clientX;_lpY=t.clientY;clearTimeout(_lpT);_lpT=setTimeout(scrollDiag,900);},{passive:true});document.addEventListener('touchmove',e=>{const t=e.touches&&e.touches[0];if(t&&Math.hypot(t.clientX-_lpX,t.clientY-_lpY)>12)clearTimeout(_lpT);},{passive:true});document.addEventListener('touchend',()=>clearTimeout(_lpT),{passive:true}); /* v3.19.47 diagnostic trigger: press-and-hold 0.9s */
 function sheet(html){const s=$('#sheet');s.innerHTML=`<div class="bk" data-act="sheetclose"></div><div class="pn"><div class="grab"></div>${html}</div>`;requestAnimationFrame(()=>s.classList.add('on'));}
 function closeSheet(){const s=$('#sheet');s.classList.remove('on');setTimeout(()=>{if(!s.classList.contains('on'))s.innerHTML='';},450);healSoon();render();}
 function measForm(){const last=S.data.meas[S.data.meas.length-1]||{};

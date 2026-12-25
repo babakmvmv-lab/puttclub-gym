@@ -48,7 +48,7 @@ svg{display:block}
 @keyframes sp{to{transform:rotate(360deg)}}
 
 /* ---------- tabs ---------- */
-.tab{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0 0 calc(var(--sab) + 120px);opacity:0;pointer-events:none;transition:opacity .28s}
+.tab{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;padding:0 0 calc(var(--sab) + 120px);opacity:0;pointer-events:none;transition:opacity .28s}
 .tab.on{opacity:1;pointer-events:auto}
 .lt{padding:calc(var(--sat) + 14px) 20px 6px}
 .lt .date{font-size:12.5px;font-weight:700;color:var(--t2);letter-spacing:.02em;display:flex;gap:8px;align-items:center;min-height:18px}
@@ -217,11 +217,12 @@ svg{display:block}
 /* push screen (session) */
 .push{position:absolute;inset:0;z-index:40;background:#000;transform:translateX(-100%);transition:transform .45s var(--ease);display:flex;flex-direction:column}
 .push.on{transform:none}
+.push.on.still{transform:none!important;transition:none} /* v3.19.47: after slide-in, fully demote push layer (transformed ancestors break iOS touch scroll of #pbody) */
 .push .bar{height:calc(var(--sat) + 52px);padding:var(--sat) 8px 0;display:flex;align-items:center;justify-content:space-between;flex:none;background:rgba(0,0,0,.65);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);position:absolute;top:0;inset-inline:0;z-index:3;border-bottom:.5px solid transparent;transition:border-color .2s}
 .push .bar.sc{border-color:var(--sep)}
 .push .bar .bk{display:flex;align-items:center;gap:2px;color:var(--gold);font-size:16px;height:44px;padding:0 8px}
 .push .bar .clock{font-size:17px;font-weight:800;color:var(--gold2);direction:ltr;padding:0 12px;font-feature-settings:"tnum" 1}
-.push .body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sat) + 52px) 0 calc(var(--sab) + 110px)}
+.push .body{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;padding:calc(var(--sat) + 52px) 0 calc(var(--sab) + 110px)}
 .sx-hero{position:relative;margin:8px 16px 0;border-radius:24px;overflow:hidden;aspect-ratio:16/10}
 .sx-hero img{width:100%;height:100%;object-fit:cover}
 .sx-hero .gr{position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.75))}
@@ -286,7 +287,7 @@ svg{display:block}
 /* sheet / modal */
 #sheet{position:absolute;inset:0;z-index:70;pointer-events:none}
 #sheet .bk{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .3s}
-#sheet .pn{position:absolute;inset-inline:0;bottom:0;max-height:92%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#1c1c1e;border-radius:28px 28px 0 0;padding:8px 18px calc(var(--sab) + 20px);transform:translateY(100%);transition:transform .45s var(--ease)}
+#sheet .pn{position:absolute;inset-inline:0;bottom:0;max-height:92%;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;background:#1c1c1e;border-radius:28px 28px 0 0;padding:8px 18px calc(var(--sab) + 20px);transform:translateY(100%);transition:transform .45s var(--ease)}
 #sheet.on{pointer-events:auto}
 #sheet.on .bk{opacity:1}
 #sheet.on .pn{transform:none}
