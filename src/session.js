@@ -212,8 +212,11 @@ function wsLogBtnText(it,si,type){
 }
 function wsOpenLog(){
   const A=wsA(),it=A.exs[WS.gi],e=EX[it.ex]||{},si=wsSetIdx(it),s=it.sets[si];
-  WS.log={kg:s.kg!=null?s.kg:(it.kgTarget||0),reps:s.reps!=null?s.reps:(it.repsTarget||10),type:s.drop?'dropset':'normal',rpe:null};
   const prev=lastFor(A.day,it.ex),pv=prev&&prev.sets&&prev.sets[si]?prev.sets[si]:null;
+  let _lastRpe=null;
+  for(let j=it.sets.length-1;j>=0;j--){if(it.sets[j].done&&it.sets[j].rpe){_lastRpe=+it.sets[j].rpe;break;}}
+  if(!_lastRpe&&pv&&pv.rpe)_lastRpe=+pv.rpe;
+  WS.log={kg:s.kg!=null?s.kg:(it.kgTarget||0),reps:s.reps!=null?s.reps:(it.repsTarget||10),type:s.drop?'dropset':'normal',rpe:_lastRpe}; /* v3.19.54: preselect last reported effort (athlete still confirms on save) */
   const li=loadInfo(it.ex,WS.log.kg);
   sheet(`<div class="w2-okpill" style="margin-bottom:10px">✓ ست ${nf(si+1)} انجام شد — وزن و تکرار را ثبت کنید</div>
    <div class="w2-sh-title">ثبت ست ${nf(si+1)} از ${nf(it.sets.length)}</div>
@@ -231,7 +234,7 @@ function wsOpenLog(){
    </div>
    <div class="w2-lab">سختی (اختیاری)</div>
    <div class="w2-chips">
-     ${[[6,'۶ سبک'],[7,'۷ متوسط'],[8,'۸ چالش'],[9,'۹ حداکثر']].map(([v,t])=>`<button class="w2-chip" data-act="ws-rpe" data-v="${v}">${t}</button>`).join('')}
+     ${[[6,'۶ سبک'],[7,'۷ متوسط'],[8,'۸ چالش'],[9,'۹ حداکثر']].map(([v,t])=>`<button class="w2-chip ${WS.log.rpe===v?'on':''}" data-act="ws-rpe" data-v="${v}">${t}</button>`).join('')}
    </div>
    <div id="wsprline">${pv&&WS.log.kg>pv.kg?`<div class="w2-prline">عالی! ${nf1(WS.log.kg)} کیلو از ${nf1(pv.kg)} کیلو جلسه قبل بالاتر است</div>`:''}</div>
    ${s.drop?`<button class="w2-chip" data-act="ws-dropend" style="width:100%;margin-top:10px">پایان زنجیره دراپ‌ست و شروع استراحت</button>`:''}
@@ -302,6 +305,9 @@ function wsShowRest(resume){
   const ctx=WS.restNext||{gi:WS.gi,exChanged:false};
   const nl=wsRestCtxLabel(ctx.gi,!ctx.exChanged);
   const setDots=it.sets.map((s,i)=>`<i class="${s.done?'ok':''}">ست ${nf(i+1)}${s.done?' ✓':''}</i>`).join('');
+  const _rpeIt=A.exs[(ctx&&ctx.exChanged&&ctx.prevGi!=null)?ctx.prevGi:WS.gi];
+  const _lastDoneS=_rpeIt?_rpeIt.sets.filter(z=>z.done).slice(-1)[0]:null;
+  const _lastRpe=_lastDoneS&&+_lastDoneS.rpe?+_lastDoneS.rpe:null;
   const C=2*Math.PI*88;
   const el=document.createElement('div');el.className='w2-rest';el.id='wsrest';
   el.innerHTML=`<div class="w2-okpill">✓ ثبت شد: <span class="w2-ltr">${nf1((it.sets.filter(z=>z.done).slice(-1)[0]||{}).kg||0)} kg × ${nf((it.sets.filter(z=>z.done).slice(-1)[0]||{}).reps||0)}</span> · ${nf(sp.done)}/${nf(sp.all)} ست کامل</div>
@@ -310,6 +316,8 @@ function wsShowRest(resume){
    <div class="w2-ringwrap"><svg width="216" height="216" viewBox="0 0 216 216"><defs><linearGradient id="wsrg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E2A1"/><stop offset=".55" stop-color="#DFC06C"/><stop offset="1" stop-color="#2DD4A0"/></linearGradient></defs><circle cx="108" cy="108" r="88" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="9"/><circle id="wsring" cx="108" cy="108" r="88" fill="none" stroke="url(#wsrg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg>
    <div class="w2-ringnum"><b id="wsrestnum">۰۰:۰۰</b><span>استراحت مربی · از ${mmss(A.restDur||90)}</span></div></div>
    <div class="w2-restctl"><button class="pm" data-act="ws-restminus">−۱۵ ث</button><button class="skip" data-act="ws-restskip">رد کردن استراحت ⏭</button><button class="pm" data-act="ws-restplus">+۱۵ ث</button></div>
+   <div class="w2-lab" style="align-self:center;margin-top:16px">فشار ست قبل چقدر بود؟</div>
+   <div class="w2-chips" style="justify-content:center">${[[6,'۶ سبک'],[7,'۷ متوسط'],[8,'۸ چالش'],[9,'۹ حداکثر']].map(([v,t])=>`<button class="w2-chip ${_lastRpe===v?'on':''}" data-act="ws-rpelast" data-v="${v}">${t}</button>`).join('')}</div>
    <div class="w2-restnote">${S.data.set.sound?'بوق و لرزش ۵ ثانیه آخر • فعال روی قفل‌صفحه':'صدای پایان استراحت در تنظیمات خاموش است • تایمر روی قفل‌صفحه دقیق می‌ماند'}</div>
    `;
   const host=$('#push .w2')||$('#push');host.appendChild(el);
@@ -351,9 +359,9 @@ function wsGoComplete(){
   const gid=(A.gid||('G'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))).replace(/[^A-Za-z0-9_-]/g,'').slice(0,50),pid=plan().id||null;
   const logs=[];
   A.exs.forEach((it,gi)=>{
-    if(it.skipped){logs.push(mkLog({id:(gid+'_'+gi).slice(0,64),date:A.start||new Date().toISOString(),day:A.day,ex:it.ex,pid,sets:it.sets.map(s=>({kg:s.kg,reps:s.reps,done:false})),dur:durTot,note:it.note||'',skipped:true}));return;}
+    if(it.skipped){logs.push(mkLog({id:(gid+'_'+gi).slice(0,64),date:A.start||new Date().toISOString(),day:A.day,ex:it.ex,pid,sets:it.sets.map(s=>({kg:s.kg,reps:s.reps,done:false,rpe:+s.rpe||null,type:s.type||'normal'})),dur:durTot,note:it.note||'',skipped:true}));return;}
     if(!it.sets.some(s=>s.done&&s.reps>0))return;
-    logs.push(mkLog({id:(gid+'_'+gi).slice(0,64),date:A.start||new Date().toISOString(),day:A.day,ex:it.ex,pid,sets:it.sets.map(s=>({kg:s.kg,reps:s.reps,done:!!s.done})),dur:durTot,note:it.note||''}));
+    logs.push(mkLog({id:(gid+'_'+gi).slice(0,64),date:A.start||new Date().toISOString(),day:A.day,ex:it.ex,pid,sets:it.sets.map(s=>({kg:s.kg,reps:s.reps,done:!!s.done,rpe:+s.rpe||null,type:s.type||'normal'})),dur:durTot,note:it.note||''}));
   });
   logs.forEach(log=>{const i=S.data.logs.findIndex(l=>l.id===log.id);if(i>=0)S.data.logs[i]=log;else S.data.logs.push(log);});
   S.data.logs.sort((a,b)=>a.date<b.date?-1:1);
@@ -567,6 +575,7 @@ Object.assign(ACT,{
   'ws-repp':()=>{WS.log.reps=clamp(WS.log.reps+1,0,300);wsLogRefreshDyn();},
   'ws-type':a=>{WS.log.type=a.dataset.t;wsLogRefreshDyn();},
   'ws-rpe':a=>{const v=+a.dataset.v;WS.log.rpe=WS.log.rpe===v?null:v;wsLogRefreshDyn();},
+  'ws-rpelast':a=>{const A=wsA();if(!A)return;const ctx=WS.restNext||{};const gi=(ctx.exChanged&&ctx.prevGi!=null)?ctx.prevGi:WS.gi;const it=A.exs[gi];if(!it)return;const ds=it.sets.filter(z=>z.done);const ls=ds[ds.length-1];if(!ls)return;const v=+a.dataset.v;ls.rpe=(+ls.rpe===v)?null:v;saveData();wsShowRest(true);haptic(12);}, /* v3.19.54: one-tap effort for last set during rest */
   'ws-dropend':()=>{WS.log.type='normal';wsLogRefreshDyn();},
   'ws-logsubmit':()=>wsLogSubmit(),
   'ws-restplus':()=>{const A=wsA();if(A&&A.restEndAt){A.restEndAt+=15000;A.restDur+=15;saveData();}},

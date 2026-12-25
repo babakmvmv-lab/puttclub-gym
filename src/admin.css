@@ -709,3 +709,10 @@
 #adminApp .aa-ovx .ovx-intel-bodygrid b{font-size:14px}
 @media(max-width:1150px){#adminApp .aa-ovx .ovx-intel-kpis{grid-template-columns:repeat(3,1fr)}#adminApp .aa-ovx .ovx-intel-cols{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){#adminApp .aa-ovx .ovx-intel-kpis{grid-template-columns:1fr 1fr}#adminApp .aa-ovx .ovx-intel-cols{grid-template-columns:1fr}#adminApp .aa-ovx .ovx-intel-musgrid{grid-template-columns:1fr}#adminApp .aa-ovx .ovx-bodym svg{width:118px}}
+
+/* v3.19.54: club-wide muscle tonnage strip (server admin_stats) in intel hero */
+#adminApp .aa-ovx .ovx-intel-statsrow{margin-top:14px;border-top:1px dashed rgba(148,197,255,.22);padding-top:12px}
+#adminApp .aa-ovx .ovx-intel-statsrow h4{margin:0 0 9px;font-size:13px}
+#adminApp .aa-ovx .ovx-intel-statsrow h4 small{color:var(--g-dim);font-weight:500}
+#adminApp .aa-ovx .ovx-intel-statbars{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+@media(max-width:860px){#adminApp .aa-ovx .ovx-intel-statbars{grid-template-columns:1fr}}

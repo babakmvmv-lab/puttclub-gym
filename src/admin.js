@@ -409,7 +409,7 @@ function goView(v){
 }
 function ensureForView(v,force){
  if(v==='dash'){if(force||!ST.stats||ST.statsDays!==ST._askedDays)loadStats(force||!ST.stats);}
- if(v==='overview'){if(force||!ST.members){const pr=loadMembers(force);if(pr&&pr.then)pr.then(()=>{if(ST.view==='overview')renderView();});}if(ST.ovUser&&(!ST.ovData||force))loadOv(ST.ovUser,force);}
+ if(v==='overview'){if(force||!ST.members){const pr=loadMembers(force);if(pr&&pr.then)pr.then(()=>{if(ST.view==='overview')renderView();});}if(force||!ST.progs){const pp=loadProgs(force);if(pp&&pp.then)pp.then(()=>{if(ST.view==='overview')renderView();});}if(force||!ST.stats){const ps=loadStats(force||!ST.stats);if(ps&&ps.then)ps.then(()=>{if(ST.view==='overview')renderView();});}if(ST.ovUser&&(!ST.ovData||force))loadOv(ST.ovUser,force);}
  if(v==='members'){if(force||!ST.members)loadMembers(force);if(force||!ST.progs)loadProgs(force);}
  if(v==='plans'){if(force||!ST.meta)loadMeta(force);}
  if(v==='programs'){if(force||!ST.progs)loadProgs(force);}
@@ -434,7 +434,7 @@ async function loadStats(force){
  if(ST.view==='dash'&&!ST.stats)renderView();
  try{ST.stats=await call('admin_stats',{days});ST.statsDays=days;}
  catch(e){ST.statsErr=e.message||'خطا';}
- finally{ST.statsLoading=false;if(ST.open&&ST.view==='dash')renderView();}
+ finally{ST.statsLoading=false;if(ST.open&&(ST.view==='dash'||ST.view==='overview'))renderView();}
 }
 async function loadMembers(force){
  if(ST.membersLoading)return;ST.membersLoading=true;ST.membersErr='';const tk=++ST.membersReq;
@@ -452,7 +452,7 @@ async function loadProgs(force){
  if(ST.open&&(ST.view==='programs'||ST.view==='assign')&&!ST.progs)renderView();
  try{const j=await call('programs');ST.progs=Array.isArray(j.programs)?j.programs:[];}
  catch(e){ST.progsErr=e.message||'خطا';}
- finally{ST.progsLoading=false;if(ST.open&&(ST.view==='programs'||ST.view==='assign'))renderView();}
+ finally{ST.progsLoading=false;if(ST.open&&(ST.view==='programs'||ST.view==='assign'||ST.view==='overview'))renderView();}
 }
 async function loadMeta(force){
  if(ST.metaLoading)return;ST.metaLoading=true;ST.metaErr='';
@@ -2509,6 +2509,28 @@ function piMusOf(ex){
  }
  return Object.values(out).sort((a,b)=>b.w-a.w);
 }
+const PI_STAB_RULES=[
+ [/روتاتور\s?کاف/,'cuff'],
+ [/دندانه‌ای|دندانه ای/,'serratus'],
+ [/مچ پا/,'tibialis'],
+ [/ساعد|گریپ|مچ دست/,'forearm'],
+ [/راست‌کننده‌های ستون|کمر خنثی|ضدقوس کمر/,'erector'],
+ [/مرکز بدن|پلانک|ضدچرخش|ضدبازشدن|ضدtilt|تنه ثابت|تنه و شانه|میان‌تنه/,'abs'],
+ [/ذوزنقه/,'traps'],
+ [/کتف/,'traps'],
+ [/لت/,'lats'],
+ [/باسن|لگن/,'glutes'],
+ [/گردن/,'neck']
+];
+function piStabOf(ex){
+ let txt='';
+ try{if(typeof LIBX!=='undefined'&&LIBX&&LIBX[ex]&&LIBX[ex].stab)txt=LIBX[ex].stab;}catch(e){}
+ if(!txt){try{if(typeof EX!=='undefined'&&EX&&EX[ex])txt=EX[ex].stab||'';}catch(e){}}
+ if(!txt)return [];
+ const out=[];
+ PI_STAB_RULES.forEach(r=>{if(r[0].test(txt)&&out.indexOf(r[1])<0)out.push(r[1]);});
+ return out;
+}
 function piPatternOf(ex){try{if(typeof LIBX!=='undefined'&&LIBX&&LIBX[ex]){const d=LIBX[ex].det||{};return d.pattern||LIBX[ex].pat||'';}}catch(e){}return '';}
 function piExName(ex){try{if(typeof LIBX!=='undefined'&&LIBX&&LIBX[ex]&&LIBX[ex].name)return LIBX[ex].name;}catch(e){}try{if(typeof EX!=='undefined'&&EX&&EX[ex]&&EX[ex].name)return EX[ex].name;}catch(e){}return String(ex||'');}
 function piNormProgram(p){
@@ -2530,7 +2552,7 @@ function piNormProgram(p){
 }
 function piMusAggInit(code){return {code:code,fa:piFa(code),direct:0,indirect:0,frac:0,ton:0,hard:0,rpeN:0,sets:0,exs:{},dates:{},last:'',lastFrac:0,_lastDay:''};}
 function piProgramMuscle(p){
- const np=piNormProgram(p),per={};
+ const np=piNormProgram(p),per={},stab={};
  if(!np)return {per:per,norm:null};
  np.sessions.forEach((sess,si)=>{
   sess.forEach(it=>{
@@ -2541,9 +2563,10 @@ function piProgramMuscle(p){
     e.frac+=st*m.w;
     e.exs[it.ex]=(e.exs[it.ex]||0)+st*m.w;
    });
+   piStabOf(it.ex).forEach(code=>{const st=+it.sets||0;const sb=stab[code]||(stab[code]={code:code,fa:piFa(code),sets:0,exs:{}});sb.sets+=st;sb.exs[it.ex]=(sb.exs[it.ex]||0)+st;});
   });
  });
- return {per:per,norm:np};
+ return {per:per,norm:np,stab:stab};
 }
 function piEpley(kg,reps){kg=+kg||0;reps=+reps||0;if(!(kg>0)||!(reps>0))return 0;if(reps<=1)return kg;return Math.round(kg*(1+Math.min(reps,15)/30)*10)/10;}
 function piDateMs(s){const t=Date.parse(String(s||'').slice(0,10)+'T12:00:00');return isNaN(t)?0:t;}
@@ -2551,7 +2574,7 @@ function piDaysAgo(dateStr,nowMs){const t=piDateMs(dateStr);if(!t)return null;re
 function piActual(workouts,daysWanted,nowMs){
  daysWanted=+daysWanted||28;nowMs=nowMs||Date.now();
  const cut=nowMs-daysWanted*864e5;
- const per={},exAgg={};
+ const per={},exAgg={},stabAct={};
  let nW=0,nSets=0;
  const ws=(Array.isArray(workouts)?workouts:[]).slice().sort((a,b)=>piDateMs(a.date)-piDateMs(b.date));
  ws.forEach(w=>{
@@ -2581,11 +2604,12 @@ function piActual(workouts,daysWanted,nowMs){
     e.dates[String(w.date).slice(0,10)]=true;
     if(!e._lastDay||String(w.date).slice(0,10)>=e._lastDay){if(String(w.date).slice(0,10)!==e._lastDay){e._lastDay=String(w.date).slice(0,10);e.lastFrac=0;}e.lastFrac+=m.w;e.last=e._lastDay;}
    });
+   piStabOf(ex).forEach(code=>{const se=stabAct[code]||(stabAct[code]={code:code,fa:piFa(code),sets:0,exs:{}});se.sets++;se.exs[ex]=(se.exs[ex]||0)+1;});
   });
   xa.best1=Math.max(xa.best1,+w.e1rm||0,bestSet1);
  });
  Object.values(per).forEach(e=>{e.freqDays=Object.keys(e.dates).length;});
- return {per:per,exAgg:exAgg,nWorkouts:nW,nSets:nSets,days:daysWanted};
+ return {per:per,exAgg:exAgg,nWorkouts:nW,nSets:nSets,days:daysWanted,stab:stabAct};
 }
 function piRecoveryOf(e,nowMs){
  if(!e||!e.last)return {status:'nodata',ready:null,days:null};
@@ -2639,7 +2663,7 @@ function piExTrends(workouts,nowMs){
 function piProgAudit(p){
  const res=piProgramMuscle(p),per=res.per,norm=res.norm;
  const flags=[];
- if(!norm||!norm.sessions.length)return {per:per,norm:norm,flags:flags,gaps:[],pushPull:null};
+ if(!norm||!norm.sessions.length)return {per:per,norm:norm,flags:flags,gaps:[],pushPull:null,stabTop:[]};
  const F=c=>{const e=per[c];return e?e.frac:0;};
  const push=F('pec')+F('deltA')+F('triceps'),pull=F('lats')+F('biceps')+F('deltP')+F('traps');
  const ratio=pull>0?Math.round(push/pull*100)/100:null;
@@ -2684,7 +2708,7 @@ function piProgAudit(p){
   need.forEach(n=>{if(!has(n[2]))flags.push({sev:1,kind:'pattern',group:n[0],fa:n[1]});});
  }
  const gaps=Object.keys(PI_FA).filter(c=>!per[c]||per[c].frac<=0);
- return {per:per,norm:norm,flags:flags.slice(0,14),gaps:gaps,pushPull:(ratio==null?null:{push:Math.round(push*10)/10,pull:Math.round(pull*10)/10,ratio:ratio})};
+ return {per:per,norm:norm,flags:flags.slice(0,14),gaps:gaps,stabTop:Object.values(res.stab||{}).sort((x,y)=>y.sets-x.sets).slice(0,5),pushPull:(ratio==null?null:{push:Math.round(push*10)/10,pull:Math.round(pull*10)/10,ratio:ratio})};
 }
 function piBody(meas){
  const list=(Array.isArray(meas)?meas:[]).slice().sort((a,b)=>piDateMs(a.at||a.date||a.d)-piDateMs(b.at||b.date||b.d));
@@ -2701,13 +2725,16 @@ function piBody(meas){
 function piGlobal(members,progByCode){
  const list=Array.isArray(members)?members:[];
  const byProg={};
+ const nameMap={};
+ if(progByCode)Object.keys(progByCode).forEach(c=>{const p=progByCode[c];const nm=String((p&&(p.t||p.name))||'').trim().toLowerCase();if(nm&&!nameMap[nm])nameMap[nm]=c;});
  let allowed=0,zero28=0,sumS28=0,sumVol28=0,sumSets28=0;
  list.forEach(m=>{
   if(m&&m.access&&m.access.allowed)allowed++;
   const s28=+m.sessions_28d||0;
   if(s28<=0)zero28++;else sumS28+=s28;
   sumVol28+=+m.vol_28d||0;sumSets28+=+m.sets_28d||0;
-  const code=String(m.program_code||'');
+  let code=String(m.program_code||'');
+  if(!code&&m.program)code=nameMap[String(m.program).trim().toLowerCase()]||'';
   if(code){const g=byProg[code]||(byProg[code]={code:code,n:0});g.n++;}
   else{const g=byProg['']||(byProg['']={code:'',n:0});g.n++;}
  });
@@ -2777,6 +2804,8 @@ function intelGlobalHtml(){
  }
  const G=piGlobal(ST.members,intelProgByCode());
  const act=G.total-G.zero28;
+ const statsMus=(ST.stats&&Array.isArray(ST.stats.mus))?mus20Summary(ST.stats.mus,28).arr.filter(x=>x.vol>0).sort((x,y)=>y.vol-x.vol).slice(0,8):[];
+ const statsBars=statsMus.map(m=>{const mx=Math.max.apply(null,statsMus.map(x=>x.vol).concat([1]));return '<div class="ovx-intel-bar"><span>'+E(m.fa)+'</span><div class="aa-minibar"><i style="width:'+Math.round(m.vol/mx*100)+'%"></i></div><b class="num">'+FN(Math.round(m.vol))+'</b></div>';}).join('');
  const tile=(lb,val,sub)=>'<div class="ovx-intel-tile"><span class="ovx-tlb">'+lb+'</span><span class="ovx-tval num">'+val+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
  const musBars=G.musTop.map(m=>{
   const mx=Math.max.apply(null,G.musTop.map(x=>x.frac).concat([1]));
@@ -2788,7 +2817,7 @@ function intelGlobalHtml(){
  ).join('');
  const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
  return '<div class="aa-card ovx-intel-hero">'
- +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.53</span></div>'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.54</span></div>'
  +'<div class="ovx-intel-kpis">'
  +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
  +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
@@ -2800,7 +2829,9 @@ function intelGlobalHtml(){
  +'<div class="ovx-intel-col"><h4>حجم تجویزی هفتگی عضلات <small>(مجموع اعضا)</small></h4>'+(musBars||'<div class="aa-muted">برنامهٔ فعالی برای محاسبه نیست.</div>')+'<p class="ovx-intel-note">ست معادل = ست انجام‌شده × ضریب مشارکت عضله در حرکت (بانک حرکات). تجویزی است، نه عملکرد واقعی.</p></div>'
  +'<div class="ovx-intel-col"><h4>مانیتور کیفیت برنامه‌ها</h4>'+(progRows||'<div class="aa-muted">تخصیص برنامه‌ای ثبت نشده است.</div>')+'<p class="ovx-intel-note">با لمس هر برنامه، فهرست اعضا روی همان برنامه فیلتر می‌شود. هشدارها از تحلیل واقعی حرکات و هم‌پوشانی عضلات ساخته شده‌اند.</p></div>'
  +'<div class="ovx-intel-col"><h4>بدون تمرین در ۲۸ روز اخیر</h4><div class="ovx-intel-chips">'+inact+'</div><p class="ovx-intel-note">لمس هر نام، تحلیل فردی همان عضو را باز می‌کند.</p></div>'
- +'</div></div>';
+ +'</div>'
+ +(statsBars?'<div class="ovx-intel-statsrow"><h4>تناژ تجمعی عضلات باشگاه <small>(۲۸ روز اخیر — تجمیع سرور)</small></h4>'+statsBars+'<p class="ovx-intel-note">تناژ = مجموع ست انجام‌شده × وزن × ضریب مشارکت عضله؛ تجمیع کل باشگاه از آمار سرور، جدا از حجم تجویزی بالا.</p></div>':'')
+ +'</div>';
 }
 function piZoneColor(t){
  const stops=[[14,116,144],[34,211,238],[251,191,36],[248,113,113]];
@@ -2893,6 +2924,8 @@ function intelMemberHtml(r,A){
   +(selP?'<span>تجویزی در هفته: مستقیم <span class="num">'+FN(Math.round(selP.direct*10)/10)+'</span> · ست معادل <span class="num">'+FN(Math.round(selP.frac*10)/10)+'</span></span>':'<span>برنامهٔ تجویزی برای این عضله در دسترس نیست.</span>')
   +(selE?'<span>آخرین مواجهه: '+(rc.days==null?'—':FN(rc.days)+' روز پیش')+' · مواجهه با بار (تناژ معادل): <span class="num">'+FN(Math.round(selE.ton))+' kg</span></span>':'')
   +(selExs.length?'<span>حرکات اصلی: '+E(selExs.join('، '))+'</span>':'')
+  +((actual.stab&&actual.stab[sel])?'<span>مواجههٔ استابلایزر واقعی ۲۸ روز: <span class="num">'+FN(actual.stab[sel].sets)+'</span> ست (کدشده از متن بانک، جدا از حجم هایپرتروفی)</span>':'')
+  +((audit&&audit.stab&&audit.stab[sel])?'<span>مواجههٔ استابلایزر تجویزی: <span class="num">'+FN(Math.round(audit.stab[sel].sets*10)/10)+'</span> ست در هفته</span>':'')
   +'</div>';
  }
  const trendByEx={};trends.forEach(t=>{trendByEx[t.ex]=t;});
@@ -2911,9 +2944,10 @@ function intelMemberHtml(r,A){
  if(audit&&audit.norm){
   const pp=audit.pushPull;
   const ppBar=pp?'<div class="ovx-intel-pp"><span>فشار <b class="num">'+FN(pp.push)+'</b></span><div class="ovx-intel-ppbar"><i class="pppush" style="width:'+Math.round(pp.push/Math.max(1,pp.push+pp.pull)*100)+'%"></i><i class="pppull" style="width:'+Math.round(pp.pull/Math.max(1,pp.push+pp.pull)*100)+'%"></i></div><span>کشش <b class="num">'+FN(pp.pull)+'</b></span></div>':'';
+  const stabLine=audit.stabTop&&audit.stabTop.length?'<p class="ovx-intel-note">مواجههٔ استابلایزرهای کدشده از متن بانک حرکات (جدا از حجم هایپرتروفی، ست در هفته): '+audit.stabTop.map(x=>E(x.fa)+' <span class="num">'+FN(Math.round(x.sets*10)/10)+'</span>').join('، ')+'</p>':'';
   const flagRows=audit.flags.length?audit.flags.map(f=>'<li><i class="ovx-flagdot sev'+f.sev+'"></i>'+E(piFlagFa(f))+'</li>').join(''):'<li>هشدار ساختاری در ترکیب حرکات این برنامه پیدا نشد.</li>';
   const gaps=audit.gaps.length?'<div class="ovx-intel-gaps"><small>عضلات بدون حجم در برنامه:</small>'+audit.gaps.slice(0,10).map(c=>'<span class="aa-pill">'+E(piFa(c))+'</span>').join('')+'</div>':'';
-  auditHtml='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.grid+'</span>ممیزی هوشمند برنامه</h3><p>'+E(audit.norm.name||assignedCode)+' · '+E(assignedCode)+' · '+FN(audit.norm.sessions.length)+' جلسه در هفته — تجویزی، جدا از عملکرد واقعی</p></div></div>'+ppBar+'<ul class="ovx-intel-flags">'+flagRows+'</ul>'+gaps+'</div>';
+  auditHtml='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.grid+'</span>ممیزی هوشمند برنامه</h3><p>'+E(audit.norm.name||assignedCode)+' · '+E(assignedCode)+' · '+FN(audit.norm.sessions.length)+' جلسه در هفته — تجویزی، جدا از عملکرد واقعی</p></div></div>'+ppBar+stabLine+'<ul class="ovx-intel-flags">'+flagRows+'</ul>'+gaps+'</div>';
  }else{
   auditHtml='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.grid+'</span>ممیزی هوشمند برنامه</h3><p>Insufficient Data</p></div></div><div class="aa-muted" style="font-size:12px;line-height:2">برنامهٔ فعالی برای این عضو در بانک برنامه‌ها یافت نشد؛ ممیزی ترکیب حرکات ممکن نیست.</div></div>';
  }

@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.53'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.54'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -432,6 +432,10 @@ function vSummary(){
   if(vols[4]&&vols[3])trends.push({ic:vols[4]>=vols[3]?'up':'down',c:vols[4]>=vols[3]?'c2':'cn',t:'حجم هفتهٔ گذشته',v:nf(vols[4])+' kg'});
   if(lastM&&prevM){[['weight','وزن بدن','kg'],['waist','دور کمر','cm']].forEach(([f,t,u])=>{if(lastM[f]!=null&&prevM[f]!=null)trends.push({ic:lastM[f]<=prevM[f]?'down':'up',c:lastM[f]<=prevM[f]?'c3':'cu',t,v:nf1(lastM[f])+' '+u});});}
   const aw=awards();
+  const measList=S.data.meas||[];
+  const lastMeasTs=lastM?Date.parse(lastM.at||lastM.date||lastM.d||''):NaN;
+  const measAgeDays=isNaN(lastMeasTs)?999:Math.floor((Date.now()-lastMeasTs)/864e5);
+  const hasHeight=measList.some(m=>+m.height>0); /* v3.19.54 measurement reminder */
   const sec=[];
   if(can('gym.summary.rings'))sec.push(`
   <div class="sec" style="margin-top:8px"><div class="card tap act" data-act="tab" data-t="train">
@@ -451,6 +455,11 @@ function vSummary(){
       ${its.length>1?`<div class="hl-list">${its.slice(0,3).map(x=>`<span>${esc(EX[x.ex]?EX[x.ex].name:x.ex)}</span>`).join('')}${its.length>3?`<span>+${nf(its.length-3)}</span>`:''}</div>`:''}</div>
      <span class="play">${IC.play}</span></div>
    </div>`:`<div class="card"><div class="mc">برنامهٔ فعال هنوز جلسه‌ای ندارد. از تب «تمرین» کتابخانهٔ حرکات سه‌بعدی را ببینید.</div></div>`}</div>`);
+  if(can('gym.progress.meas')&&(measAgeDays>14||!hasHeight))sec.push(`
+  <div class="sec"><div class="card tap act" data-act="mnew" style="padding:14px 16px">
+   <div class="mc" style="font-size:13px;line-height:2"><b>ثبت اندازه‌گیری هفتگی</b><br>${hasHeight?(measAgeDays>900?'هنوز اندازه‌گیری‌ای ثبت نکرده‌ای.':'آخرین اندازه‌گیری '+nf(measAgeDays)+' روز پیش بوده است.'):'قدت هنوز ثبت نشده است؛ یک بار قد و وزن را کامل ثبت کن تا تحلیل‌های بدنی در پنل مربی کامل شوند.'} فقط وزن کافی است و کمتر از یک دقیقه طول می‌کشد.</div>
+   <div style="margin-top:10px"><span class="btn-gold" style="display:inline-block;padding:9px 18px;border-radius:12px;font-weight:800">ثبت اندازه‌گیری ←</span></div>
+  </div></div>`);
   if(can('gym.summary.metrics'))sec.push(`
   <div class="sec"><h3>معیارها</h3><div class="grid2">
    <div class="card"><div class="mt c1">جلسات هفته</div><div class="mv num">${nf(days.size)}<small>از ${nf(pw.n)}</small></div>

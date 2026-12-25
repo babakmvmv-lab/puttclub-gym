@@ -139,6 +139,7 @@ function openMeasPage(){
    <div class="mp-body" id="mpbody"></div>`;
   el.classList.add('on');$('#tabbar').classList.add('off');
   mpRender();
+  setTimeout(()=>{const wi=document.querySelector('#mpbody input[data-k="weight"]');if(wi)wi.focus({preventScroll:true});},60); /* v3.19.54: quick weight entry from reminder */
   if(can('gym.player.form')&&!window.PC_NOSTILL){
     MP.frame=bodyFrame($('#mpview'),'',d=>{
       if(d.t==='ready'){MP.ready=true;$('#mpld')&&$('#mpld').remove();mpFit(true);}
