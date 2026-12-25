@@ -7618,6 +7618,7 @@ function aim(r,name,d,h){
 }
 function aimR(r,name,d,h,rd,rh){const b=r.bones[name];
   const qt=basisQ(d,h).multiply(basisQ(rd,rh).invert()).multiply(r.rest.wq.get(b));setWorldQ(b,qt);}
+function trapLift(E){try{const A=cur&&cur.anat;if(!A)return;if(E<=0&&!trapLift._on)return;if(!trapLift._c||trapLift._a!==A){trapLift._c=[];trapLift._a=A;A.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes&&o.geometry.attributes.aMus&&o.geometry.attributes.position)trapLift._c.push(o.geometry);});}for(const g of trapLift._c){const ud=g.userData;if(!ud._tb){const pa=g.attributes.position,mus=g.attributes.aMus,D=pa.count;ud._tb=new Float32Array(pa.array);ud._tw=new Float32Array(D);ud._td=new Float32Array(D*3);ud._ti=[];let yMin=1e9,yMax=-1e9,zSum=0,nT=0;for(let i=0;i<D;i++){if(Math.round(mus.getX(i))!==11)continue;const y=pa.getY(i);if(y<yMin)yMin=y;if(y>yMax)yMax=y;zSum+=pa.getZ(i);nT++;}const zC=nT?zSum/nT:0;for(let i=0;i<D;i++){if(Math.round(mus.getX(i))!==11)continue;const x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i);const w=Math.min(1,Math.max(0,(Math.abs(x)-.02)/.13))*Math.min(1,Math.max(0,(y-yMin-.05)/Math.max(.1,(yMax-yMin)*.45)));let dx=-x,dy=yMax-y,dz=zC-z;const L=Math.hypot(dx,dy,dz)||1;ud._tw[i]=w;ud._td[i*3]=dx/L;ud._td[i*3+1]=dy/L;ud._td[i*3+2]=dz/L;ud._ti.push(i);}}const pa=g.attributes.position;if(E<=.0001){if(ud._on){pa.array.set(ud._tb);pa.needsUpdate=true;ud._on=false;}continue;}const k=E*1.05;for(const i of ud._ti){const w=ud._tw[i]*k;if(w<.0001)continue;const j=i*3;pa.array[j]=ud._tb[j]+ud._td[j]*w;pa.array[j+1]=ud._tb[j+1]+ud._td[j+1]*w;pa.array[j+2]=ud._tb[j+2]+ud._td[j+2]*w;}pa.needsUpdate=true;ud._on=true;}trapLift._on=E>.0001;}catch(e){if(!window.__trapErr)console.error('trapLift',e);window.__trapErr=1;}}
 function poseRig(r,T){
   const up=T.up.clone().normalize();
   const right=new THREE.Vector3().crossVectors(T.fwd,up).normalize();
@@ -7661,7 +7662,7 @@ function poseRig(r,T){
     setWorldQ(uaB,new THREE.Quaternion().setFromAxisAngle(d1,ex/2).multiply(qUA));
     setWorldQ(faB,new THREE.Quaternion().setFromAxisAngle(d2,-ex/2).multiply(qFA));
   };
-  if(T.shRaise&&r.bones.Bip01_L_Clavicle){for(const sd of ['L','R']){const cb=r.bones['Bip01_'+sd+'_Clavicle'];if(cb)setWorldQ(cb,new THREE.Quaternion().setFromAxisAngle(fwd,(sd==='L'?1:-1)*T.shRaise).multiply(cb.getWorldQuaternion(new THREE.Quaternion())));}r.obj.updateMatrixWorld(true);} const out={};
+  if(T.shRaise){if(r.bones.Bip01_L_Clavicle){for(const sd of ['L','R']){const cb=r.bones['Bip01_'+sd+'_Clavicle'];if(cb)setWorldQ(cb,new THREE.Quaternion().setFromAxisAngle(fwd,(sd==='L'?1:-1)*T.shRaise).multiply(cb.getWorldQuaternion(new THREE.Quaternion())));}r.obj.updateMatrixWorld(true);}trapLift(T.shLift||0);}else trapLift(0); const out={};
   for(const side of ['L','R']){
     const sg=side==='L'?1:-1, B=n=>'Bip01_'+side+'_'+n;
     const wp=n=>r.bones[B(n)].getWorldPosition(new THREE.Vector3());
@@ -11040,7 +11041,7 @@ MV.frontraise=mod({trOff:.3,
  update(o,J){placeDB(J,o);}});
 MV.shrug=mod({trOff:0,
  pose(s){const d=cur.dims,{u,n}=standUN(2*D),P=V(0,HIPY()*.995,0);setTorso(P,u,n);const st=stance(V(0,d.ankleH,0),FX,d.hipW+.03,10*D);
-  const o=O(Object.assign({kneePole:FX.clone(),kneeOut:.08},st));const drop=armL()*.985;const _Lcl=d.shW*.66,_E=lerp(.085*prof.scale,0,s),_a=Math.asin(Math.min(.9,_E/Math.max(.05,_Lcl))),_in=(1-Math.cos(_a))*_Lcl;o.shRaise=_a;const SJ2=(sg)=>vsum(SJ(sg),1,G.u,_E,G.lat,-sg*_in);
+  const o=O(Object.assign({kneePole:FX.clone(),kneeOut:.08},st));const drop=armL()*.985;const _Lcl=d.shW*.66,_E=lerp(.085*prof.scale,0,s),_a=Math.asin(Math.min(.9,_E/Math.max(.05,_Lcl))),_in=(1-Math.cos(_a))*_Lcl;o.shRaise=_a;o.shLift=_E;const SJ2=(sg)=>vsum(SJ(sg),1,G.u,_E,G.lat,-sg*_in);
   for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=EXN.trap?V(SJ2(sg).x,SJ2(sg).y-drop,sg*.325):vsum(SJ2(sg),1,WY,-drop,ZZ,sg*.02);o.palm[sd]=EXN.trap?V(0,-1,0):ZZ.clone().multiplyScalar(-sg); /* v3.16 trap handles at sides */o.elbowPoles[sd]=vsum(WY,-1,ZZ,sg*.7); /* v3.19.30: pole reverted (back-pole tilted the bar); straighter top comes from drop .87 above */}
   o.bar=o.hands.L.clone();return o;},
   equip(){if(EXN.smithShrug){const g=eqG,d=cur.dims;mat(g,0,0,2.0,.9);for(const sg of [1,-1]){rbox(.09,2.0,.09,.015,M.white,-.05,1.0,sg*.66,g);rbox(.3,.06,.3,.012,M.black,-.05,.03,sg*.66,g);}rbox(.09,.08,1.4,.015,M.white,-.05,2.02,0,g);/* side rails */for(const sg of [1,-1]){cyl(V(-.05,.05,sg*.66),V(-.05,1.98,sg*.66),.022,M.chrome,g,12);}try{badge(g,'PUTTCLUB','SMITH SHRUG',.3,.09,-.05,1.7,.72,0);}catch(e){}this.sm=1;}},
