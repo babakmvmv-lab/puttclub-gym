@@ -3,7 +3,7 @@
  --w-bg:#050608;--w-bg2:#090C0E;--w-card:#0D1113;--w-card2:#12171A;--w-line:rgba(255,255,255,.10);
  --w-gold1:#E4FF9E;--w-gold2:#BAFC50;--w-gold3:#84CC16;--w-goldt:#101400; /* v3.19.10 retheme: lime */
  --w-em:#2DD4A0;--w-emBg:#13392A;--w-amber:#BAFC50;
- background:linear-gradient(180deg,var(--w-bg2),var(--w-bg));color:#fff;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;position:relative}
+ background:linear-gradient(180deg,var(--w-bg2),var(--w-bg));color:#fff;height:100%;display:flex;flex-direction:column;overflow:hidden;position:relative}
 .w2 *{box-sizing:border-box}
 .w2 .btn-gold{background:#BAFC50;color:var(--w-goldt);border-radius:999px;min-height:50px;font-weight:800 /* v3.19.10 retheme: flat lime pill */}
 .w2-glass{background:rgba(13,17,19,.82);border:1px solid var(--w-line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}

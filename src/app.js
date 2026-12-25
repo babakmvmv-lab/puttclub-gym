@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.42'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.43'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -1002,8 +1002,8 @@ function closeInlinePlayer(){if(IP.io){IP.io.disconnect();IP.io=null;}if(IP.f){t
 /* (inlineplay/ipexpand handlers registered after ACT below) */
 
 /* ---------- sheet ---------- */
-function pinAppH(){try{const a=$('#app');if(!a)return;const vv=window.visualViewport;let h=innerHeight;if(vv&&vv.scale<=1.05)h=vv.height;if(h&&Math.abs(h-a.clientHeight)>1)a.style.height=h+'px';}catch(e){}} /* v3.19.42 scroll-lock fix: iOS leaves #app at a stale 100dvh after sheet/player overlays (toolbar/viewport changes) so every inset scroller suddenly fits its content and cannot scroll; pin #app height to the live visualViewport (fires reliably on iOS toolbar toggle, unlike window resize/innerHeight) */
-function fixScroll(){try{document.querySelectorAll('.tab,#pbody,#sheet .pn').forEach(el=>{if(!el||!el.offsetParent&&el.id!=='pbody')return;const y=el.scrollTop;el.style.overflowY='hidden';el.style.webkitOverflowScrolling='auto';void el.offsetHeight;el.style.overflowY='';el.style.webkitOverflowScrolling='';void el.offsetHeight;if(Math.abs(el.scrollTop-y)>1)el.scrollTop=y;});pinAppH();}catch(e){}} /* v3.19.42: rebuild iOS momentum scroll layers after overlay closes (overflow + -webkit-overflow-scrolling toggle) */
+function pinAppH(){try{const a=$('#app');if(a&&a.style.height)a.style.height='';}catch(e){}} /* v3.19.43 scroll-lock fix: heights now use a stable % chain (html/body/#app 100% with fixed inset:0 body — iOS tracks the visual viewport by layout, no dvh/JS pinning to go stale); clear any legacy inline height */
+function fixScroll(){try{document.querySelectorAll('.tab,#pbody,#sheet .pn').forEach(el=>{if(!el||!el.offsetParent&&el.id!=='pbody')return;const y=el.scrollTop;el.style.overflowY='hidden';el.style.webkitOverflowScrolling='auto';void el.offsetHeight;el.style.overflowY='';el.style.webkitOverflowScrolling='';void el.offsetHeight;if(Math.abs(el.scrollTop-y)>1)el.scrollTop=y;});pinAppH();try{window.dispatchEvent(new Event('resize'));}catch(e){}}catch(e){}} /* v3.19.42/43: rebuild iOS momentum scroll layers after overlay closes (overflow + -webkit-overflow-scrolling toggle + resize) */
 let _healArm=0;
 function healSoon(){_healArm=Date.now()+5000;[0,350,800].forEach(t=>setTimeout(fixScroll,t));} /* retry after transitions settle + arm first-touch self-heal */
 document.addEventListener('touchend',()=>{if(_healArm&&Date.now()<_healArm){_healArm=0;fixScroll();}},{passive:true});
