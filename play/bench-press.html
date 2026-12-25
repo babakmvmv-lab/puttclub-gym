@@ -8678,7 +8678,7 @@ MV.deadlift=mod({trOff:.62,
 MV.bbrow=mod({trOff:.62,
   setup(){const d=cur.dims;this.st=stance(V(0,d.ankleH,0),FX,d.hipW+.04,10*D);},
   pose(s){const d=cur.dims,h=hingeP(50*D,15*D,.07),gz=d.shW+.07,dz=gz-d.shW,drop=Math.sqrt(Math.max(.01,Math.pow(armL()*.985,2)-dz*dz));
-    const W1=V(G.S.x,G.S.y-drop,0),C0=vsum(h.P,1,h.u,d.spine*.42,h.n,prof.chestF+.045),W0=vsum(C0,1,WY,WDX(),XX,-PXX()),W=W0.clone().lerp(W1,s);
+    const W1=V(G.S.x,G.S.y-drop,0),C0=vsum(h.P,1,h.u,d.spine*.42,h.n,prof.chestF+.045),W0=vsum(C0,1,WY,WDX(),XX,-PXX()),W=W1.clone().lerp(W0,s) /* v3.19.34 phase fix: s=1 contracted peak (was inverted) */;
     const o=O(Object.assign({kneePole:FX.clone(),kneeOut:.15},this.st));
     for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=W.clone().setZ(sg*gz);o.palm[sd]=(fxOn()&&FXO.grip_or==='supinated')?FX.clone():(fxOn()&&FXO.grip_or==='neutral')?G.lat.clone().multiplyScalar(-sg):XX.clone();o.elbowPoles[sd]=vsum(WY,.6,XX,.5,ZZ,sg*.55);}o.bar=W.clone();return o;},
   update(o,J){putBar(J,o);}});
@@ -8687,13 +8687,13 @@ MV.dbrow=mod({trOff:0,
   pose(s){const d=cur.dims,BT=this.BT;setTorso(this.P.clone(),this.u,this.n);
     const o=O({feet:{L:V(this.P.x+d.shin*.95,BT+.055,d.hipW*.95),R:V(this.P.x+.2,d.ankleH,-(d.hipW+.3))},toeDir:{L:nz(V(1,-.45,0)),R:V(-1,0,-.25)},toeFree:{L:true},kneePole:nz(V(-.3,-1,0)),kneeOut:.05});
     const SL=SJ(1);o.hands.L=V(SL.x-.02,BT+.06,Math.min(SL.z,.26));o.palm.L=XX.clone();o.handO={L:{dir:V(-1,0,0),palm:V(0,-1,0)}};o.elbowPoles.L=vsum(XX,.3,ZZ,.5);
-    const SR=SJ(-1),W1=SR.clone().add(V(0,-armL()*.985,0)),W0=vsum(G.P,1,G.u,.24,G.lat,-(d.shW+.03),WY,-.03),W=W0.clone().lerp(W1,s);
+    const SR=SJ(-1),W1=SR.clone().add(V(0,-armL()*.985,0)),W0=vsum(G.P,1,G.u,.24,G.lat,-(d.shW+.03),WY,-.03),W=W1.clone().lerp(W0,s) /* v3.19.34 phase fix: s=1 contracted peak (was inverted) */;
     o.hands.R=W;o.palm.R=ZZ.clone();o.elbowPoles.R=vsum(WY,1,XX,.6,ZZ,-.2);o.bar=W.clone();return o;},
   equip(){const g=eqG,SLx=this.P.x-cur.dims.spine;flatBench(g,(SLx+this.P.x+cur.dims.shin)/2,.14,1.25,this.BT,false);dbG[0].visible=false;},
   update(o,J){placeDB(J,o);}});
 MV.tbar=mod({trOff:0,
   setup(){const d=cur.dims;this.st=stance(V(0,d.ankleH,0),FX,d.hipW+.12,16*D);this.Pv=V(1.2,.07,0);},
-  pose(s){const d=cur.dims,tau=8*D,m=25*D,A=V(0,d.ankleH,0),K=A.clone().addScaledVector(FX,d.shin*Math.sin(tau)).add(V(0,d.shin*Math.cos(tau),0)),P=K.clone().addScaledVector(FX,-d.thigh*Math.sin(m)).setY(K.y+d.thigh*Math.cos(m)),{u,n}=standUN(50*D);setTorso(P,u,n); /* v3.19.9 audit b3: explicit hinge (soft knees); contracted hands to lower abdomen — hingeP squatted and put hands/plates at the face */const drop=armL()*.985;const W1=V(G.S.x,G.S.y-drop,0),C0=vsum(P,1,u,d.spine*.30,n,prof.chestF+.03),W0=C0.clone().add(V(0,.045,0)),W=W0.clone().lerp(W1,s);
+  pose(s){const d=cur.dims,tau=8*D,m=25*D,A=V(0,d.ankleH,0),K=A.clone().addScaledVector(FX,d.shin*Math.sin(tau)).add(V(0,d.shin*Math.cos(tau),0)),P=K.clone().addScaledVector(FX,-d.thigh*Math.sin(m)).setY(K.y+d.thigh*Math.cos(m)),{u,n}=standUN(50*D);setTorso(P,u,n); /* v3.19.9 audit b3: explicit hinge (soft knees); contracted hands to lower abdomen — hingeP squatted and put hands/plates at the face */const drop=armL()*.985;const W1=V(G.S.x,G.S.y-drop,0),C0=vsum(P,1,u,d.spine*.30,n,prof.chestF+.03),W0=C0.clone().add(V(0,.045,0)),W=W1.clone().lerp(W0,s) /* v3.19.34 phase fix: s=1 contracted peak (was inverted) */;
     const o=O(Object.assign({kneePole:FX.clone(),kneeOut:.3},this.st));
     for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=W.clone().setZ(sg*.06);o.palm[sd]=ZZ.clone().multiplyScalar(-sg);o.elbowPoles[sd]=vsum(WY,.5,XX,.6,ZZ,sg*.45);}o.bar=W.clone();return o;},
   equip(){const g=eqG;mesh(new THREE.CylinderGeometry(.09,.11,.06,24),M.black,this.Pv.x,.03,0,g);mesh(new THREE.SphereGeometry(.045,16,12),M.gold,this.Pv.x,.075,0,g);
@@ -8706,11 +8706,11 @@ MV.mrow=mod({trOff:0,
   setup(){this.P=V(.34,.58,0);},
   pose(s){const d=cur.dims;seatedFrame(this.P,-4);const ax=this.P.x-d.thigh*.92,o=O({feet:{L:V(ax,d.ankleH,d.hipW+.1),R:V(ax,d.ankleH,-(d.hipW+.1))},toeDir:{L:V(-1,0,.3),R:V(-1,0,-.3)},kneePole:nz(V(-.6,1,0)),kneeOut:.25});
     for(const [sd,sg] of [['L',1],['R',-1]]){const lat=G.lat.clone().multiplyScalar(sg),Sj=SJ(sg),W1=vsum(Sj,1,G.n,armL()*.93,G.u,-.1,lat,-.02),W0=vsum(Sj,1,G.n,.05,G.u,-.24,lat,.07);
-      o.hands[sd]=W0.clone().lerp(W1,s);o.palm[sd]=lat.clone().negate();o.elbowPoles[sd]=vsum(G.n,-.7,G.u,-.5,lat,.35);}o.bar=o.hands.L.clone();return o;},
+      o.hands[sd]=W1.clone().lerp(W0,s) /* v3.19.34 phase fix: s=1 contracted peak (was inverted) */;o.palm[sd]=lat.clone().negate();o.elbowPoles[sd]=vsum(G.n,-.7,G.u,-.5,lat,.35);}o.bar=o.hands.L.clone();return o;},
   equip(){const g=eqG,P=this.P,{u,n}=seatedFrame(P,-4);seatAt(g,P,u,n,0,.44);const cp=vsum(G.chest,1,n,.1);const pd=rbox(.09,.42,.38,.035,M.leather,cp.x,cp.y-.02,0,g);cyl(V(cp.x-.06,cp.y-.1,0),V(cp.x-.25,.06,0),.03,M.alu,g);
     const cx=P.x-1.0;rbox(.12,2.0,.14,.03,M.white,cx,1.0,0,g);rbox(.7,.1,.12,.03,M.white,cx+.3,1.95,0,g);this.stk=mkStack(g,V(cx-.3,0,0),Math.PI/2);this.h={};for(const sg of [1,-1])this.h[sg]={g:tubeM(g,.017,M.rubber,16),a:tubeM(g,.026,M.alu)};
     try{badge(g,'PUTTCLUB','SEATED ROW',.3,.09,cx+.065,1.5,0,Math.PI/2);}catch(e){}},
-  update(o,J,s){for(const [sd,sg] of [['L',1],['R',-1]]){const c=gC(J,o,sd),h=this.h[sg];setTube(h.g,c.clone().add(V(0,-.07,0)),c.clone().add(V(0,.07,0)));setTube(h.a,c.clone().add(V(0,.07,0)),V(this.P.x-.95,1.02,sg*.22)); /* v3.9: pulley at column mid-height (was crossing the face) */}this.stk.lift((1-s)*.28);}});
+  update(o,J,s){for(const [sd,sg] of [['L',1],['R',-1]]){const c=gC(J,o,sd),h=this.h[sg];setTube(h.g,c.clone().add(V(0,-.07,0)),c.clone().add(V(0,.07,0)));setTube(h.a,c.clone().add(V(0,.07,0)),V(this.P.x-.95,1.02,sg*.22)); /* v3.9: pulley at column mid-height (was crossing the face) */}this.stk.lift(s*.28) /* v3.19.34 phase fix: stack lifts at peak */;}});
 MV.pulldown=mod({trOff:0,
   setup(){const d=cur.dims;this.P=V(.12,.57,0);if(EXN.hk){const Af=V(-d.thigh*.98,d.ankleH,d.hipW+.02),PbY=Af.y+d.shin*.985,kx=.07;const Arx=kx+Math.sqrt(Math.max(.01,d.shin*d.shin-Math.pow(Math.max(.02,PbY-Math.sqrt(Math.max(.01,d.thigh*d.thigh-kx*kx))-.14),2)));this.hk={Af,Ar:V(Arx,.15,-(d.hipW+.01))};this.P=V(0,PbY,0);}},
   pose(s){const d=cur.dims;let u,n;if(EXN.hk){({u,n}=standUN(lerp(17,5,s)*D));setTorso(this.P,u,n);}else({u,n}=seatedFrame(this.P,lerp(17,5,s))); /* v3.19.24 audit: recline 17deg contracted -> 5deg stretched (was fixed 13deg: overhead hands landed behind head, cable tilted back) */
@@ -9318,10 +9318,10 @@ MV.bbrow=mod({trOff:.62,
     const toC=W=>vsum(W,1,WY,-WDX(),XX,PXX());
     const C1=toC(V(G.S.x,G.S.y-drop,0));C1.x=Math.min(C1.x,legFrontX({P:h.P,K,A:h.A},C1.y)-rb-.006);
     const hc=d.spine*.40,C0=vsum(h.P,1,h.u,hc,h.n,FR(hc)+rb+.004);
-    const e=s*s*(3-2*s),C=C0.clone().lerp(C1,e);C.y+=.02*Math.sin(Math.PI*e);C.x=Math.min(C.x,legFrontX({P:h.P,K,A:h.A},C.y)-rb-.006);/* slides on the thighs, never inside */
+    const e=1-s*s*(3-2*s),C=C0.clone().lerp(C1,e); /* v3.19.34 phase fix: s=1 peak (bar at belly) */C.y+=.02*Math.sin(Math.PI*e);C.x=Math.min(C.x,legFrontX({P:h.P,K,A:h.A},C.y)-rb-.006);/* slides on the thighs, never inside */
     const o=O(Object.assign({kneePole:FX.clone(),kneeOut:.15},this.st));
     for(const [sd,sg] of [['L',1],['R',-1]]){const pole=vsum(WY,.6,XX,.5,ZZ,sg*.55);o.hands[sd]=gripW(C.clone().setZ(sg*gz),sg,XX,pole);o.palm[sd]=EXN.trap?V(0,-1,0):XX.clone();o.elbowPoles[sd]=pole;} /* v3.16 trap: palms down on side rails (3rd hit = bbrow, never trap) */
-    o.bar=C;if(s>.8)o.contact={bones:/Thigh|Calf/};/* bottom of the row: the hanging bar rests on the thighs */return o;},
+    o.bar=C;if(s<.2)o.contact={bones:/Thigh|Calf/};/* v3.19.34: bottom of the row (extended, s<.2): the hanging bar rests on the thighs */return o;},
   update(o,J){putBar(J,o);}});
 
 /* hip thrust (upper back on the bench edge) / glute bridge (shoulder blades on the floor): the torso pivots about the
@@ -9830,56 +9830,95 @@ MV.hipAB=mod({trOff:0,
       setTube(this.lev[sd],this.arm0.clone().add(V(0,0,sg*d.hipW*.55)),pc.clone().addScaledVector(side,(this.abd?1:-1)*-.045));}
     this.stk.lift(s*.24);}});
 
-/* hack squat: sled machine — body slides along the 45° axis on a moving back/shoulder-pad sled, feet fixed
-   on the angled platform, handles beside the shoulders on the sled, plate horns on the sled sides */
+/* hack squat (v3.19.34 FULL REDESIGN, Panatta-style for PUTTCLUB): sculpted base frame + rear tower with
+   plate-storage horns, twin inclined chrome rails on white beams, sled with segmented back pads riding the
+   rails on cheek plates, shoulder pads ON the deltoids carried by a yoke bar, handles beside the shoulders,
+   plate horns high on the sled. Footplate is a wide angled plate (40°) on a pedestal; soles lie FLAT on it
+   via toeOnPlane (heel->toe up the plate), replacing the old 15° plate whose tilt fought the toe direction. */
 MV.hack=mod({trOff:0,
-  setup(){const d=cur.dims;const ha=(EXN.hackAng||63.4)*D;this.dirU=nz(V(Math.cos(ha),Math.sin(ha),0)); /* v3.12 sled-angle variants */this.u=this.dirU.clone();
+  setup(){const d=cur.dims;const ha=(EXN.hackAng||63.4)*D;this.dirU=nz(V(Math.cos(ha),Math.sin(ha),0));this.u=this.dirU.clone();
     this.n=V(-this.dirU.y,this.dirU.x,0);
-    this.Ax=-.30;this.ay=.13+(d.ankleH||.1);this.Hd=V(.08,.52,0);this.T=.36*prof.scale;},
+    this.Hd=V(.08,.52,0);this.T=.36*prof.scale;
+    this.tilt=.7;const ti=this.tilt;
+    this.pt=nz(V(-Math.cos(ti),Math.sin(ti),0)); /* heel->toe direction up the angled plate */
+    this.pn=V(-Math.sin(ti),-Math.cos(ti),0);   /* foot -> plate normal (into the plate) */
+    this.Cpl=V(-.38,.17,0);
+    const dh=Math.max(0,(d.ankleH||.1)-(d.toeH||.03));
+    this.Ank=this.Cpl.clone().addScaledVector(this.pt,-.03).addScaledVector(this.pn,-(dh+.02));},
   Ps(s){return this.Hd.clone().addScaledVector(this.dirU,this.T*s);},
   pose(s){const d=cur.dims,P=this.Ps(s);setTorso(P,this.u,this.n);
     const o=O({P,feet:{},toeDir:{},toeFree:true,kneePole:nz(V(-1,.35,0)),kneeOut:.35});
-    for(const [sd,sg] of [['L',1],['R',-1]]){o.feet[sd]=V(this.Ax,this.ay,sg*d.hipW*.92);
-      o.toeDir[sd]=nz(vsum(FX,1,WY,.28,ZZ,sg*.12));}
+    for(const [sd,sg] of [['L',1],['R',-1]]){const A=V(this.Ank.x,this.Ank.y,sg*d.hipW*.92);o.feet[sd]=A;
+      const T=toeOnPlane(A,this.pn,nz(vsum(this.pt,1,ZZ,sg*.07))); /* sole flat on the angled plate */
+      o.toeDir[sd]=nz(T.clone().sub(A));if(fxOn()&&FXO.ankle&&FXO.ankle!=='neutral')o.toeDir[sd]=rotV(o.toeDir[sd],ZZ,(FXO.ankle==='dorsi'?20:-20)*D);}
     for(const [sd,sg] of [['L',1],['R',-1]]){
       const C=P.clone().addScaledVector(this.u,d.spine*.8).addScaledVector(this.n,.02);C.z=sg*(d.shW+.14);
       o.hands[sd]=wristFor(C,nz(C.clone().sub(SJ(sg))),V(0,0,-sg));o.palm[sd]=V(0,0,-sg);
       o.elbowPoles[sd]=vsum(XX,.3,WY,-.7,ZZ,sg*.5);}
     o.bar=P.clone();return o;},
-  equip(){const g=eqG,d=cur.dims,P=this.Ps(0),u=this.u,n=this.n;
-    /* foot platform: angled plate with tread on a base block */
-    const plat=new THREE.Group();plat.position.set(this.Ax-.04,.13,0);plat.rotation.z=.26;g.add(plat);
-    rbox(.48,.045,.64,.01,M.black,0,0,0,plat);
-    for(let i=0;i<5;i++)rbox(.016,.008,.6,.002,M.alu,-.18+i*.09,.025,0,plat);
-    rbox(.52,.12,.72,.012,M.white,this.Ax-.02,.06,0,g);
-    /* rails along the sled axis */
-    const rA=P.clone().addScaledVector(u,-.45).addScaledVector(n,.17).setZ(0);
-    const rB=P.clone().addScaledVector(u,this.T+.32).addScaledVector(n,.17).setZ(0);
-    const rl=rA.distanceTo(rB),rg=new THREE.Group();rg.position.copy(rA);rg.rotation.z=Math.atan2(u.y,u.x);g.add(rg);
-    for(const sg of[1,-1]){rbox(rl,.11,.08,.012,M.white,rl/2,0,sg*.34,rg);rbox(rl,.013,.05,.003,M.chrome,rl/2,.062,sg*.34,rg);
-      rbox(.06,.17,.12,.008,M.alu,.4,0,sg*.34,rg);
-      /* v3.19.29: rail gold pins removed — read as a bar across the thighs in front view; plates live on sled horns */}
-    /* rail supports: front pair at the low end, tall rear struts at the high end */
-    for(const sg of[1,-1]){cyl(V(rA.x,.06,sg*.34),rA.clone().setZ(sg*.34).add(V(0,-.03,0)),.032,M.white,g,14);
-      cyl(V(rB.x+.3,.06,sg*.34),rB.clone().setZ(sg*.34).add(V(0,-.03,0)),.032,M.white,g,14);
-      cyl(V(rB.x+.62,.06,sg*.44),V(rB.x+.3,.45,sg*.34),.026,M.white,g,12);
-      rbox(.3,.04,.16,.008,M.black,rA.x,.02,sg*.34,g);rbox(.3,.04,.16,.008,M.black,rB.x+.3,.02,sg*.34,g);}
-    cyl(rA.clone().setZ(.34),rA.clone().setZ(-.34),.022,M.alu,g,12);
-    /* moving sled: back pad + shoulder pads + handles + cheeks + plate horns (local +Y along torso, +X behind) */
-    this.sled=new THREE.Group();this.sled.rotation.z=Math.atan2(u.y,u.x)-Math.PI/2;g.add(this.sled);
-    const sl=this.sled,sp=d.spine,bo=(prof.back||.12)+.045;
-    rbox(.07,sp*.92,.5,.025,M.leather,bo,sp*.42,0,sl);
-    rbox(.05,sp*.7,.44,.012,M.white,bo+.055,sp*.42,0,sl);
+  equip(){const g=eqG,d=cur.dims,P=this.Ps(0),u=this.u,n=this.n,sp=d.spine;
+    /* --- base frame: longitudinal rails, cross beams, feet, gold pinstripes --- */
+    for(const sg of[1,-1]){rbox(2.0,.07,.1,.014,M.white,.05,.045,sg*.38,g);
+      rbox(.44,.04,.18,.01,M.black,-.72,.02,sg*.38,g);rbox(.44,.04,.18,.01,M.black,.82,.02,sg*.38,g);
+      rbox(2.0,.012,.02,.004,M.gold,.05,.085,sg*.425,g);}
+    for(const bx of[-.8,.2,.97])rbox(.1,.06,.86,.01,M.white,bx,.05,0,g);
+    /* --- footplate pedestal + wide angled plate (40°) --- */
+    rbox(.34,.05,.66,.012,M.white,this.Cpl.x+.1,.055,0,g);
+    for(const sg of[1,-1])cyl(V(this.Cpl.x+.24,.06,sg*.28),V(this.Cpl.x+.08,.19,sg*.28),.026,M.white,g,12);
+    const plat=new THREE.Group();plat.position.copy(this.Cpl);plat.rotation.z=-this.tilt;g.add(plat);
+    rbox(.56,.045,.68,.01,M.black,0,0,0,plat);
+    for(let i=0;i<6;i++)rbox(.018,.01,.62,.003,M.alu,-.22+i*.09,.028,0,plat);
+    rbox(.03,.05,.68,.008,M.black,.275,.012,0,plat); /* heel lip at the low edge */
+    for(const sg of[1,-1])rbox(.24,.18,.03,.01,M.white,.1,-.08,sg*.345,plat);
+    rbox(.58,.03,.7,.008,M.white,0,-.038,0,plat); /* plate backing pan */
+    /* --- inclined rails: white beams + chrome round rails (parallel to sled axis, behind the sled) --- */
+    const rA=P.clone().addScaledVector(n,-.34).addScaledVector(u,-.35);
+    const rB=P.clone().addScaledVector(n,-.34).addScaledVector(u,1.18);
+    const rl=rA.distanceTo(rB),rg=new THREE.Group();rg.position.copy(rA.setZ(0));rg.rotation.z=Math.atan2(u.y,u.x);g.add(rg);
+    for(const sg of[1,-1]){rbox(rl,.1,.09,.012,M.white,rl/2,0,sg*.34,rg);
+      cyl(V(0,.075,sg*.34),V(rl,.075,sg*.34),.03,M.chrome,rg,18);
+      rbox(.07,.17,.15,.008,M.alu,.2,0,sg*.34,rg); /* safety stop collar at the low end */
+      const capB=mesh(new THREE.SphereGeometry(.045,14,12),M.black,rl,.03,sg*.34,rg);}
+    /* rail supports: low-end post, mid post, rear tower */
+    const rAp=P.clone().addScaledVector(n,-.34).addScaledVector(u,-.35);
+    const rBp=P.clone().addScaledVector(n,-.34).addScaledVector(u,1.18);
     for(const sg of[1,-1]){
-      rbox(.17,.1,.18,.03,M.leather,bo*.5,sp*.86,sg*(d.shW*.62),sl);
+      cyl(V(rAp.x,.05,sg*.34),V(rAp.x,rAp.y,sg*.34),.03,M.white,g,14);
+      const Mp=rAp.clone().addScaledVector(u,rl*.45);
+      cyl(V(Mp.x,.05,sg*.34),V(Mp.x,Mp.y-.04,sg*.34),.03,M.white,g,14);
+      rbox(.12,1.52,.12,.015,M.white,.97,.79,sg*.38,g); /* rear tower uprights */
+      rbox(.3,.04,.18,.01,M.black,.97,.025,sg*.38,g);}
+    cyl(rBp.clone().setZ(.38),rBp.clone().setZ(-.38),.026,M.white,g,12); /* tower top crossbar behind rail tops */
+    for(const sg of[1,-1]){
+      cyl(V(.97,.95,sg*.38),V(rBp.x+.04,rBp.y-.02,sg*.34),.024,M.white,g,12); /* tower braces to rail tops */
+      cyl(V(.97,.08,sg*.38),V(rAp.x+rl*.45*.45,rAp.y+rl*.45*.89*.45,sg*.34),.022,M.alu,g,12);
+      /* plate-storage horns on the tower */
+      cyl(V(.97,1.28,sg*.38),V(.97,1.28,sg*(.38+.3)),.024,M.chrome,g,12);
+      for(const [r,zo] of [[.19,.5],[.155,.58]]){const pl=mesh(new THREE.CylinderGeometry(r,r,.04,28),M.rubber,.97,1.28,sg*zo,g);pl.rotation.x=Math.PI/2;
+        const hub=mesh(new THREE.CylinderGeometry(.05,.05,.055,16),M.alu,.97,1.28,sg*zo,g);hub.rotation.x=Math.PI/2;}}
+    rbox(.38,.14,.02,.008,M.white,.97,1.32,.315,g); /* badge header plate on the +Z upright */
+    try{badge(g,'PUTTCLUB','HACK SQUAT',.36,.12,.97,1.32,.328,0);}catch(e){}
+    /* --- moving sled: shell + segmented back pads + yoke with shoulder pads ON the deltoids + handles + rail cheeks + horns --- */
+    this.sled=new THREE.Group();this.sled.rotation.z=Math.atan2(u.y,u.x)-Math.PI/2;g.add(this.sled);
+    const sl=this.sled;let bo=.15;try{bo=BK(sp*.48)+.035;}catch(e){}
+    rbox(.05,sp*.98,.46,.015,M.white,bo+.045,sp*.42,0,sl); /* shell plate */
+    rbox(.07,sp*.52,.42,.03,M.leather,bo,sp*.48,0,sl);      /* main back pad */
+    rbox(.075,sp*.2,.36,.03,M.leather,bo-.005,sp*.15,0,sl); /* lumbar pad */
+    cyl(V(bo-.01,sp*.93,-(d.shW+.12)),V(bo-.01,sp*.93,d.shW+.12),.024,M.white,sl,14); /* yoke bar behind the neck */
+    for(const sg of[1,-1]){
+      cyl(V(bo+.04,sp*.8,sg*(d.shW*.45)),V(bo-.01,sp*.93,sg*(d.shW*.9)),.02,M.alu,sl,12); /* yoke posts */
+      rbox(.19,.085,.2,.035,M.leather,.02,sp*.93+.055,sg*d.shW*.8,sl); /* shoulder pad ON the deltoid (top of shoulder joint) */
       handleAt(sl,V(-.02,sp*.8,sg*(d.shW+.14)),XX,null,.13,.016);
-      cyl(V(.04,sp*.8,sg*(d.shW+.14)),V(bo+.05,sp*.5,sg*(d.shW*.3)),.016,M.alu,sl,12);
-      rbox(.24,.34,.05,.012,M.white,.06,.12,sg*.36,sl);
-      const horn=mesh(new THREE.CylinderGeometry(.024,.024,.36,14),M.chrome,-.14,-.1,sg*.52,sl);horn.rotation.x=Math.PI/2;
-      for(const [r,w,zo] of [[.2,.04,.46],[.165,.035,.53]]){
-        const pl=mesh(new THREE.CylinderGeometry(r,r,w,30),M.rubber,-.14,-.1,sg*zo,sl);pl.rotation.x=Math.PI/2;
-        const hub=mesh(new THREE.CylinderGeometry(.05,.05,w+.014,16),M.alu,-.14,-.1,sg*zo,sl);hub.rotation.x=Math.PI/2;}}
-    try{badge(sl,'PUTTCLUB',EXN.machName||'HACK SQUAT',.3,.09,bo+.085,sp*.42,-(d.hipW+.3),-Math.PI/2);}catch(e){}},
+      cyl(V(-.02+ .065,sp*.8,sg*(d.shW+.14)),V(bo+.03,sp*.7,sg*d.shW*.45),.016,M.alu,sl,12); /* handle mounts */
+      rbox(.34,.3,.045,.012,M.white,.2,.02,sg*.355,sl); /* rail cheek plate */
+      const wh=mesh(new THREE.CylinderGeometry(.05,.05,.055,18),M.black,.34,.02,sg*.355,sl);wh.rotation.x=Math.PI/2;
+      const hb=mesh(new THREE.CylinderGeometry(.02,.02,.065,12),M.gold,.34,.02,sg*.355,sl);hb.rotation.x=Math.PI/2;
+      /* plate horns high on the sled sides */
+      const horn=mesh(new THREE.CylinderGeometry(.024,.024,.42,14),M.chrome,.08,sp*.6,sg*.48,sl);horn.rotation.x=Math.PI/2;
+      for(const [r,w,zo] of [[.2,.04,.55],[.165,.035,.63]]){
+        const pl=mesh(new THREE.CylinderGeometry(r,r,w,30),M.rubber,.08,sp*.6,sg*zo,sl);pl.rotation.x=Math.PI/2;
+        const hub2=mesh(new THREE.CylinderGeometry(.05,.05,w+.014,16),M.alu,.08,sp*.6,sg*zo,sl);hub2.rotation.x=Math.PI/2;}}
+    try{badge(sl,'PUTTCLUB','HACK SQUAT',.3,.09,.2,.02,.382,0);}catch(e){}},
   update(o,J,s){this.sled.position.copy(this.Ps(s));}});
 
 /* walking lunge (treadmill): root stays centred, stance foot travels backward with the belt, swing foot steps
