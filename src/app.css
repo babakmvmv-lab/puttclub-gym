@@ -221,7 +221,7 @@ svg{display:block}
 .push .bar.sc{border-color:var(--sep)}
 .push .bar .bk{display:flex;align-items:center;gap:2px;color:var(--gold);font-size:16px;height:44px;padding:0 8px}
 .push .bar .clock{font-size:17px;font-weight:800;color:var(--gold2);direction:ltr;padding:0 12px;font-feature-settings:"tnum" 1}
-.push .body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sat) + 52px) 0 calc(var(--sab) + 110px)}
+.push .body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sat) + 52px) 0 calc(var(--sab) + 110px)}
 .sx-hero{position:relative;margin:8px 16px 0;border-radius:24px;overflow:hidden;aspect-ratio:16/10}
 .sx-hero img{width:100%;height:100%;object-fit:cover}
 .sx-hero .gr{position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.75))}
