@@ -81,7 +81,7 @@ const ST={
  open:false,view:'dash',dashReq:0,
  stats:null,statsDays:28,statsLoading:false,statsErr:'',
  members:null,membersLoading:false,membersErr:'',membersReq:0,
- mq:'',ovUser:'',ovData:null,ovLoading:false,ovErr:'',ovQ:'',fProg:'',fAcc:'',fSub:'',fGender:'',
+ mq:'',ovUser:'',ovData:null,ovLoading:false,ovErr:'',ovQ:'',intelMus:'',fProg:'',fAcc:'',fSub:'',fGender:'',
  sel:new Set(),
  meta:null,metaLoading:false,metaErr:'',selPlan:'professional',planDraft:{},planDirty:false,plAll:false,
  progs:null,progsLoading:false,progsErr:'',pq:'',pType:'all',pAud:'all',
@@ -2239,6 +2239,9 @@ document.addEventListener('click',e=>{
   case 'open':openAdmin();break;
   case 'nav':goView(v);break;
   case 'ovpick':loadOv(b.dataset.u);break;
+  case 'intelMus':ST.intelMus=b.dataset.m||'';renderView();break;
+  case 'intelProg':ST.ovQ=b.dataset.c||'';ST.ovUser='';renderView();break;
+  case 'intelUser':loadOv(b.dataset.u);break;
   case 'ovtheme':ovToggleTheme();break;
   case 'memberview':closeAdminToMember();break;
   case 'logout':close3D();if(typeof signOut==='function')signOut();break;
@@ -2483,6 +2486,473 @@ window.PCAdmin={
  // read-only pure helpers (used by tests & diagnostics)
  util:{GYM_TREE,GYM_IDS,ovApply,featsOut,cleanSparse,musGroups,defKgSafe,p3Url,isStaff}
 };
+/*PCINTEL_START*/
+/* PuttClub Gym — Admin Overview intelligence engine (v3.19.53): pure functions over EXISTING data only.
+   Sources: LIBX bank (muscle coefficients + movement patterns, MoveKit cross-checked),
+   PROGS19 / ST.progs program definitions, admin_member workouts (sets: kg/reps/done/rpe/type),
+   meas entries (weight/height/extra incl. stored bf), ST.members server aggregates.
+   Prescribed vs actual are always kept separate. Anything not computable returns null / Insufficient Data. */
+const PI_NORM={chest:'pec',delt:'deltA',tri:'triceps',adductors:'adductor'};
+const PI_FA={pec:'سینه‌ای بزرگ',triceps:'سه‌سر بازو',deltA:'دلتوئید قدامی',serratus:'دندانه‌ای قدامی',abs:'شکم مستقیم',oblique:'شکم مورب',lats:'زیربغل (لت)',biceps:'دوسر بازو',forearm:'ساعد و مچ',traps:'ذوزنقه',erector:'راست‌کننده‌های ستون فقرات',cuff:'روتاتور کاف',quads:'چهارسر ران',glutes:'سرینی (باسن)',hams:'همسترینگ',calves:'ساق پا',adductor:'نزدیک‌کننده‌های ران',tibialis:'ساق جلویی',neck:'عضلات گردن',deltL:'دلتوئید میانی',deltP:'دلتوئید خلفی'};
+function piNormMus(c){c=String(c||'');return PI_NORM[c]||c;}
+function piFa(code){return PI_FA[code]||code;}
+function piMusOf(ex){
+ const out={};
+ const add=(code,fa,w)=>{code=piNormMus(code);w=+w;if(!code||!(w>0))return;w=Math.min(1,w);if(!out[code])out[code]={code:code,fa:PI_FA[code]||fa||code,w:0};out[code].w=Math.min(1,out[code].w+w);};
+ try{
+  if(typeof LIBX!=='undefined'&&LIBX&&LIBX[ex]&&Array.isArray(LIBX[ex].mus)){LIBX[ex].mus.forEach(m=>{if(Array.isArray(m))add(m[1],m[0],m[2]);});}
+ }catch(e){}
+ if(!Object.keys(out).length){
+  try{
+   if(typeof musGroups==='function')musGroups(ex).forEach(m=>add(m.code,m.fa,m.w));
+  }catch(e){}
+ }
+ return Object.values(out).sort((a,b)=>b.w-a.w);
+}
+function piPatternOf(ex){try{if(typeof LIBX!=='undefined'&&LIBX&&LIBX[ex]){const d=LIBX[ex].det||{};return d.pattern||LIBX[ex].pat||'';}}catch(e){}return '';}
+function piExName(ex){try{if(typeof LIBX!=='undefined'&&LIBX&&LIBX[ex]&&LIBX[ex].name)return LIBX[ex].name;}catch(e){}try{if(typeof EX!=='undefined'&&EX&&EX[ex]&&EX[ex].name)return EX[ex].name;}catch(e){}return String(ex||'');}
+function piNormProgram(p){
+ if(!p||typeof p!=='object')return null;
+ const code=String(p.c||p.code||''),name=String(p.t||p.name||'');
+ let sessions=[];
+ if(Array.isArray(p.ss)&&p.ss.length){
+  sessions=p.ss.map(s=>{const xs=Array.isArray(s.xs)?s.xs:[];return xs.map(x=>({ex:String(x[0]||''),sets:+x[1]||0,reps:+x[2]||0,kg:0,note:String(x[3]||'')})).filter(it=>it.ex);}).filter(s=>s.length);
+ }else if(p.days&&typeof p.days==='object'){
+  const keys=Object.keys(p.days).sort((a,b)=>(+a)-(+b));
+  sessions=keys.map(k=>{
+   const d=p.days[k];let items=null;
+   try{if(typeof progItems==='function')items=progItems(d);}catch(e){}
+   if(!items||!items.length){if(d&&Array.isArray(d.items))items=d.items;else if(d&&d.ex)items=[d];else items=[];}
+   return items.map(it=>({ex:String(it.ex||''),sets:+it.sets||+it.setsTarget||0,reps:+it.reps||+it.repsTarget||0,kg:+it.kg||+it.kgTarget||0,note:String(it.note||'')})).filter(it=>it.ex);
+  }).filter(s=>s.length);
+ }
+ return {code:code,name:name,sessions:sessions};
+}
+function piMusAggInit(code){return {code:code,fa:piFa(code),direct:0,indirect:0,frac:0,ton:0,hard:0,rpeN:0,sets:0,exs:{},dates:{},last:'',lastFrac:0,_lastDay:''};}
+function piProgramMuscle(p){
+ const np=piNormProgram(p),per={};
+ if(!np)return {per:per,norm:null};
+ np.sessions.forEach((sess,si)=>{
+  sess.forEach(it=>{
+   piMusOf(it.ex).forEach(m=>{
+    const e=per[m.code]||(per[m.code]=piMusAggInit(m.code));
+    const st=+it.sets||0;
+    if(m.w>=0.99)e.direct+=st;else if(m.w>0)e.indirect+=st;
+    e.frac+=st*m.w;
+    e.exs[it.ex]=(e.exs[it.ex]||0)+st*m.w;
+   });
+  });
+ });
+ return {per:per,norm:np};
+}
+function piEpley(kg,reps){kg=+kg||0;reps=+reps||0;if(!(kg>0)||!(reps>0))return 0;if(reps<=1)return kg;return Math.round(kg*(1+Math.min(reps,15)/30)*10)/10;}
+function piDateMs(s){const t=Date.parse(String(s||'').slice(0,10)+'T12:00:00');return isNaN(t)?0:t;}
+function piDaysAgo(dateStr,nowMs){const t=piDateMs(dateStr);if(!t)return null;return Math.max(0,Math.floor((nowMs-t)/864e5));}
+function piActual(workouts,daysWanted,nowMs){
+ daysWanted=+daysWanted||28;nowMs=nowMs||Date.now();
+ const cut=nowMs-daysWanted*864e5;
+ const per={},exAgg={};
+ let nW=0,nSets=0;
+ const ws=(Array.isArray(workouts)?workouts:[]).slice().sort((a,b)=>piDateMs(a.date)-piDateMs(b.date));
+ ws.forEach(w=>{
+  const t=piDateMs(w.date);if(!t||t<cut)return;
+  nW++;
+  const ex=String(w.ex||'?');
+  const sets=(Array.isArray(w.sets)?w.sets:[]).filter(x=>x&&x.done!==false);
+  const sumKgReps=sets.reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0);
+  const vol=(+w.vol>0)?+w.vol:sumKgReps;
+  const xa=exAgg[ex]||(exAgg[ex]={ex:ex,n:0,ton:0,best1:0,bestKg:0,weeks:{}});
+  xa.n++;xa.ton+=vol;
+  const wk=Math.min(11,Math.floor((nowMs-t)/(7*864e5)));
+  xa.weeks[wk]=(xa.weeks[wk]||0)+vol;
+  let bestSet1=0;
+  sets.forEach(s=>{
+   nSets++;
+   xa.bestKg=Math.max(xa.bestKg,+s.kg||0);
+   bestSet1=Math.max(bestSet1,piEpley(s.kg,s.reps));
+   piMusOf(ex).forEach(m=>{
+    const e=per[m.code]||(per[m.code]=piMusAggInit(m.code));
+    e.sets++;
+    if(m.w>=0.99)e.direct++;else if(m.w>0)e.indirect++;
+    e.frac+=m.w;
+    e.ton+=(+s.kg||0)*(+s.reps||0)*m.w;
+    if(+s.rpe>0){e.rpeN++;if(+s.rpe>=8)e.hard++;}
+    e.exs[ex]=(e.exs[ex]||0)+m.w;
+    e.dates[String(w.date).slice(0,10)]=true;
+    if(!e._lastDay||String(w.date).slice(0,10)>=e._lastDay){if(String(w.date).slice(0,10)!==e._lastDay){e._lastDay=String(w.date).slice(0,10);e.lastFrac=0;}e.lastFrac+=m.w;e.last=e._lastDay;}
+   });
+  });
+  xa.best1=Math.max(xa.best1,+w.e1rm||0,bestSet1);
+ });
+ Object.values(per).forEach(e=>{e.freqDays=Object.keys(e.dates).length;});
+ return {per:per,exAgg:exAgg,nWorkouts:nW,nSets:nSets,days:daysWanted};
+}
+function piRecoveryOf(e,nowMs){
+ if(!e||!e.last)return {status:'nodata',ready:null,days:null};
+ const d=piDaysAgo(e.last,nowMs||Date.now());
+ let ready=Math.round(18*d-Math.max(0,(e.lastFrac||0)-15)*1.2);
+ ready=Math.max(8,Math.min(100,ready));
+ if(d>=6)ready=100;
+ let status='recovering';
+ if(d>=4)status='recovered';else if(d<=1&&(e.lastFrac||0)>=12)status='highfat';
+ return {status:status,ready:ready,days:d};
+}
+function piFreq7(e,nowMs){
+ if(!e||!e.dates)return 0;
+ const cut=(nowMs||Date.now())-7*864e5;let n=0;
+ Object.keys(e.dates).forEach(k=>{if(piDateMs(k)>=cut)n++;});
+ return n;
+}
+function piStimFatigue(e,nowMs){
+ if(!e)return {stim:0,fat:0};
+ const avgRpe=e.rpeN?((e.hard*8.5)/e.rpeN):null;
+ const stim=Math.round(e.frac*(avgRpe?Math.max(0.85,Math.min(1.2,0.9+(avgRpe-7)*0.07)):1)*10)/10;
+ const fat=Math.round((e.frac+e.hard*0.35+Math.max(0,piFreq7(e,nowMs)-2)*2)*10)/10;
+ return {stim:stim,fat:fat};
+}
+function piExTrends(workouts,nowMs){
+ nowMs=nowMs||Date.now();
+ const by={};
+ (Array.isArray(workouts)?workouts:[]).forEach(w=>{
+  const ex=String(w.ex||'?'),t=piDateMs(w.date);if(!ex||ex==='?'||!t)return;
+  const sets=(Array.isArray(w.sets)?w.sets:[]).filter(x=>x&&x.done!==false);
+  const vol=(+w.vol>0)?+w.vol:sets.reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0);
+  const e1=Math.max(+w.e1rm||0,sets.reduce((a,s)=>Math.max(a,piEpley(s.kg,s.reps)),0));
+  const o=by[ex]||(by[ex]={ex:ex,rows:[],ton:0});
+  o.rows.push({d:String(w.date).slice(0,10),t:t,vol:vol,e1:e1});
+  o.ton+=vol;
+ });
+ return Object.values(by).map(o=>{
+  o.rows.sort((a,b)=>a.t-b.t);
+  const first=o.rows[0],last=o.rows[o.rows.length-1];
+  const spanD=first?Math.floor((last.t-first.t)/864e5):0;
+  const recent=o.rows.filter(r=>r.t>=nowMs-28*864e5);
+  const prev=o.rows.filter(r=>r.t>=nowMs-56*864e5&&r.t<nowMs-28*864e5);
+  const avg=a=>a.length?a.reduce((x,r)=>x+r.e1,0)/a.length:0;
+  const aR=avg(recent),aP=avg(prev);
+  let chg=null;if(aR>0&&aP>0)chg=Math.round((aR-aP)/aP*1000)/10;
+  let verdict='nodata';
+  if(recent.length>=2&&prev.length>=1&&chg!=null){if(chg>=5)verdict='progress';else if(chg<=-5)verdict='decline';else verdict='plateau';}
+  return {ex:o.ex,n:o.rows.length,ton:o.ton,spanD:spanD,best1:Math.max.apply(null,o.rows.map(r=>r.e1).concat([0])),chg:chg,verdict:verdict,last:last.d};
+ }).sort((a,b)=>b.ton-a.ton);
+}
+function piProgAudit(p){
+ const res=piProgramMuscle(p),per=res.per,norm=res.norm;
+ const flags=[];
+ if(!norm||!norm.sessions.length)return {per:per,norm:norm,flags:flags,gaps:[],pushPull:null};
+ const F=c=>{const e=per[c];return e?e.frac:0;};
+ const push=F('pec')+F('deltA')+F('triceps'),pull=F('lats')+F('biceps')+F('deltP')+F('traps');
+ const ratio=pull>0?Math.round(push/pull*100)/100:null;
+ if(ratio!=null&&(ratio>1.7||ratio<0.59))flags.push({sev:2,kind:'pushpull',push:Math.round(push*10)/10,pull:Math.round(pull*10)/10,ratio:ratio});
+ const secOnly=Object.values(per).filter(e=>e.direct===0&&e.frac>=3).sort((a,b)=>b.frac-a.frac);
+ if(secOnly.length)flags.push({sev:1,kind:'seconly',muscles:secOnly.slice(0,4).map(e=>e.code)});
+ Object.values(per).forEach(e=>{if(e.frac>=24)flags.push({sev:1,kind:'highvol',mus:e.code,frac:Math.round(e.frac*10)/10});});
+ norm.sessions.forEach((sess,si)=>{
+  const byKey={};
+  sess.forEach(it=>{
+   const mus=piMusOf(it.ex);if(!mus.length)return;
+   const key=mus[0].code+'|'+piPatternOf(it.ex);
+   (byKey[key]=byKey[key]||[]).push(it.ex);
+  });
+  Object.keys(byKey).forEach(k=>{if(byKey[k].length>1)flags.push({sev:1,kind:'redundant',sess:si+1,mus:k.split('|')[0],exs:byKey[k].slice(0,3)});});
+ });
+ const sessMus=norm.sessions.map(sess=>{
+  const m={};
+  sess.forEach(it=>{piMusOf(it.ex).forEach(mu=>{m[mu.code]=(m[mu.code]||0)+(+it.sets||0)*mu.w;});});
+  return m;
+ });
+ for(let i=0;i<sessMus.length-1;i++){
+  Object.keys(sessMus[i]).forEach(code=>{
+   if((sessMus[i][code]||0)>=12&&(sessMus[i+1][code]||0)>=12)flags.push({sev:2,kind:'consecutive',mus:code,day:i+1});
+  });
+ }
+ if(norm.sessions.length>=3){
+  const pats=new Set();
+  norm.sessions.forEach(sess=>sess.forEach(it=>pats.add(piPatternOf(it.ex))));
+  const has=a=>a.some(x=>pats.has(x));
+  const groups=[
+   {k:'pressH',fa:'پرس افقی',p:['horizontal_press','horizontal_adduction']},
+   {k:'pressV',fa:'پرس عمودی/سرشانه',p:['vertical_press','shoulder_flexion']}
+  ];
+  const need=[
+   ['press','پرس (افقی یا عمودی)',['horizontal_press','vertical_press','horizontal_adduction','shoulder_flexion']],
+   ['pull','کشش (عمودی یا افقی)',['vertical_pull','horizontal_pull']],
+   ['legs','پا (اسکوات/لنج/هیپ‌هینج)',['squat','knee_extension','lunge','step_up','hip_hinge','hip_extension','knee_flexion']],
+   ['arms','بازو (جلو/پشت بازو)',['elbow_flexion','elbow_extension']],
+   ['core','میان‌تنه', ['trunk_flexion','anti_extension','anti_rotation','rotation','lateral_flexion']]
+  ];
+  need.forEach(n=>{if(!has(n[2]))flags.push({sev:1,kind:'pattern',group:n[0],fa:n[1]});});
+ }
+ const gaps=Object.keys(PI_FA).filter(c=>!per[c]||per[c].frac<=0);
+ return {per:per,norm:norm,flags:flags.slice(0,14),gaps:gaps,pushPull:(ratio==null?null:{push:Math.round(push*10)/10,pull:Math.round(pull*10)/10,ratio:ratio})};
+}
+function piBody(meas){
+ const list=(Array.isArray(meas)?meas:[]).slice().sort((a,b)=>piDateMs(a.at||a.date||a.d)-piDateMs(b.at||b.date||b.d));
+ const withW=list.filter(m=>+m.weight>0);
+ const last=withW.length?withW[withW.length-1]:null;
+ let height=0;
+ for(let i=list.length-1;i>=0;i--){if(+list[i].height>0){height=+list[i].height;break;}}
+ const bmi=(last&&height>0)?Math.round((+last.weight)/Math.pow(height/100,2)*10)/10:null;
+ let bf=null,bfm='';
+ if(last&&last.extra&&+last.extra.bf>0){bf=+last.extra.bf;bfm=String(last.extra.bfm||'');}
+ const wFirst=withW.length?+withW[0].weight:0,wLast=last?+last.weight:0;
+ return {n:withW.length,height:height||null,weight:last?wLast:null,bmi:bmi,bf:bf,bfm:bfm,wChange:withW.length>=2?Math.round((wLast-wFirst)*10)/10:null,nMeas:list.length};
+}
+function piGlobal(members,progByCode){
+ const list=Array.isArray(members)?members:[];
+ const byProg={};
+ let allowed=0,zero28=0,sumS28=0,sumVol28=0,sumSets28=0;
+ list.forEach(m=>{
+  if(m&&m.access&&m.access.allowed)allowed++;
+  const s28=+m.sessions_28d||0;
+  if(s28<=0)zero28++;else sumS28+=s28;
+  sumVol28+=+m.vol_28d||0;sumSets28+=+m.sets_28d||0;
+  const code=String(m.program_code||'');
+  if(code){const g=byProg[code]||(byProg[code]={code:code,n:0});g.n++;}
+  else{const g=byProg['']||(byProg['']={code:'',n:0});g.n++;}
+ });
+ const progs=Object.keys(byProg).filter(c=>c).map(code=>{
+  const p=progByCode?progByCode[code]:null;
+  const aud=p?piProgAudit(p):null;
+  const per=aud?aud.per:{};
+  const top=Object.values(per).sort((a,b)=>b.frac-a.frac).slice(0,5).map(e=>({code:e.code,fa:e.fa,frac:Math.round(e.frac*10)/10}));
+  return {code:code,name:p?(p.t||p.name||code):code,n:byProg[code].n,found:!!p,top:top,flags:aud?aud.flags:[],pushPull:aud?aud.pushPull:null};
+ }).sort((a,b)=>b.n-a.n);
+ const musGlobal={};
+ progs.forEach(g=>{
+  if(!g.found)return;
+  const aud=piProgAudit(progByCode[g.code]);
+  Object.values(aud.per).forEach(e=>{const o=musGlobal[e.code]||(musGlobal[e.code]={code:e.code,fa:e.fa,frac:0});o.frac+=e.frac*g.n;});
+ });
+ const musTop=Object.values(musGlobal).sort((a,b)=>b.frac-a.frac).slice(0,8).map(e=>({code:e.code,fa:e.fa,frac:Math.round(e.frac)}));
+ return {total:list.length,allowed:allowed,zero28:zero28,sumS28:sumS28,sumVol28:Math.round(sumVol28),sumSets28:sumSets28,
+  inactive:list.filter(m=>(+m.sessions_28d||0)<=0).slice(0,6).map(m=>({u:m.username||'',name:m.name||m.username||''})),
+  progs:progs,musTop:musTop};
+}
+function piFindings(r,actual,audit,trends,nowMs){
+ const out=[];
+ if(actual&&actual.per){
+  Object.values(actual.per).forEach(e=>{
+   if(e.direct===0&&e.frac>=6)out.push({k:'seconly',mus:e.code,frac:Math.round(e.frac)});
+   const low=piFa(e.code);
+   if(e.frac>0&&e.frac<4&&actual.nWorkouts>=6)out.push({k:'lowexp',mus:e.code,frac:Math.round(e.frac*10)/10});
+   const rec=piRecoveryOf(e,nowMs);
+   if(rec.status==='highfat')out.push({k:'fatigue',mus:e.code,days:rec.days,lastFrac:Math.round(e.lastFrac||0)});
+  });
+ }
+ (trends||[]).slice(0,8).forEach(t=>{
+  if(t.verdict==='plateau')out.push({k:'plateau',ex:t.ex,chg:t.chg});
+  else if(t.verdict==='decline')out.push({k:'decline',ex:t.ex,chg:t.chg});
+  else if(t.verdict==='progress')out.push({k:'progress',ex:t.ex,chg:t.chg});
+ });
+ if(audit&&audit.pushPull&&(audit.pushPull.ratio>1.7||audit.pushPull.ratio<0.59))out.push({k:'pushpull',ratio:audit.pushPull.ratio});
+ return out.slice(0,7);
+}
+/*PCINTEL_END*/
+/* ---------- Admin Overview intelligence UI (v3.19.53) — same frosted-glass kit as .ovx (v3.19.17) ---------- */
+function intelProgByCode(){
+ const map={};
+ try{(PROGS19||[]).forEach(p=>{if(p&&p.c)map[p.c]=p;});}catch(e){}
+ try{((ST&&ST.progs)||[]).forEach(p=>{if(p&&(p.code||p.c))map[p.code||p.c]=p;});}catch(e){}
+ return map;
+}
+function piFlagFa(f){
+ if(!f)return '';
+ if(f.kind==='pushpull')return 'عدم توازن فشار/کشش — فشار '+FN(f.push)+' برابر کشش '+FN(f.pull)+' ست معادل هفتگی (نسبت '+FN(f.ratio)+')';
+ if(f.kind==='seconly')return 'حجم غالباً غیرمستقیم (بدون تمرین مستقیم کافی): '+(f.muscles||[]).map(c=>piFa(c)).join('، ');
+ if(f.kind==='highvol')return 'حجم هفتگی بالای '+piFa(f.mus)+': '+FN(f.frac)+' ست معادل';
+ if(f.kind==='redundant')return 'روز '+FN(f.sess)+' — هم‌پوشانی حرکات برای '+piFa(f.mus)+': '+(f.exs||[]).map(x=>piExName(x)).join(' + ');
+ if(f.kind==='consecutive')return piFa(f.mus)+' دو جلسهٔ متوالی با حجم بالا دارد (روز '+FN(f.day)+' و '+FN(f.day+1)+')';
+ if(f.kind==='pattern')return 'گروه حرکتی غایب در برنامه: '+f.fa;
+ return '';
+}
+function piFlagKindFa(k){
+ return {pushpull:'عدم توازن فشار/کشش',seconly:'حجم غیرمستقیم غالب',highvol:'حجم هفتگی بالا',redundant:'هم‌پوشانی حرکات',consecutive:'جلسات متوالی سنگین',pattern:'گروه حرکتی غایب'}[k]||k;
+}
+function intelFlagShort(f){return piFlagKindFa(f.kind)+(f.mus?' — '+piFa(f.mus):'');}
+function intelGlobalHtml(){
+ if(!ST.members||!ST.members.length){
+  if(ST.membersLoading)return '<div class="aa-card ovx-intel-hero"><div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>در حال دریافت دادهٔ اعضا از سرور…</small></div></div></div>';
+  return '';
+ }
+ const G=piGlobal(ST.members,intelProgByCode());
+ const act=G.total-G.zero28;
+ const tile=(lb,val,sub)=>'<div class="ovx-intel-tile"><span class="ovx-tlb">'+lb+'</span><span class="ovx-tval num">'+val+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
+ const musBars=G.musTop.map(m=>{
+  const mx=Math.max.apply(null,G.musTop.map(x=>x.frac).concat([1]));
+  return '<div class="ovx-intel-bar"><span>'+E(m.fa)+'</span><div class="aa-minibar"><i style="width:'+Math.round(m.frac/mx*100)+'%"></i></div><b class="num">'+FN(m.frac)+'</b></div>';
+ }).join('');
+ const flagged=G.progs.filter(g=>g.flags&&g.flags.length);
+ const progRows=(flagged.length?flagged:G.progs).slice(0,5).map(g=>
+  '<button type="button" class="ovx-intel-prog" data-aa="intelProg" data-c="'+E(g.code)+'"><span class="ovx-intel-progtx"><b>'+E(g.name||g.code)+'</b><small class="ltr">'+E(g.code)+' · '+FN(g.n)+' عضو</small></span><span class="aa-pill'+(g.flags.length?' grn':'')+'">'+(g.flags.length?FN(g.flags.length)+' هشدار برنامه':'بدون هشدار')+'</span></button>'
+ ).join('');
+ const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
+ return '<div class="aa-card ovx-intel-hero">'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.53</span></div>'
+ +'<div class="ovx-intel-kpis">'
+ +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
+ +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
+ +tile('بدون تمرین ۲۸ روز',FN(G.zero28),'نیازمند پیگیری مربی')
+ +tile('مجموع حجم ۲۸ روز',FN(G.sumVol28)+' <small>kg</small>','بر اساس سوابق سرور اعضا')
+ +tile('مجموع ست‌های ۲۸ روز',FN(G.sumSets28),'تجمیع ست‌های انجام‌شده')
+ +'</div>'
+ +'<div class="ovx-intel-cols">'
+ +'<div class="ovx-intel-col"><h4>حجم تجویزی هفتگی عضلات <small>(مجموع اعضا)</small></h4>'+(musBars||'<div class="aa-muted">برنامهٔ فعالی برای محاسبه نیست.</div>')+'<p class="ovx-intel-note">ست معادل = ست انجام‌شده × ضریب مشارکت عضله در حرکت (بانک حرکات). تجویزی است، نه عملکرد واقعی.</p></div>'
+ +'<div class="ovx-intel-col"><h4>مانیتور کیفیت برنامه‌ها</h4>'+(progRows||'<div class="aa-muted">تخصیص برنامه‌ای ثبت نشده است.</div>')+'<p class="ovx-intel-note">با لمس هر برنامه، فهرست اعضا روی همان برنامه فیلتر می‌شود. هشدارها از تحلیل واقعی حرکات و هم‌پوشانی عضلات ساخته شده‌اند.</p></div>'
+ +'<div class="ovx-intel-col"><h4>بدون تمرین در ۲۸ روز اخیر</h4><div class="ovx-intel-chips">'+inact+'</div><p class="ovx-intel-note">لمس هر نام، تحلیل فردی همان عضو را باز می‌کند.</p></div>'
+ +'</div></div>';
+}
+function piZoneColor(t){
+ const stops=[[14,116,144],[34,211,238],[251,191,36],[248,113,113]];
+ t=Math.max(0,Math.min(1,t||0));
+ const seg=Math.min(2,Math.floor(t*3)),f=t*3-seg;
+ const a=stops[seg],b=stops[seg+1];
+ const c=a.map((v,i)=>Math.round(v+(b[i]-v)*f));
+ return 'rgb('+c[0]+','+c[1]+','+c[2]+')';
+}
+function piZoneFill(code,per,maxF,sel){
+ const e=per&&per[code];
+ const fr=e?e.frac:0;
+ if(fr<=0)return 'rgba(148,197,255,.10)';
+ return piZoneColor(fr/Math.max(1,maxF));
+}
+function intelBodyMap(sel,per){
+ const maxF=Math.max.apply(null,Object.values(per||{}).map(e=>e.frac).concat([1]));
+ const Z=(code,shape)=>{
+  const e=per&&per[code];
+  const fr=e?Math.round(e.frac*10)/10:0;
+  return shape.replace('@@', 'fill="'+piZoneFill(code,per,maxF,sel===code)+'" stroke="'+(sel===code?'#ffffff':'rgba(7,18,34,.55)')+'" stroke-width="'+(sel===code?1.8:0.7)+'" class="ovx-zone'+(sel===code?' on':'')+'" data-aa="intelMus" data-m="'+code+'"');
+ };
+ const ell=(code,cx,cy,rx,ry)=>Z(code,'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" @@><title>'+E(piFa(code))+' — '+FN(fr0(per,code))+' ست معادل</title></ellipse>');
+ function fr0(p,c){const e=p&&p[c];return e?Math.round(e.frac*10)/10:0;}
+ const base='<circle cx="50" cy="13" r="8.5" fill="rgba(148,197,255,.14)"/>'
+  +'<rect x="33" y="29" width="34" height="56" rx="11" fill="rgba(148,197,255,.14)"/>'
+  +'<rect x="22" y="34" width="10" height="47" rx="5" fill="rgba(148,197,255,.14)"/>'
+  +'<rect x="68" y="34" width="10" height="47" rx="5" fill="rgba(148,197,255,.14)"/>'
+  +'<rect x="34" y="84" width="13" height="59" rx="6" fill="rgba(148,197,255,.14)"/>'
+  +'<rect x="53" y="84" width="13" height="59" rx="6" fill="rgba(148,197,255,.14)"/>'
+  +'<rect x="35" y="142" width="11" height="52" rx="5" fill="rgba(148,197,255,.14)"/>'
+  +'<rect x="54" y="142" width="11" height="52" rx="5" fill="rgba(148,197,255,.14)"/>';
+ const front=base
+  +Z('neck','<rect x="45" y="20" width="10" height="10" rx="3" @@><title>'+E(piFa('neck'))+'</title></rect>')
+  +ell('pec',41,42,9,7)+ell('pec',59,42,9,7)
+  +ell('deltA',27,37,6.5,6.5)+ell('deltA',73,37,6.5,6.5)
+  +ell('biceps',26.5,54,4.8,10)+ell('biceps',73.5,54,4.8,10)
+  +ell('forearm',26,72,4.3,9)+ell('forearm',74,72,4.3,9)
+  +Z('abs','<rect x="44" y="52" width="12" height="24" rx="4" @@><title>'+E(piFa('abs'))+'</title></rect>')
+  +ell('oblique',35.5,64,3.2,9)+ell('oblique',64.5,64,3.2,9)
+  +ell('serratus',36,48,3,5)+ell('serratus',64,48,3,5)
+  +ell('adductor',46.5,96,3.6,9)+ell('adductor',53.5,96,3.6,9)
+  +ell('quads',40.5,112,6.8,19)+ell('quads',59.5,112,6.8,19)
+  +ell('tibialis',40.5,158,4.6,12)+ell('tibialis',59.5,158,4.6,12);
+ const back=base
+  +Z('traps','<polygon points="39,31 61,31 55,48 45,48" @@><title>'+E(piFa('traps'))+'</title></polygon>')
+  +ell('deltP',27,37,6.5,6.5)+ell('deltP',73,37,6.5,6.5)
+  +ell('triceps',26.5,54,4.8,10)+ell('triceps',73.5,54,4.8,10)
+  +ell('forearm',26,72,4.3,9)+ell('forearm',74,72,4.3,9)
+  +ell('cuff',30,40,3.4,3.4)+ell('cuff',70,40,3.4,3.4)
+  +ell('lats',40,64,8.5,13)+ell('lats',60,64,8.5,13)
+  +Z('erector','<rect x="46.5" y="52" width="7" height="31" rx="3" @@><title>'+E(piFa('erector'))+'</title></rect>')
+  +ell('glutes',41,94,8.5,9.5)+ell('glutes',59,94,8.5,9.5)
+  +ell('hams',40.5,120,6.6,16)+ell('hams',59.5,120,6.6,16)
+  +ell('calves',40.5,156,5.6,11)+ell('calves',59.5,156,5.6,11)
+  +ell('neck',50,24,5,4);
+ const svg=(inner,label)=>'<div class="ovx-bodym"><svg viewBox="0 0 100 200" role="img" aria-label="'+label+'">'+inner+'</svg><small>'+label+'</small></div>';
+ return '<div class="ovx-bodymapwrap">'+svg(front,'نمای جلو')+svg(back,'نمای پشت')+'</div>';
+}
+function intelMemberHtml(r,A){
+ const now=Date.now();
+ const actual=piActual(r.workouts,28,now);
+ const assignedCode=String((r.assigned&&r.assigned.code)||'');
+ const progRaw=assignedCode?intelProgByCode()[assignedCode]:null;
+ const audit=progRaw?piProgAudit(progRaw):null;
+ const trends=piExTrends(r.workouts,now);
+ const body=piBody(r.meas);
+ const per=actual.per;
+ const sorted=Object.values(per).sort((a,b)=>b.frac-a.frac);
+ let sel=ST.intelMus||'';
+ if(!sel||(!per[sel]&&!(audit&&audit.per[sel])))sel=sorted.length?sorted[0].code:'';
+ const maxF=Math.max.apply(null,sorted.map(e=>e.frac).concat([1]));
+ const recPill=e=>{
+  const rc=piRecoveryOf(e,now);
+  const map={recovered:['آماده تمرین','grn'],recovering:['در حال ریکاوری',''],highfat:['خستگی بالا','red'],nodata:['داده ناکافی','']};
+  const m=map[rc.status]||map.nodata;
+  return '<span class="aa-pill '+m[1]+'">'+m[0]+(rc.ready!=null?' · '+FN(rc.ready)+'%':'')+'</span>';
+ };
+ const musRows=sorted.slice(0,10).map(e=>{
+  const sf=piStimFatigue(e,now);
+  return '<button type="button" class="ovx-intel-musrow'+(sel===e.code?' on':'')+'" data-aa="intelMus" data-m="'+E(e.code)+'"><span class="ovx-intel-musnm">'+E(e.fa)+'</span><span class="aa-minibar"><i style="width:'+Math.round(e.frac/maxF*100)+'%"></i></span><b class="num">'+FN(Math.round(e.frac*10)/10)+'</b><small>مستقیم <span class="num">'+FN(e.direct)+'</span> · غیرمستقیم <span class="num">'+FN(e.indirect)+'</span></small>'+recPill(e)+'</button>';
+ }).join('');
+ const selE=per[sel]||null,selP=audit&&audit.per?audit.per[sel]:null;
+ const selExs=selE?Object.keys(selE.exs).sort((a,b)=>selE.exs[b]-selE.exs[a]).slice(0,5).map(x=>piExName(x)): [];
+ let selDetail='';
+ if(selE||selP){
+  const rc=selE?piRecoveryOf(selE,now):{status:'nodata',ready:null,days:null};
+  selDetail='<div class="ovx-intel-seldet"><b>'+E(piFa(sel))+'</b>'
+  +'<span>واقعی ۲۸ روز: مستقیم <span class="num">'+FN(selE?selE.direct:0)+'</span> · غیرمستقیم <span class="num">'+FN(selE?selE.indirect:0)+'</span> · ست معادل <span class="num">'+FN(selE?Math.round(selE.frac*10)/10:0)+'</span></span>'
+  +(selP?'<span>تجویزی در هفته: مستقیم <span class="num">'+FN(Math.round(selP.direct*10)/10)+'</span> · ست معادل <span class="num">'+FN(Math.round(selP.frac*10)/10)+'</span></span>':'<span>برنامهٔ تجویزی برای این عضله در دسترس نیست.</span>')
+  +(selE?'<span>آخرین مواجهه: '+(rc.days==null?'—':FN(rc.days)+' روز پیش')+' · مواجهه با بار (تناژ معادل): <span class="num">'+FN(Math.round(selE.ton))+' kg</span></span>':'')
+  +(selExs.length?'<span>حرکات اصلی: '+E(selExs.join('، '))+'</span>':'')
+  +'</div>';
+ }
+ const trendByEx={};trends.forEach(t=>{trendByEx[t.ex]=t;});
+ const tonRows=Object.values(actual.exAgg).sort((a,b)=>b.ton-a.ton).slice(0,6).map(x=>{
+  const wkArr=[];for(let i=11;i>=0;i--)wkArr.push(x.weeks[i]||0);
+  const tr=trendByEx[x.ex];
+  const vchip=tr?(tr.verdict==='progress'?'<span class="aa-pill grn">پیشرفت e1RM +'+FN(tr.chg)+'%</span>':tr.verdict==='decline'?'<span class="aa-pill red">افت e1RM '+FN(tr.chg)+'%</span>':tr.verdict==='plateau'?'<span class="aa-pill">ثبات e1RM</span>':''):'';
+  return '<div class="ovx-intel-ton"><div class="ovx-intel-tonh"><b>'+E(piExName(x.ex))+'</b>'+vchip+'</div><div class="ovx-intel-tonspark">'+ovSpark(wkArr)+'</div><small>تناژ واقعی ۲۸ روز: <span class="num">'+FN(Math.round(x.ton))+' kg</span> · بهترین e1RM: <span class="num">'+FN(x.best1?Math.round(x.best1*10)/10:0)+'</span></small></div>';
+ }).join('');
+ const fatRows=sorted.slice().sort((a,b)=>piStimFatigue(b,now).fat-piStimFatigue(a,now).fat).slice(0,6).map(e=>{
+  const sf=piStimFatigue(e,now);
+  const mx=Math.max(1,piStimFatigue(sorted[0],now).fat);
+  return '<div class="ovx-intel-fat"><span class="ovx-intel-musnm">'+E(e.fa)+'</span><span class="aa-minibar"><i style="width:'+Math.round(sf.fat/mx*100)+'%"></i></span><b class="num">'+FN(Math.round(sf.fat*10)/10)+'</b>'+recPill(e)+'</div>';
+ }).join('');
+ let auditHtml='';
+ if(audit&&audit.norm){
+  const pp=audit.pushPull;
+  const ppBar=pp?'<div class="ovx-intel-pp"><span>فشار <b class="num">'+FN(pp.push)+'</b></span><div class="ovx-intel-ppbar"><i class="pppush" style="width:'+Math.round(pp.push/Math.max(1,pp.push+pp.pull)*100)+'%"></i><i class="pppull" style="width:'+Math.round(pp.pull/Math.max(1,pp.push+pp.pull)*100)+'%"></i></div><span>کشش <b class="num">'+FN(pp.pull)+'</b></span></div>':'';
+  const flagRows=audit.flags.length?audit.flags.map(f=>'<li><i class="ovx-flagdot sev'+f.sev+'"></i>'+E(piFlagFa(f))+'</li>').join(''):'<li>هشدار ساختاری در ترکیب حرکات این برنامه پیدا نشد.</li>';
+  const gaps=audit.gaps.length?'<div class="ovx-intel-gaps"><small>عضلات بدون حجم در برنامه:</small>'+audit.gaps.slice(0,10).map(c=>'<span class="aa-pill">'+E(piFa(c))+'</span>').join('')+'</div>':'';
+  auditHtml='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.grid+'</span>ممیزی هوشمند برنامه</h3><p>'+E(audit.norm.name||assignedCode)+' · '+E(assignedCode)+' · '+FN(audit.norm.sessions.length)+' جلسه در هفته — تجویزی، جدا از عملکرد واقعی</p></div></div>'+ppBar+'<ul class="ovx-intel-flags">'+flagRows+'</ul>'+gaps+'</div>';
+ }else{
+  auditHtml='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.grid+'</span>ممیزی هوشمند برنامه</h3><p>Insufficient Data</p></div></div><div class="aa-muted" style="font-size:12px;line-height:2">برنامهٔ فعالی برای این عضو در بانک برنامه‌ها یافت نشد؛ ممیزی ترکیب حرکات ممکن نیست.</div></div>';
+ }
+ const finds=piFindings(r,actual,audit,trends,now);
+ const findFa=f=>{
+  if(f.k==='seconly')return piFa(f.mus)+' در ۲۸ روز اخیر فقط حجم غیرمستقیم گرفته ('+FN(f.frac)+' ست معادل) و تمرین مستقیم نداشته است.';
+  if(f.k==='lowexp')return 'حجم ثبت‌شدهٔ '+piFa(f.mus)+' در ۲۸ روز اخیر پایین است ('+FN(f.frac)+' ست معادل) — بررسی پوشش برنامه پیشنهاد می‌شود.';
+  if(f.k==='fatigue')return piFa(f.mus)+' با خستگی بالا مواجه است: آخرین مواجهه '+FN(f.lastFrac)+' ست معادل، '+FN(f.days)+' روز پیش.';
+  if(f.k==='plateau')return 'عملکرد '+piExName(f.ex)+' در ۴ هفتهٔ اخیر نسبت به دورهٔ قبل ثابت مانده (تغییر e1RM: '+FN(f.chg)+'٪) — بررسی خستگی، ترتیب حرکت و حجم عضلات کمکی پیشنهاد می‌شود.';
+  if(f.k==='decline')return 'افت e1RM در '+piExName(f.ex)+' ثبت شده ('+FN(f.chg)+'٪ در مقایسهٔ ۴ هفتهٔ اخیر با دورهٔ قبل).';
+  if(f.k==='progress')return 'پیشرفت e1RM در '+piExName(f.ex)+' ثبت شده (+'+FN(f.chg)+'٪ نسبت به دورهٔ قبل).';
+  if(f.k==='pushpull')return 'در برنامهٔ این عضو نسبت فشار به کشش نامتوازن است (نسبت '+FN(f.ratio)+').';
+  return '';
+ };
+ const findRows=finds.map(f=>'<li>'+E(findFa(f))+'</li>').join('');
+ const bodyHtml='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.user+'</span>پروفایل بدنی و قدرت نسبی</h3><p>از اندازه‌گیری‌های ثبت‌شدهٔ همین عضو</p></div></div>'
+ +(body.n>=1?'<div class="ovx-intel-bodygrid">'
+  +'<span><small>آخرین وزن</small><b class="num">'+FN(body.weight,1)+' kg</b></span>'
+  +'<span><small>قد ثبت‌شده</small><b class="num">'+(body.height?FN(body.height)+' cm':'ثبت نشده')+'</b></span>'
+  +'<span><small>BMI (نمایه تقریبی)</small><b class="num">'+(body.bmi?FN(body.bmi,1):'داده ناکافی')+'</b></span>'
+  +'<span><small>درصد چربی ذخیره‌شده</small><b class="num">'+(body.bf?FN(body.bf,1)+'%':'داده ناکافی')+'</b></span>'
+  +(body.wChange!=null&&body.wChange!==0?'<span><small>تغییر وزن ثبت‌شده</small><b class="num">'+(body.wChange>0?'+':'')+FN(body.wChange,1)+' kg</b></span>':'')
+  +'</div>'+(body.bf?'<p class="ovx-intel-note">درصد چربی از اندازه‌گیری ذخیره‌شدهٔ خود عضو خوانده شده (روش: '+(body.bfm||'—')+'). BMI به‌تنهایی معیار تناسب نیست.</p>':'<p class="ovx-intel-note">چربی بدن در اندازه‌گیری‌های این عضو محاسبه/ذخیره نشده است.</p>')
+ :'<div class="aa-muted" style="font-size:12px;line-height:2">Insufficient Data — اندازه‌گیری بدنی برای این عضو ثبت نشده است.</div>')
+ +'</div>';
+ const musCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.layers+'</span>هوش عضلانی — عملکرد واقعی ۲۸ روز اخیر</h3><p>رنگ نقشه و ست معادل از سوابق واقعی؛ مستقیم/غیرمستقیم با ضرایب بانک حرکات</p></div><span class="aa-pill num">'+FN(actual.nSets)+' ست</span></div>'
+ +'<div class="ovx-intel-musgrid"><div>'+intelBodyMap(sel,per)+selDetail+'</div><div class="ovx-intel-muslist">'+(musRows||'<div class="aa-muted">سابقهٔ تمرینی در ۲۸ روز اخیر ثبت نشده است.</div>')+'</div></div>'
+ +'<p class="ovx-intel-note">فرمول ست معادل: مجموع (ست انجام‌شده × ضریب مشارکت عضله). حجم تجویزی برنامه جدا از این ستون‌هاست و در کارت ممیزی برنامه آمده است.</p></div>';
+ const tonCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.bb+'</span>تناژ و روند قدرت حرکات</h3><p>تناژ واقعی = مجموع (وزن واقعی × تکرار واقعی) هر حرکت — ۱۲ هفته، قدیمی به جدید</p></div></div>'+(tonRows||'<div class="aa-muted">دادهٔ تناژ کافی ثبت نشده است.</div>')+'</div>';
+ const fatCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.flame+'</span>خستگی و ریکاوری عضلات</h3><p>شاخص مدل تحلیلی از حجم، سخت‌تلاشی (RPE≥۸)، بسامد و فاصلهٔ آخرین مواجهه — اندازه‌گیری مستقیم فیزیولوژیک نیست</p></div></div>'+(fatRows||'<div class="aa-muted">دادهٔ کافی برای تحلیل خستگی ثبت نشده است.</div>')+'<p class="ovx-intel-note">محرک (Stimulus) و خستگی تجمعی عمداً جدا نگه داشته شده‌اند و در هم ادغام نمی‌شوند.</p></div>';
+ const insCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.trend+'</span>بینش‌های هوشمند مربی</h3><p>هر یافته مستقیم به دادهٔ واقعی همین عضو متصل است</p></div></div>'+(findRows?'<ul class="ovx-ins">'+findRows+'</ul>':'<div class="aa-muted">یافتهٔ معناداری از سوابق فعلی استخراج نشد؛ دادهٔ بیشتری از تمرین ثبت شود تحلیل کامل‌تر می‌شود.</div>')+'</div>';
+ return '<div class="ovx-intel">'
+ +'<div class="ovx-intel-sec"><span class="ovx-logo">'+OVIC.layers+'</span><div><h3>مرکز هوش تحلیل تمرین این عضو</h3><p>حجم عضلانی، تناژ، خستگی، ریکاوری، ممیزی برنامه و بینش مربی — همه از داده‌های موجود همین سیستم</p></div></div>'
+ +musCard
+ +'<div class="ovx-grid2">'+tonCard+fatCard+'</div>'
+ +'<div class="ovx-grid2">'+auditHtml+bodyHtml+'</div>'
+ +insCard
+ +'</div>';
+}
 /* ---------- member Overview (square-ui style analytics, data from existing admin_member rpc) ---------- */
 const OV_PLAN=(()=>{try{return PLAN_FA;}catch(e){return {trial:'آزمایشی',starter:'Starter',professional:'Professional',business:'Business',enterprise:'Enterprise'};}})();
 function ovToggleTheme(){const el=document.getElementById('adminApp');if(!el)return;const on=el.classList.toggle('aa-light');try{ssSet('pcgym.adm.theme',on?'light':'dark');}catch(e){}const b=document.getElementById('aaThemeBtn');if(b)b.textContent=on?'☀ تم تیره':'◐ تم روشن';}
@@ -2628,7 +3098,7 @@ function ovDash(r){
  +'<div class="ovx-grid2">'
  +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.grid+'</span>نقشهٔ استمرار تمرین</h3><p>هر خانه یک روز — ۱۷ هفتهٔ اخیر</p></div><span class="aa-pill num">'+FN(A.streak)+' روز استریک</span></div>'+ovHeat(A)+'</div>'
  +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.user+'</span>جمع‌بندی مربی</h3><p>تحلیل خودکار از سوابق همین عضو</p></div></div>'+(insights?'<ul class="ovx-ins">'+insights+'</ul>':'<div class="aa-muted">برای جمع‌بندی خودکار، سوابق تمرین کافی ثبت نشده است.</div>')+'<div class="ovx-wline">'+ovLine(A.wts)+'</div></div>'
- +'</div></div>';
+ +'</div></div>'+intelMemberHtml(r,A);
 }
 function vOverview(){
  const right=ST.ovLoading?'<div class="aa-card aa-ov-empty"><span class="aa-spin"></span><div style="margin-top:8px">در حال دریافت سوابق عضو…</div></div>'
@@ -2636,7 +3106,7 @@ function vOverview(){
   :ST.ovData?ovDash(ST.ovData)
   :'<div class="aa-card aa-ov-empty"><div class="aa-ov-big">◈</div><b>عضوی را از فهرست انتخاب کنید</b><p>تمام تحلیل‌های تمرین او — جلسات، حجم، رکوردها، استمرار و روند وزن — این‌جا با نمودار نمایش داده می‌شود.</p></div>';
  return '<div class="aa-ov aa-ovx"><div class="ovx-topbar aa-card"><span class="ovx-logo">'+OVIC.search+'</span><div class="ovx-brandtx"><b>نمای کلی عضو</b><small>تحلیل تمرین، حجم، رکوردها و استمرار</small></div><input data-ovq="1" type="search" placeholder="جستجو در اعضا: نام، نام کاربری، برنامه…" value="'+E(ST.ovQ||'')+'"></div>'
- +'<div class="aa-ov-pick aa-card"><div class="aa-ov-pickh"><h3>انتخاب عضو</h3><span class="aa-pill num">'+FN((ST.members||[]).length)+' عضو</span></div>'
+ +intelGlobalHtml()+'<div class="aa-ov-pick aa-card"><div class="aa-ov-pickh"><h3>انتخاب عضو</h3><span class="aa-pill num">'+FN((ST.members||[]).length)+' عضو</span></div>'
  
  +'<div id="aaOvList" class="aa-ov-list">'+ovListHtml()+'</div></div>'
  +'<div class="aa-ov-main">'+right+'</div></div>';

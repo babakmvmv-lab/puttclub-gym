@@ -1108,7 +1108,7 @@ body.ipfull{overflow:hidden}
 #adminApp.aa-light .aa-chart-box{background:var(--aa-panel2)}
 
 /* ===== v3.19.17 member Overview: Dark Frosted Glass design system (liquid-glass tokens) ===== */
-#adminApp .aa-ov.aa-ovx{grid-template-columns:300px minmax(0,1fr);grid-template-areas:"top top" "pick main";--g-line:rgba(148,197,255,.16);--g-cy:#22d3ee;--g-te:#2dd4bf;--g-tx:#eaf4ff;--g-dim:rgba(207,230,255,.62);position:relative;border-radius:26px;padding:16px;border:1px solid var(--g-line);color:var(--g-tx);background:radial-gradient(900px 520px at 88% -10%,rgba(34,211,238,.20),transparent 60%),radial-gradient(760px 560px at -12% 112%,rgba(45,212,191,.15),transparent 60%),radial-gradient(520px 300px at 45% 118%,rgba(59,130,246,.12),transparent 65%),linear-gradient(160deg,#0c1c34,#071222 55%,#0a1d36)}
+#adminApp .aa-ov.aa-ovx{grid-template-columns:300px minmax(0,1fr);grid-template-areas:"top top" "intel intel" "pick main";--g-line:rgba(148,197,255,.16);--g-cy:#22d3ee;--g-te:#2dd4bf;--g-tx:#eaf4ff;--g-dim:rgba(207,230,255,.62);position:relative;border-radius:26px;padding:16px;border:1px solid var(--g-line);color:var(--g-tx);background:radial-gradient(900px 520px at 88% -10%,rgba(34,211,238,.20),transparent 60%),radial-gradient(760px 560px at -12% 112%,rgba(45,212,191,.15),transparent 60%),radial-gradient(520px 300px at 45% 118%,rgba(59,130,246,.12),transparent 65%),linear-gradient(160deg,#0c1c34,#071222 55%,#0a1d36)}
 #adminApp .aa-ov.aa-ovx .ovx-topbar{grid-area:top;display:flex;align-items:center;gap:12px;padding:12px 16px}
 #adminApp .aa-ov.aa-ovx .aa-ov-pick{grid-area:pick;position:sticky;top:12px}
 #adminApp .aa-ov.aa-ovx .aa-ov-main{grid-area:main;min-width:0}
@@ -1205,9 +1205,79 @@ body.ipfull{overflow:hidden}
 #adminApp .aa-ovx .ovx-wline{margin-top:10px;border-top:1px solid rgba(148,197,255,.10);padding-top:8px}
 #adminApp .aa-ovx .ovx-wline .aa-ov-sub2{font-size:11px;color:var(--g-dim)}
 @media(max-width:1150px){#adminApp .aa-ovx .ovx-grid3{grid-template-columns:1fr 1fr}#adminApp .aa-ovx .ovx-kpis{grid-template-columns:1fr 1fr}}
-@media(max-width:860px){#adminApp .aa-ov.aa-ovx{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "main" "pick";padding:12px}#adminApp .aa-ov.aa-ovx .aa-ov-pick{position:static}#adminApp .aa-ovx .ovx-grid3,#adminApp .aa-ovx .ovx-grid2{grid-template-columns:1fr}#adminApp .aa-ovx .aa-ov-list{max-height:240px}#adminApp .aa-ovx .ovx-hmeta{grid-template-columns:repeat(4,1fr);width:100%}}
+@media(max-width:860px){#adminApp .aa-ov.aa-ovx{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "intel" "main" "pick";padding:12px}#adminApp .aa-ov.aa-ovx .aa-ov-pick{position:static}#adminApp .aa-ovx .ovx-grid3,#adminApp .aa-ovx .ovx-grid2{grid-template-columns:1fr}#adminApp .aa-ovx .aa-ov-list{max-height:240px}#adminApp .aa-ovx .ovx-hmeta{grid-template-columns:repeat(4,1fr);width:100%}}
 /* v3.19.17 topbar wrap: search drops below title on phones */
 @media(max-width:860px){#adminApp .aa-ovx .ovx-topbar{flex-wrap:wrap}#adminApp .aa-ovx .ovx-topbar input{flex:1 1 100%}}
+
+/* ===== v3.19.53 Admin Overview intelligence center (extends .ovx frosted-glass kit) ===== */
+#adminApp .aa-ovx .ovx-intel-hero{grid-area:intel;padding:18px}
+#adminApp .aa-ovx .ovx-intel-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+#adminApp .aa-ovx .ovx-intel-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+#adminApp .aa-ovx .ovx-intel-tile{display:flex;flex-direction:column;gap:2px;padding:13px 14px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(148,197,255,.14)}
+#adminApp .aa-ovx .ovx-intel-tile small{color:var(--g-dim);font-size:10.5px}
+#adminApp .aa-ovx .ovx-intel-cols{display:grid;grid-template-columns:1.1fr 1fr .9fr;gap:14px}
+#adminApp .aa-ovx .ovx-intel-col h4{margin:0 0 10px;font-size:13px}
+#adminApp .aa-ovx .ovx-intel-col h4 small{color:var(--g-dim);font-weight:500}
+#adminApp .aa-ovx .ovx-intel-bar{display:grid;grid-template-columns:92px minmax(50px,1fr) 38px;gap:8px;align-items:center;font-size:11px;margin-bottom:7px}
+#adminApp .aa-ovx .ovx-intel-bar b{color:#a5f3fc;text-align:left}
+#adminApp .aa-ovx .ovx-intel-bar .aa-minibar{margin:0}
+#adminApp .aa-ovx .ovx-intel-note{color:var(--g-dim);font-size:10.5px;line-height:1.9;margin:8px 0 0}
+#adminApp .aa-ovx .ovx-intel-prog{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:10px 12px;margin-bottom:8px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(148,197,255,.13);color:var(--g-tx);cursor:pointer;font:inherit}
+#adminApp .aa-ovx .ovx-intel-prog:hover{border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.10)}
+#adminApp .aa-ovx .ovx-intel-progtx{flex:1;min-width:0;display:flex;flex-direction:column}
+#adminApp .aa-ovx .ovx-intel-progtx b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#adminApp .aa-ovx .ovx-intel-progtx small{color:var(--g-dim);font-size:10.5px}
+#adminApp .aa-ovx .ovx-intel-chips{display:flex;flex-wrap:wrap;gap:7px}
+#adminApp .aa-ovx .intel-chip{cursor:pointer;font:inherit}
+#adminApp .aa-ovx .ovx-intel{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+#adminApp .aa-ovx .ovx-intel-sec{display:flex;align-items:center;gap:12px;padding:2px 4px}
+#adminApp .aa-ovx .ovx-intel-sec h3{margin:0;font-size:16px}
+#adminApp .aa-ovx .ovx-intel-sec p{margin:2px 0 0;color:var(--g-dim);font-size:11px}
+#adminApp .aa-ovx .ovx-intel-musgrid{display:grid;grid-template-columns:308px minmax(0,1fr);gap:16px;align-items:start}
+#adminApp .aa-ovx .ovx-bodymapwrap{display:flex;gap:8px;justify-content:center}
+#adminApp .aa-ovx .ovx-bodym{text-align:center}
+#adminApp .aa-ovx .ovx-bodym svg{width:132px;height:auto}
+#adminApp .aa-ovx .ovx-bodym small{display:block;color:var(--g-dim);font-size:10px;margin-top:2px}
+#adminApp .aa-ovx .ovx-zone{cursor:pointer;transition:stroke-width .15s}
+#adminApp .aa-ovx .ovx-zone:hover{stroke:#ffffff;stroke-width:1.6}
+#adminApp .aa-ovx .ovx-zone.on{stroke:#ffffff;stroke-width:1.8;filter:drop-shadow(0 0 5px rgba(255,255,255,.65))}
+#adminApp .aa-ovx .ovx-intel-muslist{display:flex;flex-direction:column;gap:7px}
+#adminApp .aa-ovx .ovx-intel-musrow{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;width:100%;text-align:right;padding:9px 11px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(148,197,255,.10);color:var(--g-tx);cursor:pointer;font:inherit}
+#adminApp .aa-ovx .ovx-intel-musrow:hover{border-color:rgba(34,211,238,.45)}
+#adminApp .aa-ovx .ovx-intel-musrow.on{border-color:rgba(34,211,238,.6);background:rgba(34,211,238,.10)}
+#adminApp .aa-ovx .ovx-intel-musrow .aa-minibar{flex:1;min-width:64px;margin:0}
+#adminApp .aa-ovx .ovx-intel-musrow small{order:5;width:100%;color:var(--g-dim);font-size:10px}
+#adminApp .aa-ovx .ovx-intel-musnm{width:104px;flex:none;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#adminApp .aa-ovx .ovx-intel-musrow>b{color:#a5f3fc;font-size:12px}
+#adminApp .aa-ovx .ovx-intel-seldet{margin-top:12px;padding:11px 12px;border-top:1px dashed rgba(148,197,255,.22);font-size:12px;line-height:2}
+#adminApp .aa-ovx .ovx-intel-seldet b{font-size:13.5px}
+#adminApp .aa-ovx .ovx-intel-seldet span{display:block;color:#dbeafe}
+#adminApp .aa-ovx .ovx-intel-ton{padding:9px 0;border-bottom:1px solid rgba(148,197,255,.08)}
+#adminApp .aa-ovx .ovx-intel-ton:last-child{border-bottom:0}
+#adminApp .aa-ovx .ovx-intel-tonh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#adminApp .aa-ovx .ovx-intel-tonh b{font-size:12.5px}
+#adminApp .aa-ovx .ovx-intel-tonspark .aa-spark{height:24px;margin-top:2px}
+#adminApp .aa-ovx .ovx-intel-ton small{color:var(--g-dim);font-size:10.5px}
+#adminApp .aa-ovx .ovx-intel-fat{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;padding:8px 0;border-bottom:1px solid rgba(148,197,255,.08)}
+#adminApp .aa-ovx .ovx-intel-fat:last-child{border-bottom:0}
+#adminApp .aa-ovx .ovx-intel-fat .aa-minibar{flex:1;min-width:60px;margin:0}
+#adminApp .aa-ovx .ovx-intel-fat>b{color:#a5f3fc;font-size:11.5px}
+#adminApp .aa-ovx .ovx-intel-pp{display:flex;align-items:center;gap:10px;font-size:11.5px;margin:4px 0 10px}
+#adminApp .aa-ovx .ovx-intel-ppbar{flex:1;display:flex;height:9px;border-radius:99px;overflow:hidden;background:rgba(148,197,255,.12)}
+#adminApp .aa-ovx .ovx-intel-ppbar .pppush{background:linear-gradient(90deg,#0ea5b7,#22d3ee)}
+#adminApp .aa-ovx .ovx-intel-ppbar .pppull{background:linear-gradient(90deg,#6366f1,#a5b4fc)}
+#adminApp .aa-ovx .ovx-intel-flags{margin:0;padding-inline-start:4px;list-style:none;font-size:12px;line-height:2;color:#dbeafe}
+#adminApp .aa-ovx .ovx-flagdot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-inline-end:7px;flex:none}
+#adminApp .aa-ovx .ovx-flagdot.sev1{background:#fbbf24}
+#adminApp .aa-ovx .ovx-flagdot.sev2{background:#f87171}
+#adminApp .aa-ovx .ovx-intel-gaps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;border-top:1px dashed rgba(148,197,255,.22);padding-top:10px}
+#adminApp .aa-ovx .ovx-intel-gaps small{color:var(--g-dim);font-size:10.5px;width:100%}
+#adminApp .aa-ovx .ovx-intel-bodygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#adminApp .aa-ovx .ovx-intel-bodygrid span{display:flex;flex-direction:column;padding:10px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid rgba(148,197,255,.12)}
+#adminApp .aa-ovx .ovx-intel-bodygrid small{color:var(--g-dim);font-size:10px}
+#adminApp .aa-ovx .ovx-intel-bodygrid b{font-size:14px}
+@media(max-width:1150px){#adminApp .aa-ovx .ovx-intel-kpis{grid-template-columns:repeat(3,1fr)}#adminApp .aa-ovx .ovx-intel-cols{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){#adminApp .aa-ovx .ovx-intel-kpis{grid-template-columns:1fr 1fr}#adminApp .aa-ovx .ovx-intel-cols{grid-template-columns:1fr}#adminApp .aa-ovx .ovx-intel-musgrid{grid-template-columns:1fr}#adminApp .aa-ovx .ovx-bodym svg{width:118px}}
 
 /* ===== Workout Session Player v2 (poster 2.0) — scoped under .w2 so the rest of the app is untouched ===== */
 .w2{
@@ -1475,7 +1545,7 @@ body.ipfull .w2-slotwrap{overflow:visible}
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.52'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.53'};
 const GEO={"m":{"c":[0.1715,0.8465],"top":0.1784,"neck":[0.2733,0.4562,0.5425],"chest":[0.3353,0.385,0.615],"waist":[0.4289,0.405,0.5938],"hip":[0.5043,0.3812,0.6162],"biceps":[0.3645,0.32,0.374],"forearm":[0.4396,0.305,0.3575],"thigh":[0.5538,0.505,0.625],"calf":[0.6879,0.5312,0.6075]},"f":{"c":[0.166,0.8438],"top":0.1729,"neck":[0.288,0.465,0.5337],"chest":[0.3397,0.41,0.59],"waist":[0.4155,0.43,0.5687],"hip":[0.4857,0.39,0.6088],"biceps":[0.3664,0.3475,0.4],"forearm":[0.4333,0.3225,0.3675],"thigh":[0.5393,0.505,0.6125],"calf":[0.6821,0.54,0.6075]},"g":{"c":[0.1924,0.8479],"top":0.1993,"neck":[0.2914,0.4637,0.535],"chest":[0.343,0.405,0.595],"waist":[0.4187,0.4188,0.5813],"hip":[0.4888,0.395,0.6025],"biceps":[0.368,0.355,0.4075],"forearm":[0.4373,0.33,0.3725],"thigh":[0.5424,0.5038,0.6062],"calf":[0.6869,0.535,0.6062]},"t":{"c":[0.1931,0.8465],"top":0.2,"neck":[0.2955,0.4662,0.5325],"chest":[0.3548,0.38,0.62],"waist":[0.4444,0.3937,0.605],"hip":[0.5165,0.3912,0.6075],"biceps":[0.3825,0.3325,0.4],"forearm":[0.4545,0.31,0.3663],"thigh":[0.564,0.5012,0.615],"calf":[0.6922,0.525,0.6112]}};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -2224,7 +2294,7 @@ function finish(){
 /* ---------- offline package: all heavy files (3D player + images) live in IndexedDB.
    Downloaded once via the «بروزرسانی» screen; later only changed files (by hash) are fetched.
    version.json is always read fresh (no cache), so a new release is detected immediately. ---------- */
-const PKG={code:'91064964ca',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_arms_f.webp":["48b0961d3d",80178],"assets/cat_arms_g.webp":["91d4740a81",82918],"assets/cat_arms_m.webp":["55f102d26a",63266],"assets/cat_arms_t.webp":["1e46f36fdc",81464],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_back_f.webp":["a7905e7866",131794],"assets/cat_back_g.webp":["b49818377c",97760],"assets/cat_back_m.webp":["7eedda9928",48740],"assets/cat_back_t.webp":["1fbb7b538c",139886],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_chest_f.webp":["358b698849",122808],"assets/cat_chest_g.webp":["47765b151f",100462],"assets/cat_chest_m.webp":["f3272672fa",49214],"assets/cat_chest_t.webp":["ec98fb7244",97432],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_core_f.webp":["a72b712491",68160],"assets/cat_core_g.webp":["50bc152f69",72382],"assets/cat_core_m.webp":["5e15fdfe18",108148],"assets/cat_core_t.webp":["06da9399d6",82482],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_golf_f.webp":["0e939a2a82",130810],"assets/cat_golf_g.webp":["8bb68586af",85512],"assets/cat_golf_m.webp":["2c54535d96",59480],"assets/cat_golf_t.webp":["59fa8c2211",83182],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_f.webp":["8a7a499154",118686],"assets/cat_lower_body_g.webp":["553d2dd046",98406],"assets/cat_lower_body_m.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_t.webp":["f7e7335a3d",116696],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_neck_f.webp":["ed6d3d92da",75562],"assets/cat_neck_g.webp":["b674ad0d58",85044],"assets/cat_neck_m.webp":["b7e0720f95",66804],"assets/cat_neck_t.webp":["08972b6def",92136],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/cat_shoulders_f.webp":["9779997e46",118886],"assets/cat_shoulders_g.webp":["7de743b516",107290],"assets/cat_shoulders_m.webp":["ad485f98df",64958],"assets/cat_shoulders_t.webp":["dc454223e3",127640],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["5068a8886a",244666],"assets/poster_M10.jpg":["f91aef05fb",293889],"assets/poster_M11.jpg":["dc642aed73",300653],"assets/poster_M12.jpg":["5c87777aca",252605],"assets/poster_M13.jpg":["5701e37e7e",302165],"assets/poster_M14.jpg":["40da4b68c9",236320],"assets/poster_M15.jpg":["5b518878ba",299947],"assets/poster_P01.jpg":["4de816e9d0",204519],"assets/poster_W06.jpg":["d0939a367f",245071],"assets/poster_W07.jpg":["8a6bc0016c",262100],"assets/poster_W08.jpg":["9da015ade7",222122],"assets/poster_W09.jpg":["73b2ea917d",287490],"assets/poster_W10.jpg":["fb55ddd31b",251426],"assets/poster_W11.jpg":["bc3ef5d593",224606],"assets/poster_W12.jpg":["24e7c3788a",247816],"assets/poster_W13.jpg":["654966c062",257367],"assets/poster_W14.jpg":["b7f894bc1a",194883],"assets/poster_W15.jpg":["1da90db2be",189497],"assets/poster_W16.jpg":["58fa7047ac",243654],"assets/poster_W17.jpg":["3817bf9303",249688],"assets/audio/back1.mp3":["2c9e477fbc",17901],"assets/audio/back2.mp3":["dc49b3f755",16461],"assets/audio/back3.mp3":["fc5ad306fe",18189],"assets/audio/chest1.mp3":["da90dd9767",17421],"assets/audio/chest2.mp3":["318f3393cc",20301],"assets/audio/chest3.mp3":["9356261730",17421],"assets/audio/go.mp3":["0c9778eb84",5613],"assets/audio/leg2.mp3":["5ca811b4e0",14061],"assets/audio/leg3.mp3":["1d938fe0c2",16461],"assets/audio/mot1.mp3":["730f38f151",11469],"assets/audio/mot2.mp3":["f19ce804e3",7053],"assets/audio/mot3.mp3":["1084e46104",10989],"assets/audio/mot4.mp3":["5f385442f2",10701],"assets/audio/mot5.mp3":["68f43b4b09",6861],"assets/audio/mot6.mp3":["1da337917b",8109],"assets/audio/n1.mp3":["3ba7447611",5421],"assets/audio/n2.mp3":["66c6c3af53",4461],"assets/audio/n3.mp3":["8716a2b44f",4653],"assets/audio/n4.mp3":["8c3fe83162",6093],"assets/audio/n5.mp3":["1f3e40ea15",6189],"assets/audio/pause1.mp3":["4f2026e2b5",9741],"assets/audio/pause2.mp3":["34a92740c9",5613],"assets/audio/pause3.mp3":["adc68aba11",11853],"assets/audio/pause4.mp3":["4bfdef3d21",10413],"assets/audio/ready.mp3":["02d9998ab3",8781],"assets/audio/twoleft.mp3":["7442b75870",8781],"play/bench-press.html":["fc49ad240f",18382984]}};   // what THIS build expects: {path:[hash,bytes]}
+const PKG={code:'7e9dc972ef',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_arms_f.webp":["48b0961d3d",80178],"assets/cat_arms_g.webp":["91d4740a81",82918],"assets/cat_arms_m.webp":["55f102d26a",63266],"assets/cat_arms_t.webp":["1e46f36fdc",81464],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_back_f.webp":["a7905e7866",131794],"assets/cat_back_g.webp":["b49818377c",97760],"assets/cat_back_m.webp":["7eedda9928",48740],"assets/cat_back_t.webp":["1fbb7b538c",139886],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_chest_f.webp":["358b698849",122808],"assets/cat_chest_g.webp":["47765b151f",100462],"assets/cat_chest_m.webp":["f3272672fa",49214],"assets/cat_chest_t.webp":["ec98fb7244",97432],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_core_f.webp":["a72b712491",68160],"assets/cat_core_g.webp":["50bc152f69",72382],"assets/cat_core_m.webp":["5e15fdfe18",108148],"assets/cat_core_t.webp":["06da9399d6",82482],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_golf_f.webp":["0e939a2a82",130810],"assets/cat_golf_g.webp":["8bb68586af",85512],"assets/cat_golf_m.webp":["2c54535d96",59480],"assets/cat_golf_t.webp":["59fa8c2211",83182],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_f.webp":["8a7a499154",118686],"assets/cat_lower_body_g.webp":["553d2dd046",98406],"assets/cat_lower_body_m.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_t.webp":["f7e7335a3d",116696],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_neck_f.webp":["ed6d3d92da",75562],"assets/cat_neck_g.webp":["b674ad0d58",85044],"assets/cat_neck_m.webp":["b7e0720f95",66804],"assets/cat_neck_t.webp":["08972b6def",92136],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/cat_shoulders_f.webp":["9779997e46",118886],"assets/cat_shoulders_g.webp":["7de743b516",107290],"assets/cat_shoulders_m.webp":["ad485f98df",64958],"assets/cat_shoulders_t.webp":["dc454223e3",127640],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["5068a8886a",244666],"assets/poster_M10.jpg":["f91aef05fb",293889],"assets/poster_M11.jpg":["dc642aed73",300653],"assets/poster_M12.jpg":["5c87777aca",252605],"assets/poster_M13.jpg":["5701e37e7e",302165],"assets/poster_M14.jpg":["40da4b68c9",236320],"assets/poster_M15.jpg":["5b518878ba",299947],"assets/poster_P01.jpg":["4de816e9d0",204519],"assets/poster_W06.jpg":["d0939a367f",245071],"assets/poster_W07.jpg":["8a6bc0016c",262100],"assets/poster_W08.jpg":["9da015ade7",222122],"assets/poster_W09.jpg":["73b2ea917d",287490],"assets/poster_W10.jpg":["fb55ddd31b",251426],"assets/poster_W11.jpg":["bc3ef5d593",224606],"assets/poster_W12.jpg":["24e7c3788a",247816],"assets/poster_W13.jpg":["654966c062",257367],"assets/poster_W14.jpg":["b7f894bc1a",194883],"assets/poster_W15.jpg":["1da90db2be",189497],"assets/poster_W16.jpg":["58fa7047ac",243654],"assets/poster_W17.jpg":["3817bf9303",249688],"assets/audio/back1.mp3":["2c9e477fbc",17901],"assets/audio/back2.mp3":["dc49b3f755",16461],"assets/audio/back3.mp3":["fc5ad306fe",18189],"assets/audio/chest1.mp3":["da90dd9767",17421],"assets/audio/chest2.mp3":["318f3393cc",20301],"assets/audio/chest3.mp3":["9356261730",17421],"assets/audio/go.mp3":["0c9778eb84",5613],"assets/audio/leg2.mp3":["5ca811b4e0",14061],"assets/audio/leg3.mp3":["1d938fe0c2",16461],"assets/audio/mot1.mp3":["730f38f151",11469],"assets/audio/mot2.mp3":["f19ce804e3",7053],"assets/audio/mot3.mp3":["1084e46104",10989],"assets/audio/mot4.mp3":["5f385442f2",10701],"assets/audio/mot5.mp3":["68f43b4b09",6861],"assets/audio/mot6.mp3":["1da337917b",8109],"assets/audio/n1.mp3":["3ba7447611",5421],"assets/audio/n2.mp3":["66c6c3af53",4461],"assets/audio/n3.mp3":["8716a2b44f",4653],"assets/audio/n4.mp3":["8c3fe83162",6093],"assets/audio/n5.mp3":["1f3e40ea15",6189],"assets/audio/pause1.mp3":["4f2026e2b5",9741],"assets/audio/pause2.mp3":["34a92740c9",5613],"assets/audio/pause3.mp3":["adc68aba11",11853],"assets/audio/pause4.mp3":["4bfdef3d21",10413],"assets/audio/ready.mp3":["02d9998ab3",8781],"assets/audio/twoleft.mp3":["7442b75870",8781],"play/bench-press.html":["fc49ad240f",18382984]}};   // what THIS build expects: {path:[hash,bytes]}
 const PK={db:null,urls:{},meta:LS.get('pcgym.pkg')||{},checked:0,busy:false};
 function pkDB(){return PK.db||(PK.db=new Promise((ok,no)=>{const r=indexedDB.open('pcgym-pkg',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}));}
 async function pkTx(mode,fn){const db=await pkDB();return new Promise((ok,no)=>{const t=db.transaction('f',mode),st=t.objectStore('f');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
@@ -7106,7 +7176,7 @@ const ST={
  open:false,view:'dash',dashReq:0,
  stats:null,statsDays:28,statsLoading:false,statsErr:'',
  members:null,membersLoading:false,membersErr:'',membersReq:0,
- mq:'',ovUser:'',ovData:null,ovLoading:false,ovErr:'',ovQ:'',fProg:'',fAcc:'',fSub:'',fGender:'',
+ mq:'',ovUser:'',ovData:null,ovLoading:false,ovErr:'',ovQ:'',intelMus:'',fProg:'',fAcc:'',fSub:'',fGender:'',
  sel:new Set(),
  meta:null,metaLoading:false,metaErr:'',selPlan:'professional',planDraft:{},planDirty:false,plAll:false,
  progs:null,progsLoading:false,progsErr:'',pq:'',pType:'all',pAud:'all',
@@ -9264,6 +9334,9 @@ document.addEventListener('click',e=>{
   case 'open':openAdmin();break;
   case 'nav':goView(v);break;
   case 'ovpick':loadOv(b.dataset.u);break;
+  case 'intelMus':ST.intelMus=b.dataset.m||'';renderView();break;
+  case 'intelProg':ST.ovQ=b.dataset.c||'';ST.ovUser='';renderView();break;
+  case 'intelUser':loadOv(b.dataset.u);break;
   case 'ovtheme':ovToggleTheme();break;
   case 'memberview':closeAdminToMember();break;
   case 'logout':close3D();if(typeof signOut==='function')signOut();break;
@@ -9508,6 +9581,473 @@ window.PCAdmin={
  // read-only pure helpers (used by tests & diagnostics)
  util:{GYM_TREE,GYM_IDS,ovApply,featsOut,cleanSparse,musGroups,defKgSafe,p3Url,isStaff}
 };
+/*PCINTEL_START*/
+/* PuttClub Gym — Admin Overview intelligence engine (v3.19.53): pure functions over EXISTING data only.
+   Sources: LIBX bank (muscle coefficients + movement patterns, MoveKit cross-checked),
+   PROGS19 / ST.progs program definitions, admin_member workouts (sets: kg/reps/done/rpe/type),
+   meas entries (weight/height/extra incl. stored bf), ST.members server aggregates.
+   Prescribed vs actual are always kept separate. Anything not computable returns null / Insufficient Data. */
+const PI_NORM={chest:'pec',delt:'deltA',tri:'triceps',adductors:'adductor'};
+const PI_FA={pec:'سینه‌ای بزرگ',triceps:'سه‌سر بازو',deltA:'دلتوئید قدامی',serratus:'دندانه‌ای قدامی',abs:'شکم مستقیم',oblique:'شکم مورب',lats:'زیربغل (لت)',biceps:'دوسر بازو',forearm:'ساعد و مچ',traps:'ذوزنقه',erector:'راست‌کننده‌های ستون فقرات',cuff:'روتاتور کاف',quads:'چهارسر ران',glutes:'سرینی (باسن)',hams:'همسترینگ',calves:'ساق پا',adductor:'نزدیک‌کننده‌های ران',tibialis:'ساق جلویی',neck:'عضلات گردن',deltL:'دلتوئید میانی',deltP:'دلتوئید خلفی'};
+function piNormMus(c){c=String(c||'');return PI_NORM[c]||c;}
+function piFa(code){return PI_FA[code]||code;}
+function piMusOf(ex){
+ const out={};
+ const add=(code,fa,w)=>{code=piNormMus(code);w=+w;if(!code||!(w>0))return;w=Math.min(1,w);if(!out[code])out[code]={code:code,fa:PI_FA[code]||fa||code,w:0};out[code].w=Math.min(1,out[code].w+w);};
+ try{
+  if(typeof LIBX!=='undefined'&&LIBX&&LIBX[ex]&&Array.isArray(LIBX[ex].mus)){LIBX[ex].mus.forEach(m=>{if(Array.isArray(m))add(m[1],m[0],m[2]);});}
+ }catch(e){}
+ if(!Object.keys(out).length){
+  try{
+   if(typeof musGroups==='function')musGroups(ex).forEach(m=>add(m.code,m.fa,m.w));
+  }catch(e){}
+ }
+ return Object.values(out).sort((a,b)=>b.w-a.w);
+}
+function piPatternOf(ex){try{if(typeof LIBX!=='undefined'&&LIBX&&LIBX[ex]){const d=LIBX[ex].det||{};return d.pattern||LIBX[ex].pat||'';}}catch(e){}return '';}
+function piExName(ex){try{if(typeof LIBX!=='undefined'&&LIBX&&LIBX[ex]&&LIBX[ex].name)return LIBX[ex].name;}catch(e){}try{if(typeof EX!=='undefined'&&EX&&EX[ex]&&EX[ex].name)return EX[ex].name;}catch(e){}return String(ex||'');}
+function piNormProgram(p){
+ if(!p||typeof p!=='object')return null;
+ const code=String(p.c||p.code||''),name=String(p.t||p.name||'');
+ let sessions=[];
+ if(Array.isArray(p.ss)&&p.ss.length){
+  sessions=p.ss.map(s=>{const xs=Array.isArray(s.xs)?s.xs:[];return xs.map(x=>({ex:String(x[0]||''),sets:+x[1]||0,reps:+x[2]||0,kg:0,note:String(x[3]||'')})).filter(it=>it.ex);}).filter(s=>s.length);
+ }else if(p.days&&typeof p.days==='object'){
+  const keys=Object.keys(p.days).sort((a,b)=>(+a)-(+b));
+  sessions=keys.map(k=>{
+   const d=p.days[k];let items=null;
+   try{if(typeof progItems==='function')items=progItems(d);}catch(e){}
+   if(!items||!items.length){if(d&&Array.isArray(d.items))items=d.items;else if(d&&d.ex)items=[d];else items=[];}
+   return items.map(it=>({ex:String(it.ex||''),sets:+it.sets||+it.setsTarget||0,reps:+it.reps||+it.repsTarget||0,kg:+it.kg||+it.kgTarget||0,note:String(it.note||'')})).filter(it=>it.ex);
+  }).filter(s=>s.length);
+ }
+ return {code:code,name:name,sessions:sessions};
+}
+function piMusAggInit(code){return {code:code,fa:piFa(code),direct:0,indirect:0,frac:0,ton:0,hard:0,rpeN:0,sets:0,exs:{},dates:{},last:'',lastFrac:0,_lastDay:''};}
+function piProgramMuscle(p){
+ const np=piNormProgram(p),per={};
+ if(!np)return {per:per,norm:null};
+ np.sessions.forEach((sess,si)=>{
+  sess.forEach(it=>{
+   piMusOf(it.ex).forEach(m=>{
+    const e=per[m.code]||(per[m.code]=piMusAggInit(m.code));
+    const st=+it.sets||0;
+    if(m.w>=0.99)e.direct+=st;else if(m.w>0)e.indirect+=st;
+    e.frac+=st*m.w;
+    e.exs[it.ex]=(e.exs[it.ex]||0)+st*m.w;
+   });
+  });
+ });
+ return {per:per,norm:np};
+}
+function piEpley(kg,reps){kg=+kg||0;reps=+reps||0;if(!(kg>0)||!(reps>0))return 0;if(reps<=1)return kg;return Math.round(kg*(1+Math.min(reps,15)/30)*10)/10;}
+function piDateMs(s){const t=Date.parse(String(s||'').slice(0,10)+'T12:00:00');return isNaN(t)?0:t;}
+function piDaysAgo(dateStr,nowMs){const t=piDateMs(dateStr);if(!t)return null;return Math.max(0,Math.floor((nowMs-t)/864e5));}
+function piActual(workouts,daysWanted,nowMs){
+ daysWanted=+daysWanted||28;nowMs=nowMs||Date.now();
+ const cut=nowMs-daysWanted*864e5;
+ const per={},exAgg={};
+ let nW=0,nSets=0;
+ const ws=(Array.isArray(workouts)?workouts:[]).slice().sort((a,b)=>piDateMs(a.date)-piDateMs(b.date));
+ ws.forEach(w=>{
+  const t=piDateMs(w.date);if(!t||t<cut)return;
+  nW++;
+  const ex=String(w.ex||'?');
+  const sets=(Array.isArray(w.sets)?w.sets:[]).filter(x=>x&&x.done!==false);
+  const sumKgReps=sets.reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0);
+  const vol=(+w.vol>0)?+w.vol:sumKgReps;
+  const xa=exAgg[ex]||(exAgg[ex]={ex:ex,n:0,ton:0,best1:0,bestKg:0,weeks:{}});
+  xa.n++;xa.ton+=vol;
+  const wk=Math.min(11,Math.floor((nowMs-t)/(7*864e5)));
+  xa.weeks[wk]=(xa.weeks[wk]||0)+vol;
+  let bestSet1=0;
+  sets.forEach(s=>{
+   nSets++;
+   xa.bestKg=Math.max(xa.bestKg,+s.kg||0);
+   bestSet1=Math.max(bestSet1,piEpley(s.kg,s.reps));
+   piMusOf(ex).forEach(m=>{
+    const e=per[m.code]||(per[m.code]=piMusAggInit(m.code));
+    e.sets++;
+    if(m.w>=0.99)e.direct++;else if(m.w>0)e.indirect++;
+    e.frac+=m.w;
+    e.ton+=(+s.kg||0)*(+s.reps||0)*m.w;
+    if(+s.rpe>0){e.rpeN++;if(+s.rpe>=8)e.hard++;}
+    e.exs[ex]=(e.exs[ex]||0)+m.w;
+    e.dates[String(w.date).slice(0,10)]=true;
+    if(!e._lastDay||String(w.date).slice(0,10)>=e._lastDay){if(String(w.date).slice(0,10)!==e._lastDay){e._lastDay=String(w.date).slice(0,10);e.lastFrac=0;}e.lastFrac+=m.w;e.last=e._lastDay;}
+   });
+  });
+  xa.best1=Math.max(xa.best1,+w.e1rm||0,bestSet1);
+ });
+ Object.values(per).forEach(e=>{e.freqDays=Object.keys(e.dates).length;});
+ return {per:per,exAgg:exAgg,nWorkouts:nW,nSets:nSets,days:daysWanted};
+}
+function piRecoveryOf(e,nowMs){
+ if(!e||!e.last)return {status:'nodata',ready:null,days:null};
+ const d=piDaysAgo(e.last,nowMs||Date.now());
+ let ready=Math.round(18*d-Math.max(0,(e.lastFrac||0)-15)*1.2);
+ ready=Math.max(8,Math.min(100,ready));
+ if(d>=6)ready=100;
+ let status='recovering';
+ if(d>=4)status='recovered';else if(d<=1&&(e.lastFrac||0)>=12)status='highfat';
+ return {status:status,ready:ready,days:d};
+}
+function piFreq7(e,nowMs){
+ if(!e||!e.dates)return 0;
+ const cut=(nowMs||Date.now())-7*864e5;let n=0;
+ Object.keys(e.dates).forEach(k=>{if(piDateMs(k)>=cut)n++;});
+ return n;
+}
+function piStimFatigue(e,nowMs){
+ if(!e)return {stim:0,fat:0};
+ const avgRpe=e.rpeN?((e.hard*8.5)/e.rpeN):null;
+ const stim=Math.round(e.frac*(avgRpe?Math.max(0.85,Math.min(1.2,0.9+(avgRpe-7)*0.07)):1)*10)/10;
+ const fat=Math.round((e.frac+e.hard*0.35+Math.max(0,piFreq7(e,nowMs)-2)*2)*10)/10;
+ return {stim:stim,fat:fat};
+}
+function piExTrends(workouts,nowMs){
+ nowMs=nowMs||Date.now();
+ const by={};
+ (Array.isArray(workouts)?workouts:[]).forEach(w=>{
+  const ex=String(w.ex||'?'),t=piDateMs(w.date);if(!ex||ex==='?'||!t)return;
+  const sets=(Array.isArray(w.sets)?w.sets:[]).filter(x=>x&&x.done!==false);
+  const vol=(+w.vol>0)?+w.vol:sets.reduce((a,s)=>a+(+s.kg||0)*(+s.reps||0),0);
+  const e1=Math.max(+w.e1rm||0,sets.reduce((a,s)=>Math.max(a,piEpley(s.kg,s.reps)),0));
+  const o=by[ex]||(by[ex]={ex:ex,rows:[],ton:0});
+  o.rows.push({d:String(w.date).slice(0,10),t:t,vol:vol,e1:e1});
+  o.ton+=vol;
+ });
+ return Object.values(by).map(o=>{
+  o.rows.sort((a,b)=>a.t-b.t);
+  const first=o.rows[0],last=o.rows[o.rows.length-1];
+  const spanD=first?Math.floor((last.t-first.t)/864e5):0;
+  const recent=o.rows.filter(r=>r.t>=nowMs-28*864e5);
+  const prev=o.rows.filter(r=>r.t>=nowMs-56*864e5&&r.t<nowMs-28*864e5);
+  const avg=a=>a.length?a.reduce((x,r)=>x+r.e1,0)/a.length:0;
+  const aR=avg(recent),aP=avg(prev);
+  let chg=null;if(aR>0&&aP>0)chg=Math.round((aR-aP)/aP*1000)/10;
+  let verdict='nodata';
+  if(recent.length>=2&&prev.length>=1&&chg!=null){if(chg>=5)verdict='progress';else if(chg<=-5)verdict='decline';else verdict='plateau';}
+  return {ex:o.ex,n:o.rows.length,ton:o.ton,spanD:spanD,best1:Math.max.apply(null,o.rows.map(r=>r.e1).concat([0])),chg:chg,verdict:verdict,last:last.d};
+ }).sort((a,b)=>b.ton-a.ton);
+}
+function piProgAudit(p){
+ const res=piProgramMuscle(p),per=res.per,norm=res.norm;
+ const flags=[];
+ if(!norm||!norm.sessions.length)return {per:per,norm:norm,flags:flags,gaps:[],pushPull:null};
+ const F=c=>{const e=per[c];return e?e.frac:0;};
+ const push=F('pec')+F('deltA')+F('triceps'),pull=F('lats')+F('biceps')+F('deltP')+F('traps');
+ const ratio=pull>0?Math.round(push/pull*100)/100:null;
+ if(ratio!=null&&(ratio>1.7||ratio<0.59))flags.push({sev:2,kind:'pushpull',push:Math.round(push*10)/10,pull:Math.round(pull*10)/10,ratio:ratio});
+ const secOnly=Object.values(per).filter(e=>e.direct===0&&e.frac>=3).sort((a,b)=>b.frac-a.frac);
+ if(secOnly.length)flags.push({sev:1,kind:'seconly',muscles:secOnly.slice(0,4).map(e=>e.code)});
+ Object.values(per).forEach(e=>{if(e.frac>=24)flags.push({sev:1,kind:'highvol',mus:e.code,frac:Math.round(e.frac*10)/10});});
+ norm.sessions.forEach((sess,si)=>{
+  const byKey={};
+  sess.forEach(it=>{
+   const mus=piMusOf(it.ex);if(!mus.length)return;
+   const key=mus[0].code+'|'+piPatternOf(it.ex);
+   (byKey[key]=byKey[key]||[]).push(it.ex);
+  });
+  Object.keys(byKey).forEach(k=>{if(byKey[k].length>1)flags.push({sev:1,kind:'redundant',sess:si+1,mus:k.split('|')[0],exs:byKey[k].slice(0,3)});});
+ });
+ const sessMus=norm.sessions.map(sess=>{
+  const m={};
+  sess.forEach(it=>{piMusOf(it.ex).forEach(mu=>{m[mu.code]=(m[mu.code]||0)+(+it.sets||0)*mu.w;});});
+  return m;
+ });
+ for(let i=0;i<sessMus.length-1;i++){
+  Object.keys(sessMus[i]).forEach(code=>{
+   if((sessMus[i][code]||0)>=12&&(sessMus[i+1][code]||0)>=12)flags.push({sev:2,kind:'consecutive',mus:code,day:i+1});
+  });
+ }
+ if(norm.sessions.length>=3){
+  const pats=new Set();
+  norm.sessions.forEach(sess=>sess.forEach(it=>pats.add(piPatternOf(it.ex))));
+  const has=a=>a.some(x=>pats.has(x));
+  const groups=[
+   {k:'pressH',fa:'پرس افقی',p:['horizontal_press','horizontal_adduction']},
+   {k:'pressV',fa:'پرس عمودی/سرشانه',p:['vertical_press','shoulder_flexion']}
+  ];
+  const need=[
+   ['press','پرس (افقی یا عمودی)',['horizontal_press','vertical_press','horizontal_adduction','shoulder_flexion']],
+   ['pull','کشش (عمودی یا افقی)',['vertical_pull','horizontal_pull']],
+   ['legs','پا (اسکوات/لنج/هیپ‌هینج)',['squat','knee_extension','lunge','step_up','hip_hinge','hip_extension','knee_flexion']],
+   ['arms','بازو (جلو/پشت بازو)',['elbow_flexion','elbow_extension']],
+   ['core','میان‌تنه', ['trunk_flexion','anti_extension','anti_rotation','rotation','lateral_flexion']]
+  ];
+  need.forEach(n=>{if(!has(n[2]))flags.push({sev:1,kind:'pattern',group:n[0],fa:n[1]});});
+ }
+ const gaps=Object.keys(PI_FA).filter(c=>!per[c]||per[c].frac<=0);
+ return {per:per,norm:norm,flags:flags.slice(0,14),gaps:gaps,pushPull:(ratio==null?null:{push:Math.round(push*10)/10,pull:Math.round(pull*10)/10,ratio:ratio})};
+}
+function piBody(meas){
+ const list=(Array.isArray(meas)?meas:[]).slice().sort((a,b)=>piDateMs(a.at||a.date||a.d)-piDateMs(b.at||b.date||b.d));
+ const withW=list.filter(m=>+m.weight>0);
+ const last=withW.length?withW[withW.length-1]:null;
+ let height=0;
+ for(let i=list.length-1;i>=0;i--){if(+list[i].height>0){height=+list[i].height;break;}}
+ const bmi=(last&&height>0)?Math.round((+last.weight)/Math.pow(height/100,2)*10)/10:null;
+ let bf=null,bfm='';
+ if(last&&last.extra&&+last.extra.bf>0){bf=+last.extra.bf;bfm=String(last.extra.bfm||'');}
+ const wFirst=withW.length?+withW[0].weight:0,wLast=last?+last.weight:0;
+ return {n:withW.length,height:height||null,weight:last?wLast:null,bmi:bmi,bf:bf,bfm:bfm,wChange:withW.length>=2?Math.round((wLast-wFirst)*10)/10:null,nMeas:list.length};
+}
+function piGlobal(members,progByCode){
+ const list=Array.isArray(members)?members:[];
+ const byProg={};
+ let allowed=0,zero28=0,sumS28=0,sumVol28=0,sumSets28=0;
+ list.forEach(m=>{
+  if(m&&m.access&&m.access.allowed)allowed++;
+  const s28=+m.sessions_28d||0;
+  if(s28<=0)zero28++;else sumS28+=s28;
+  sumVol28+=+m.vol_28d||0;sumSets28+=+m.sets_28d||0;
+  const code=String(m.program_code||'');
+  if(code){const g=byProg[code]||(byProg[code]={code:code,n:0});g.n++;}
+  else{const g=byProg['']||(byProg['']={code:'',n:0});g.n++;}
+ });
+ const progs=Object.keys(byProg).filter(c=>c).map(code=>{
+  const p=progByCode?progByCode[code]:null;
+  const aud=p?piProgAudit(p):null;
+  const per=aud?aud.per:{};
+  const top=Object.values(per).sort((a,b)=>b.frac-a.frac).slice(0,5).map(e=>({code:e.code,fa:e.fa,frac:Math.round(e.frac*10)/10}));
+  return {code:code,name:p?(p.t||p.name||code):code,n:byProg[code].n,found:!!p,top:top,flags:aud?aud.flags:[],pushPull:aud?aud.pushPull:null};
+ }).sort((a,b)=>b.n-a.n);
+ const musGlobal={};
+ progs.forEach(g=>{
+  if(!g.found)return;
+  const aud=piProgAudit(progByCode[g.code]);
+  Object.values(aud.per).forEach(e=>{const o=musGlobal[e.code]||(musGlobal[e.code]={code:e.code,fa:e.fa,frac:0});o.frac+=e.frac*g.n;});
+ });
+ const musTop=Object.values(musGlobal).sort((a,b)=>b.frac-a.frac).slice(0,8).map(e=>({code:e.code,fa:e.fa,frac:Math.round(e.frac)}));
+ return {total:list.length,allowed:allowed,zero28:zero28,sumS28:sumS28,sumVol28:Math.round(sumVol28),sumSets28:sumSets28,
+  inactive:list.filter(m=>(+m.sessions_28d||0)<=0).slice(0,6).map(m=>({u:m.username||'',name:m.name||m.username||''})),
+  progs:progs,musTop:musTop};
+}
+function piFindings(r,actual,audit,trends,nowMs){
+ const out=[];
+ if(actual&&actual.per){
+  Object.values(actual.per).forEach(e=>{
+   if(e.direct===0&&e.frac>=6)out.push({k:'seconly',mus:e.code,frac:Math.round(e.frac)});
+   const low=piFa(e.code);
+   if(e.frac>0&&e.frac<4&&actual.nWorkouts>=6)out.push({k:'lowexp',mus:e.code,frac:Math.round(e.frac*10)/10});
+   const rec=piRecoveryOf(e,nowMs);
+   if(rec.status==='highfat')out.push({k:'fatigue',mus:e.code,days:rec.days,lastFrac:Math.round(e.lastFrac||0)});
+  });
+ }
+ (trends||[]).slice(0,8).forEach(t=>{
+  if(t.verdict==='plateau')out.push({k:'plateau',ex:t.ex,chg:t.chg});
+  else if(t.verdict==='decline')out.push({k:'decline',ex:t.ex,chg:t.chg});
+  else if(t.verdict==='progress')out.push({k:'progress',ex:t.ex,chg:t.chg});
+ });
+ if(audit&&audit.pushPull&&(audit.pushPull.ratio>1.7||audit.pushPull.ratio<0.59))out.push({k:'pushpull',ratio:audit.pushPull.ratio});
+ return out.slice(0,7);
+}
+/*PCINTEL_END*/
+/* ---------- Admin Overview intelligence UI (v3.19.53) — same frosted-glass kit as .ovx (v3.19.17) ---------- */
+function intelProgByCode(){
+ const map={};
+ try{(PROGS19||[]).forEach(p=>{if(p&&p.c)map[p.c]=p;});}catch(e){}
+ try{((ST&&ST.progs)||[]).forEach(p=>{if(p&&(p.code||p.c))map[p.code||p.c]=p;});}catch(e){}
+ return map;
+}
+function piFlagFa(f){
+ if(!f)return '';
+ if(f.kind==='pushpull')return 'عدم توازن فشار/کشش — فشار '+FN(f.push)+' برابر کشش '+FN(f.pull)+' ست معادل هفتگی (نسبت '+FN(f.ratio)+')';
+ if(f.kind==='seconly')return 'حجم غالباً غیرمستقیم (بدون تمرین مستقیم کافی): '+(f.muscles||[]).map(c=>piFa(c)).join('، ');
+ if(f.kind==='highvol')return 'حجم هفتگی بالای '+piFa(f.mus)+': '+FN(f.frac)+' ست معادل';
+ if(f.kind==='redundant')return 'روز '+FN(f.sess)+' — هم‌پوشانی حرکات برای '+piFa(f.mus)+': '+(f.exs||[]).map(x=>piExName(x)).join(' + ');
+ if(f.kind==='consecutive')return piFa(f.mus)+' دو جلسهٔ متوالی با حجم بالا دارد (روز '+FN(f.day)+' و '+FN(f.day+1)+')';
+ if(f.kind==='pattern')return 'گروه حرکتی غایب در برنامه: '+f.fa;
+ return '';
+}
+function piFlagKindFa(k){
+ return {pushpull:'عدم توازن فشار/کشش',seconly:'حجم غیرمستقیم غالب',highvol:'حجم هفتگی بالا',redundant:'هم‌پوشانی حرکات',consecutive:'جلسات متوالی سنگین',pattern:'گروه حرکتی غایب'}[k]||k;
+}
+function intelFlagShort(f){return piFlagKindFa(f.kind)+(f.mus?' — '+piFa(f.mus):'');}
+function intelGlobalHtml(){
+ if(!ST.members||!ST.members.length){
+  if(ST.membersLoading)return '<div class="aa-card ovx-intel-hero"><div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>در حال دریافت دادهٔ اعضا از سرور…</small></div></div></div>';
+  return '';
+ }
+ const G=piGlobal(ST.members,intelProgByCode());
+ const act=G.total-G.zero28;
+ const tile=(lb,val,sub)=>'<div class="ovx-intel-tile"><span class="ovx-tlb">'+lb+'</span><span class="ovx-tval num">'+val+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
+ const musBars=G.musTop.map(m=>{
+  const mx=Math.max.apply(null,G.musTop.map(x=>x.frac).concat([1]));
+  return '<div class="ovx-intel-bar"><span>'+E(m.fa)+'</span><div class="aa-minibar"><i style="width:'+Math.round(m.frac/mx*100)+'%"></i></div><b class="num">'+FN(m.frac)+'</b></div>';
+ }).join('');
+ const flagged=G.progs.filter(g=>g.flags&&g.flags.length);
+ const progRows=(flagged.length?flagged:G.progs).slice(0,5).map(g=>
+  '<button type="button" class="ovx-intel-prog" data-aa="intelProg" data-c="'+E(g.code)+'"><span class="ovx-intel-progtx"><b>'+E(g.name||g.code)+'</b><small class="ltr">'+E(g.code)+' · '+FN(g.n)+' عضو</small></span><span class="aa-pill'+(g.flags.length?' grn':'')+'">'+(g.flags.length?FN(g.flags.length)+' هشدار برنامه':'بدون هشدار')+'</span></button>'
+ ).join('');
+ const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
+ return '<div class="aa-card ovx-intel-hero">'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.53</span></div>'
+ +'<div class="ovx-intel-kpis">'
+ +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
+ +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
+ +tile('بدون تمرین ۲۸ روز',FN(G.zero28),'نیازمند پیگیری مربی')
+ +tile('مجموع حجم ۲۸ روز',FN(G.sumVol28)+' <small>kg</small>','بر اساس سوابق سرور اعضا')
+ +tile('مجموع ست‌های ۲۸ روز',FN(G.sumSets28),'تجمیع ست‌های انجام‌شده')
+ +'</div>'
+ +'<div class="ovx-intel-cols">'
+ +'<div class="ovx-intel-col"><h4>حجم تجویزی هفتگی عضلات <small>(مجموع اعضا)</small></h4>'+(musBars||'<div class="aa-muted">برنامهٔ فعالی برای محاسبه نیست.</div>')+'<p class="ovx-intel-note">ست معادل = ست انجام‌شده × ضریب مشارکت عضله در حرکت (بانک حرکات). تجویزی است، نه عملکرد واقعی.</p></div>'
+ +'<div class="ovx-intel-col"><h4>مانیتور کیفیت برنامه‌ها</h4>'+(progRows||'<div class="aa-muted">تخصیص برنامه‌ای ثبت نشده است.</div>')+'<p class="ovx-intel-note">با لمس هر برنامه، فهرست اعضا روی همان برنامه فیلتر می‌شود. هشدارها از تحلیل واقعی حرکات و هم‌پوشانی عضلات ساخته شده‌اند.</p></div>'
+ +'<div class="ovx-intel-col"><h4>بدون تمرین در ۲۸ روز اخیر</h4><div class="ovx-intel-chips">'+inact+'</div><p class="ovx-intel-note">لمس هر نام، تحلیل فردی همان عضو را باز می‌کند.</p></div>'
+ +'</div></div>';
+}
+function piZoneColor(t){
+ const stops=[[14,116,144],[34,211,238],[251,191,36],[248,113,113]];
+ t=Math.max(0,Math.min(1,t||0));
+ const seg=Math.min(2,Math.floor(t*3)),f=t*3-seg;
+ const a=stops[seg],b=stops[seg+1];
+ const c=a.map((v,i)=>Math.round(v+(b[i]-v)*f));
+ return 'rgb('+c[0]+','+c[1]+','+c[2]+')';
+}
+function piZoneFill(code,per,maxF,sel){
+ const e=per&&per[code];
+ const fr=e?e.frac:0;
+ if(fr<=0)return 'rgba(148,197,255,.10)';
+ return piZoneColor(fr/Math.max(1,maxF));
+}
+function intelBodyMap(sel,per){
+ const maxF=Math.max.apply(null,Object.values(per||{}).map(e=>e.frac).concat([1]));
+ const Z=(code,shape)=>{
+  const e=per&&per[code];
+  const fr=e?Math.round(e.frac*10)/10:0;
+  return shape.replace('@@', 'fill="'+piZoneFill(code,per,maxF,sel===code)+'" stroke="'+(sel===code?'#ffffff':'rgba(7,18,34,.55)')+'" stroke-width="'+(sel===code?1.8:0.7)+'" class="ovx-zone'+(sel===code?' on':'')+'" data-aa="intelMus" data-m="'+code+'"');
+ };
+ const ell=(code,cx,cy,rx,ry)=>Z(code,'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" @@><title>'+E(piFa(code))+' — '+FN(fr0(per,code))+' ست معادل</title></ellipse>');
+ function fr0(p,c){const e=p&&p[c];return e?Math.round(e.frac*10)/10:0;}
+ const base='<circle cx="50" cy="13" r="8.5" fill="rgba(148,197,255,.14)"/>'
+  +'<rect x="33" y="29" width="34" height="56" rx="11" fill="rgba(148,197,255,.14)"/>'
+  +'<rect x="22" y="34" width="10" height="47" rx="5" fill="rgba(148,197,255,.14)"/>'
+  +'<rect x="68" y="34" width="10" height="47" rx="5" fill="rgba(148,197,255,.14)"/>'
+  +'<rect x="34" y="84" width="13" height="59" rx="6" fill="rgba(148,197,255,.14)"/>'
+  +'<rect x="53" y="84" width="13" height="59" rx="6" fill="rgba(148,197,255,.14)"/>'
+  +'<rect x="35" y="142" width="11" height="52" rx="5" fill="rgba(148,197,255,.14)"/>'
+  +'<rect x="54" y="142" width="11" height="52" rx="5" fill="rgba(148,197,255,.14)"/>';
+ const front=base
+  +Z('neck','<rect x="45" y="20" width="10" height="10" rx="3" @@><title>'+E(piFa('neck'))+'</title></rect>')
+  +ell('pec',41,42,9,7)+ell('pec',59,42,9,7)
+  +ell('deltA',27,37,6.5,6.5)+ell('deltA',73,37,6.5,6.5)
+  +ell('biceps',26.5,54,4.8,10)+ell('biceps',73.5,54,4.8,10)
+  +ell('forearm',26,72,4.3,9)+ell('forearm',74,72,4.3,9)
+  +Z('abs','<rect x="44" y="52" width="12" height="24" rx="4" @@><title>'+E(piFa('abs'))+'</title></rect>')
+  +ell('oblique',35.5,64,3.2,9)+ell('oblique',64.5,64,3.2,9)
+  +ell('serratus',36,48,3,5)+ell('serratus',64,48,3,5)
+  +ell('adductor',46.5,96,3.6,9)+ell('adductor',53.5,96,3.6,9)
+  +ell('quads',40.5,112,6.8,19)+ell('quads',59.5,112,6.8,19)
+  +ell('tibialis',40.5,158,4.6,12)+ell('tibialis',59.5,158,4.6,12);
+ const back=base
+  +Z('traps','<polygon points="39,31 61,31 55,48 45,48" @@><title>'+E(piFa('traps'))+'</title></polygon>')
+  +ell('deltP',27,37,6.5,6.5)+ell('deltP',73,37,6.5,6.5)
+  +ell('triceps',26.5,54,4.8,10)+ell('triceps',73.5,54,4.8,10)
+  +ell('forearm',26,72,4.3,9)+ell('forearm',74,72,4.3,9)
+  +ell('cuff',30,40,3.4,3.4)+ell('cuff',70,40,3.4,3.4)
+  +ell('lats',40,64,8.5,13)+ell('lats',60,64,8.5,13)
+  +Z('erector','<rect x="46.5" y="52" width="7" height="31" rx="3" @@><title>'+E(piFa('erector'))+'</title></rect>')
+  +ell('glutes',41,94,8.5,9.5)+ell('glutes',59,94,8.5,9.5)
+  +ell('hams',40.5,120,6.6,16)+ell('hams',59.5,120,6.6,16)
+  +ell('calves',40.5,156,5.6,11)+ell('calves',59.5,156,5.6,11)
+  +ell('neck',50,24,5,4);
+ const svg=(inner,label)=>'<div class="ovx-bodym"><svg viewBox="0 0 100 200" role="img" aria-label="'+label+'">'+inner+'</svg><small>'+label+'</small></div>';
+ return '<div class="ovx-bodymapwrap">'+svg(front,'نمای جلو')+svg(back,'نمای پشت')+'</div>';
+}
+function intelMemberHtml(r,A){
+ const now=Date.now();
+ const actual=piActual(r.workouts,28,now);
+ const assignedCode=String((r.assigned&&r.assigned.code)||'');
+ const progRaw=assignedCode?intelProgByCode()[assignedCode]:null;
+ const audit=progRaw?piProgAudit(progRaw):null;
+ const trends=piExTrends(r.workouts,now);
+ const body=piBody(r.meas);
+ const per=actual.per;
+ const sorted=Object.values(per).sort((a,b)=>b.frac-a.frac);
+ let sel=ST.intelMus||'';
+ if(!sel||(!per[sel]&&!(audit&&audit.per[sel])))sel=sorted.length?sorted[0].code:'';
+ const maxF=Math.max.apply(null,sorted.map(e=>e.frac).concat([1]));
+ const recPill=e=>{
+  const rc=piRecoveryOf(e,now);
+  const map={recovered:['آماده تمرین','grn'],recovering:['در حال ریکاوری',''],highfat:['خستگی بالا','red'],nodata:['داده ناکافی','']};
+  const m=map[rc.status]||map.nodata;
+  return '<span class="aa-pill '+m[1]+'">'+m[0]+(rc.ready!=null?' · '+FN(rc.ready)+'%':'')+'</span>';
+ };
+ const musRows=sorted.slice(0,10).map(e=>{
+  const sf=piStimFatigue(e,now);
+  return '<button type="button" class="ovx-intel-musrow'+(sel===e.code?' on':'')+'" data-aa="intelMus" data-m="'+E(e.code)+'"><span class="ovx-intel-musnm">'+E(e.fa)+'</span><span class="aa-minibar"><i style="width:'+Math.round(e.frac/maxF*100)+'%"></i></span><b class="num">'+FN(Math.round(e.frac*10)/10)+'</b><small>مستقیم <span class="num">'+FN(e.direct)+'</span> · غیرمستقیم <span class="num">'+FN(e.indirect)+'</span></small>'+recPill(e)+'</button>';
+ }).join('');
+ const selE=per[sel]||null,selP=audit&&audit.per?audit.per[sel]:null;
+ const selExs=selE?Object.keys(selE.exs).sort((a,b)=>selE.exs[b]-selE.exs[a]).slice(0,5).map(x=>piExName(x)): [];
+ let selDetail='';
+ if(selE||selP){
+  const rc=selE?piRecoveryOf(selE,now):{status:'nodata',ready:null,days:null};
+  selDetail='<div class="ovx-intel-seldet"><b>'+E(piFa(sel))+'</b>'
+  +'<span>واقعی ۲۸ روز: مستقیم <span class="num">'+FN(selE?selE.direct:0)+'</span> · غیرمستقیم <span class="num">'+FN(selE?selE.indirect:0)+'</span> · ست معادل <span class="num">'+FN(selE?Math.round(selE.frac*10)/10:0)+'</span></span>'
+  +(selP?'<span>تجویزی در هفته: مستقیم <span class="num">'+FN(Math.round(selP.direct*10)/10)+'</span> · ست معادل <span class="num">'+FN(Math.round(selP.frac*10)/10)+'</span></span>':'<span>برنامهٔ تجویزی برای این عضله در دسترس نیست.</span>')
+  +(selE?'<span>آخرین مواجهه: '+(rc.days==null?'—':FN(rc.days)+' روز پیش')+' · مواجهه با بار (تناژ معادل): <span class="num">'+FN(Math.round(selE.ton))+' kg</span></span>':'')
+  +(selExs.length?'<span>حرکات اصلی: '+E(selExs.join('، '))+'</span>':'')
+  +'</div>';
+ }
+ const trendByEx={};trends.forEach(t=>{trendByEx[t.ex]=t;});
+ const tonRows=Object.values(actual.exAgg).sort((a,b)=>b.ton-a.ton).slice(0,6).map(x=>{
+  const wkArr=[];for(let i=11;i>=0;i--)wkArr.push(x.weeks[i]||0);
+  const tr=trendByEx[x.ex];
+  const vchip=tr?(tr.verdict==='progress'?'<span class="aa-pill grn">پیشرفت e1RM +'+FN(tr.chg)+'%</span>':tr.verdict==='decline'?'<span class="aa-pill red">افت e1RM '+FN(tr.chg)+'%</span>':tr.verdict==='plateau'?'<span class="aa-pill">ثبات e1RM</span>':''):'';
+  return '<div class="ovx-intel-ton"><div class="ovx-intel-tonh"><b>'+E(piExName(x.ex))+'</b>'+vchip+'</div><div class="ovx-intel-tonspark">'+ovSpark(wkArr)+'</div><small>تناژ واقعی ۲۸ روز: <span class="num">'+FN(Math.round(x.ton))+' kg</span> · بهترین e1RM: <span class="num">'+FN(x.best1?Math.round(x.best1*10)/10:0)+'</span></small></div>';
+ }).join('');
+ const fatRows=sorted.slice().sort((a,b)=>piStimFatigue(b,now).fat-piStimFatigue(a,now).fat).slice(0,6).map(e=>{
+  const sf=piStimFatigue(e,now);
+  const mx=Math.max(1,piStimFatigue(sorted[0],now).fat);
+  return '<div class="ovx-intel-fat"><span class="ovx-intel-musnm">'+E(e.fa)+'</span><span class="aa-minibar"><i style="width:'+Math.round(sf.fat/mx*100)+'%"></i></span><b class="num">'+FN(Math.round(sf.fat*10)/10)+'</b>'+recPill(e)+'</div>';
+ }).join('');
+ let auditHtml='';
+ if(audit&&audit.norm){
+  const pp=audit.pushPull;
+  const ppBar=pp?'<div class="ovx-intel-pp"><span>فشار <b class="num">'+FN(pp.push)+'</b></span><div class="ovx-intel-ppbar"><i class="pppush" style="width:'+Math.round(pp.push/Math.max(1,pp.push+pp.pull)*100)+'%"></i><i class="pppull" style="width:'+Math.round(pp.pull/Math.max(1,pp.push+pp.pull)*100)+'%"></i></div><span>کشش <b class="num">'+FN(pp.pull)+'</b></span></div>':'';
+  const flagRows=audit.flags.length?audit.flags.map(f=>'<li><i class="ovx-flagdot sev'+f.sev+'"></i>'+E(piFlagFa(f))+'</li>').join(''):'<li>هشدار ساختاری در ترکیب حرکات این برنامه پیدا نشد.</li>';
+  const gaps=audit.gaps.length?'<div class="ovx-intel-gaps"><small>عضلات بدون حجم در برنامه:</small>'+audit.gaps.slice(0,10).map(c=>'<span class="aa-pill">'+E(piFa(c))+'</span>').join('')+'</div>':'';
+  auditHtml='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.grid+'</span>ممیزی هوشمند برنامه</h3><p>'+E(audit.norm.name||assignedCode)+' · '+E(assignedCode)+' · '+FN(audit.norm.sessions.length)+' جلسه در هفته — تجویزی، جدا از عملکرد واقعی</p></div></div>'+ppBar+'<ul class="ovx-intel-flags">'+flagRows+'</ul>'+gaps+'</div>';
+ }else{
+  auditHtml='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.grid+'</span>ممیزی هوشمند برنامه</h3><p>Insufficient Data</p></div></div><div class="aa-muted" style="font-size:12px;line-height:2">برنامهٔ فعالی برای این عضو در بانک برنامه‌ها یافت نشد؛ ممیزی ترکیب حرکات ممکن نیست.</div></div>';
+ }
+ const finds=piFindings(r,actual,audit,trends,now);
+ const findFa=f=>{
+  if(f.k==='seconly')return piFa(f.mus)+' در ۲۸ روز اخیر فقط حجم غیرمستقیم گرفته ('+FN(f.frac)+' ست معادل) و تمرین مستقیم نداشته است.';
+  if(f.k==='lowexp')return 'حجم ثبت‌شدهٔ '+piFa(f.mus)+' در ۲۸ روز اخیر پایین است ('+FN(f.frac)+' ست معادل) — بررسی پوشش برنامه پیشنهاد می‌شود.';
+  if(f.k==='fatigue')return piFa(f.mus)+' با خستگی بالا مواجه است: آخرین مواجهه '+FN(f.lastFrac)+' ست معادل، '+FN(f.days)+' روز پیش.';
+  if(f.k==='plateau')return 'عملکرد '+piExName(f.ex)+' در ۴ هفتهٔ اخیر نسبت به دورهٔ قبل ثابت مانده (تغییر e1RM: '+FN(f.chg)+'٪) — بررسی خستگی، ترتیب حرکت و حجم عضلات کمکی پیشنهاد می‌شود.';
+  if(f.k==='decline')return 'افت e1RM در '+piExName(f.ex)+' ثبت شده ('+FN(f.chg)+'٪ در مقایسهٔ ۴ هفتهٔ اخیر با دورهٔ قبل).';
+  if(f.k==='progress')return 'پیشرفت e1RM در '+piExName(f.ex)+' ثبت شده (+'+FN(f.chg)+'٪ نسبت به دورهٔ قبل).';
+  if(f.k==='pushpull')return 'در برنامهٔ این عضو نسبت فشار به کشش نامتوازن است (نسبت '+FN(f.ratio)+').';
+  return '';
+ };
+ const findRows=finds.map(f=>'<li>'+E(findFa(f))+'</li>').join('');
+ const bodyHtml='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.user+'</span>پروفایل بدنی و قدرت نسبی</h3><p>از اندازه‌گیری‌های ثبت‌شدهٔ همین عضو</p></div></div>'
+ +(body.n>=1?'<div class="ovx-intel-bodygrid">'
+  +'<span><small>آخرین وزن</small><b class="num">'+FN(body.weight,1)+' kg</b></span>'
+  +'<span><small>قد ثبت‌شده</small><b class="num">'+(body.height?FN(body.height)+' cm':'ثبت نشده')+'</b></span>'
+  +'<span><small>BMI (نمایه تقریبی)</small><b class="num">'+(body.bmi?FN(body.bmi,1):'داده ناکافی')+'</b></span>'
+  +'<span><small>درصد چربی ذخیره‌شده</small><b class="num">'+(body.bf?FN(body.bf,1)+'%':'داده ناکافی')+'</b></span>'
+  +(body.wChange!=null&&body.wChange!==0?'<span><small>تغییر وزن ثبت‌شده</small><b class="num">'+(body.wChange>0?'+':'')+FN(body.wChange,1)+' kg</b></span>':'')
+  +'</div>'+(body.bf?'<p class="ovx-intel-note">درصد چربی از اندازه‌گیری ذخیره‌شدهٔ خود عضو خوانده شده (روش: '+(body.bfm||'—')+'). BMI به‌تنهایی معیار تناسب نیست.</p>':'<p class="ovx-intel-note">چربی بدن در اندازه‌گیری‌های این عضو محاسبه/ذخیره نشده است.</p>')
+ :'<div class="aa-muted" style="font-size:12px;line-height:2">Insufficient Data — اندازه‌گیری بدنی برای این عضو ثبت نشده است.</div>')
+ +'</div>';
+ const musCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.layers+'</span>هوش عضلانی — عملکرد واقعی ۲۸ روز اخیر</h3><p>رنگ نقشه و ست معادل از سوابق واقعی؛ مستقیم/غیرمستقیم با ضرایب بانک حرکات</p></div><span class="aa-pill num">'+FN(actual.nSets)+' ست</span></div>'
+ +'<div class="ovx-intel-musgrid"><div>'+intelBodyMap(sel,per)+selDetail+'</div><div class="ovx-intel-muslist">'+(musRows||'<div class="aa-muted">سابقهٔ تمرینی در ۲۸ روز اخیر ثبت نشده است.</div>')+'</div></div>'
+ +'<p class="ovx-intel-note">فرمول ست معادل: مجموع (ست انجام‌شده × ضریب مشارکت عضله). حجم تجویزی برنامه جدا از این ستون‌هاست و در کارت ممیزی برنامه آمده است.</p></div>';
+ const tonCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.bb+'</span>تناژ و روند قدرت حرکات</h3><p>تناژ واقعی = مجموع (وزن واقعی × تکرار واقعی) هر حرکت — ۱۲ هفته، قدیمی به جدید</p></div></div>'+(tonRows||'<div class="aa-muted">دادهٔ تناژ کافی ثبت نشده است.</div>')+'</div>';
+ const fatCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.flame+'</span>خستگی و ریکاوری عضلات</h3><p>شاخص مدل تحلیلی از حجم، سخت‌تلاشی (RPE≥۸)، بسامد و فاصلهٔ آخرین مواجهه — اندازه‌گیری مستقیم فیزیولوژیک نیست</p></div></div>'+(fatRows||'<div class="aa-muted">دادهٔ کافی برای تحلیل خستگی ثبت نشده است.</div>')+'<p class="ovx-intel-note">محرک (Stimulus) و خستگی تجمعی عمداً جدا نگه داشته شده‌اند و در هم ادغام نمی‌شوند.</p></div>';
+ const insCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.trend+'</span>بینش‌های هوشمند مربی</h3><p>هر یافته مستقیم به دادهٔ واقعی همین عضو متصل است</p></div></div>'+(findRows?'<ul class="ovx-ins">'+findRows+'</ul>':'<div class="aa-muted">یافتهٔ معناداری از سوابق فعلی استخراج نشد؛ دادهٔ بیشتری از تمرین ثبت شود تحلیل کامل‌تر می‌شود.</div>')+'</div>';
+ return '<div class="ovx-intel">'
+ +'<div class="ovx-intel-sec"><span class="ovx-logo">'+OVIC.layers+'</span><div><h3>مرکز هوش تحلیل تمرین این عضو</h3><p>حجم عضلانی، تناژ، خستگی، ریکاوری، ممیزی برنامه و بینش مربی — همه از داده‌های موجود همین سیستم</p></div></div>'
+ +musCard
+ +'<div class="ovx-grid2">'+tonCard+fatCard+'</div>'
+ +'<div class="ovx-grid2">'+auditHtml+bodyHtml+'</div>'
+ +insCard
+ +'</div>';
+}
 /* ---------- member Overview (square-ui style analytics, data from existing admin_member rpc) ---------- */
 const OV_PLAN=(()=>{try{return PLAN_FA;}catch(e){return {trial:'آزمایشی',starter:'Starter',professional:'Professional',business:'Business',enterprise:'Enterprise'};}})();
 function ovToggleTheme(){const el=document.getElementById('adminApp');if(!el)return;const on=el.classList.toggle('aa-light');try{ssSet('pcgym.adm.theme',on?'light':'dark');}catch(e){}const b=document.getElementById('aaThemeBtn');if(b)b.textContent=on?'☀ تم تیره':'◐ تم روشن';}
@@ -9653,7 +10193,7 @@ function ovDash(r){
  +'<div class="ovx-grid2">'
  +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.grid+'</span>نقشهٔ استمرار تمرین</h3><p>هر خانه یک روز — ۱۷ هفتهٔ اخیر</p></div><span class="aa-pill num">'+FN(A.streak)+' روز استریک</span></div>'+ovHeat(A)+'</div>'
  +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.user+'</span>جمع‌بندی مربی</h3><p>تحلیل خودکار از سوابق همین عضو</p></div></div>'+(insights?'<ul class="ovx-ins">'+insights+'</ul>':'<div class="aa-muted">برای جمع‌بندی خودکار، سوابق تمرین کافی ثبت نشده است.</div>')+'<div class="ovx-wline">'+ovLine(A.wts)+'</div></div>'
- +'</div></div>';
+ +'</div></div>'+intelMemberHtml(r,A);
 }
 function vOverview(){
  const right=ST.ovLoading?'<div class="aa-card aa-ov-empty"><span class="aa-spin"></span><div style="margin-top:8px">در حال دریافت سوابق عضو…</div></div>'
@@ -9661,7 +10201,7 @@ function vOverview(){
   :ST.ovData?ovDash(ST.ovData)
   :'<div class="aa-card aa-ov-empty"><div class="aa-ov-big">◈</div><b>عضوی را از فهرست انتخاب کنید</b><p>تمام تحلیل‌های تمرین او — جلسات، حجم، رکوردها، استمرار و روند وزن — این‌جا با نمودار نمایش داده می‌شود.</p></div>';
  return '<div class="aa-ov aa-ovx"><div class="ovx-topbar aa-card"><span class="ovx-logo">'+OVIC.search+'</span><div class="ovx-brandtx"><b>نمای کلی عضو</b><small>تحلیل تمرین، حجم، رکوردها و استمرار</small></div><input data-ovq="1" type="search" placeholder="جستجو در اعضا: نام، نام کاربری، برنامه…" value="'+E(ST.ovQ||'')+'"></div>'
- +'<div class="aa-ov-pick aa-card"><div class="aa-ov-pickh"><h3>انتخاب عضو</h3><span class="aa-pill num">'+FN((ST.members||[]).length)+' عضو</span></div>'
+ +intelGlobalHtml()+'<div class="aa-ov-pick aa-card"><div class="aa-ov-pickh"><h3>انتخاب عضو</h3><span class="aa-pill num">'+FN((ST.members||[]).length)+' عضو</span></div>'
  
  +'<div id="aaOvList" class="aa-ov-list">'+ovListHtml()+'</div></div>'
  +'<div class="aa-ov-main">'+right+'</div></div>';
