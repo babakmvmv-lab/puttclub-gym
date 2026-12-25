@@ -9591,6 +9591,11 @@ function hamSeated(){return mod({trOff:0,
     pcBladeTo(this.bl.L,c.x,c.y);pcBladeTo(this.bl.R,c.x,c.y);
     this.stk.lift(s*.24);}});}
 function hamProne(){return mod({trOff:0,
+  /* v3.19.35 FULL REBUILD per reference photo (tapered-shroud prone leg curl), PUTTCLUB colors:
+     tall tapered rear shroud tower with stack slot + pin holes, two-section bench (flat chest pad +
+     gently declined main pad), head-end handles, knee-end pivot discs, wide shin roller on blade levers.
+     User fixes: thigh hold-down roller DELETED (extra pad on thigh), bench tops lowered so the body rests
+     ON the pads, shin roller moved toward the knee (shin*.60) so ankle/foot stay clear beyond it. */
   setup(){const d=cur.dims;this.P=V(.05,.47,0);this.bt=.47;
     const rb=(cur.cal&&cur.cal.limb&&cur.cal.limb.thigh)?cur.cal.limb.thigh.at(.9)[1]:.065;
     this.K=V(this.P.x+d.thigh*.96,this.bt+rb*.35,0);},
@@ -9606,36 +9611,52 @@ function hamProne(){return mod({trOff:0,
       o.elbowPoles[sd]=vsum(XX,.3,WY,-.8,ZZ,sg*.4);}
     o.bar=A1.clone();return o;},
   equip(){const g=eqG,d=cur.dims,K=this.K,bt=this.bt;
-    for(const sg of[1,-1]){rbox(1.85,.06,.1,.014,M.white,-.12,.05,sg*.3,g);
-      rbox(.44,.04,.18,.01,M.black,-.72,.02,sg*.3,g);rbox(.44,.04,.18,.01,M.black,.5,.02,sg*.3,g);
-      rbox(1.85,.012,.02,.004,M.gold,-.12,.085,sg*.345,g);}
-    rbox(.09,.07,.7,.01,M.white,-.78,.09,0,g);rbox(.09,.07,.7,.01,M.white,.52,.09,0,g);
-    rbox(1.6,.09,.2,.015,M.white,-.12,.34,0,g);
-    for(const ex of[-.72,.48])for(const sg of[1,-1]){const leg=rbox(.08,.36,.08,.012,M.white,ex,.2,sg*.17,g);leg.rotation.x=-sg*.16;
-      cyl(V(ex,.3,sg*.22),V(ex+.06,.06,sg*.3),.024,M.white,g,12);}
-    const hp=rbox(.34,.075,.34,.03,M.leather,-.66,bt+.005,0,g);hp.rotation.z=.1;
-    rbox(.52,.07,.37,.03,M.leather,-.36,bt-.005,0,g);
-    rbox(.58,.07,.39,.03,M.leather,.16,bt-.005,0,g);
-    rbox(.3,.05,.36,.02,M.black,-.2,bt-.06,0,g);
-    for(const sg of[1,-1]){pcDiscHouse(g,K.x,K.y,sg*(d.hipW+.19),.12);
-      rbox(.1,Math.max(.18,K.y-.06),.032,.01,M.white,K.x-.02,(K.y-.06)/2+.02,sg*(d.hipW+.23),g);
-      cyl(V(K.x+.2,.09,sg*.3),V(K.x+.03,K.y-.06,sg*(d.hipW+.23)),.021,M.alu,g,12);}
-    cyl(V(K.x,K.y,-(d.hipW+.25)),V(K.x,K.y,d.hipW+.25),.018,M.chrome,g,12);
-    const tq=V(K.x-.26,bt+.1,0);
-    for(const sg of[1,-1])cyl(tq.clone().setZ(sg*.23),V(tq.x+.05,bt-.04,sg*.26),.02,M.white,g,12);
-    const tp=pcRoller(g,.052,.46);tp.position.copy(tq);
+    /* rectangular base frame */
+    for(const sg of[1,-1]){rbox(1.95,.06,.1,.014,M.white,-.12,.05,sg*.3,g);
+      rbox(.44,.04,.18,.01,M.black,-.8,.02,sg*.3,g);rbox(.44,.04,.18,.01,M.black,.6,.02,sg*.3,g);
+      rbox(1.95,.012,.02,.004,M.gold,-.12,.085,sg*.345,g);}
+    rbox(.09,.06,.7,.01,M.white,-.88,.06,0,g);rbox(.09,.06,.7,.01,M.white,.68,.06,0,g);
+    /* leg frames: head-end pair + knee-end pair + spine beam */
+    for(const ex of[-.74,.46])for(const sg of[1,-1]){const leg=rbox(.08,.38,.08,.012,M.white,ex,.21,sg*.17,g);leg.rotation.x=-sg*.16;
+      cyl(V(ex,.32,sg*.22),V(ex+.04,.06,sg*.3),.024,M.white,g,12);}
+    rbox(1.6,.08,.18,.015,M.white,-.14,.35,0,g);
+    /* bench pads (tops just below bt so the body rests ON them): head pad, chest pad, declined main pad */
+    const hp=rbox(.3,.065,.3,.028,M.leather,-.66,bt-.045,0,g);hp.rotation.z=.07;
+    for(const sg of[1,-1])cyl(V(-.8,bt-.02,sg*.2),V(-.85,bt+.1,sg*.22),.015,M.chrome,g,10); /* head-end handle pegs (ref detail) */
+    rbox(.48,.065,.35,.028,M.leather,-.36,bt-.048,0,g);
+    const mp=rbox(.78,.065,.37,.028,M.leather,.24,bt-.05,0,g);mp.rotation.z=-.045;
+    rbox(.9,.03,.3,.01,M.black,-.05,bt-.095,0,g); /* pad base pan */
+    /* knee-end pivot: disc housings + supports */
+    for(const sg of[1,-1]){pcDiscHouse(g,K.x,K.y,sg*(d.hipW+.17),.1);
+      rbox(.09,Math.max(.18,K.y-.06),.03,.01,M.white,K.x-.02,(K.y-.06)/2+.02,sg*(d.hipW+.21),g);
+      cyl(V(K.x+.2,.09,sg*.3),V(K.x+.03,K.y-.06,sg*(d.hipW+.21)),.02,M.alu,g,12);}
+    cyl(V(K.x,K.y,-(d.hipW+.23)),V(K.x,K.y,d.hipW+.23),.018,M.chrome,g,12);
+    /* under-bench handles at the head end (pose hands grip here) */
     for(const sg of[1,-1]){const C=V(-.5,.27,sg*.2);gripBar(g,C.clone().addScaledVector(XX,-.085),C.clone().addScaledVector(XX,.085),.016);
-      cyl(C.clone().add(V(-.06,0,0)),V(C.x-.06,bt-.05,C.z),.014,M.alu,g,10);
-      cyl(C.clone().add(V(.06,0,0)),V(C.x+.06,bt-.05,C.z),.014,M.alu,g,10);}
-    const sx=-.82,sz=-(d.hipW+.32);this.stk=pcTower(g,sx,sz,'PUTTCLUB','LYING LEG CURL');
-    cyl(V(K.x,K.y-.04,-(d.hipW+.23)),V(sx+.08,.34,sz+.2),.015,M.chrome,g,10);
-    this.padG=pcRoller(g,.056,.5);
-    this.bl={L:pcBlade(g,K.x,K.y,d.hipW+.23),R:pcBlade(g,K.x,K.y,-(d.hipW+.23))};},
+      cyl(C.clone().add(V(-.06,0,0)),V(C.x-.06,bt-.07,C.z),.014,M.alu,g,10);
+      cyl(C.clone().add(V(.06,0,0)),V(C.x+.06,bt-.07,C.z),.014,M.alu,g,10);}
+    /* tapered shroud tower (ref signature): slanted uprights + tapered rear panel + slot/pin holes + angled cap */
+    const tx=-.02,tz=-(d.hipW+.42);
+    for(const sg of[1,-1]){cyl(V(tx-.1,.05,tz+sg*.25),V(tx+.03,1.52,tz+sg*.155),.038,M.white,g,14);
+      rbox(.1,.07,.2,.01,M.black,tx-.1,.035,tz+sg*.25,g);}
+    const sh=new THREE.Mesh(new THREE.CylinderGeometry(.26,.4,1.52,4),M.black);
+    sh.rotation.y=Math.PI/4;sh.scale.set(.38,1,1);sh.position.set(tx+.17,.8,tz);sh.castShadow=true;sh.receiveShadow=true;g.add(sh);
+    const slot=rbox(.17,.85,.015,.005,M.rubber,tx+.17,.92,tz+.245,g);slot.rotation.x=.07;
+    for(let i=0;i<7;i++){const hole=rbox(.045,.016,.02,.004,M.alu,tx+.09,.58+i*.11,tz+.252,g);hole.rotation.x=.07;}
+    const cap=rbox(.34,.06,.52,.015,M.white,tx+.12,1.585,tz,g);cap.rotation.z=-.16;
+    const bp2=rbox(.37,.13,.015,.006,M.white,tx+.17,1.3,tz+.215,g);bp2.rotation.x=.07;
+    try{badge(g,'PUTTCLUB','LYING LEG CURL',.35,.11,tx+.17,1.3,tz+.228,0);}catch(e){}
+    this.stk=mkStack(g,V(tx-.13,0,tz),0);
+    cyl(V(K.x,K.y-.03,-(d.hipW+.21)),V(tx-.05,.32,tz+.18),.016,M.chrome,g,10); /* linkage to tower */
+    /* moving shin roller (toward the knee: ankle/foot clear beyond it) + blade levers */
+    this.padG=pcRoller(g,.052,.5);
+    this.bl={L:pcBlade(g,K.x,K.y,d.hipW+.21),R:pcBlade(g,K.x,K.y,-(d.hipW+.21))};},
   update(o,J,s){const d=cur.dims,dir=this.sdir(s),pb=V(-dir.y,dir.x,0);
-    const c=this.K.clone().addScaledVector(dir,d.shin*.66).addScaledVector(pb,.108);c.z=0;
+    const c=this.K.clone().addScaledVector(dir,d.shin*.6).addScaledVector(pb,.1);c.z=0;
     this.padG.position.copy(c);
     pcBladeTo(this.bl.L,c.x,c.y);pcBladeTo(this.bl.R,c.x,c.y);
     this.stk.lift(s*.24);}});}
+
 function hamStanding(){return mod({trOff:0,
   setup(){const d=cur.dims;this.P=V(.02,d.ankleH+legL()*.985,0);
     setTorso(this.P,WY.clone(),FX.clone());
