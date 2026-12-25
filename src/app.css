@@ -286,7 +286,7 @@ svg{display:block}
 /* sheet / modal */
 #sheet{position:absolute;inset:0;z-index:70;pointer-events:none}
 #sheet .bk{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .3s}
-#sheet .pn{position:absolute;inset-inline:0;bottom:0;max-height:92%;overflow-y:auto;background:#1c1c1e;border-radius:28px 28px 0 0;padding:8px 18px calc(var(--sab) + 20px);transform:translateY(100%);transition:transform .45s var(--ease)}
+#sheet .pn{position:absolute;inset-inline:0;bottom:0;max-height:92%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#1c1c1e;border-radius:28px 28px 0 0;padding:8px 18px calc(var(--sab) + 20px);transform:translateY(100%);transition:transform .45s var(--ease)}
 #sheet.on{pointer-events:auto}
 #sheet.on .bk{opacity:1}
 #sheet.on .pn{transform:none}

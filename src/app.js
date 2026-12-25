@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.39'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.40'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -673,7 +673,7 @@ function openSession(di){
   renderSession();$('#push').classList.add('on');$('#tabbar').classList.add('off');
   clearInterval(clockT);clockT=setInterval(()=>{const c=$('#clock');if(c&&S.data.active)c.textContent=hhmmss((Date.now()-Date.parse(S.data.active.start))/1000);},1000);
 }
-function closePush(){if(typeof wsCleanup==='function')wsCleanup();$('#push').classList.remove('on');$('#tabbar').classList.remove('off');clearInterval(clockT);stopRest();try{closeInlinePlayer();}catch(e){}render();setTimeout(maybePopup,450);}
+function closePush(){if(typeof wsCleanup==='function')wsCleanup();$('#push').classList.remove('on');$('#tabbar').classList.remove('off');clearInterval(clockT);stopRest();try{closeInlinePlayer();}catch(e){}setTimeout(fixScroll,560);render();setTimeout(maybePopup,450);}
 function sessProg(){const A=S.data.active;if(!A||!A.exs)return{done:0,all:0};return{done:A.exs.reduce((a,it)=>a+it.sets.filter(s=>s.done).length,0),all:A.exs.reduce((a,it)=>a+it.sets.length,0)};}
 function renderSession(){
   const A=normActive(S.data.active);if(!A)return;const _oldIPF=(typeof IP!=='undefined'&&IP.f&&IP.f.parentNode)?IP.f:null;if(_oldIPF)_oldIPF.remove();const P=plan(),d=(P.days||{})[A.day]||{t:'جلسه'},k=pk();
@@ -944,7 +944,7 @@ async function openPlayer(o){
   pl.insertBefore(f,document.getElementById('plui'));
 }
 function closePlayer(){const pl=$('#player');if(!pl.classList.contains('on'))return;pl.classList.remove('on');pwFreeze(true);
-  setTimeout(()=>{if(!pl.classList.contains('on')){const u=document.getElementById('plui');if(u)u.innerHTML='';}},400);} /* keep the warm iframe mounted — only the UI layer clears */
+  setTimeout(()=>{if(!pl.classList.contains('on')){const u=document.getElementById('plui');if(u)u.innerHTML='';}},400);setTimeout(fixScroll,480);} /* keep the warm iframe mounted — only the UI layer clears */
 
 /* ---------- inline 3D in session: auto-mounts for the opened exercise (no extra tap),
    one iframe only, frozen off-screen, expand = CSS fullscreen (no reload) ---------- */
@@ -1001,8 +1001,10 @@ function closeInlinePlayer(){if(IP.io){IP.io.disconnect();IP.io=null;}if(IP.f){t
 /* (inlineplay/ipexpand handlers registered after ACT below) */
 
 /* ---------- sheet ---------- */
+function pinAppH(){try{const a=$('#app');if(a)a.style.height=innerHeight+'px';}catch(e){}} /* v3.19.40 scroll-lock fix: iOS can leave #app at a stale 100dvh after overlays — pin to live innerHeight */
+function fixScroll(){try{document.querySelectorAll('.tab,#pbody').forEach(el=>{const y=el.scrollTop;el.style.overflowY='hidden';void el.offsetHeight;el.style.overflowY='';if(Math.abs(el.scrollTop-y)>1)el.scrollTop=y;});pinAppH();try{window.dispatchEvent(new Event('resize'));}catch(e){}}catch(e){}} /* v3.19.40: force iOS scroll-layer rebuild after sheet/player/push closes (library scroll died until app restart) */
 function sheet(html){const s=$('#sheet');s.innerHTML=`<div class="bk" data-act="sheetclose"></div><div class="pn"><div class="grab"></div>${html}</div>`;requestAnimationFrame(()=>s.classList.add('on'));}
-function closeSheet(){const s=$('#sheet');s.classList.remove('on');setTimeout(()=>{if(!s.classList.contains('on'))s.innerHTML='';},450);render();}
+function closeSheet(){const s=$('#sheet');s.classList.remove('on');setTimeout(()=>{if(!s.classList.contains('on'))s.innerHTML='';},450);setTimeout(fixScroll,520);render();}
 function measForm(){const last=S.data.meas[S.data.meas.length-1]||{};
   sheet(`<h3>اندازه‌گیری جدید</h3><p class="s">${fmtDM.format(new Date())} · سانتی‌متر و کیلوگرم</p><form id="mform"><div class="fgrid">${MF.map(([f,l,u])=>`<label><span>${l} (${u})</span><input name="${f}" inputmode="decimal" placeholder="${last[f]!=null?fa(last[f]):'—'}"></label>`).join('')}</div>
    <div class="mc" style="margin:12px 2px">نکته: صبح، ناشتا و با متر نواری غیرکشی اندازه بگیرید. خالی‌ها از اندازهٔ قبلی برداشته می‌شوند.</div><button class="btn-gold" style="width:100%" type="submit">ذخیره</button></form>`);
@@ -1060,7 +1062,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
 document.addEventListener('input',setInput);
 document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('.sr input'))setTimeout(()=>e.target.select(),0);});
 document.addEventListener('scroll',onScroll,true);
-addEventListener('resize',()=>{if(S.tab==='progress'&&S.seg==='meas')drawStage();});
+addEventListener('resize',()=>{pinAppH();if(S.tab==='progress'&&S.seg==='meas')drawStage();});addEventListener('orientationchange',()=>setTimeout(pinAppH,350));pinAppH();
 
 /* ---------- boot ---------- */
 function showLogin(msg){$('#login').classList.remove('hide');$('#lerr').textContent=msg||'';$('#tabbar').classList.add('off');}
