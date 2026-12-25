@@ -9556,17 +9556,30 @@ function hamSeated(){return mod({trOff:0,
     if(EXN.single)o.feet.R=this.A(0,-1);
     o.bar=this.A(s,1);o.seat={y:this.sy,box:[this.P.x-.15,this.P.x+.05,-.12,.12]};return o;},
   equip(){const g=eqG,P=this.P,{u,n}=seatedFrame(P,this.rec),d=cur.dims,K=this.K,sx=P.x+.58;
+    /* v3.19.37 REBUILD per reference photo (seated leg curl, tapered-shroud Panatta style), PUTTCLUB colors:
+       rectangular base frame, A-legs under the seat, tall tapered shroud tower behind the seat with slot +
+       pin holes + angled cap + badge, flat angled thigh pad on support arms, knee-axis disc housings,
+       shin roller on blade levers. Pose/contacts unchanged from hamSeated. */
     for(const sg of[1,-1]){rbox(1.5,.07,.1,.014,M.white,P.x+.05,.07,sg*.31,g);
       rbox(.42,.045,.18,.01,M.black,P.x-.48,.023,sg*.31,g);rbox(.42,.045,.18,.01,M.black,P.x+.62,.023,sg*.31,g);
       rbox(1.5,.012,.02,.004,M.gold,P.x+.05,.108,sg*.355,g);}
     rbox(.09,.06,.72,.01,M.white,K.x-.04,.07,0,g);
     rbox(.09,.06,.72,.01,M.white,sx-.06,.07,0,g);
-    for(const sg of[1,-1]){cyl(V(P.x+.4,.09,sg*.31),V(P.x-.34,.5,sg*.31),.03,M.white,g,14);
-      cyl(V(P.x-.4,.09,sg*.31),V(P.x+.32,.5,sg*.31),.03,M.white,g,14);
-      const bolt=new THREE.Mesh(new THREE.CylinderGeometry(.032,.032,.05,14),M.gold);bolt.rotation.x=Math.PI/2;bolt.position.set(P.x+.02,.3,sg*.31);bolt.castShadow=true;g.add(bolt);}
-    rbox(.5,.05,.5,.01,M.white,P.x+.02,.5,0,g);
+    for(const sg of[1,-1]){cyl(V(P.x+.36,.07,sg*.3),V(P.x-.04,.48,sg*.3),.032,M.white,g,14);
+      cyl(V(P.x-.32,.07,sg*.3),V(P.x+.06,.48,sg*.3),.032,M.white,g,14);
+      const bolt=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.05,14),M.gold);bolt.rotation.x=Math.PI/2;bolt.position.set(P.x+.01,.3,sg*.3);bolt.castShadow=true;g.add(bolt);}
     const sl=P.x-K.x-.1;seat2(g,P,u,n,.66,sl+.16,-(sl/2)+.05,this.sy);
-    this.stk=pcTower(g,sx,0,'PUTTCLUB','SEATED LEG CURL',!!EXN.plateLeg);
+    /* tapered shroud tower behind the seat (ref signature) */
+    for(const sg of[1,-1]){cyl(V(sx-.1,.05,sg*.25),V(sx+.03,1.52,sg*.155),.038,M.white,g,14);
+      rbox(.1,.07,.2,.01,M.black,sx-.1,.035,sg*.25,g);}
+    const sh=new THREE.Mesh(new THREE.CylinderGeometry(.26,.4,1.52,4),M.black);
+    sh.rotation.y=Math.PI/4;sh.scale.set(.38,1,1);sh.position.set(sx+.17,.8,0);sh.castShadow=true;sh.receiveShadow=true;g.add(sh);
+    const slot=rbox(.17,.85,.015,.005,M.rubber,sx+.17,.92,.245,g);slot.rotation.x=.07;
+    for(let ii=0;ii<7;ii++){const hole=rbox(.045,.016,.02,.004,M.alu,sx+.09,.58+ii*.11,.252,g);hole.rotation.x=.07;}
+    const cap=rbox(.34,.06,.52,.015,M.white,sx+.12,1.585,0,g);cap.rotation.z=-.16;
+    const bp2=rbox(.37,.13,.015,.006,M.white,sx+.17,1.3,.215,g);bp2.rotation.x=.07;
+    try{badge(g,'PUTTCLUB','SEATED LEG CURL',.35,.11,sx+.17,1.3,.228,0);}catch(e){}
+    this.stk=EXN.plateLeg?{lift(){}}:mkStack(g,V(sx-.13,0,0),0);
     if(EXN.plateLeg){const hz=-(d.hipW+.3);cyl(V(K.x,K.y,hz),V(K.x,K.y,hz-.34),.024,M.chrome,g,12);
       for(const [r,dz] of [[.19,.1],[.15,.18]]){const pl=mesh(new THREE.CylinderGeometry(r,r,.045,28),M.rubber,K.x,K.y,hz-dz,g);pl.rotation.x=Math.PI/2;}}
     for(const sg of[1,-1]){pcDiscHouse(g,K.x,K.y,sg*(d.hipW+.2),.115);
@@ -9574,10 +9587,12 @@ function hamSeated(){return mod({trOff:0,
       cyl(V(K.x-.16,.1,sg*(d.hipW+.24)),V(K.x,K.y-.05,sg*(d.hipW+.24)),.02,M.alu,g,12);}
     cyl(V(K.x,K.y,-(d.hipW+.26)),V(K.x,K.y,d.hipW+.26),.018,M.chrome,g,12);
     cyl(V(K.x+.02,K.y-.06,-(d.hipW+.24)),V(sx-.06,.28,-.27),.026,M.white,g,12);
-    let q;try{q=limbSurf('thigh','L',.8,WY).add(V(0,.06,0)).setZ(0);}catch(e){q=K.clone().add(V(.14,.14,0));}
-    for(const sg of[1,-1])cyl(q.clone().setZ(sg*.25),V(K.x-.06,.1,sg*.31),.022,M.white,g,12);
-    this.tp=pcRoller(g,.062,.5);this.tp.position.copy(q);
-    for(const sg of[1,-1]){const hp=q.clone().setZ(sg*.3);gripBar(g,hp.clone().addScaledVector(XX,-.07),hp.clone().addScaledVector(XX,.07),.015);}
+    /* flat angled thigh pad (ref) on support arms from the seat frame */
+    let q;try{q=limbSurf('thigh','L',.82,WY).add(V(0,.045,0)).setZ(0);}catch(e){q=K.clone().add(V(.18,.16,0));}
+    const tpad=rbox(.52,.055,.46,.025,M.leather,q.x,q.y,0,g);tpad.rotation.z=.16;
+    const tpan=rbox(.54,.02,.48,.008,M.white,q.x,q.y-.04,0,g);tpan.rotation.z=.16;
+    for(const sg of[1,-1]){cyl(V(q.x+.2,q.y-.03,sg*.24),V(P.x-.1,.44,sg*.3),.02,M.white,g,12);
+      const hp=q.clone().add(V(.22,.05,sg*.26));gripBar(g,hp.clone().addScaledVector(XX,-.06),hp.clone().addScaledVector(XX,.06),.014);}
     const C0=this.chestC;
     for(const sg of[1,-1]){cyl(V(C0.x+.14,.12,sg*.3),V(C0.x+.05,C0.y-.03,sg*.2),.021,M.white,g,12);
       cyl(V(C0.x+.14,.12,sg*.3),V(P.x-.18,.3,sg*.3),.018,M.alu,g,12);}
