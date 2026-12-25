@@ -463,7 +463,7 @@ function wsVDecode(n){if(WS_VBUF[n]||WS_VDEC[n])return;const c=wsActx();if(!c)re
   try{fetch(AU('assets/audio/'+n+'.mp3')).then(r=>r.arrayBuffer()).then(ab=>{let pr=null;try{pr=c.decodeAudioData(ab,buf=>done(buf),()=>done(null));}catch(e){done(null);return;}if(pr&&pr.then)pr.then(()=>{},()=>{});}).catch(()=>done(null));}catch(e){done(null);}} /* v3.19.44 decode Persian clips to AudioBuffers */
 function wsVPlayBuf(n){const buf=WS_VBUF[n];if(!buf)return false;const c=wsActx();if(!c||c.state!=='running')return false;try{const src=c.createBufferSource();src.buffer=buf;const g=c.createGain();g.gain.value=1;src.connect(g);g.connect(c.destination);src.start();return true;}catch(e){return false;}}
 function wsVPrime(){try{wsActx();}catch(e){}
-  ['ready','n1','n2','n3','n4','n5','go','down','done','twoleft','lastrep'].forEach(n=>{wsVDecode(n);const a=wsVClip(n);if(!a)return;try{a.load();a.volume=.01;const p=a.play();if(p)p.then(()=>{try{a.pause();a.currentTime=0;}catch(e){}a.volume=1;},()=>{a.volume=1;});}catch(e){try{a.volume=1;}catch(e2){}}});}
+  ['ready','n1','n2','n3','n4','n5','go','twoleft','pause1','pause2','pause3','pause4','mot1','mot2','mot3','mot4','mot5','mot6','leg2','leg3','chest1','chest2','chest3','back1','back2','back3'].forEach(n=>{wsVDecode(n);const a=wsVClip(n);if(!a)return;try{a.load();a.volume=.01;const p=a.play();if(p)p.then(()=>{try{a.pause();a.currentTime=0;}catch(e){}a.volume=1;},()=>{a.volume=1;});}catch(e){try{a.volume=1;}catch(e2){}}});}
 function wsVSay(n){if(wsVPlayBuf(n))return true;wsVDecode(n);const a=wsVClip(n);if(!a)return false; /* v3.19.44 buffer playback first, element fallback */try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{try{a.currentTime=0;const p2=a.play();if(p2&&p2.catch)p2.catch(()=>{});}catch(e){}});return true;}catch(e){return false;}}
 function wsVoiceStop(){if(WS._vIv){clearInterval(WS._vIv);WS._vIv=null;}WS._vStart=0;WS._vcKey='';WS._vtPhase=-1;try{const f=IP.f;if(f&&f.contentWindow&&f.contentWindow.__bp&&f.contentWindow.__bp.setS)f.contentWindow.__bp.setS(null);}catch(e){}try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}}
 function wsVoiceStart(lead){
@@ -484,7 +484,7 @@ function wsVoiceFinish(){
   WS._vDone=true;const vs=S.data.set.vTempo||{};
   try{const f=IP.f,cw=f&&f.contentWindow;if(cw&&cw.__bp){if(cw.__bp.setS)cw.__bp.setS(0,WS._vTitles&&WS._vTitles[3],'lock',Math.max(0,(WS._repTarget||1)-1));if(cw.__bp.freeze)cw.__bp.freeze(true);}}catch(e){}
   wsRepBoxShow(0);
-  if(vs.mode==='voice')wsVSay('done');else if(vs.mode==='beep')wsTone(880,.25,'sine',.15);
+  if(vs.mode==='voice')wsMotSay((wsA()&&wsA().exs[WS.gi]||{}).ex);else if(vs.mode==='beep')wsTone(880,.25,'sine',.15); /* v3.19.46 random motivational finish */
   haptic([40,60,40]);
 }
 function wsVoiceTick(){
@@ -502,17 +502,23 @@ function wsVoiceTick(){
   const sec=Math.floor(loc),key=cyc+'/'+pi+'/'+sec;
   if(key!==WS._vcKey){WS._vcKey=key;wsVoiceCue(pi,sec,cyc,vs);}
 }
+let _lastPause='',_lastMot='';
+function wsPauseSay(){const pool=['pause1','pause2','pause3','pause4'].filter(n=>n!==_lastPause);const n=pool.length?pool[Math.floor(Math.random()*pool.length)]:'pause1';_lastPause=n;wsVSay(n);} /* v3.19.46 random pause cues (no immediate repeat) */
+function wsMotSay(ex){const e=ex&&EX[ex],codes=e?(e.mus||[]).map(m=>m[1]):[];let pool=['mot1','mot2','mot3','mot4','mot5','mot6'];
+ if(codes.includes('erector'))pool=['back1','back2','back3'];
+ else if(codes.includes('pec'))pool=['chest1','chest2','chest3'];
+ else if(codes.some(c=>c==='glutes'||c==='quads'||c==='hams'||c==='calves'||c==='adductor'))pool=['leg2','leg3'];
+ const p=pool.filter(n=>n!==_lastMot);const n=p.length?p[Math.floor(Math.random()*p.length)]:pool[0];_lastMot=n;wsVSay(n);} /* v3.19.46 random motivational finish, categorized: erector->back phrases, pec->chest, legs->leg phrases, else general */
 function wsVoiceCue(pi,sec,cyc,vs){
   const nums=['n1','n2','n3','n4','n5'];
   const rem=(WS._repTarget||10)-cyc;
   if(vs.mode==='beep'){if(pi===0&&sec===0&&rem<=2){wsTone(rem===1?1046:880,.3,'sine',.16);return;}wsTone(sec===0?(pi===2?880:pi===0?520:700):660,sec===0?.16:.07,'sine',sec===0?.15:.08);return;}
   if(vs.mode!=='voice')return;
   if(pi===0&&sec===0&&rem===2){wsVSay('twoleft');return;}
-  if(pi===0&&sec===0&&rem===1){wsVSay('lastrep');return;}
-  if(pi===0){if(sec<5)wsVSay(nums[sec]);else wsTone(660,.07,'sine',.07);}
+  if(pi===0&&sec===0&&rem===1){wsMotSay((wsA()&&wsA().exs[WS.gi]||{}).ex);return;} /* v3.19.46 final-rep shout (old recorded-voice lastrep clip retired) */
+  if(pi===0){const d=Math.round((WS._vDurs&&WS._vDurs[0])||0),idx=d-1-sec;if(idx>=0&&idx<5)wsVSay(nums[idx]);else if(sec<5)wsTone(660,.07,'sine',.07);} /* v3.19.46 eccentric counts DOWN remaining seconds (3,2,1) */
   else if(pi===2){if(sec===0)wsVSay('go');else if(sec-1<5)wsVSay(nums[sec-1]);}
-  else if(sec===0){if(pi===3&&vs.cycle)wsVSay(nums[Math.min(4,Math.max(0,cyc))]);else wsTone(587,.2,'sine',.11);}
-  else if(sec-1<5)wsVSay(nums[sec-1]);
+  else if(sec===0){wsPauseSay();} /* v3.19.46 pause phases: random مکث/نگه دار cue on arrival, NO numbers (0s pauses never reach here — skipped in tick) */
 }
 /* ---------- 10 Safe exit / menu / offline ---------- */
 function wsOpenMenu(){
