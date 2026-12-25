@@ -716,3 +716,72 @@
 #adminApp .aa-ovx .ovx-intel-statsrow h4 small{color:var(--g-dim);font-weight:500}
 #adminApp .aa-ovx .ovx-intel-statbars{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
 @media(max-width:860px){#adminApp .aa-ovx .ovx-intel-statbars{grid-template-columns:1fr}}
+
+/* ===== v3.19.55 Overview focus mode (fullscreen workspace) ===== */
+#adminApp.ovx-focus .aa-topbar{display:none}
+#adminApp.ovx-focus .aa-mtabs{display:none!important}
+#adminApp.ovx-focus .aa-scroll{max-width:min(1760px,100%)}
+#adminApp.ovx-focus .aa-side{position:fixed;top:0;bottom:0;inset-inline-start:0;z-index:160;width:min(272px,86vw);transform:translateX(112%);transition:transform .38s cubic-bezier(.22,1,.36,1);box-shadow:-20px 0 55px rgba(0,0,0,.5);padding-top:78px}
+#adminApp.ovx-focus.ovx-drawer .aa-side{transform:none}
+#adminApp .aa-ovxscrim{display:none}
+#adminApp.ovx-focus.ovx-drawer .aa-ovxscrim{display:block;position:fixed;inset:0;z-index:150;background:rgba(3,7,14,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);cursor:pointer}
+#adminApp .aa-ovxbar{display:none}
+#adminApp.ovx-focus .aa-ovxbar{display:flex;position:fixed;top:12px;inset-inline:14px;z-index:170;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
+#adminApp .aa-ovxbar-grp{display:flex;align-items:center;gap:9px;pointer-events:none}
+#adminApp .aa-ovxbar-grp>*{pointer-events:auto}
+#adminApp .aa-ovxbar-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:43px;padding:0 15px;border-radius:15px;background:rgba(9,20,39,.80);border:1px solid rgba(148,197,255,.30);color:#eaf4ff;font-size:13px;font-weight:800;backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);box-shadow:0 12px 28px rgba(2,8,20,.45),inset 0 1px 0 rgba(255,255,255,.12);transition:border-color .15s,background .15s,transform .08s;cursor:pointer}
+#adminApp .aa-ovxbar-btn:hover{border-color:rgba(34,211,238,.65);background:rgba(13,30,56,.88)}
+#adminApp .aa-ovxbar-btn:active{transform:translateY(1px)}
+#adminApp .aa-ovxbar-btn.ic{width:43px;padding:0;font-size:17px}
+#adminApp .aa-ovxbar-btn .ic-close,#adminApp .aa-ovxbar-btn .lb-close{display:none}
+#adminApp.ovx-drawer .aa-ovxbar-btn .ic-close,#adminApp.ovx-drawer .aa-ovxbar-btn .lb-close{display:inline}
+#adminApp.ovx-drawer .aa-ovxbar-btn .ic-open,#adminApp.ovx-drawer .aa-ovxbar-btn .lb-open{display:none}
+#adminApp .aa-ovxbar-title{display:inline-flex;align-items:center;height:43px;padding:0 16px;border-radius:15px;background:rgba(9,20,39,.62);border:1px solid rgba(148,197,255,.20);color:#eaf4ff;font-size:13.5px;font-weight:800;backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%)}
+#adminApp.ovx-focus .aa-ov.aa-ovx{margin-top:56px}
+
+/* ===== v3.19.55 modern Overview skeleton ===== */
+#adminApp .aa-ov.aa-ovx{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "intel" "strip" "main";gap:16px;padding:20px;border-radius:28px;background:radial-gradient(980px 540px at 88% -10%,rgba(34,211,238,.22),transparent 60%),radial-gradient(820px 600px at -12% 112%,rgba(45,212,191,.16),transparent 60%),radial-gradient(520px 300px at 45% 118%,rgba(59,130,246,.13),transparent 65%),radial-gradient(420px 240px at 8% -6%,rgba(186,252,80,.07),transparent 60%),linear-gradient(160deg,#0c1c34,#071222 55%,#0a1d36)}
+#adminApp .aa-ov.aa-ovx .aa-ov-strip{grid-area:strip;padding:14px 16px 8px}
+#adminApp .aa-ov.aa-ovx .aa-ov-list{display:flex;flex-direction:row;gap:10px;max-height:none;overflow-x:auto;overflow-y:hidden;padding:6px 2px 12px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(34,211,238,.45) transparent}
+#adminApp .aa-ov.aa-ovx .aa-ov-list::-webkit-scrollbar{height:6px}
+#adminApp .aa-ov.aa-ovx .aa-ov-list::-webkit-scrollbar-thumb{background:rgba(34,211,238,.4);border-radius:99px}
+#adminApp .aa-ov.aa-ovx .aa-ov-list::-webkit-scrollbar-track{background:transparent}
+#adminApp .aa-ov.aa-ovx .aa-ov-m{flex:0 0 auto;width:244px;scroll-snap-align:start;padding:11px 13px;border-radius:17px;background:rgba(255,255,255,.04);border:1px solid rgba(148,197,255,.14);transition:border-color .15s,background .15s,transform .12s}
+#adminApp .aa-ov.aa-ovx .aa-ov-m:hover{background:rgba(255,255,255,.07);transform:translateY(-1px)}
+#adminApp .aa-ov.aa-ovx .aa-ov-m.on{background:linear-gradient(120deg,rgba(34,211,238,.20),rgba(45,212,191,.08));border-color:rgba(34,211,238,.55);box-shadow:0 8px 22px rgba(2,20,40,.35)}
+#adminApp .aa-ov.aa-ovx .aa-ov-mtx{min-width:0}
+#adminApp .aa-ov.aa-ovx .aa-ov-mtx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#adminApp .aa-ov.aa-ovx .aa-ov-m .aa-ava;background:linear-gradient(145deg,rgba(34,211,238,.35),rgba(45,212,191,.15));border:1px solid rgba(148,197,255,.35)}
+#adminApp .aa-ovx .aa-card{border-radius:22px;padding:20px 22px}
+#adminApp .aa-ovx .aa-chart-h h3{font-size:15.5px;font-weight:850;letter-spacing:-.01em}
+#adminApp .aa-ovx .aa-chart-h p{font-size:11.5px;color:var(--g-dim);margin-top:3px}
+#adminApp .aa-ovx .ovx-hic{width:34px;height:34px;border-radius:12px;background:linear-gradient(145deg,rgba(34,211,238,.30),rgba(45,212,191,.12));border:1px solid rgba(34,211,238,.45);color:#7dd3fc;box-shadow:0 6px 16px rgba(8,145,178,.28),inset 0 1px 0 rgba(255,255,255,.18)}
+#adminApp .aa-ovx .ovx-hic svg{width:18px;height:18px}
+#adminApp .aa-ovx .ovx-intel-hero{padding:22px 24px}
+#adminApp .aa-ovx .ovx-intel-tile{border-radius:18px;padding:15px 16px;background:linear-gradient(155deg,rgba(255,255,255,.07),rgba(255,255,255,.015));border:1px solid rgba(148,197,255,.16);position:relative;overflow:hidden}
+#adminApp .aa-ovx .ovx-intel-tile::before{content:"";position:absolute;top:0;inset-inline:14px;height:2px;border-radius:99px;background:linear-gradient(90deg,transparent,rgba(45,212,191,.75),transparent)}
+#adminApp .aa-ovx .ovx-intel-tile .ovx-tval{font-size:25px;font-weight:900;letter-spacing:-.02em}
+#adminApp .aa-ovx .ovx-kpi{border-radius:18px}
+#adminApp .aa-ovx .aa-minibar{height:7px;background:rgba(148,197,255,.13)}
+#adminApp .aa-ovx .aa-minibar i{background:linear-gradient(90deg,#0ea5b7,#22d3ee,#2dd4bf);box-shadow:0 0 9px rgba(34,211,238,.45)}
+#adminApp .aa-ovx .ovx-intel-musrow{border-radius:16px;padding:11px 13px;border-inline-start:3px solid transparent;transition:border-color .15s,background .15s,transform .1s}
+#adminApp .aa-ovx .ovx-intel-musrow:hover{transform:translateX(-2px)}
+#adminApp .aa-ovx .ovx-intel-musrow.on{border-color:rgba(34,211,238,.55);border-inline-start-color:#2dd4bf;background:linear-gradient(90deg,rgba(34,211,238,.12),rgba(255,255,255,.02))}
+#adminApp .aa-ovx .ovx-intel-seldet{border-radius:16px;padding:13px 15px;background:rgba(8,20,40,.55);border:1px solid rgba(148,197,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+#adminApp .aa-ovx .ovx-intel-sec{padding:6px 4px 2px}
+#adminApp .aa-ovx .ovx-intel-sec h3{font-size:17px;font-weight:900}
+#adminApp .aa-ovx .ovx-topbar{padding:13px 18px;border-radius:20px}
+#adminApp .aa-ovx .ovx-topbar input{border-radius:16px;height:44px;background:rgba(6,14,28,.65);border-color:rgba(148,197,255,.25)}
+#adminApp .aa-ovx .ovx-topbar input:focus{border-color:rgba(34,211,238,.65);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+#adminApp .aa-ovx .ovx-ins li{border-radius:15px;padding:11px 13px}
+#adminApp .aa-ovx .ovx-intel-flags li{border-radius:15px;padding:11px 13px}
+#adminApp .aa-ovx .aa-ov-empty{border-radius:22px}
+@media(min-width:1180px){#adminApp .aa-ovx .ovx-intel-musgrid{grid-template-columns:392px minmax(0,1fr)}}
+@media(max-width:860px){
+ #adminApp .aa-ov.aa-ovx{grid-template-areas:"top" "intel" "strip" "main";padding:12px;border-radius:22px}
+ #adminApp .aa-ov.aa-ovx .aa-ov-m{width:212px}
+ #adminApp.ovx-focus .aa-ov.aa-ovx{margin-top:52px}
+ #adminApp.ovx-focus .aa-ovxbar{top:10px;inset-inline:10px}
+ #adminApp .aa-ovx .aa-card{padding:16px}
+ #adminApp .aa-ovxbar-title{display:none}
+}

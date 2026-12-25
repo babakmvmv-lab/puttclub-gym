@@ -340,11 +340,22 @@ function mountShell(){
      <div class="aa-view-wrap"><div id="aaView" class="aa-scroll"></div></div>
    </div>
    <div id="aaModalHost"></div>
-   <div id="aaToastHost"></div>`;
+   <div id="aaToastHost"></div>
+   <button type="button" class="aa-ovxscrim" data-aa="ovscrim" aria-label="بستن منو"></button>
+   <div class="aa-ovxbar">
+     <div class="aa-ovxbar-grp">
+       <button type="button" data-aa="ovmenu" class="aa-ovxbar-btn wide"><span class="ic-open">☰</span><span class="ic-close">✕</span><span class="lb-open">پنل مدیریت</span><span class="lb-close">بستن منو</span></button>
+       <span class="aa-ovxbar-title">نمای کلی عضو</span>
+     </div>
+     <div class="aa-ovxbar-grp">
+       <button type="button" data-aa="refresh" class="aa-ovxbar-btn ic" title="بروزرسانی">↻</button>
+       <button type="button" data-aa="ovtheme" id="aaThemeBtn2" class="aa-ovxbar-btn ic" title="تم روشن / تیره">◐</button>
+     </div>
+   </div>`;
    el.dataset.mounted='1';
  }
  ST.open=true;
- try{el.classList.toggle('aa-light',ssGet('pcgym.adm.theme')==='light');}catch(e){}el.classList.remove('aa-hide');
+ try{el.classList.toggle('aa-light',ssGet('pcgym.adm.theme')==='light');}catch(e){}el.classList.remove('aa-hide');el.classList.remove('ovx-drawer');
  const fab=document.getElementById('staffFab');if(fab)fab.remove();
  updateChrome();
 }
@@ -376,6 +387,7 @@ function updateChrome(){
   questions:['پرسش‌های اعضا دربارهٔ حرکات','پاسخ مربی دقیقاً در گفت‌وگوی همان حرکت و همان عضو نمایش داده می‌شود'],
   equipment:['بانک مرکزی تجهیزات و باشگاه‌ها','خانواده‌ها و مدل‌ها، تجهیزات هر باشگاه، لینک حرکت↔تجهیز و پوشش تجهیزات اعضا']};
  const t=titles[ST.view]||['مدیریت',''];
+ const _app=document.getElementById('adminApp');if(_app)_app.classList.toggle('ovx-focus',ST.view==='overview');
  const e1=document.getElementById('aaPageTitle'),e2=document.getElementById('aaPageSub');if(e1)e1.textContent=t[0];if(e2)e2.textContent=t[1];
  const nb=document.getElementById('aaNavDesk'),nm=document.getElementById('aaNavMob');
  const navHtml=NAVS.map(([k,l,ic])=>`<button class="${ST.view===k?'on':''}" data-aa="nav" data-v="${k}"><span class="aa-ni">${ic}</span><span>${l}</span>${k==='members'&&ST.members?`<span class="aa-nc num">${FN(ST.members.length)}</span>`:k==='exercises'?`<span class="aa-nc num">${FN(exAll().length)}</span>`:k==='questions'&&ST.qInbox?`<span class="aa-nc num">${FN(ST.qInbox.filter(q=>q.status==='open').length)}</span>`:''}</button>`).join('');
@@ -2237,7 +2249,9 @@ document.addEventListener('click',e=>{
  const act=b.dataset.aa,v=b.dataset.v;
  switch(act){
   case 'open':openAdmin();break;
-  case 'nav':goView(v);break;
+  case 'nav':{const _a=document.getElementById('adminApp');if(_a)_a.classList.remove('ovx-drawer');goView(v);break;}
+  case 'ovmenu':{const _a=document.getElementById('adminApp');if(_a)_a.classList.toggle('ovx-drawer');break;}
+  case 'ovscrim':{const _a=document.getElementById('adminApp');if(_a)_a.classList.remove('ovx-drawer');break;}
   case 'ovpick':loadOv(b.dataset.u);break;
   case 'intelMus':ST.intelMus=b.dataset.m||'';renderView();break;
   case 'intelProg':ST.ovQ=b.dataset.c||'';ST.ovUser='';renderView();break;
@@ -2817,7 +2831,7 @@ function intelGlobalHtml(){
  ).join('');
  const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
  return '<div class="aa-card ovx-intel-hero">'
- +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.54</span></div>'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.55</span></div>'
  +'<div class="ovx-intel-kpis">'
  +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
  +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
@@ -2989,7 +3003,7 @@ function intelMemberHtml(r,A){
 }
 /* ---------- member Overview (square-ui style analytics, data from existing admin_member rpc) ---------- */
 const OV_PLAN=(()=>{try{return PLAN_FA;}catch(e){return {trial:'آزمایشی',starter:'Starter',professional:'Professional',business:'Business',enterprise:'Enterprise'};}})();
-function ovToggleTheme(){const el=document.getElementById('adminApp');if(!el)return;const on=el.classList.toggle('aa-light');try{ssSet('pcgym.adm.theme',on?'light':'dark');}catch(e){}const b=document.getElementById('aaThemeBtn');if(b)b.textContent=on?'☀ تم تیره':'◐ تم روشن';}
+function ovToggleTheme(){const el=document.getElementById('adminApp');if(!el)return;const on=el.classList.toggle('aa-light');try{ssSet('pcgym.adm.theme',on?'light':'dark');}catch(e){}const b=document.getElementById('aaThemeBtn');if(b)b.textContent=on?'☀ تم تیره':'◐ تم روشن';const b2=document.getElementById('aaThemeBtn2');if(b2)b2.textContent=on?'☀':'◐';}
 function ovMembersFiltered(){const q=(ST.ovQ||'').trim().toLowerCase();const all=ST.members||[];if(!q)return all;return all.filter(m=>(((m.name||'')+' '+(m.username||'')+' '+(m.email||'')+' '+(m.program||'')+' '+(m.program_code||'')).toLowerCase().indexOf(q)>=0));}
 function ovDayKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function ovParseDate(s){if(!s)return null;const d=new Date(String(s).slice(0,10)+'T12:00:00');return isNaN(d)?null:d;}
@@ -3066,6 +3080,7 @@ function ovListHtml(){
   +'<small>'+E(m.gender||'')+(ag!=null?' · '+FN(ag)+' ساله':'')+(pl?' · '+E(OV_PLAN[pl]||pl):'')+'</small></span>'
   +'<span class="aa-ov-mside"><span class="num">'+FN(m.sessions_28d||0)+'</span><small>جلسه/۲۸روز</small></span></button>';}).join('');
 }
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const _a=document.getElementById('adminApp');if(_a)_a.classList.remove('ovx-drawer');}});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.ovq!==undefined){ST.ovQ=t.value;const el=document.getElementById('aaOvList');if(el)el.innerHTML=ovListHtml();}});
 function loadOv(u,force){
  if(!u)return;ST.ovUser=u;
@@ -3140,7 +3155,7 @@ function vOverview(){
   :ST.ovData?ovDash(ST.ovData)
   :'<div class="aa-card aa-ov-empty"><div class="aa-ov-big">◈</div><b>عضوی را از فهرست انتخاب کنید</b><p>تمام تحلیل‌های تمرین او — جلسات، حجم، رکوردها، استمرار و روند وزن — این‌جا با نمودار نمایش داده می‌شود.</p></div>';
  return '<div class="aa-ov aa-ovx"><div class="ovx-topbar aa-card"><span class="ovx-logo">'+OVIC.search+'</span><div class="ovx-brandtx"><b>نمای کلی عضو</b><small>تحلیل تمرین، حجم، رکوردها و استمرار</small></div><input data-ovq="1" type="search" placeholder="جستجو در اعضا: نام، نام کاربری، برنامه…" value="'+E(ST.ovQ||'')+'"></div>'
- +intelGlobalHtml()+'<div class="aa-ov-pick aa-card"><div class="aa-ov-pickh"><h3>انتخاب عضو</h3><span class="aa-pill num">'+FN((ST.members||[]).length)+' عضو</span></div>'
+ +intelGlobalHtml()+'<div class="aa-ov-strip aa-card"><div class="aa-ov-pickh"><h3>انتخاب عضو</h3><span class="aa-pill num">'+FN((ST.members||[]).length)+' عضو</span></div>'
  
  +'<div id="aaOvList" class="aa-ov-list">'+ovListHtml()+'</div></div>'
  +'<div class="aa-ov-main">'+right+'</div></div>';
