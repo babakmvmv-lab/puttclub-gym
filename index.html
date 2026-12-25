@@ -1364,6 +1364,12 @@ body.ipfull{overflow:hidden}
 #adminApp .aa-ovx .ovx-intel-resetgo input:focus{border-color:rgba(248,113,113,.75);box-shadow:0 0 0 3px rgba(248,113,113,.18)}
 #adminApp .aa-ovx .ovx-intel-resetbtns{display:flex;gap:9px;flex-wrap:wrap}
 
+/* ===== v3.19.57 question affordances ===== */
+#adminApp .aa-ovxbar-badge{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;font-weight:900;box-shadow:0 4px 12px rgba(239,68,68,.45)}
+#adminApp .aa-ovx .aa-qcard{background:rgba(255,255,255,.03);border:1px solid rgba(148,197,255,.14);border-radius:16px;padding:13px 15px}
+#adminApp .aa-ovx .aa-qcard textarea{border-radius:13px;background:rgba(6,14,28,.65);border-color:rgba(148,197,255,.25);color:var(--g-tx)}
+#adminApp .aa-ovx .aa-qcard textarea:focus{border-color:rgba(34,211,238,.6);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+
 /* ===== Workout Session Player v2 (poster 2.0) — scoped under .w2 so the rest of the app is untouched ===== */
 .w2{
  --w-bg:#050608;--w-bg2:#090C0E;--w-card:#0D1113;--w-card2:#12171A;--w-line:rgba(255,255,255,.10);
@@ -1630,7 +1636,7 @@ body.ipfull .w2-slotwrap{overflow:visible}
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.56'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.57'};
 const GEO={"m":{"c":[0.1715,0.8465],"top":0.1784,"neck":[0.2733,0.4562,0.5425],"chest":[0.3353,0.385,0.615],"waist":[0.4289,0.405,0.5938],"hip":[0.5043,0.3812,0.6162],"biceps":[0.3645,0.32,0.374],"forearm":[0.4396,0.305,0.3575],"thigh":[0.5538,0.505,0.625],"calf":[0.6879,0.5312,0.6075]},"f":{"c":[0.166,0.8438],"top":0.1729,"neck":[0.288,0.465,0.5337],"chest":[0.3397,0.41,0.59],"waist":[0.4155,0.43,0.5687],"hip":[0.4857,0.39,0.6088],"biceps":[0.3664,0.3475,0.4],"forearm":[0.4333,0.3225,0.3675],"thigh":[0.5393,0.505,0.6125],"calf":[0.6821,0.54,0.6075]},"g":{"c":[0.1924,0.8479],"top":0.1993,"neck":[0.2914,0.4637,0.535],"chest":[0.343,0.405,0.595],"waist":[0.4187,0.4188,0.5813],"hip":[0.4888,0.395,0.6025],"biceps":[0.368,0.355,0.4075],"forearm":[0.4373,0.33,0.3725],"thigh":[0.5424,0.5038,0.6062],"calf":[0.6869,0.535,0.6062]},"t":{"c":[0.1931,0.8465],"top":0.2,"neck":[0.2955,0.4662,0.5325],"chest":[0.3548,0.38,0.62],"waist":[0.4444,0.3937,0.605],"hip":[0.5165,0.3912,0.6075],"biceps":[0.3825,0.3325,0.4],"forearm":[0.4545,0.31,0.3663],"thigh":[0.564,0.5012,0.615],"calf":[0.6922,0.525,0.6112]}};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -2388,7 +2394,7 @@ function finish(){
 /* ---------- offline package: all heavy files (3D player + images) live in IndexedDB.
    Downloaded once via the «بروزرسانی» screen; later only changed files (by hash) are fetched.
    version.json is always read fresh (no cache), so a new release is detected immediately. ---------- */
-const PKG={code:'b1c89dfbca',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_arms_f.webp":["48b0961d3d",80178],"assets/cat_arms_g.webp":["91d4740a81",82918],"assets/cat_arms_m.webp":["55f102d26a",63266],"assets/cat_arms_t.webp":["1e46f36fdc",81464],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_back_f.webp":["a7905e7866",131794],"assets/cat_back_g.webp":["b49818377c",97760],"assets/cat_back_m.webp":["7eedda9928",48740],"assets/cat_back_t.webp":["1fbb7b538c",139886],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_chest_f.webp":["358b698849",122808],"assets/cat_chest_g.webp":["47765b151f",100462],"assets/cat_chest_m.webp":["f3272672fa",49214],"assets/cat_chest_t.webp":["ec98fb7244",97432],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_core_f.webp":["a72b712491",68160],"assets/cat_core_g.webp":["50bc152f69",72382],"assets/cat_core_m.webp":["5e15fdfe18",108148],"assets/cat_core_t.webp":["06da9399d6",82482],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_golf_f.webp":["0e939a2a82",130810],"assets/cat_golf_g.webp":["8bb68586af",85512],"assets/cat_golf_m.webp":["2c54535d96",59480],"assets/cat_golf_t.webp":["59fa8c2211",83182],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_f.webp":["8a7a499154",118686],"assets/cat_lower_body_g.webp":["553d2dd046",98406],"assets/cat_lower_body_m.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_t.webp":["f7e7335a3d",116696],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_neck_f.webp":["ed6d3d92da",75562],"assets/cat_neck_g.webp":["b674ad0d58",85044],"assets/cat_neck_m.webp":["b7e0720f95",66804],"assets/cat_neck_t.webp":["08972b6def",92136],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/cat_shoulders_f.webp":["9779997e46",118886],"assets/cat_shoulders_g.webp":["7de743b516",107290],"assets/cat_shoulders_m.webp":["ad485f98df",64958],"assets/cat_shoulders_t.webp":["dc454223e3",127640],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["5068a8886a",244666],"assets/poster_M10.jpg":["f91aef05fb",293889],"assets/poster_M11.jpg":["dc642aed73",300653],"assets/poster_M12.jpg":["5c87777aca",252605],"assets/poster_M13.jpg":["5701e37e7e",302165],"assets/poster_M14.jpg":["40da4b68c9",236320],"assets/poster_M15.jpg":["5b518878ba",299947],"assets/poster_P01.jpg":["4de816e9d0",204519],"assets/poster_W06.jpg":["d0939a367f",245071],"assets/poster_W07.jpg":["8a6bc0016c",262100],"assets/poster_W08.jpg":["9da015ade7",222122],"assets/poster_W09.jpg":["73b2ea917d",287490],"assets/poster_W10.jpg":["fb55ddd31b",251426],"assets/poster_W11.jpg":["bc3ef5d593",224606],"assets/poster_W12.jpg":["24e7c3788a",247816],"assets/poster_W13.jpg":["654966c062",257367],"assets/poster_W14.jpg":["b7f894bc1a",194883],"assets/poster_W15.jpg":["1da90db2be",189497],"assets/poster_W16.jpg":["58fa7047ac",243654],"assets/poster_W17.jpg":["3817bf9303",249688],"assets/audio/back1.mp3":["2c9e477fbc",17901],"assets/audio/back2.mp3":["dc49b3f755",16461],"assets/audio/back3.mp3":["fc5ad306fe",18189],"assets/audio/chest1.mp3":["da90dd9767",17421],"assets/audio/chest2.mp3":["318f3393cc",20301],"assets/audio/chest3.mp3":["9356261730",17421],"assets/audio/go.mp3":["0c9778eb84",5613],"assets/audio/leg2.mp3":["5ca811b4e0",14061],"assets/audio/leg3.mp3":["1d938fe0c2",16461],"assets/audio/mot1.mp3":["730f38f151",11469],"assets/audio/mot2.mp3":["f19ce804e3",7053],"assets/audio/mot3.mp3":["1084e46104",10989],"assets/audio/mot4.mp3":["5f385442f2",10701],"assets/audio/mot5.mp3":["68f43b4b09",6861],"assets/audio/mot6.mp3":["1da337917b",8109],"assets/audio/n1.mp3":["3ba7447611",5421],"assets/audio/n2.mp3":["66c6c3af53",4461],"assets/audio/n3.mp3":["8716a2b44f",4653],"assets/audio/n4.mp3":["8c3fe83162",6093],"assets/audio/n5.mp3":["1f3e40ea15",6189],"assets/audio/pause1.mp3":["4f2026e2b5",9741],"assets/audio/pause2.mp3":["34a92740c9",5613],"assets/audio/pause3.mp3":["adc68aba11",11853],"assets/audio/pause4.mp3":["4bfdef3d21",10413],"assets/audio/ready.mp3":["02d9998ab3",8781],"assets/audio/twoleft.mp3":["7442b75870",8781],"play/bench-press.html":["fc49ad240f",18382984]}};   // what THIS build expects: {path:[hash,bytes]}
+const PKG={code:'5b1dc59509',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_arms_f.webp":["48b0961d3d",80178],"assets/cat_arms_g.webp":["91d4740a81",82918],"assets/cat_arms_m.webp":["55f102d26a",63266],"assets/cat_arms_t.webp":["1e46f36fdc",81464],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_back_f.webp":["a7905e7866",131794],"assets/cat_back_g.webp":["b49818377c",97760],"assets/cat_back_m.webp":["7eedda9928",48740],"assets/cat_back_t.webp":["1fbb7b538c",139886],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_chest_f.webp":["358b698849",122808],"assets/cat_chest_g.webp":["47765b151f",100462],"assets/cat_chest_m.webp":["f3272672fa",49214],"assets/cat_chest_t.webp":["ec98fb7244",97432],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_core_f.webp":["a72b712491",68160],"assets/cat_core_g.webp":["50bc152f69",72382],"assets/cat_core_m.webp":["5e15fdfe18",108148],"assets/cat_core_t.webp":["06da9399d6",82482],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_golf_f.webp":["0e939a2a82",130810],"assets/cat_golf_g.webp":["8bb68586af",85512],"assets/cat_golf_m.webp":["2c54535d96",59480],"assets/cat_golf_t.webp":["59fa8c2211",83182],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_f.webp":["8a7a499154",118686],"assets/cat_lower_body_g.webp":["553d2dd046",98406],"assets/cat_lower_body_m.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_t.webp":["f7e7335a3d",116696],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_neck_f.webp":["ed6d3d92da",75562],"assets/cat_neck_g.webp":["b674ad0d58",85044],"assets/cat_neck_m.webp":["b7e0720f95",66804],"assets/cat_neck_t.webp":["08972b6def",92136],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/cat_shoulders_f.webp":["9779997e46",118886],"assets/cat_shoulders_g.webp":["7de743b516",107290],"assets/cat_shoulders_m.webp":["ad485f98df",64958],"assets/cat_shoulders_t.webp":["dc454223e3",127640],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["5068a8886a",244666],"assets/poster_M10.jpg":["f91aef05fb",293889],"assets/poster_M11.jpg":["dc642aed73",300653],"assets/poster_M12.jpg":["5c87777aca",252605],"assets/poster_M13.jpg":["5701e37e7e",302165],"assets/poster_M14.jpg":["40da4b68c9",236320],"assets/poster_M15.jpg":["5b518878ba",299947],"assets/poster_P01.jpg":["4de816e9d0",204519],"assets/poster_W06.jpg":["d0939a367f",245071],"assets/poster_W07.jpg":["8a6bc0016c",262100],"assets/poster_W08.jpg":["9da015ade7",222122],"assets/poster_W09.jpg":["73b2ea917d",287490],"assets/poster_W10.jpg":["fb55ddd31b",251426],"assets/poster_W11.jpg":["bc3ef5d593",224606],"assets/poster_W12.jpg":["24e7c3788a",247816],"assets/poster_W13.jpg":["654966c062",257367],"assets/poster_W14.jpg":["b7f894bc1a",194883],"assets/poster_W15.jpg":["1da90db2be",189497],"assets/poster_W16.jpg":["58fa7047ac",243654],"assets/poster_W17.jpg":["3817bf9303",249688],"assets/audio/back1.mp3":["2c9e477fbc",17901],"assets/audio/back2.mp3":["dc49b3f755",16461],"assets/audio/back3.mp3":["fc5ad306fe",18189],"assets/audio/chest1.mp3":["da90dd9767",17421],"assets/audio/chest2.mp3":["318f3393cc",20301],"assets/audio/chest3.mp3":["9356261730",17421],"assets/audio/go.mp3":["0c9778eb84",5613],"assets/audio/leg2.mp3":["5ca811b4e0",14061],"assets/audio/leg3.mp3":["1d938fe0c2",16461],"assets/audio/mot1.mp3":["730f38f151",11469],"assets/audio/mot2.mp3":["f19ce804e3",7053],"assets/audio/mot3.mp3":["1084e46104",10989],"assets/audio/mot4.mp3":["5f385442f2",10701],"assets/audio/mot5.mp3":["68f43b4b09",6861],"assets/audio/mot6.mp3":["1da337917b",8109],"assets/audio/n1.mp3":["3ba7447611",5421],"assets/audio/n2.mp3":["66c6c3af53",4461],"assets/audio/n3.mp3":["8716a2b44f",4653],"assets/audio/n4.mp3":["8c3fe83162",6093],"assets/audio/n5.mp3":["1f3e40ea15",6189],"assets/audio/pause1.mp3":["4f2026e2b5",9741],"assets/audio/pause2.mp3":["34a92740c9",5613],"assets/audio/pause3.mp3":["adc68aba11",11853],"assets/audio/pause4.mp3":["4bfdef3d21",10413],"assets/audio/ready.mp3":["02d9998ab3",8781],"assets/audio/twoleft.mp3":["7442b75870",8781],"play/bench-press.html":["fc49ad240f",18382984]}};   // what THIS build expects: {path:[hash,bytes]}
 const PK={db:null,urls:{},meta:LS.get('pcgym.pkg')||{},checked:0,busy:false};
 function pkDB(){return PK.db||(PK.db=new Promise((ok,no)=>{const r=indexedDB.open('pcgym-pkg',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}));}
 async function pkTx(mode,fn){const db=await pkDB();return new Promise((ok,no)=>{const t=db.transaction('f',mode),st=t.objectStore('f');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
@@ -7278,7 +7284,7 @@ const ST={
  ed:null,edBusy:false,edCurDay:0,
  mCur:null,mDraft:null,mLoading:false,mReq:0,
  asProg:'',asAud:{m:true,f:true,g:true,t:true},asQ:'',asSel:new Set(),asStart:'',asNote:'',asBusy:false,asTouchedSel:false,
- pickerCat:'all',pickerQ:'',pickMode:'all',eqData:null,eqErr:'',qInbox:null,qErr:'',qStatus:'open',eqQ:'',eqFam:'all',eqAct:'all',edMemberCodes:null,
+ pickerCat:'all',pickerQ:'',pickMode:'all',eqData:null,eqErr:'',qInbox:null,qErr:'',qStatus:'open',qOpenN:null,eqQ:'',eqFam:'all',eqAct:'all',edMemberCodes:null,
  exQ:'',exCat:'all',exSec:'all',exG13:'all',exM2:'all',exGrp:'all',exSt:'all',rv:null,
  modals:[],confirmCb:null,mReqTag:0,
  p3:null
@@ -7534,7 +7540,7 @@ function mountShell(){
    <button type="button" class="aa-ovxscrim" data-aa="ovscrim" aria-label="بستن منو"></button>
    <div class="aa-ovxbar">
      <div class="aa-ovxbar-grp">
-       <button type="button" data-aa="ovmenu" class="aa-ovxbar-btn wide"><span class="ic-open">☰</span><span class="ic-close">✕</span><span class="lb-open">پنل مدیریت</span><span class="lb-close">بستن منو</span></button>
+       <button type="button" data-aa="ovmenu" class="aa-ovxbar-btn wide"><span class="ic-open">☰</span><span class="ic-close">✕</span><span class="lb-open">پنل مدیریت</span><span class="lb-close">بستن منو</span><span class="aa-ovxbar-badge" id="aaOvxQBadge" style="display:none"></span></button>
        <span class="aa-ovxbar-title">نمای کلی عضو</span>
      </div>
      <div class="aa-ovxbar-grp">
@@ -7583,6 +7589,7 @@ function updateChrome(){
  const navHtml=NAVS.map(([k,l,ic])=>`<button class="${ST.view===k?'on':''}" data-aa="nav" data-v="${k}"><span class="aa-ni">${ic}</span><span>${l}</span>${k==='members'&&ST.members?`<span class="aa-nc num">${FN(ST.members.length)}</span>`:k==='exercises'?`<span class="aa-nc num">${FN(exAll().length)}</span>`:k==='questions'&&ST.qInbox?`<span class="aa-nc num">${FN(ST.qInbox.filter(q=>q.status==='open').length)}</span>`:''}</button>`).join('');
  if(nb)nb.innerHTML=navHtml;
  if(nm)nm.innerHTML=NAVS.map(([k,l])=>`<button class="${ST.view===k?'on':''}" data-aa="nav" data-v="${k}">${l}</button>`).join('');
+ const qb=document.getElementById('aaOvxQBadge');if(qb){const nq=(ST.qOpenN!=null?ST.qOpenN:(ST.qInbox?ST.qInbox.filter(q=>q.status==='open').length:0));qb.textContent=FN(nq);qb.style.display=nq>0?'inline-flex':'none';}
  const an=document.getElementById('aaSideName'),av=document.getElementById('aaSideAva');
  if(an)an.textContent=(S.prof&&S.prof.name)||(S.prof&&S.prof.user)||'مدیر';
  if(av)av.textContent=initials((S.prof&&S.prof.name)||'',(S.prof&&S.prof.user)||'A');
@@ -7611,7 +7618,7 @@ function goView(v){
 }
 function ensureForView(v,force){
  if(v==='dash'){if(force||!ST.stats||ST.statsDays!==ST._askedDays)loadStats(force||!ST.stats);}
- if(v==='overview'){if(force||!ST.members){const pr=loadMembers(force);if(pr&&pr.then)pr.then(()=>{if(ST.view==='overview')renderView();});}if(force||!ST.progs){const pp=loadProgs(force);if(pp&&pp.then)pp.then(()=>{if(ST.view==='overview')renderView();});}if(force||!ST.stats){const ps=loadStats(force||!ST.stats);if(ps&&ps.then)ps.then(()=>{if(ST.view==='overview')renderView();});}if(ST.ovUser&&(!ST.ovData||force))loadOv(ST.ovUser,force);}
+ if(v==='overview'){if(force||!ST.members){const pr=loadMembers(force);if(pr&&pr.then)pr.then(()=>{if(ST.view==='overview')renderView();});}if(force||!ST.progs){const pp=loadProgs(force);if(pp&&pp.then)pp.then(()=>{if(ST.view==='overview')renderView();});}if(force||!ST.stats){const ps=loadStats(force||!ST.stats);if(ps&&ps.then)ps.then(()=>{if(ST.view==='overview')renderView();});}if(ST.ovUser&&(!ST.ovData||force))loadOv(ST.ovUser,force);}refreshQOpen();
  if(v==='members'){if(force||!ST.members)loadMembers(force);if(force||!ST.progs)loadProgs(force);}
  if(v==='plans'){if(force||!ST.meta)loadMeta(force);}
  if(v==='programs'){if(force||!ST.progs)loadProgs(force);}
@@ -8283,7 +8290,7 @@ function vMemberModalBody(){
     </div>
     <div style="line-height:1.9;margin-top:4px"><b>عضو:</b> ${E(q.body||'')}</div>
     ${(q.replies||[]).map(rp=>`<div class="aa-qr2 ${rp.author_role==='coach'?'coach':''}"><b>${E(rp.author_name||(rp.author_role==='coach'?'مربی':'عضو'))}</b> <span class="aa-dim" style="font-size:10.5px">${fmtDT(rp.created_at)}</span><div>${E(rp.body||'')}</div></div>`).join('')}
-    ${q.status!=='closed'?`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input id="mq-${E(q.id)}" placeholder="پاسخ مربی…" style="flex:1;min-width:200px"><button type="button" class="aa-btn sm aa-btn-gold" data-aa="mQReply" data-qid="${E(q.id)}">پاسخ</button><button type="button" class="aa-btn sm" data-aa="mQStatus" data-qid="${E(q.id)}" data-s="closed">بستن پرسش</button></div>`
+    ${q.status!=='closed'?`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><textarea id="mq-${E(q.id)}" rows="2" placeholder="پاسخ مربی…" style="flex:1;min-width:200px;resize:vertical"></textarea><button type="button" class="aa-btn sm aa-btn-gold" data-aa="mQReply" data-qid="${E(q.id)}">پاسخ</button><button type="button" class="aa-btn sm" data-aa="mQStatus" data-qid="${E(q.id)}" data-s="closed">بستن پرسش</button></div>`
      :`<button type="button" class="aa-btn sm" data-aa="mQStatus" data-qid="${E(q.id)}" data-s="open" style="margin-top:8px">بازگشایی پرسش</button>`}
    </div>`).join(''))
   :'<div class="aa-muted">این عضو هنوز دربارهٔ حرکاتش پرسشی نپرسیده است.</div>'}
@@ -9125,11 +9132,12 @@ async function loadEqData(force){
  if(ST.view==='equipment')renderView();
  return ST.eqData;
 }
+async function refreshQOpen(){try{const j=await call('questions_inbox',{status:'open'});ST.qOpenN=(j.questions||[]).length;}catch(e){}updateChrome();}
 async function loadQInbox(){
  try{const j=await call('questions_inbox',{status:(ST.qStatus==='all'?'':ST.qStatus)});ST.qInbox=j.questions||[];ST.qErr='';}
  catch(e){ST.qErr=e.message||'بارگذاری پرسش‌ها انجام نشد';ST.qInbox=null;}
  if(ST.view==='questions')renderView();
- updateChrome();
+ updateChrome();refreshQOpen();
 }
 async function reloadMemberModal(u){
  try{const fresh=await call('admin_member',{username:u});if(ST.mCur&&ST.mCur.username===u){ST.mCur=fresh;ST.mDraft=mDraftFrom(fresh);updateModal('memberModal',{body:vMemberModalBody(),foot:memberFootHTML()});}}catch(e){}
@@ -9175,7 +9183,7 @@ function vQuestions(){
    <div style="line-height:1.9"><b>پرسش عضو:</b> ${E(q.body||'')}</div>
    <div class="aa-dim" style="font-size:11px;margin-top:2px">${fmtDT(q.created_at)} · آخرین فعالیت: ${fmtDT(q.last_at)}</div>
    ${reps}
-   ${q.status!=='closed'?`<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="qrep-${E(q.id)}" placeholder="پاسخ مربی به این پرسش…" style="flex:1;min-width:220px"><button type="button" class="aa-btn sm aa-btn-gold" data-aa="qReply" data-qid="${E(q.id)}">ارسال پاسخ</button></div>`:''}
+   ${q.status!=='closed'?`<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><textarea id="qrep-${E(q.id)}" rows="2" placeholder="پاسخ مربی به این پرسش…" style="flex:1;min-width:220px;resize:vertical"></textarea><button type="button" class="aa-btn sm aa-btn-gold" data-aa="qReply" data-qid="${E(q.id)}">ارسال پاسخ مربی</button></div>`:''}
    <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
     <button type="button" class="aa-btn sm aa-btn-out" data-aa="qMember" data-u="${E(q.username||'')}">پروفایل ۳۶۰ عضو</button>
     <button type="button" class="aa-btn sm" data-aa="p3" data-ex="${E(q.exercise_code)}" data-p="m" data-kg="${defKgSafe(q.exercise_code,'m')}">پیش‌نمایش 3D حرکت</button>
@@ -9561,6 +9569,8 @@ document.addEventListener('click',e=>{
   case 'qFilter':ST.qStatus=v;loadQInbox();break;
   case 'qRefresh':loadQInbox();break;
   case 'qReply':replyToQuestion(b.dataset.qid,'qrep-'+b.dataset.qid,()=>loadQInbox());break;
+  case 'ovQReply':replyToQuestion(b.dataset.qid,'ovq-'+b.dataset.qid,()=>{loadOv(ST.ovUser,true);loadQInbox();});break;
+  case 'ovQStatus':setQuestionStatus(b.dataset.qid,b.dataset.s,()=>{loadOv(ST.ovUser,true);loadQInbox();});break;
   case 'qMember':openMember(b.dataset.u);break;
   case 'eqRefresh':loadEqData(true);break;
   case 'eqNew':openEqModal(null);break;
@@ -10024,7 +10034,7 @@ function intelGlobalHtml(){
  ).join('');
  const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
  return '<div class="aa-card ovx-intel-hero">'
- +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.56</span></div>'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.57</span></div>'
  +'<div class="ovx-intel-kpis">'
  +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
  +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
@@ -10186,7 +10196,18 @@ function intelMemberHtml(r,A){
  const tonCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.bb+'</span>تناژ و روند قدرت حرکات</h3><p>تناژ واقعی = مجموع (وزن واقعی × تکرار واقعی) هر حرکت — ۱۲ هفته، قدیمی به جدید</p></div></div>'+(tonRows||'<div class="aa-muted">دادهٔ تناژ کافی ثبت نشده است.</div>')+'</div>';
  const fatCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.flame+'</span>خستگی و ریکاوری عضلات</h3><p>شاخص مدل تحلیلی از حجم، سخت‌تلاشی (RPE≥۸)، بسامد و فاصلهٔ آخرین مواجهه — اندازه‌گیری مستقیم فیزیولوژیک نیست</p></div></div>'+(fatRows||'<div class="aa-muted">دادهٔ کافی برای تحلیل خستگی ثبت نشده است.</div>')+'<p class="ovx-intel-note">محرک (Stimulus) و خستگی تجمعی عمداً جدا نگه داشته شده‌اند و در هم ادغام نمی‌شوند.</p></div>';
  const insCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.trend+'</span>بینش‌های هوشمند مربی</h3><p>هر یافته مستقیم به دادهٔ واقعی همین عضو متصل است</p></div></div>'+(findRows?'<ul class="ovx-ins">'+findRows+'</ul>':'<div class="aa-muted">یافتهٔ معناداری از سوابق فعلی استخراج نشد؛ دادهٔ بیشتری از تمرین ثبت شود تحلیل کامل‌تر می‌شود.</div>')+'</div>';
-  const resetUser=r.username||'';
+  const qs=r.questions||[];
+ const qRows=qs.map(q=>{
+  const reps=(q.replies||[]).map(rp=>'<div class="aa-qr2'+(rp.author_role==='coach'?' coach':'')+'"><b>'+E(rp.author_name||(rp.author_role==='coach'?'مربی':'عضو'))+'</b> <span class="aa-dim" style="font-size:10.5px">'+fmtDT(rp.created_at)+'</span><div>'+E(rp.body||'')+'</div></div>').join('');
+  return '<div class="aa-qcard" style="margin-bottom:10px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>'+E(exName(q.exercise_code))+'</b><span class="ltr aa-dim" style="font-size:11px">'+E(q.exercise_code)+'</span><span class="aa-pill '+(q.status==='open'?'org':q.status==='answered'?'grn':'')+'">'+E(QST_FA_A[q.status]||q.status)+'</span><span class="aa-dim" style="font-size:11px;margin-right:auto">'+fmtDT(q.created_at)+'</span></div>'
+  +'<div style="line-height:1.9;margin-top:6px">'+E(q.body||'')+'</div>'+reps
+  +(q.status!=='closed'
+    ?'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><textarea id="ovq-'+E(q.id)+'" rows="2" placeholder="پاسخ مربی به این پرسش…" style="flex:1;min-width:220px;resize:vertical"></textarea><button type="button" class="aa-btn sm aa-btn-gold" data-aa="ovQReply" data-qid="'+E(q.id)+'">ارسال پاسخ مربی</button><button type="button" class="aa-btn sm" data-aa="ovQStatus" data-qid="'+E(q.id)+'" data-s="closed">بستن پرسش</button></div>'
+    :'<button type="button" class="aa-btn sm" data-aa="ovQStatus" data-qid="'+E(q.id)+'" data-s="open" style="margin-top:8px">بازگشایی پرسش</button>')
+  +'</div>';
+ }).join('');
+ const qCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.user+'</span>پرسش‌های این عضو دربارهٔ حرکات</h3><p>پاسخ شما دقیقاً در گفت‌وگوی همان حرکت در اپ عضو نمایش داده می‌شود</p></div><span class="aa-pill num">'+FN(qs.length)+' پرسش</span></div>'+(qRows||'<div class="aa-muted">این عضو هنوز دربارهٔ حرکاتش پرسشی نپرسیده است.</div>')+'</div>';
+ const resetUser=r.username||'';
  const resetArm=ST.ovResetFor===resetUser;
  const resetCard='<div class="aa-card ovx-chart ovx-intel-card ovx-intel-danger"><div class="aa-chart-h"><div><h3><span class="ovx-hic ovx-hic-red">'+OVIC.flame+'</span>ریست داده‌های تمرینی عضو</h3><p>منطقهٔ خطر — فقط برای حساب‌های تستی و شروع دوباره از صفر</p></div></div>'
  +'<p class="ovx-intel-note" style="color:#fecaca;margin-bottom:12px">با ریست، همهٔ تمرین‌ها و اندازه‌گیری‌های ثبت‌شدهٔ این عضو برای همیشه پاک می‌شود و از این لحظه همهٔ داده‌ها از نو ثبت خواهد شد. حساب کاربری، اشتراک و برنامهٔ تخصیصی دست‌نخورده می‌مانند.</p>'
@@ -10199,7 +10220,7 @@ function intelMemberHtml(r,A){
  +musCard
  +'<div class="ovx-grid2">'+tonCard+fatCard+'</div>'
  +'<div class="ovx-grid2">'+auditHtml+bodyHtml+'</div>'
- +insCard+resetCard
+ +insCard+qCard+resetCard
  +'</div>';
 }
 /* ---------- member Overview (square-ui style analytics, data from existing admin_member rpc) ---------- */

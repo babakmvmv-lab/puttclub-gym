@@ -794,3 +794,9 @@
 #adminApp .aa-ovx .ovx-intel-resetgo input{border-radius:14px;height:44px;background:rgba(20,6,10,.6);border-color:rgba(248,113,113,.4);text-align:center;font-weight:800}
 #adminApp .aa-ovx .ovx-intel-resetgo input:focus{border-color:rgba(248,113,113,.75);box-shadow:0 0 0 3px rgba(248,113,113,.18)}
 #adminApp .aa-ovx .ovx-intel-resetbtns{display:flex;gap:9px;flex-wrap:wrap}
+
+/* ===== v3.19.57 question affordances ===== */
+#adminApp .aa-ovxbar-badge{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;font-weight:900;box-shadow:0 4px 12px rgba(239,68,68,.45)}
+#adminApp .aa-ovx .aa-qcard{background:rgba(255,255,255,.03);border:1px solid rgba(148,197,255,.14);border-radius:16px;padding:13px 15px}
+#adminApp .aa-ovx .aa-qcard textarea{border-radius:13px;background:rgba(6,14,28,.65);border-color:rgba(148,197,255,.25);color:var(--g-tx)}
+#adminApp .aa-ovx .aa-qcard textarea:focus{border-color:rgba(34,211,238,.6);box-shadow:0 0 0 3px rgba(34,211,238,.15)}

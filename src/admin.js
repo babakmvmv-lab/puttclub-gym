@@ -88,7 +88,7 @@ const ST={
  ed:null,edBusy:false,edCurDay:0,
  mCur:null,mDraft:null,mLoading:false,mReq:0,
  asProg:'',asAud:{m:true,f:true,g:true,t:true},asQ:'',asSel:new Set(),asStart:'',asNote:'',asBusy:false,asTouchedSel:false,
- pickerCat:'all',pickerQ:'',pickMode:'all',eqData:null,eqErr:'',qInbox:null,qErr:'',qStatus:'open',eqQ:'',eqFam:'all',eqAct:'all',edMemberCodes:null,
+ pickerCat:'all',pickerQ:'',pickMode:'all',eqData:null,eqErr:'',qInbox:null,qErr:'',qStatus:'open',qOpenN:null,eqQ:'',eqFam:'all',eqAct:'all',edMemberCodes:null,
  exQ:'',exCat:'all',exSec:'all',exG13:'all',exM2:'all',exGrp:'all',exSt:'all',rv:null,
  modals:[],confirmCb:null,mReqTag:0,
  p3:null
@@ -344,7 +344,7 @@ function mountShell(){
    <button type="button" class="aa-ovxscrim" data-aa="ovscrim" aria-label="بستن منو"></button>
    <div class="aa-ovxbar">
      <div class="aa-ovxbar-grp">
-       <button type="button" data-aa="ovmenu" class="aa-ovxbar-btn wide"><span class="ic-open">☰</span><span class="ic-close">✕</span><span class="lb-open">پنل مدیریت</span><span class="lb-close">بستن منو</span></button>
+       <button type="button" data-aa="ovmenu" class="aa-ovxbar-btn wide"><span class="ic-open">☰</span><span class="ic-close">✕</span><span class="lb-open">پنل مدیریت</span><span class="lb-close">بستن منو</span><span class="aa-ovxbar-badge" id="aaOvxQBadge" style="display:none"></span></button>
        <span class="aa-ovxbar-title">نمای کلی عضو</span>
      </div>
      <div class="aa-ovxbar-grp">
@@ -393,6 +393,7 @@ function updateChrome(){
  const navHtml=NAVS.map(([k,l,ic])=>`<button class="${ST.view===k?'on':''}" data-aa="nav" data-v="${k}"><span class="aa-ni">${ic}</span><span>${l}</span>${k==='members'&&ST.members?`<span class="aa-nc num">${FN(ST.members.length)}</span>`:k==='exercises'?`<span class="aa-nc num">${FN(exAll().length)}</span>`:k==='questions'&&ST.qInbox?`<span class="aa-nc num">${FN(ST.qInbox.filter(q=>q.status==='open').length)}</span>`:''}</button>`).join('');
  if(nb)nb.innerHTML=navHtml;
  if(nm)nm.innerHTML=NAVS.map(([k,l])=>`<button class="${ST.view===k?'on':''}" data-aa="nav" data-v="${k}">${l}</button>`).join('');
+ const qb=document.getElementById('aaOvxQBadge');if(qb){const nq=(ST.qOpenN!=null?ST.qOpenN:(ST.qInbox?ST.qInbox.filter(q=>q.status==='open').length:0));qb.textContent=FN(nq);qb.style.display=nq>0?'inline-flex':'none';}
  const an=document.getElementById('aaSideName'),av=document.getElementById('aaSideAva');
  if(an)an.textContent=(S.prof&&S.prof.name)||(S.prof&&S.prof.user)||'مدیر';
  if(av)av.textContent=initials((S.prof&&S.prof.name)||'',(S.prof&&S.prof.user)||'A');
@@ -421,7 +422,7 @@ function goView(v){
 }
 function ensureForView(v,force){
  if(v==='dash'){if(force||!ST.stats||ST.statsDays!==ST._askedDays)loadStats(force||!ST.stats);}
- if(v==='overview'){if(force||!ST.members){const pr=loadMembers(force);if(pr&&pr.then)pr.then(()=>{if(ST.view==='overview')renderView();});}if(force||!ST.progs){const pp=loadProgs(force);if(pp&&pp.then)pp.then(()=>{if(ST.view==='overview')renderView();});}if(force||!ST.stats){const ps=loadStats(force||!ST.stats);if(ps&&ps.then)ps.then(()=>{if(ST.view==='overview')renderView();});}if(ST.ovUser&&(!ST.ovData||force))loadOv(ST.ovUser,force);}
+ if(v==='overview'){if(force||!ST.members){const pr=loadMembers(force);if(pr&&pr.then)pr.then(()=>{if(ST.view==='overview')renderView();});}if(force||!ST.progs){const pp=loadProgs(force);if(pp&&pp.then)pp.then(()=>{if(ST.view==='overview')renderView();});}if(force||!ST.stats){const ps=loadStats(force||!ST.stats);if(ps&&ps.then)ps.then(()=>{if(ST.view==='overview')renderView();});}if(ST.ovUser&&(!ST.ovData||force))loadOv(ST.ovUser,force);}refreshQOpen();
  if(v==='members'){if(force||!ST.members)loadMembers(force);if(force||!ST.progs)loadProgs(force);}
  if(v==='plans'){if(force||!ST.meta)loadMeta(force);}
  if(v==='programs'){if(force||!ST.progs)loadProgs(force);}
@@ -1093,7 +1094,7 @@ function vMemberModalBody(){
     </div>
     <div style="line-height:1.9;margin-top:4px"><b>عضو:</b> ${E(q.body||'')}</div>
     ${(q.replies||[]).map(rp=>`<div class="aa-qr2 ${rp.author_role==='coach'?'coach':''}"><b>${E(rp.author_name||(rp.author_role==='coach'?'مربی':'عضو'))}</b> <span class="aa-dim" style="font-size:10.5px">${fmtDT(rp.created_at)}</span><div>${E(rp.body||'')}</div></div>`).join('')}
-    ${q.status!=='closed'?`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input id="mq-${E(q.id)}" placeholder="پاسخ مربی…" style="flex:1;min-width:200px"><button type="button" class="aa-btn sm aa-btn-gold" data-aa="mQReply" data-qid="${E(q.id)}">پاسخ</button><button type="button" class="aa-btn sm" data-aa="mQStatus" data-qid="${E(q.id)}" data-s="closed">بستن پرسش</button></div>`
+    ${q.status!=='closed'?`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><textarea id="mq-${E(q.id)}" rows="2" placeholder="پاسخ مربی…" style="flex:1;min-width:200px;resize:vertical"></textarea><button type="button" class="aa-btn sm aa-btn-gold" data-aa="mQReply" data-qid="${E(q.id)}">پاسخ</button><button type="button" class="aa-btn sm" data-aa="mQStatus" data-qid="${E(q.id)}" data-s="closed">بستن پرسش</button></div>`
      :`<button type="button" class="aa-btn sm" data-aa="mQStatus" data-qid="${E(q.id)}" data-s="open" style="margin-top:8px">بازگشایی پرسش</button>`}
    </div>`).join(''))
   :'<div class="aa-muted">این عضو هنوز دربارهٔ حرکاتش پرسشی نپرسیده است.</div>'}
@@ -1935,11 +1936,12 @@ async function loadEqData(force){
  if(ST.view==='equipment')renderView();
  return ST.eqData;
 }
+async function refreshQOpen(){try{const j=await call('questions_inbox',{status:'open'});ST.qOpenN=(j.questions||[]).length;}catch(e){}updateChrome();}
 async function loadQInbox(){
  try{const j=await call('questions_inbox',{status:(ST.qStatus==='all'?'':ST.qStatus)});ST.qInbox=j.questions||[];ST.qErr='';}
  catch(e){ST.qErr=e.message||'بارگذاری پرسش‌ها انجام نشد';ST.qInbox=null;}
  if(ST.view==='questions')renderView();
- updateChrome();
+ updateChrome();refreshQOpen();
 }
 async function reloadMemberModal(u){
  try{const fresh=await call('admin_member',{username:u});if(ST.mCur&&ST.mCur.username===u){ST.mCur=fresh;ST.mDraft=mDraftFrom(fresh);updateModal('memberModal',{body:vMemberModalBody(),foot:memberFootHTML()});}}catch(e){}
@@ -1985,7 +1987,7 @@ function vQuestions(){
    <div style="line-height:1.9"><b>پرسش عضو:</b> ${E(q.body||'')}</div>
    <div class="aa-dim" style="font-size:11px;margin-top:2px">${fmtDT(q.created_at)} · آخرین فعالیت: ${fmtDT(q.last_at)}</div>
    ${reps}
-   ${q.status!=='closed'?`<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="qrep-${E(q.id)}" placeholder="پاسخ مربی به این پرسش…" style="flex:1;min-width:220px"><button type="button" class="aa-btn sm aa-btn-gold" data-aa="qReply" data-qid="${E(q.id)}">ارسال پاسخ</button></div>`:''}
+   ${q.status!=='closed'?`<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><textarea id="qrep-${E(q.id)}" rows="2" placeholder="پاسخ مربی به این پرسش…" style="flex:1;min-width:220px;resize:vertical"></textarea><button type="button" class="aa-btn sm aa-btn-gold" data-aa="qReply" data-qid="${E(q.id)}">ارسال پاسخ مربی</button></div>`:''}
    <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
     <button type="button" class="aa-btn sm aa-btn-out" data-aa="qMember" data-u="${E(q.username||'')}">پروفایل ۳۶۰ عضو</button>
     <button type="button" class="aa-btn sm" data-aa="p3" data-ex="${E(q.exercise_code)}" data-p="m" data-kg="${defKgSafe(q.exercise_code,'m')}">پیش‌نمایش 3D حرکت</button>
@@ -2371,6 +2373,8 @@ document.addEventListener('click',e=>{
   case 'qFilter':ST.qStatus=v;loadQInbox();break;
   case 'qRefresh':loadQInbox();break;
   case 'qReply':replyToQuestion(b.dataset.qid,'qrep-'+b.dataset.qid,()=>loadQInbox());break;
+  case 'ovQReply':replyToQuestion(b.dataset.qid,'ovq-'+b.dataset.qid,()=>{loadOv(ST.ovUser,true);loadQInbox();});break;
+  case 'ovQStatus':setQuestionStatus(b.dataset.qid,b.dataset.s,()=>{loadOv(ST.ovUser,true);loadQInbox();});break;
   case 'qMember':openMember(b.dataset.u);break;
   case 'eqRefresh':loadEqData(true);break;
   case 'eqNew':openEqModal(null);break;
@@ -2834,7 +2838,7 @@ function intelGlobalHtml(){
  ).join('');
  const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
  return '<div class="aa-card ovx-intel-hero">'
- +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.56</span></div>'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.57</span></div>'
  +'<div class="ovx-intel-kpis">'
  +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
  +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
@@ -2996,7 +3000,18 @@ function intelMemberHtml(r,A){
  const tonCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.bb+'</span>تناژ و روند قدرت حرکات</h3><p>تناژ واقعی = مجموع (وزن واقعی × تکرار واقعی) هر حرکت — ۱۲ هفته، قدیمی به جدید</p></div></div>'+(tonRows||'<div class="aa-muted">دادهٔ تناژ کافی ثبت نشده است.</div>')+'</div>';
  const fatCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.flame+'</span>خستگی و ریکاوری عضلات</h3><p>شاخص مدل تحلیلی از حجم، سخت‌تلاشی (RPE≥۸)، بسامد و فاصلهٔ آخرین مواجهه — اندازه‌گیری مستقیم فیزیولوژیک نیست</p></div></div>'+(fatRows||'<div class="aa-muted">دادهٔ کافی برای تحلیل خستگی ثبت نشده است.</div>')+'<p class="ovx-intel-note">محرک (Stimulus) و خستگی تجمعی عمداً جدا نگه داشته شده‌اند و در هم ادغام نمی‌شوند.</p></div>';
  const insCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.trend+'</span>بینش‌های هوشمند مربی</h3><p>هر یافته مستقیم به دادهٔ واقعی همین عضو متصل است</p></div></div>'+(findRows?'<ul class="ovx-ins">'+findRows+'</ul>':'<div class="aa-muted">یافتهٔ معناداری از سوابق فعلی استخراج نشد؛ دادهٔ بیشتری از تمرین ثبت شود تحلیل کامل‌تر می‌شود.</div>')+'</div>';
-  const resetUser=r.username||'';
+  const qs=r.questions||[];
+ const qRows=qs.map(q=>{
+  const reps=(q.replies||[]).map(rp=>'<div class="aa-qr2'+(rp.author_role==='coach'?' coach':'')+'"><b>'+E(rp.author_name||(rp.author_role==='coach'?'مربی':'عضو'))+'</b> <span class="aa-dim" style="font-size:10.5px">'+fmtDT(rp.created_at)+'</span><div>'+E(rp.body||'')+'</div></div>').join('');
+  return '<div class="aa-qcard" style="margin-bottom:10px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>'+E(exName(q.exercise_code))+'</b><span class="ltr aa-dim" style="font-size:11px">'+E(q.exercise_code)+'</span><span class="aa-pill '+(q.status==='open'?'org':q.status==='answered'?'grn':'')+'">'+E(QST_FA_A[q.status]||q.status)+'</span><span class="aa-dim" style="font-size:11px;margin-right:auto">'+fmtDT(q.created_at)+'</span></div>'
+  +'<div style="line-height:1.9;margin-top:6px">'+E(q.body||'')+'</div>'+reps
+  +(q.status!=='closed'
+    ?'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><textarea id="ovq-'+E(q.id)+'" rows="2" placeholder="پاسخ مربی به این پرسش…" style="flex:1;min-width:220px;resize:vertical"></textarea><button type="button" class="aa-btn sm aa-btn-gold" data-aa="ovQReply" data-qid="'+E(q.id)+'">ارسال پاسخ مربی</button><button type="button" class="aa-btn sm" data-aa="ovQStatus" data-qid="'+E(q.id)+'" data-s="closed">بستن پرسش</button></div>'
+    :'<button type="button" class="aa-btn sm" data-aa="ovQStatus" data-qid="'+E(q.id)+'" data-s="open" style="margin-top:8px">بازگشایی پرسش</button>')
+  +'</div>';
+ }).join('');
+ const qCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.user+'</span>پرسش‌های این عضو دربارهٔ حرکات</h3><p>پاسخ شما دقیقاً در گفت‌وگوی همان حرکت در اپ عضو نمایش داده می‌شود</p></div><span class="aa-pill num">'+FN(qs.length)+' پرسش</span></div>'+(qRows||'<div class="aa-muted">این عضو هنوز دربارهٔ حرکاتش پرسشی نپرسیده است.</div>')+'</div>';
+ const resetUser=r.username||'';
  const resetArm=ST.ovResetFor===resetUser;
  const resetCard='<div class="aa-card ovx-chart ovx-intel-card ovx-intel-danger"><div class="aa-chart-h"><div><h3><span class="ovx-hic ovx-hic-red">'+OVIC.flame+'</span>ریست داده‌های تمرینی عضو</h3><p>منطقهٔ خطر — فقط برای حساب‌های تستی و شروع دوباره از صفر</p></div></div>'
  +'<p class="ovx-intel-note" style="color:#fecaca;margin-bottom:12px">با ریست، همهٔ تمرین‌ها و اندازه‌گیری‌های ثبت‌شدهٔ این عضو برای همیشه پاک می‌شود و از این لحظه همهٔ داده‌ها از نو ثبت خواهد شد. حساب کاربری، اشتراک و برنامهٔ تخصیصی دست‌نخورده می‌مانند.</p>'
@@ -3009,7 +3024,7 @@ function intelMemberHtml(r,A){
  +musCard
  +'<div class="ovx-grid2">'+tonCard+fatCard+'</div>'
  +'<div class="ovx-grid2">'+auditHtml+bodyHtml+'</div>'
- +insCard+resetCard
+ +insCard+qCard+resetCard
  +'</div>';
 }
 /* ---------- member Overview (square-ui style analytics, data from existing admin_member rpc) ---------- */
