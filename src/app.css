@@ -217,8 +217,8 @@ svg{display:block}
 /* push screen (session) */
 .push{position:absolute;inset:0;z-index:40;background:#000;transform:translateX(-100%);transition:transform .45s var(--ease);display:flex;flex-direction:column}
 .push.on{transform:none}
-.push.on.still{transform:none!important;transition:none} /* v3.19.47: after slide-in, fully demote push layer (transformed ancestors break iOS touch scroll of #pbody) */
-.push .bar{height:calc(var(--sat) + 52px);padding:var(--sat) 8px 0;display:flex;align-items:center;justify-content:space-between;flex:none;background:rgba(0,0,0,.65);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);position:absolute;top:0;inset-inline:0;z-index:3;border-bottom:.5px solid transparent;transition:border-color .2s}
+/* v3.19.50: .still demotion REMOVED — prime suspect in iOS #push layer desync (dead back button + unpainted rows); .push.on already has transform:none */
+.push .bar{height:calc(var(--sat) + 52px);padding:var(--sat) 8px 0;display:flex;align-items:center;justify-content:space-between;flex:none;background:rgba(0,0,0,.85) /* v3.19.50: no backdrop-filter (iOS hit-test/paint quirks on .bar) */;position:absolute;top:0;inset-inline:0;z-index:3;border-bottom:.5px solid transparent;transition:border-color .2s}
 .push .bar.sc{border-color:var(--sep)}
 .push .bar .bk{display:flex;align-items:center;gap:2px;color:var(--gold);font-size:16px;height:44px;padding:0 8px}
 .push .bar .clock{font-size:17px;font-weight:800;color:var(--gold2);direction:ltr;padding:0 12px;font-feature-settings:"tnum" 1}
