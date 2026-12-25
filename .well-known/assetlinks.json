@@ -1,0 +1,1 @@
+[{"relation":["delegate_permission/common.handle_all_urls","delegate_permission/common.get_login_creds"],"target":{"namespace":"android_app","package_name":"ir.puttclub.gym","sha256_cert_fingerprints":["26:68:6B:A0:C1:BB:38:D8:E5:F1:81:9E:86:93:62:CA:ED:65:85:DD:B2:A0:18:4F:C0:04:64:BE:6E:39:65:13"]}}]
