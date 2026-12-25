@@ -8385,7 +8385,7 @@ function hingeP(lam,tau,xT){const d=cur.dims,A=V(0,d.ankleH,0),K=A.clone().addSc
 const GRIPHANG=sg=>cur.dims.hipW+.13;
 MV.rdl=mod({trOff:.62,
   setup(){const d=cur.dims;this.st=stance(V(0,d.ankleH,0),FX,fxFootHalf(d,d.hipW+.03),fxToeR(8*D));},
-  pose(s){const d=cur.dims,h=hingeP(lerp(4,74,s)*D,lerp(4,13,s)*D,.045),o=O(Object.assign({kneePole:FX.clone(),kneeOut:.12},this.st));if(fxOn()&&FXO.uni){const rs=altSg()===1?'R':'L',sg2=rs==='L'?1:-1;o.feet[rs]=V(.52,d.ankleH+.13,sg2*(d.hipW+.02));o.toeDir[rs]=nz(V(1,-.75,sg2*.12));o.toeFree={[rs]:true};}
+  pose(s){const d=cur.dims,h=hingeP(lerp(4,88,s)*D,lerp(4,12,s)*D,.045),o=O(Object.assign({kneePole:FX.clone(),kneeOut:.12},this.st));if(fxOn()&&FXO.uni){const rs=altSg()===1?'R':'L',sg2=rs==='L'?1:-1;o.feet[rs]=V(.52,d.ankleH+.13,sg2*(d.hipW+.02));o.toeDir[rs]=nz(V(1,-.75,sg2*.12));o.toeFree={[rs]:true};}
     const gz=d.hipW+.13,dz=Math.abs(gz-d.shW),drop=Math.sqrt(Math.max(.01,Math.pow(armL()*.985,2)-dz*dz));
     for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=EXN.dbRdl?V(G.S.x,G.S.y-drop,sg*(d.hipW+.15)):V(G.S.x,G.S.y-drop,sg*gz);o.palm[sd]=XX.clone();o.elbowPoles[sd]=vsum(XX,1,WY,-.2,ZZ,sg*.5);}
     o.bar=V(G.S.x-.02,G.S.y-drop-.03,0);return o;},
@@ -8446,7 +8446,7 @@ MV.thrust=bridgeMod({bench:true});MV.bridge=bridgeMod({});MV.frog=bridgeMod({fro
 function seatedFrame(P,rec){const t=rec*D,u=V(Math.sin(t),Math.cos(t),0),n=V(-Math.cos(t),Math.sin(t),0);setTorso(P,u,n);return {u,n};}
 function sideHandles(o,fwd=.06,dy=-.04){const d=cur.dims;for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=vsum(G.P,1,G.lat,sg*(d.hipW+.17),WY,dy,FX,fwd);o.palm[sd]=G.lat.clone().multiplyScalar(-sg);o.elbowPoles[sd]=vsum(XX,.6,WY,-.4,G.lat,sg*.5);}}
 MV.legpress=mod({trOff:0,
-  setup(){const d=cur.dims;this.P=V(.38,.6,0);this.rec=EXN.lpRec??38;const la=(EXN.lpAng??163.3)*D;this.dir=nz(V(Math.cos(la),Math.sin(la),0)); /* v3.12 45deg/horizontal/vertical sled */this.d0=legL()*.94;this.d1=Math.sqrt(d.thigh*d.thigh+d.shin*d.shin-2*d.thigh*d.shin*Math.cos(82*D));seatedFrame(this.P,this.rec);}, /* v3.12 */
+  setup(){const d=cur.dims;this.P=V(.38,.6,0);this.rec=EXN.lpRec??38;const la=(EXN.lpAng??163.3)*D;this.dir=nz(V(Math.cos(la),Math.sin(la),0)); /* v3.12 45deg/horizontal/vertical sled */this.d0=legL()*.985;this.d1=Math.sqrt(d.thigh*d.thigh+d.shin*d.shin-2*d.thigh*d.shin*Math.cos(56*D));seatedFrame(this.P,this.rec);}, /* v3.12 */
   A(s,sg){const d=cur.dims;return vsum(this.P,1,this.dir,lerp(this.d0,this.d1,s),ZZ,sg*(d.hipW+.06));},
   pose(s){seatedFrame(this.P,this.rec);const t=perp(WY,this.dir) /* v3.12 */,td=nz(vsum(t,1,this.dir,.42));
     const o=O({feet:{L:this.A(s,1),R:this.A(s,-1)},toeDir:{L:td,R:td},toeFree:true,kneePole:nz(V(-.2,1,0)),kneeOut:.3});o.neckFlex=.34;o.headFlex=.16;sideHandles(o);o.bar=this.A(s,1);o.lp=s;return o;},
@@ -8458,7 +8458,7 @@ MV.legpress=mod({trOff:0,
   update(o,J,s){const c=this.A(s,1).setZ(0).addScaledVector(this.dir,.085).add(V(0,.06,0));this.plate.position.copy(c);this.plate.rotation.set(0,0,Math.atan2(this.dir.y,this.dir.x)+Math.PI);this.stk.lift((this.d1-lerp(this.d0,this.d1,s))*.7);}});
 function kneeMachine(curl){return mod({trOff:0,
   setup(){const d=cur.dims;this.P=V(.3,.6,0);seatedFrame(this.P,curl?14:8);this.K=this.P.clone().add(V(-d.thigh*.97,-.035,0));},
-  th(s){return (curl?lerp(100,4,s):lerp(5,92,s))*D;},
+  th(s){return (curl?lerp(100,4,s):lerp(2,97,s))*D;},
   A(s,sg){const d=cur.dims,t=this.th(s);return vsum(this.K,1,V(-Math.cos(t),-Math.sin(t),0),d.shin*.97,ZZ,sg*d.hipW*.85);},
   pose(s){seatedFrame(this.P,curl?14:8);const t=this.th(s),td=nz(V(-Math.sin(t)-.25*Math.cos(t),Math.cos(t)-.25*Math.sin(t),0));
     const o=O({feet:{L:this.A(s,1),R:this.A(s,-1)},toeDir:{L:td,R:td},toeFree:true,kneePole:WY.clone(),kneeOut:.05});if(EXN.single||(fxOn()&&FXO.uni)){const rs=EXN.single?'R':(altSg()===1?'R':'L'),sg2=rs==='L'?1:-1;if(curl){o.feet[rs]=this.A(0,sg2);} /* v3.12 single-leg machine: other leg rests */else{const rd=nz(V(-.8,-.62,0));o.feet[rs]=this.K.clone().addScaledVector(rd,cur.dims.shin*.97); /* v3.12f bare-d fix: single-leg branch was silently failing */o.feet[rs].z=sg2*cur.dims.hipW*.85; /* v3.12f */o.toeDir[rs]=nz(vsum(rd,1,V(0,-.35,0)));o.toeFree={[rs]:true};}}sideHandles(o,.1);o.bar=this.A(s,1);return o;},
@@ -8732,7 +8732,7 @@ MV.yraise=mod({trOff:0, /* v3.19.25: Y raise (was wrongly mapped to lateral rais
     if(EXN.floor){
       const u=V(-1,0,0),n=V(0,-1,0),P=V(.18,.17*prof.scale+.02,0);setTorso(P,u,n);
       const o=O({feet:{L:V(P.x+legL()*.97,d.ankleH,d.hipW+.02),R:V(P.x+legL()*.97,d.ankleH,-(d.hipW+.02))},toeDir:{L:nz(V(1,-.25,0)),R:nz(V(1,-.25,0))},toeFree:true,kneePole:V(0,-1,0),kneeOut:.06});
-      const lift=lerp(34,0,s)*D,reach=armL()*.97;
+      const lift=lerp(-14,38,s)*D,reach=armL()*.97;
       for(const [sd,sg] of [['L',1],['R',-1]]){
         const b=nz(vsum(u,1,G.lat,sg*.58));
         const dir=nz(b.clone().multiplyScalar(Math.cos(lift)).addScaledVector(WY,Math.sin(lift)));
@@ -8748,7 +8748,7 @@ MV.yraise=mod({trOff:0, /* v3.19.25: Y raise (was wrongly mapped to lateral rais
     for(const [sd,sg] of [['L',1],['R',-1]]){
       const dirC=nz(vsum(u,Math.cos(38*D),G.lat,sg*Math.sin(38*D),n,.38));
       const dirS=nz(vsum(u,-.92,G.lat,sg*.22,n,.42));
-      const dir=slerpV2(dirC,dirS,s);
+      const dir=slerpV2(dirS,dirC,s);
       o.hands[sd]=SJ(sg).addScaledVector(dir,armL()*.96);
       o.palm[sd]=nz(vsum(n,.55,WY,-.45,G.lat,-sg*.35));
       o.elbowPoles[sd]=vsum(u,lerp(.45,-.5,s),G.lat,sg*1.0,n,-.2);
@@ -8766,7 +8766,7 @@ MV.yraise=mod({trOff:0, /* v3.19.25: Y raise (was wrongly mapped to lateral rais
 
 MV.crow=mod({trOff:0,
   setup(){const d=cur.dims;this.P=V(.45,.4,0);this.Ax=this.P.x-legL()*.86;},
-  pose(s){const d=cur.dims,{u,n}=standUN(lerp(12,-2,s)*D),P=this.P.clone();setTorso(P,u,n); /* v3.19.9 audit b3: slight lean-back only at contraction, upright at stretch — was rocking 24° instead of rowing the handle in */const fy=.3;
+  pose(s){const d=cur.dims,{u,n}=standUN(lerp(-10,18,s)*D),P=this.P.clone();setTorso(P,u,n); /* v3.19.9 audit b3: slight lean-back only at contraction, upright at stretch — was rocking 24° instead of rowing the handle in */const fy=.3;
     const o=O({feet:{L:V(this.Ax,fy,d.hipW+.03),R:V(this.Ax,fy,-(d.hipW+.03))},toeDir:{L:nz(V(-.42,1,.05)),R:nz(V(-.42,1,-.05))},toeFree:true,kneePole:nz(V(-.2,1,0)),kneeOut:.2});
     const mid=G.S.clone(),C1=vsum(mid,1,FX,armL()*.95,WY,-.12),C0=vsum(P,1,u,.20,n,prof.chestF+.06),C=C0.clone().lerp(C1,s);
     for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=vsum(C,1,ZZ,sg*.06,FX,-WDX()*.9);o.palm[sd]=ZZ.clone().multiplyScalar(-sg);o.elbowPoles[sd]=vsum(WY,-.6,XX,.5,ZZ,sg*.35);}o.bar=C;return o;},
@@ -8817,7 +8817,7 @@ MV.pullup=mod({trOff:.5,
   update(o,J,s){if(EXN.kneePlat&&this.plat){this.plat.position.copy(o.plat).add(V(.02,-.07,0));this.stk2.lift((1-s)*.3);}else beltUpdate();}});
 MV.hyper=mod({trOff:.4,
   setup(){const d=cur.dims;this.dl=nz(V(-1,1,0));this.A=V(.62,.3,0);this.P=this.A.clone().addScaledVector(this.dl,legL()*.985);},
-  pose(s){const d=cur.dims;if(EXN.floor){const th=lerp(178,158,s)*D;const u=V(Math.cos(th),Math.sin(th),0),n=V(-u.y,u.x,0);const P=V(-.15,.17,0);setTorso(P,u,n);const oo=O({feet:{L:V(.78,d.ankleH,d.hipW*.85),R:V(.78,d.ankleH,-d.hipW*.85)},toeDir:{L:V(1,-.2,.2),R:V(1,-.2,-.2)},toeFree:true,kneePole:V(0,-1,0),kneeOut:.05});for(const [sd,sg] of [['L',1],['R',-1]]){oo.hands[sd]=vsum(G.S,1,n,.08,G.lat,sg*.14,u,-.1);oo.palm[sd]=n.clone();oo.elbowPoles[sd]=vsum(n,.5,G.lat,sg*.8,u,-.4);}oo.bar=G.S.clone();return oo;}const t=(213-84*s)*D,u=V(Math.cos(t),Math.sin(t),0),n=V(-u.y,u.x,0);setTorso(this.P.clone(),u,n);const fz=d.hipW*.8,tn=V(-.707,-.707,0);
+  pose(s){const d=cur.dims;if(EXN.floor){const th=lerp(178,158,s)*D;const u=V(Math.cos(th),Math.sin(th),0),n=V(-u.y,u.x,0);const P=V(-.15,.17,0);setTorso(P,u,n);const oo=O({feet:{L:V(.78,d.ankleH,d.hipW*.85),R:V(.78,d.ankleH,-d.hipW*.85)},toeDir:{L:V(1,-.2,.2),R:V(1,-.2,-.2)},toeFree:true,kneePole:V(0,-1,0),kneeOut:.05});for(const [sd,sg] of [['L',1],['R',-1]]){oo.hands[sd]=vsum(G.S,1,n,.08,G.lat,sg*.14,u,-.1);oo.palm[sd]=n.clone();oo.elbowPoles[sd]=vsum(n,.5,G.lat,sg*.8,u,-.4);}oo.bar=G.S.clone();return oo;}const t=(213-34*s)*D,u=V(Math.cos(t),Math.sin(t),0),n=V(-u.y,u.x,0);setTorso(this.P.clone(),u,n);const fz=d.hipW*.8,tn=V(-.707,-.707,0);
     const o=O({feet:{L:this.A.clone().setZ(fz),R:this.A.clone().setZ(-fz)},toeDir:{L:tn,R:tn},toeFree:true,kneePole:tn.clone(),kneeOut:.03});
     if(G.bwp&&G.bwp.length){const pc=vsum(G.S,1,n,prof.chestF+.06,u,-.13),r=G.bwp[0].userData.r;for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=vsum(pc,1,G.lat,sg*(r-.01),n,-.02);o.palm[sd]=G.lat.clone().multiplyScalar(-sg);o.elbowPoles[sd]=vsum(n,.3,G.lat,sg,u,-.6);}o.pc=pc;}
     else for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=vsum(G.S,1,n,prof.chestF*.9,G.lat,-sg*.1,u,-.1);o.elbowPoles[sd]=vsum(n,.6,G.lat,sg*.8,u,-.4);}
@@ -8878,7 +8878,8 @@ MV.skull=mod({trOff:.5,
   else if(EXN.cblly){const a=gC(J,o,'L'),b=gC(J,o,'R');a.addScaledVector(nz(J.L.wr.clone().sub(J.L.el)),.008);b.addScaledVector(nz(J.R.wr.clone().sub(J.R.el)),.008);const m=a.clone().add(b).multiplyScalar(.5),A=m.clone().addScaledVector(nz(this.tw.pul.clone().sub(m)),.16);const L=drawRope(this.rope,this.tw.pul,A,a,b,this.tw.info);this.tw.st.lift(.02+Math.max(0,(L-this.L1)/2));}else putBar(J,o);}});
 MV.wrist=mod({trOff:.45,
   setup(){this.P=V(.32,.56,0);},
-  hand(s){const GO=fxOn()?FXO.grip_or:null,a=V(0,0,-1);if(EXN.proRot)return {dir:rotV(FX,a,lerp(-10,10,s)*D),palm:rotV(WY,FX,lerp(0,-170,s)*D)};if(EXN.supRot)return {dir:rotV(FX,a,lerp(10,-10,s)*D),palm:rotV(WY,FX,lerp(-170,0,s)*D)};if(EXN.revWrist)return {dir:rotV(FX,a,lerp(-45,55,s)*D),palm:rotV(V(0,-1,0),a,lerp(-45,55,s)*D)}; /* v3.15 forearm rotation / wrist extension */ if(GO==='pronate')return {dir:rotV(FX,a,lerp(-75,75,s)*D),palm:rotV(WY,a,lerp(-75,75,s)*D)};if(GO==='supinate')return {dir:rotV(FX,a,lerp(75,-75,s)*D),palm:rotV(WY,a,lerp(75,-75,s)*D)};const w=(GO==='pronated'?-1:1)*lerp(55,-65,s)*D;return {dir:rotV(FX,a,w),palm:rotV(WY,a,w)};},
+  hand(s){const GO=fxOn()?FXO.grip_or:null,a=V(0,0,-1);if(EXN.proRot)return {dir:rotV(FX,a,lerp(-10,10,s)*D),palm:rotV(WY,FX,lerp(0,-170,s)*D)};if(EXN.supRot)return {dir:rotV(FX,a,lerp(10,-10,s)*D),palm:rotV(WY,FX,lerp(-170,0,s)*D)};if(EXN.revWrist)return {dir:rotV(FX,a,lerp(-45,55,s)*D),palm:rotV(V(0,-1,0),a,lerp(-45,55,s)*D)}; /* v3.15 forearm rotation / wrist extension */ if(GO==='pronate')return {dir:rotV(FX,a,lerp(-75,75,s)*D),palm:rotV(WY,a,lerp(-75,75,s)*D)};if(GO==='supinate')return {dir:rotV(FX,a,lerp(75,-75,s)*D),palm:rotV(WY,a,lerp(75,-75,s)*D)};if(GO==='pronated'||EXN.behind){const w=(GO==='pronated'?-1:1)*lerp(55,-65,s)*D;return {dir:rotV(FX,a,w),palm:rotV(WY,a,w)};}
+    const w=lerp(-60,25,s)*D;return {dir:rotV(FX,ZZ,w),palm:rotV(WY,ZZ,w)};},
   pose(s){const d=cur.dims;
   if(EXN.behind){const {u,n}=standUN(3*D),P=V(.02,HIPY()*.99,0);setTorso(P,u,n);const h=this.hand(s);
     const o=O({feet:{L:V(.02,d.ankleH,d.hipW+.04),R:V(.02,d.ankleH,-(d.hipW+.04))},toeDir:{L:V(-1,0,.15),R:V(-1,0,-.15)},kneePole:FX.clone(),kneeOut:.08,handO:{L:h,R:h}});
@@ -8889,22 +8890,22 @@ MV.wrist=mod({trOff:.45,
   if(EXN.machWrist){seatedFrame(this.P,8);const K=this.P.clone().add(V(-d.thigh*.97,-.06,0));let h;if(EXN.revWrist){const a=V(0,0,-1),w=lerp(-45,55,s)*D;h={dir:rotV(FX,a,w),palm:rotV(V(0,-1,0),a,w)};}else h=this.hand(s); /* v3.12 seated wrist machine, pronated variant for reverse curl */
     const o=O({feet:{L:V(K.x-.02,d.ankleH,d.hipW+.1),R:V(K.x-.02,d.ankleH,-(d.hipW+.1))},toeDir:{L:V(-1,0,.3),R:V(-1,0,-.3)},kneePole:nz(V(-.6,1,0)),kneeOut:.2,handO:{L:h,R:h}});
     for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=V(K.x-.1,K.y+.13,sg*(d.hipW*.9+.02));o.palm[sd]=WY.clone();o.elbowPoles[sd]=vsum(WY,-1,XX,.5,ZZ,sg*.1);}o.bar=V(K.x-.17,K.y+.1,0);o.wh=h;return o;}
-  if(EXN.dbWrist){const d=cur.dims,SH=d.shin||d.shank||.42,P=V(.30,d.thigh+.05,0);const {u,n}=standUN(48*D);setTorso(P,u,n);const _a=V(0,0,-1),_w=lerp(-70,78,s)*D,h={dir:rotV(FX,_a,_w),palm:rotV(WY,_a,_w)}; /* v3.19.39 supinated DB curl: s=0 extended droop -> s=1 flexed up (photo form) */
-    const o=O({feet:{L:V(P.x+SH*.95,d.ankleH,d.hipW+.03),R:V(P.x+SH*.95,d.ankleH,-(d.hipW+.03))},toeDir:{L:V(.9,0,.35),R:V(.9,0,-.35)},kneePole:FX.clone(),kneeOut:.06});
+  if(EXN.dbWrist){const d=cur.dims;seatedFrame(this.P,10);const K=this.P.clone().add(V(-d.thigh*.97,-.03,0));const _w=lerp(-60,25,s)*D,h={dir:rotV(FX,ZZ,_w),palm:rotV(WY,ZZ,_w)}; /* P01anim: seated palm-up DB wrist curl, forearms on thighs — s=0 flexed (contracted) -> s=1 extension droop (stretch) */
+    const o=O({feet:{L:V(K.x-.02,d.ankleH,d.hipW+.1),R:V(K.x-.02,d.ankleH,-(d.hipW+.1))},toeDir:{L:V(-1,0,.15),R:V(-1,0,-.15)},kneePole:nz(V(-.6,1,0)),kneeOut:.2,handO:{L:h,R:h}});
     for(const [sd,sg] of [['L',1],['R',-1]]){const lat=G.lat.clone().multiplyScalar(sg);
-      const du=nz(vsum(WY,-1,FX,.45,lat,.07)),f=nz(vsum(FX,1,WY,-.08));
-      const k=fk(sg,du,f,WY.clone());setArm(o,sd,k);o['k'+sd]=k;o.palm[sd]=WY.clone();o.dbf[sd]=h.dir;}
-    o.handO={L:h,R:h};o.wh=h;o.bar=o.kL.W.clone();return o;} /* v3.19.39: DB wrist curl rebuilt per reference photo — kneeling, forearms planted on bench, palms up; DB follows hand curl (was seated over knees + static DBs) */
+      const du=nz(vsum(WY,-1,FX,.14,lat,.05)),f=nz(vsum(FX,1,WY,-.04));
+      const k=fk(sg,du,f,WY.clone());setArm(o,sd,k);o['k'+sd]=k;o.palm[sd]=WY.clone();}
+    o.wh=h;o.bar=o.kL.W.clone();return o;}
   const {u,n}=standUN(12*D),P=this.P.clone();setTorso(P,u,n);const K=P.clone().add(V(-d.thigh*.97,-.03,0)),h=this.hand(s);
     const o=O({feet:{L:V(K.x-.02,d.ankleH,d.hipW+.1),R:V(K.x-.02,d.ankleH,-(d.hipW+.1))},toeDir:{L:V(-1,0,.3),R:V(-1,0,-.3)},kneePole:nz(V(-.6,1,0)),kneeOut:.2,handO:{L:h,R:h}});
     for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=V(K.x+.04,K.y+.11,sg*(d.hipW*.9+.03));o.palm[sd]=WY.clone();o.elbowPoles[sd]=vsum(WY,-1,XX,.25,ZZ,sg*.08);}o.bar=V(K.x-.06,K.y+.12,0);o.wh=h;return o;}, /* v3.19.29: wrist-curl hands over knees, elbows tucked to thigh roots (forearms planted) */
-  equip(){if(EXN.machWrist){const g=eqG,P=this.P,{u,n}=seatedFrame(P,8),d=cur.dims;seatAt(g,P,u,n,.62,.44);const K=P.clone().add(V(-d.thigh*.97,-.06,0));rbox(.3,.05,.42,.02,M.leather,K.x-.1,K.y+.075,0,g);cyl(V(K.x+.08,.05,0),V(K.x-.02,K.y+.05,0),.03,M.white,g,14);this.hb=tubeM(g,.016,M.rubber,16);this.stk=mkStack(g,V(P.x+.95,0,0),-Math.PI/2);try{badge(g,'PUTTCLUB',EXN.revWrist?'WRIST EXTENSION':'WRIST CURL',.3,.09,P.x+.557,1.15,0,-Math.PI/2);}catch(e){}}else if(EXN.behind){mat(eqG,.05,0,1.8,.9);}else if(EXN.dbWrist){const g=eqG,o=this.pose(0),W=o.kL.W;const top=W.y-.04;flatBench(g,W.x+.17,0,1.15,top,true);} /* v3.19.41 bench rotated 90deg: forearms rest ACROSS bench width per reference photo (was along its length, body over bench) */else{flatBench(eqG,this.P.x+.42,0,1.2,.47,false);if(EXN.roller){this.hb=tubeM(eqG,.022,M.alu,10);this.rp=tubeM(eqG,.008,M.rubber,8);this.pl2=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.04,24),M.black);this.pl2.rotation.x=Math.PI/2;this.pl2.castShadow=true;eqG.add(this.pl2);}if(EXN.cableRot){rbox(.08,1.1,.08,.02,M.white,-.78,.55,-.52,eqG);rbox(.08,1.1,.08,.02,M.white,-.78,.55,.52,eqG);rbox(.08,.07,1.12,.02,M.white,-.78,1.1,0,eqG);this.pul=V(-.72,.3,0);const wh=pulWheel(eqG);wh.position.copy(this.pul);this.cab=tubeM(eqG,.0035,cableM,8);}} /* v3.15 cable wrist work */},
+  equip(){if(EXN.machWrist){const g=eqG,P=this.P,{u,n}=seatedFrame(P,8),d=cur.dims;seatAt(g,P,u,n,.62,.44);const K=P.clone().add(V(-d.thigh*.97,-.06,0));rbox(.3,.05,.42,.02,M.leather,K.x-.1,K.y+.075,0,g);cyl(V(K.x+.08,.05,0),V(K.x-.02,K.y+.05,0),.03,M.white,g,14);this.hb=tubeM(g,.016,M.rubber,16);this.stk=mkStack(g,V(P.x+.95,0,0),-Math.PI/2);try{badge(g,'PUTTCLUB',EXN.revWrist?'WRIST EXTENSION':'WRIST CURL',.3,.09,P.x+.557,1.15,0,-Math.PI/2);}catch(e){}}else if(EXN.behind){mat(eqG,.05,0,1.8,.9);}else{flatBench(eqG,this.P.x+.42,0,1.2,.47,false);if(EXN.roller){this.hb=tubeM(eqG,.022,M.alu,10);this.rp=tubeM(eqG,.008,M.rubber,8);this.pl2=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.04,24),M.black);this.pl2.rotation.x=Math.PI/2;this.pl2.castShadow=true;eqG.add(this.pl2);}if(EXN.cableRot){rbox(.08,1.1,.08,.02,M.white,-.78,.55,-.52,eqG);rbox(.08,1.1,.08,.02,M.white,-.78,.55,.52,eqG);rbox(.08,.07,1.12,.02,M.white,-.78,1.1,0,eqG);this.pul=V(-.72,.3,0);const wh=pulWheel(eqG);wh.position.copy(this.pul);this.cab=tubeM(eqG,.0035,cableM,8);}} /* v3.15 cable wrist work */},
   update(o,J,s){if(EXN.roller){const h=o.wh,pp=sd=>J[sd].wr.clone().addScaledVector(h.dir,.09).addScaledVector(h.palm,.02);setTube(this.hb,pp('L'),pp('R'));const mid=pp('L').add(pp('R')).multiplyScalar(.5),pe=mid.clone();pe.y-=.22+.3*(o.rollS||0);setTube(this.rp,mid,pe);if(this.pl2)this.pl2.position.copy(pe).add(V(0,-.1,0));return;}if(EXN.machWrist){const h2=o.wh,pp=sd=>J[sd].wr.clone().addScaledVector(h2.dir,.085).addScaledVector(h2.palm,.02);setTube(this.hb,pp('L'),pp('R'));this.stk.lift((1-s)*.18);return;}if(EXN.dbWrist){const h=o.wh;['L','R'].forEach((sd,i)=>{const g=dbG[i];if(!g)return;g.visible=true;const c=J[sd].wr.clone().addScaledVector(h.dir,G.wd*.92).addScaledVector(h.palm,G.px*.9);g.position.copy(c);g.quaternion.setFromUnitVectors(_x1,nz(new THREE.Vector3().crossVectors(h.dir,h.palm)));});return;} /* v3.19.39 DB rides the wrist-curl arc */const h=o.wh, /* v3.12 */p=sd=>J[sd].wr.clone().addScaledVector(h.dir,.085).addScaledVector(h.palm,.03),a=p('L'),b=p('R');bar.position.copy(a).add(b).multiplyScalar(.5);bar.quaternion.setFromUnitVectors(ZZ,nz(a.sub(b)));if(EXN.cableRot&&this.cab)setTube(this.cab,this.pul,a.clone().add(b).multiplyScalar(.5));}}); /* v3.15 */
 function armPadMod(tri){return mod({trOff:0,
   setup(){this.P=V(.38,.62,0);},
   pose(s){const d=cur.dims;seatedFrame(this.P,-12);const ax=this.P.x-d.thigh*.92,o=O({feet:{L:V(ax,d.ankleH,d.hipW+.1),R:V(ax,d.ankleH,-(d.hipW+.1))},toeDir:{L:V(-1,0,.3),R:V(-1,0,-.3)},kneePole:nz(V(-.6,1,0)),kneeOut:.25});
-    for(const [sd,sg] of [['L',1],['R',-1]]){const lat=G.lat.clone().multiplyScalar(sg),du=nz(vsum(FX,.72,WY,-.62,lat,.06)),t0=nz(vsum(WY,.9,XX,.25)),a=nz(new THREE.Vector3().crossVectors(du,t0));
-      const ss=EXN.iso?(sg===altSg()?s:0):s,f=rotV(du,a,(tri?lerp(105,8,ss):lerp(14,128,ss)) /* v3.19.36 phase fix: s=1 peak (curl=flexed, triceps=extended) — was inverted */*D),palm=(tri||EXN.hammer)?lat.clone().negate():nz(new THREE.Vector3().crossVectors(a,f)),k=fk(sg,du,f,palm); /* v3.12 hammer grip + iso-lateral arms */setArm(o,sd,k);o['k'+sd]=k;}
+    for(const [sd,sg] of [['L',1],['R',-1]]){const lat=G.lat.clone().multiplyScalar(sg),du=nz(vsum(FX,.84,WY,-.47,lat,.06)),t0=nz(vsum(WY,.9,XX,.25)),a=nz(new THREE.Vector3().crossVectors(du,t0));
+      const ss=EXN.iso?(sg===altSg()?s:1):s,f=rotV(du,a,(tri?lerp(8,104,ss):lerp(136,10,ss)) /* v3.19.36 phase fix: s=1 peak (curl=flexed, triceps=extended) — was inverted */*D),palm=(tri||EXN.hammer)?lat.clone().negate():nz(new THREE.Vector3().crossVectors(a,f)),k=fk(sg,du,f,palm); /* v3.12 hammer grip + iso-lateral arms */setArm(o,sd,k);o['k'+sd]=k;}
     o.bar=o.kL.C.clone();return o;},
   equip(){const g=eqG,P=this.P,{u,n}=seatedFrame(P,-12),d=cur.dims;seatAt(g,P,u,n,0,.42);const o=this.pose(0);
     const du=nz(vsum(FX,.72,WY,-.62)),pn=nz(vsum(WY,.72,FX,.62)),Em=o.kL.E.clone().add(o.kR.E).multiplyScalar(.5).setZ(0),pc=vsum(Em,1,du,-.13,pn,-.07);
@@ -9620,12 +9621,12 @@ function hamProne(){return mod({trOff:0,
   setup(){const d=cur.dims;this.P=V(.05,.47,0);this.bt=.47;
     const rb=(cur.cal&&cur.cal.limb&&cur.cal.limb.thigh)?cur.cal.limb.thigh.at(.9)[1]:.065;
     this.K=V(this.P.x+d.thigh*.96,this.bt+rb*.35,0);},
-  th(s){return lerp(4,112,s)*D;},
+  th(s){return lerp(112,4,s)*D;},
   sdir(s){const a=this.th(s);return V(Math.cos(a),Math.sin(a),0);},
   pose(s){const d=cur.dims;setTorso(this.P,FX.clone(),V(0,-1,0));
     const sd0=this.sdir(s),A1=this.K.clone().addScaledVector(sd0,d.shin*.98);
     const o=O({feet:{},toeDir:{},toeFree:true,kneePole:V(0,-1,0),kneeOut:.04});
-    for(const [sd,sg] of [['L',1],['R',-1]]){const A=A1.clone();A.z=sg*d.hipW*.88;if(fxOn()&&FXO.uni&&sg!==altSg()){A.copy(this.K).addScaledVector(this.sdir(0),d.shin*.98);A.z=sg*d.hipW*.88;}o.feet[sd]=A;
+    for(const [sd,sg] of [['L',1],['R',-1]]){const A=A1.clone();A.z=sg*d.hipW*.88;if(fxOn()&&FXO.uni&&sg!==altSg()){A.copy(this.K).addScaledVector(this.sdir(1),d.shin*.98);A.z=sg*d.hipW*.88;}o.feet[sd]=A;
       o.toeDir[sd]=nz(vsum(sd0,1,V(0,-.35,0)));}
     for(const [sd,sg] of [['L',1],['R',-1]]){const C=V(-.5,.27,sg*.2);
       o.hands[sd]=wristFor(C,nz(C.clone().sub(SJ(sg))),V(0,1,0));o.palm[sd]=V(0,1,0);
@@ -9830,7 +9831,7 @@ MV.calfS=mod({trOff:0,
 MV.hipAB=mod({trOff:0,
   setup(){const d=cur.dims;this.P=V(.3,.62,0);this.rec=EXK==='hip_abduction'?(EXN.noLean?0:-16):10;this.fr=seatedFrame(this.P,this.rec);this.sy=seatTop(this.P); /* v3.19.26: forward lean for glute pressure per coach text («بدن رو به جلو») — bakes into base hip_abduction */
     this.abd=EXK==='hip_abduction';fitSeat(this,[this.P.x-.12,this.P.x+.08,-.2,.2]);seatedFrame(this.P,this.rec);},
-  yaw(s){return (this.abd?lerp(7,37,s):lerp(36,9,s))*D;},
+  yaw(s){return (this.abd?lerp(7,40,s):lerp(9,36,s))*D;},
   pose(s){const d=cur.dims;seatedFrame(this.P,this.rec);const yw=this.yaw(s);
     const o=O({feet:{},toeDir:{},toeFree:true,kneePole:FX.clone(),kneeOut:.1});
     for(const [sd,sg] of [['L',1],['R',-1]]){
@@ -9880,7 +9881,7 @@ MV.hipAB=mod({trOff:0,
 MV.hack=mod({trOff:0,
   setup(){const d=cur.dims;const ha=(EXN.hackAng||63.4)*D;this.dirU=nz(V(Math.cos(ha),Math.sin(ha),0));this.u=this.dirU.clone();
     this.n=V(-this.dirU.y,this.dirU.x,0);
-    this.Hd=V(.08,.52,0);this.T=.36*prof.scale;
+    this.Hd=V(.08,.52,0).addScaledVector(this.dirU,-.12);this.T=.48*prof.scale;
     this.tilt=.7;const ti=this.tilt;
     this.pt=nz(V(-Math.cos(ti),Math.sin(ti),0)); /* heel->toe direction up the angled plate */
     this.pn=V(-Math.sin(ti),-Math.cos(ti),0);   /* foot -> plate normal (into the plate) */
@@ -11514,7 +11515,7 @@ MV.revcrunch=mod({trOff:0,
  equip(){mat(eqG,.15,0,1.9,.85);}});
 MV.fcrunch=mod({trOff:0,
  setup(){this.P=V(.05,prof.back+.03,0);},
- pose(s){const d=cur.dims; /* v3.19.19 audit b8: phase peak at s=1 + variants */
+ pose(s){const d=cur.dims;s=1-s; /* P01anim: s=1=stretch convention (was peak-at-1) */
   if(EXN.decline){const u=slerpV2(nz(V(-.87,-.5,0)),nz(V(-.2,.6,0)),s),n=V(u.y,-u.x,0);const Pn=V(.18,.74,0);setTorso(Pn,u,n);
    const o=O({feet:{L:V(.9,1.08,d.hipW+.02),R:V(.9,1.08,-(d.hipW+.02))},toeDir:{L:V(.25,-1,.15),R:V(.25,-1,-.15)},toeFree:true,kneePole:nz(V(.2,1,0)),kneeOut:.12});
    for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=vsum(G.S,1,G.n,.16,G.u,-.02,G.lat,sg*.1);o.palm[sd]=G.lat.clone().multiplyScalar(-sg);o.elbowPoles[sd]=vsum(WY,.6,G.lat,sg*.6);}
