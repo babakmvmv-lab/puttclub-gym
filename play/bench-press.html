@@ -7661,7 +7661,7 @@ function poseRig(r,T){
     setWorldQ(uaB,new THREE.Quaternion().setFromAxisAngle(d1,ex/2).multiply(qUA));
     setWorldQ(faB,new THREE.Quaternion().setFromAxisAngle(d2,-ex/2).multiply(qFA));
   };
-  const out={};
+  if(T.shRaise&&r.bones.Bip01_L_Clavicle){for(const sd of ['L','R']){const cb=r.bones['Bip01_'+sd+'_Clavicle'];if(cb)setWorldQ(cb,new THREE.Quaternion().setFromAxisAngle(fwd,(sd==='L'?1:-1)*T.shRaise).multiply(cb.getWorldQuaternion(new THREE.Quaternion())));}r.obj.updateMatrixWorld(true);} const out={};
   for(const side of ['L','R']){
     const sg=side==='L'?1:-1, B=n=>'Bip01_'+side+'_'+n;
     const wp=n=>r.bones[B(n)].getWorldPosition(new THREE.Vector3());
@@ -11040,8 +11040,8 @@ MV.frontraise=mod({trOff:.3,
  update(o,J){placeDB(J,o);}});
 MV.shrug=mod({trOff:0,
  pose(s){const d=cur.dims,{u,n}=standUN(2*D),P=V(0,HIPY()*.995,0);setTorso(P,u,n);const st=stance(V(0,d.ankleH,0),FX,d.hipW+.03,10*D);
-  const o=O(Object.assign({kneePole:FX.clone(),kneeOut:.08},st));const drop=lerp(armL()*.87,armL()*.99,s);
-  for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=EXN.trap?V(SJ(sg).x,SJ(sg).y-drop,sg*.325):vsum(SJ(sg),1,WY,-drop,ZZ,sg*.02);o.palm[sd]=EXN.trap?V(0,-1,0):ZZ.clone().multiplyScalar(-sg); /* v3.16 trap handles at sides */o.elbowPoles[sd]=vsum(WY,-1,ZZ,sg*.7); /* v3.19.30: pole reverted (back-pole tilted the bar); straighter top comes from drop .87 above */}
+  const o=O(Object.assign({kneePole:FX.clone(),kneeOut:.08},st));const drop=armL()*.985;const _Lcl=d.shW*.66,_E=lerp(.085*prof.scale,0,s),_a=Math.asin(Math.min(.9,_E/Math.max(.05,_Lcl))),_in=(1-Math.cos(_a))*_Lcl;o.shRaise=_a;const SJ2=(sg)=>vsum(SJ(sg),1,G.u,_E,G.lat,-sg*_in);
+  for(const [sd,sg] of [['L',1],['R',-1]]){o.hands[sd]=EXN.trap?V(SJ2(sg).x,SJ2(sg).y-drop,sg*.325):vsum(SJ2(sg),1,WY,-drop,ZZ,sg*.02);o.palm[sd]=EXN.trap?V(0,-1,0):ZZ.clone().multiplyScalar(-sg); /* v3.16 trap handles at sides */o.elbowPoles[sd]=vsum(WY,-1,ZZ,sg*.7); /* v3.19.30: pole reverted (back-pole tilted the bar); straighter top comes from drop .87 above */}
   o.bar=o.hands.L.clone();return o;},
   equip(){if(EXN.smithShrug){const g=eqG,d=cur.dims;mat(g,0,0,2.0,.9);for(const sg of [1,-1]){rbox(.09,2.0,.09,.015,M.white,-.05,1.0,sg*.66,g);rbox(.3,.06,.3,.012,M.black,-.05,.03,sg*.66,g);}rbox(.09,.08,1.4,.015,M.white,-.05,2.02,0,g);/* side rails */for(const sg of [1,-1]){cyl(V(-.05,.05,sg*.66),V(-.05,1.98,sg*.66),.022,M.chrome,g,12);}try{badge(g,'PUTTCLUB','SMITH SHRUG',.3,.09,-.05,1.7,.72,0);}catch(e){}this.sm=1;}},
  update(o,J){if(EXN.bbShrug||EXN.smithShrug){putBar(J,o);if(EXN.smithShrug&&this.sm){bar.position.x=-.05;bar.position.z=0;}}else placeDB(J,o);}});
