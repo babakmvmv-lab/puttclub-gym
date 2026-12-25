@@ -81,7 +81,7 @@ const ST={
  open:false,view:'dash',dashReq:0,
  stats:null,statsDays:28,statsLoading:false,statsErr:'',
  members:null,membersLoading:false,membersErr:'',membersReq:0,
- mq:'',ovUser:'',ovData:null,ovLoading:false,ovErr:'',ovQ:'',intelMus:'',fProg:'',fAcc:'',fSub:'',fGender:'',
+ mq:'',ovUser:'',ovData:null,ovLoading:false,ovErr:'',ovQ:'',intelMus:'',ovResetFor:null,ovResetBusy:false,fProg:'',fAcc:'',fSub:'',fGender:'',
  sel:new Set(),
  meta:null,metaLoading:false,metaErr:'',selPlan:'professional',planDraft:{},planDirty:false,plAll:false,
  progs:null,progsLoading:false,progsErr:'',pq:'',pType:'all',pAud:'all',
@@ -2257,6 +2257,9 @@ document.addEventListener('click',e=>{
   case 'intelProg':ST.ovQ=b.dataset.c||'';ST.ovUser='';renderView();break;
   case 'intelUser':loadOv(b.dataset.u);break;
   case 'ovtheme':ovToggleTheme();break;
+  case 'ovreset':ST.ovResetFor=b.dataset.u||'';renderView();setTimeout(()=>{const i=document.getElementById('aaOvResetIn');if(i)i.focus();},60);break;
+  case 'ovresetno':ST.ovResetFor=null;renderView();break;
+  case 'ovresetgo':ovResetGo(b);break;
   case 'memberview':closeAdminToMember();break;
   case 'logout':close3D();if(typeof signOut==='function')signOut();break;
   case 'refresh':ensureForView(ST.view,true);if(ST.view==='dash')loadStats(true);break;
@@ -2831,7 +2834,7 @@ function intelGlobalHtml(){
  ).join('');
  const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
  return '<div class="aa-card ovx-intel-hero">'
- +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.55</span></div>'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.56</span></div>'
  +'<div class="ovx-intel-kpis">'
  +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
  +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
@@ -2993,16 +2996,40 @@ function intelMemberHtml(r,A){
  const tonCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.bb+'</span>تناژ و روند قدرت حرکات</h3><p>تناژ واقعی = مجموع (وزن واقعی × تکرار واقعی) هر حرکت — ۱۲ هفته، قدیمی به جدید</p></div></div>'+(tonRows||'<div class="aa-muted">دادهٔ تناژ کافی ثبت نشده است.</div>')+'</div>';
  const fatCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.flame+'</span>خستگی و ریکاوری عضلات</h3><p>شاخص مدل تحلیلی از حجم، سخت‌تلاشی (RPE≥۸)، بسامد و فاصلهٔ آخرین مواجهه — اندازه‌گیری مستقیم فیزیولوژیک نیست</p></div></div>'+(fatRows||'<div class="aa-muted">دادهٔ کافی برای تحلیل خستگی ثبت نشده است.</div>')+'<p class="ovx-intel-note">محرک (Stimulus) و خستگی تجمعی عمداً جدا نگه داشته شده‌اند و در هم ادغام نمی‌شوند.</p></div>';
  const insCard='<div class="aa-card ovx-chart ovx-intel-card"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.trend+'</span>بینش‌های هوشمند مربی</h3><p>هر یافته مستقیم به دادهٔ واقعی همین عضو متصل است</p></div></div>'+(findRows?'<ul class="ovx-ins">'+findRows+'</ul>':'<div class="aa-muted">یافتهٔ معناداری از سوابق فعلی استخراج نشد؛ دادهٔ بیشتری از تمرین ثبت شود تحلیل کامل‌تر می‌شود.</div>')+'</div>';
+  const resetUser=r.username||'';
+ const resetArm=ST.ovResetFor===resetUser;
+ const resetCard='<div class="aa-card ovx-chart ovx-intel-card ovx-intel-danger"><div class="aa-chart-h"><div><h3><span class="ovx-hic ovx-hic-red">'+OVIC.flame+'</span>ریست داده‌های تمرینی عضو</h3><p>منطقهٔ خطر — فقط برای حساب‌های تستی و شروع دوباره از صفر</p></div></div>'
+ +'<p class="ovx-intel-note" style="color:#fecaca;margin-bottom:12px">با ریست، همهٔ تمرین‌ها و اندازه‌گیری‌های ثبت‌شدهٔ این عضو برای همیشه پاک می‌شود و از این لحظه همهٔ داده‌ها از نو ثبت خواهد شد. حساب کاربری، اشتراک و برنامهٔ تخصیصی دست‌نخورده می‌مانند.</p>'
+ +(resetArm
+   ? '<div class="ovx-intel-resetgo"><span>برای تأیید نهایی، نام کاربری را دقیقاً بنویسید: <b class="ltr num">'+E(resetUser)+'</b></span><input id="aaOvResetIn" type="text" autocomplete="off" placeholder="'+E(resetUser)+'" dir="ltr"><div class="ovx-intel-resetbtns"><button type="button" class="aa-btn aa-btn-danger" id="aaOvResetGo" data-aa="ovresetgo" data-u="'+E(resetUser)+'" disabled>بله، همه را ریست کن</button><button type="button" class="aa-btn sm" data-aa="ovresetno">انصراف</button></div></div>'
+   : '<button type="button" class="aa-btn aa-btn-danger" data-aa="ovreset" data-u="'+E(resetUser)+'">ریست کامل داده‌های این عضو…</button>')
+ +'</div>';
  return '<div class="ovx-intel">'
  +'<div class="ovx-intel-sec"><span class="ovx-logo">'+OVIC.layers+'</span><div><h3>مرکز هوش تحلیل تمرین این عضو</h3><p>حجم عضلانی، تناژ، خستگی، ریکاوری، ممیزی برنامه و بینش مربی — همه از داده‌های موجود همین سیستم</p></div></div>'
  +musCard
  +'<div class="ovx-grid2">'+tonCard+fatCard+'</div>'
  +'<div class="ovx-grid2">'+auditHtml+bodyHtml+'</div>'
- +insCard
+ +insCard+resetCard
  +'</div>';
 }
 /* ---------- member Overview (square-ui style analytics, data from existing admin_member rpc) ---------- */
 const OV_PLAN=(()=>{try{return PLAN_FA;}catch(e){return {trial:'آزمایشی',starter:'Starter',professional:'Professional',business:'Business',enterprise:'Enterprise'};}})();
+async function ovResetGo(btn){
+ if(ST.ovResetBusy)return;
+ const u=(btn&&btn.dataset&&btn.dataset.u)||ST.ovResetFor||'';
+ const inp=document.getElementById('aaOvResetIn');
+ if(!inp||inp.value.trim().toLowerCase()!==u.toLowerCase()){toast('نام کاربری دقیقاً نوشته نشده است.',true);return;}
+ ST.ovResetBusy=true;btn.disabled=true;btn.textContent='در حال ریست…';
+ try{
+  const r=await call('admin_member_reset',{username:u,scope:'full'});
+  if(r&&r.ok){
+   ST.ovResetFor=null;
+   toast('ریست انجام شد — '+FN(r.workouts_deleted||0)+' تمرین و '+FN(r.meas_deleted||0)+' اندازه‌گیری پاک شد. از این لحظه داده‌ها از نو ثبت می‌شوند.');
+   loadOv(u,true);loadMembers(true);
+  }else toast((r&&r.msg)||'ریست انجام نشد.',true);
+ }catch(e){toast((e&&e.message)||'خطا در اتصال.',true);}
+ finally{ST.ovResetBusy=false;}
+}
 function ovToggleTheme(){const el=document.getElementById('adminApp');if(!el)return;const on=el.classList.toggle('aa-light');try{ssSet('pcgym.adm.theme',on?'light':'dark');}catch(e){}const b=document.getElementById('aaThemeBtn');if(b)b.textContent=on?'☀ تم تیره':'◐ تم روشن';const b2=document.getElementById('aaThemeBtn2');if(b2)b2.textContent=on?'☀':'◐';}
 function ovMembersFiltered(){const q=(ST.ovQ||'').trim().toLowerCase();const all=ST.members||[];if(!q)return all;return all.filter(m=>(((m.name||'')+' '+(m.username||'')+' '+(m.email||'')+' '+(m.program||'')+' '+(m.program_code||'')).toLowerCase().indexOf(q)>=0));}
 function ovDayKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -3081,6 +3108,7 @@ function ovListHtml(){
   +'<span class="aa-ov-mside"><span class="num">'+FN(m.sessions_28d||0)+'</span><small>جلسه/۲۸روز</small></span></button>';}).join('');
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const _a=document.getElementById('adminApp');if(_a)_a.classList.remove('ovx-drawer');}});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='aaOvResetIn'){const b=document.getElementById('aaOvResetGo');if(b)b.disabled=t.value.trim().toLowerCase()!==String(ST.ovResetFor||'').toLowerCase();}});
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.ovq!==undefined){ST.ovQ=t.value;const el=document.getElementById('aaOvList');if(el)el.innerHTML=ovListHtml();}});
 function loadOv(u,force){
  if(!u)return;ST.ovUser=u;
