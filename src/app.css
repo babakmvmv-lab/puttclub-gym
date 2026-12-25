@@ -10,7 +10,7 @@
  --ease:cubic-bezier(.32,.72,0,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{height:100%}body{margin:0;height:100%;position:fixed;inset:0;width:100%;background:#000; /* v3.19.12: true fullscreen app dimensions (dvh + pinned body) */color:var(--t1);font-family:Vazirmatn,-apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+html{height:100%}body{margin:0;position:fixed;inset:0;width:100%;background:#000; /* v3.19.12: true fullscreen app dimensions (dvh + pinned body) */color:var(--t1);font-family:Vazirmatn,-apple-system,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 body{overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input{font:inherit;color:inherit}

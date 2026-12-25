@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.44'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.45'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -1003,10 +1003,15 @@ function closeInlinePlayer(){if(IP.io){IP.io.disconnect();IP.io=null;}if(IP.f){t
 
 /* ---------- sheet ---------- */
 function pinAppH(){try{const a=$('#app');if(a&&a.style.height)a.style.height='';}catch(e){}} /* v3.19.43 scroll-lock fix: heights now use a stable % chain (html/body/#app 100% with fixed inset:0 body — iOS tracks the visual viewport by layout, no dvh/JS pinning to go stale); clear any legacy inline height */
-function fixScroll(){try{document.querySelectorAll('.tab,#pbody,#sheet .pn').forEach(el=>{if(!el||!el.offsetParent&&el.id!=='pbody')return;const y=el.scrollTop;el.style.overflowY='hidden';el.style.webkitOverflowScrolling='auto';void el.offsetHeight;el.style.overflowY='';el.style.webkitOverflowScrolling='';void el.offsetHeight;if(Math.abs(el.scrollTop-y)>1)el.scrollTop=y;});pinAppH();try{window.dispatchEvent(new Event('resize'));}catch(e){}}catch(e){}} /* v3.19.42/43: rebuild iOS momentum scroll layers after overlay closes (overflow + -webkit-overflow-scrolling toggle + resize) */
+function fixScroll(deep){try{const sc=[...document.querySelectorAll('.tab.on,#pbody,#sheet .pn')];const ys=sc.map(el=>el.scrollTop);
+  if(deep){const app=$('#app');if(app){app.style.display='none';void app.offsetHeight;app.style.display='';}} /* v3.19.44: display toggle recreates every iOS scroll layer (incl. freshly-created sheet panels) */
+  sc.forEach(el=>{el.style.overflowY='hidden';el.style.webkitOverflowScrolling='auto';});
+  void document.body.offsetHeight;
+  sc.forEach((el,i)=>{el.style.overflowY='';el.style.webkitOverflowScrolling='';if(Math.abs(el.scrollTop-ys[i])>1)el.scrollTop=ys[i];});
+  pinAppH();try{window.dispatchEvent(new Event('resize'));}catch(e){}}catch(e){}} /* v3.19.42/43/44: rebuild iOS momentum scroll layers after overlay closes */
 let _healArm=0;
-function healSoon(){_healArm=Date.now()+5000;[0,350,800].forEach(t=>setTimeout(fixScroll,t));} /* retry after transitions settle + arm first-touch self-heal */
-document.addEventListener('touchend',()=>{if(_healArm&&Date.now()<_healArm){_healArm=0;fixScroll();}},{passive:true});
+function healSoon(){_healArm=Date.now()+5000;setTimeout(()=>fixScroll(false),0);setTimeout(()=>fixScroll(false),350);setTimeout(()=>fixScroll(true),800);} /* retry after transitions settle + arm first-touch self-heal */
+document.addEventListener('touchend',()=>{if(_healArm&&Date.now()<_healArm){_healArm=0;fixScroll(true);}},{passive:true});
 function sheet(html){const s=$('#sheet');s.innerHTML=`<div class="bk" data-act="sheetclose"></div><div class="pn"><div class="grab"></div>${html}</div>`;requestAnimationFrame(()=>s.classList.add('on'));}
 function closeSheet(){const s=$('#sheet');s.classList.remove('on');setTimeout(()=>{if(!s.classList.contains('on'))s.innerHTML='';},450);healSoon();render();}
 function measForm(){const last=S.data.meas[S.data.meas.length-1]||{};
