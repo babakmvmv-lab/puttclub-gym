@@ -22,7 +22,7 @@ svg{display:block}
 
 /* ---------- login ---------- */
 #login{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;justify-content:flex-end;background:#000;overflow:hidden}
-#getandroid{display:none;margin:14px 20px calc(var(--sab) + 18px);padding:14px;border:1.5px solid rgba(186,252,80,.5);border-radius:16px;color:var(--gold);font-weight:800;font-size:15px;text-align:center;background:rgba(186,252,80,.08);text-decoration:none;align-items:center;justify-content:center;gap:8px} /* v3.19.51 Android app install button (shown via JS on Android only) */
+#getandroid{display:none;position:relative;z-index:2;/* v3.19.52: above #login .shade (was static -> painted under shade, invisible+untappable) */margin:14px 20px calc(var(--sab) + 18px);padding:14px;border:1.5px solid rgba(186,252,80,.5);border-radius:16px;color:var(--gold);font-weight:800;font-size:15px;text-align:center;background:rgba(186,252,80,.08);text-decoration:none;align-items:center;justify-content:center;gap:8px} /* v3.19.51 Android app install button (shown via JS on Android only) */
 #login .bg{position:absolute;inset:0;background:#000 var(--lbg) center 30%/cover no-repeat;transform:scale(1.04);animation:kb 22s var(--ease) infinite alternate}
 @keyframes kb{to{transform:scale(1.0) translateY(-1.5%)}}
 #login .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 14%,rgba(0,0,0,0) 36%,rgba(0,0,0,0) 47%,rgba(0,0,0,.8) 63%,#000 88%)}

@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.51'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.52'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -1092,7 +1092,7 @@ addEventListener('resize',()=>{pinAppH();if(S.tab==='progress'&&S.seg==='meas')d
 
 /* ---------- boot ---------- */
 function showLogin(msg){$('#login').classList.remove('hide');$('#lerr').textContent=msg||'';$('#tabbar').classList.add('off');}
-try{if(/android/i.test(navigator.userAgent)&&!matchMedia('(display-mode: standalone)').matches&&!matchMedia('(display-mode: minimal-ui)').matches){const _ga=document.getElementById('getandroid');if(_ga)_ga.style.display='flex';}}catch(e){} /* v3.19.51: show Android app install button on login (Android browsers only) */
+try{if(/android/i.test(navigator.userAgent)&&!matchMedia('(display-mode: standalone)').matches&&!matchMedia('(display-mode: minimal-ui)').matches){const _ga=document.getElementById('getandroid');if(_ga)_ga.style.display='flex';}}catch(e){} /* v3.19.51: show Android app install button on login (Android browsers only); v3.19.52: anchor added to shell.html (was missing) */
 function enter(){$('#login').classList.add('hide');applyEx();loadData();
   if(S.boot){mergeServer(S.boot);S.boot=null;lastRefresh=SYNC.last=Date.now();SYNC.state='ok';}else if(S.sess)refresh();
   applyTabs();$('#tabbar').classList.remove('off');go(S.tab);if(window.PCAdmin)window.PCAdmin.onEnter();if(S.data.active)setTimeout(()=>toast('جلسهٔ نیمه‌تمام داری — از تب تمرین ادامه بده'),900);/* v3.5: no login preload */}
