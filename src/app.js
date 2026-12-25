@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.43'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.44'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -713,7 +713,7 @@ function renderSession(){
 function setInput(e){const t=e.target;if(!t.dataset||!t.dataset.f)return;const r=t.closest('.sr');const A=normActive(S.data.active);if(!A||!r)return;const g=r.dataset.g!=null?+r.dataset.g:0,si=r.dataset.si!=null?+r.dataset.si:+r.dataset.i||0;const item=A.exs[g];if(!item||!item.sets[si])return;const v=num(t.value);item.sets[si][t.dataset.f]=v==null?0:v;saveDataSoon();}
 /* rest timer */
 let restEnd=0,restDur=0,restT=null,actx=null,restCtx=0;
-function beep(){if(!S.data.set.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;[0,.18].forEach((o,i)=>{const g=actx.createGain(),os=actx.createOscillator();os.type='sine';os.frequency.value=i?1320:880;g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(.18,t+o+.02);g.gain.exponentialRampToValueAtTime(.001,t+o+.35);os.connect(g).connect(actx.destination);os.start(t+o);os.stop(t+o+.4);});}catch(e){}}
+function beep(){if(!S.data.set.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const go=()=>{try{const t=actx.currentTime;[0,.18].forEach((o,i)=>{const g=actx.createGain(),os=actx.createOscillator();os.type='sine';os.frequency.value=i?1320:880;g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(.18,t+o+.02);g.gain.exponentialRampToValueAtTime(.001,t+o+.35);os.connect(g).connect(actx.destination);os.start(t+o);os.stop(t+o+.4);});}catch(e){}};if(actx.state==='running')go();else if(actx.resume)actx.resume().then(()=>{if(actx.state==='running')go();},()=>{});}catch(e){}} /* v3.19.44 resume-aware (suspended ctx on iOS made rest beeps silent) */
 function startRest(sec){restDur=sec;restEnd=Date.now()+sec*1000;$('#rest').classList.add('on');tickRest();clearInterval(restT);restT=setInterval(tickRest,250);try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume();}catch(e){}}
 function stopRest(){clearInterval(restT);$('#rest').classList.remove('on');}
 function tickRest(){const left=(restEnd-Date.now())/1000;if(left<=0){stopRest();beep();haptic([60,60,60]);toast('⏱ استراحت تمام شد — ست بعدی');return;}

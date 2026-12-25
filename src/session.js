@@ -60,8 +60,10 @@ addEventListener('offline',()=>{if(document.body.classList.contains('w2on'))toas
 addEventListener('online',()=>{if(document.body.classList.contains('w2on'))setTimeout(()=>toast('اینترنت وصل شد — ست‌های ذخیره‌شده در حال ارسال هستند'),400);});
 
 /* ---------- audio helpers (shared with rest beeps) ---------- */
+let _wsUnlockArm=false;
+function wsUnlockArm(){if(_wsUnlockArm)return;_wsUnlockArm=true;document.addEventListener('pointerdown',()=>{try{if(actx&&actx.resume)actx.resume();}catch(e){}},{passive:true});} /* v3.19.44: any tap re-resumes a suspended AudioContext (iOS interruptions) */
 function wsActx(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.resume)actx.resume();return actx;}catch(e){return null;}}
-function wsTone(freq,dur,type,gain){if(!S.data.set.sound)return;const c=wsActx();if(!c)return;try{const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(gain||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+(dur||.15));o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.03);}catch(e){}}
+function wsTone(freq,dur,type,gain){const c=wsActx();if(!c)return;const go=()=>{try{const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(gain||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+(dur||.15));o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.03);}catch(e){}};if(c.state==='running')go();else if(c.resume)c.resume().then(()=>{if(c.state==='running')go();},()=>{});} /* v3.19.44: tempo beeps no longer gated by rest-end sound setting; resume-aware (iOS suspends ctx -> tones scheduled at frozen time were silent) */
 
 /* ---------- 01 Pre-session ---------- */
 function wsOpen(di){
@@ -118,7 +120,7 @@ function wsRenderPre(){
 function wsStart(){ /* v3.19.12: fullscreen handled by dvh layout + installed standalone (requestFullscreen removed: hangs headless capture) */
   const A=wsA();if(!A)return;
   if(!A.start){A.start=new Date().toISOString();}saveData();
-  WS.state='active';wsWakeOn();wsActx();if(((S.data.set.vTempo||{}).mode==='voice'))wsVPrime();
+  WS.state='active';wsWakeOn();wsActx();wsUnlockArm();if(((S.data.set.vTempo||{}).mode==='voice'))wsVPrime();
   WS.gi=wsFirstUndoneGi(A);
   wsRenderActive();
   if(A.restEndAt&&A.restEndAt>Date.now())wsShowRest(true);
@@ -456,9 +458,13 @@ function wsOpenVoice(){
 }
 const WS_VCLIPS={};
 function wsVClip(n){if(WS_VCLIPS[n])return WS_VCLIPS[n];try{const a=new Audio(AU('assets/audio/'+n+'.mp3'));a.preload='auto';WS_VCLIPS[n]=a;}catch(e){}return WS_VCLIPS[n];}
+const WS_VBUF={},WS_VDEC={};
+function wsVDecode(n){if(WS_VBUF[n]||WS_VDEC[n])return;const c=wsActx();if(!c)return;WS_VDEC[n]=true;const done=buf=>{if(buf)WS_VBUF[n]=buf;else delete WS_VDEC[n];};
+  try{fetch(AU('assets/audio/'+n+'.mp3')).then(r=>r.arrayBuffer()).then(ab=>{let pr=null;try{pr=c.decodeAudioData(ab,buf=>done(buf),()=>done(null));}catch(e){done(null);return;}if(pr&&pr.then)pr.then(()=>{},()=>{});}).catch(()=>done(null));}catch(e){done(null);}} /* v3.19.44 decode Persian clips to AudioBuffers */
+function wsVPlayBuf(n){const buf=WS_VBUF[n];if(!buf)return false;const c=wsActx();if(!c||c.state!=='running')return false;try{const src=c.createBufferSource();src.buffer=buf;const g=c.createGain();g.gain.value=1;src.connect(g);g.connect(c.destination);src.start();return true;}catch(e){return false;}}
 function wsVPrime(){try{wsActx();}catch(e){}
-  ['ready','n1','n2','n3','n4','n5','go','down','done','twoleft','lastrep'].forEach(n=>{const a=wsVClip(n);if(!a)return;try{a.load();a.volume=.01;const p=a.play();if(p)p.then(()=>{try{a.pause();a.currentTime=0;}catch(e){}a.volume=1;},()=>{a.volume=1;});}catch(e){try{a.volume=1;}catch(e2){}}});}
-function wsVSay(n){const a=wsVClip(n);if(!a)return false;try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{try{a.currentTime=0;const p2=a.play();if(p2&&p2.catch)p2.catch(()=>{});}catch(e){}});return true;}catch(e){return false;}}
+  ['ready','n1','n2','n3','n4','n5','go','down','done','twoleft','lastrep'].forEach(n=>{wsVDecode(n);const a=wsVClip(n);if(!a)return;try{a.load();a.volume=.01;const p=a.play();if(p)p.then(()=>{try{a.pause();a.currentTime=0;}catch(e){}a.volume=1;},()=>{a.volume=1;});}catch(e){try{a.volume=1;}catch(e2){}}});}
+function wsVSay(n){if(wsVPlayBuf(n))return true;wsVDecode(n);const a=wsVClip(n);if(!a)return false; /* v3.19.44 buffer playback first, element fallback */try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{try{a.currentTime=0;const p2=a.play();if(p2&&p2.catch)p2.catch(()=>{});}catch(e){}});return true;}catch(e){return false;}}
 function wsVoiceStop(){if(WS._vIv){clearInterval(WS._vIv);WS._vIv=null;}WS._vStart=0;WS._vcKey='';WS._vtPhase=-1;try{const f=IP.f;if(f&&f.contentWindow&&f.contentWindow.__bp&&f.contentWindow.__bp.setS)f.contentWindow.__bp.setS(null);}catch(e){}try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}}
 function wsVoiceStart(lead){
   const vs=wsVSet();if(WS.state!=='active'||WS.paused){wsVoiceStop();return;}
