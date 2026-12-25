@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.48'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.49'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -909,7 +909,7 @@ async function pkPreload(){ /* warm the 3D player in the background so tapping a
     f.src=url+'#embed=1&p='+k+(can('gym.player.anatomy')?'':'&mus=0')+'&ex=bench&bar='+(plan().bar||20)+playerQ();
     PW.f=f;PW.key=key;PW.ready=false;
     f.addEventListener('load',()=>{if(PW.f===f){PW.ready=true;setTimeout(()=>{if(PW.f===f&&!$('#player').classList.contains('on'))pwFreeze(true);},900);}});
-    f.style.display='none';pl.appendChild(f);playerWarm=true; /* v3.19.48: warm iframe starts display:none */
+    f.style.display='none';pl.appendChild(f);playerWarm=true; /* v3.19.49: warm iframe starts display:none */
   }catch(e){}finally{PW.busy=false;}}
 function pwFreeze(on){try{if(PW.f&&PW.f.contentWindow&&PW.f.contentWindow.__bp)PW.f.contentWindow.__bp.freeze(on);}catch(e){}}
 function schedulePreload(){/* v3.5: never warm the 18MB player at login — mount only when a session/exercise opens (perf) */}
@@ -945,7 +945,7 @@ async function openPlayer(o){
   pl.insertBefore(f,document.getElementById('plui'));
 }
 function closePlayer(){const pl=$('#player');if(!pl.classList.contains('on'))return;pl.classList.remove('on');pwFreeze(true);try{if(PW.f)PW.f.style.pointerEvents='none';}catch(e){}
-  setTimeout(()=>{if(!pl.classList.contains('on')){const u=document.getElementById('plui');if(u)u.innerHTML='';try{if(PW.f)PW.f.style.display='none';}catch(e){}} /* v3.19.48: display:none tears down the iOS scroll layer of the warm iframe that locked page scroll after close */},400);healSoon();} /* keep the warm iframe mounted — only the UI layer clears */
+  setTimeout(()=>{if(!pl.classList.contains('on')){const u=document.getElementById('plui');if(u)u.innerHTML='';try{if(PW.f)PW.f.style.display='none';}catch(e){}} /* v3.19.49: display:none tears down the iOS scroll layer of the warm iframe that locked page scroll after close */},400);healSoon();} /* keep the warm iframe mounted — only the UI layer clears */
 
 /* ---------- inline 3D in session: auto-mounts for the opened exercise (no extra tap),
    one iframe only, frozen off-screen, expand = CSS fullscreen (no reload) ---------- */
@@ -1004,7 +1004,7 @@ function closeInlinePlayer(){if(IP.io){IP.io.disconnect();IP.io=null;}if(IP.f){t
 /* ---------- sheet ---------- */
 function pinAppH(){try{const a=$('#app');if(a&&a.style.height)a.style.height='';}catch(e){}} /* v3.19.43 scroll-lock fix: heights now use a stable % chain (html/body/#app 100% with fixed inset:0 body — iOS tracks the visual viewport by layout, no dvh/JS pinning to go stale); clear any legacy inline height */
 function fixScroll(deep){try{const sc=[...document.querySelectorAll('.tab.on,#pbody,#sheet .pn')];const ys=sc.map(el=>el.scrollTop);
-  if(deep){const app=$('#app');if(app){app.style.display='none';void app.offsetHeight;app.style.display='';}const pl=$('#player');if(pl&&!pl.classList.contains('on')){pl.style.display='none';void pl.offsetHeight;pl.style.display='';}} /* v3.19.44: display toggle recreates every iOS scroll layer (incl. freshly-created sheet panels) */
+  if(deep){sc.forEach(el=>{void el.offsetHeight;});requestAnimationFrame(()=>sc.forEach((el,i)=>{if(Math.abs(el.scrollTop-ys[i])>1)el.scrollTop=ys[i];}));} /* v3.19.49: NO display toggles — iOS desyncs hit-testing (dead #pbar back button) and scroller height after display none/restore; targeted layer teardowns (.48 iframe display:none + push demotion) rebuild stale layers instead */
   sc.forEach(el=>{el.style.overflowY='hidden';el.style.webkitOverflowScrolling='auto';});
   void document.body.offsetHeight;
   sc.forEach((el,i)=>{el.style.overflowY='';el.style.webkitOverflowScrolling='';if(Math.abs(el.scrollTop-ys[i])>1)el.scrollTop=ys[i];});
@@ -1012,7 +1012,7 @@ function fixScroll(deep){try{const sc=[...document.querySelectorAll('.tab.on,#pb
 let _healArm=0;
 function healSoon(){_healArm=Date.now()+5000;setTimeout(()=>fixScroll(false),0);setTimeout(()=>fixScroll(false),350);setTimeout(()=>fixScroll(true),800);} /* retry after transitions settle + arm first-touch self-heal */
 document.addEventListener('touchend',()=>{if(_healArm&&Date.now()<_healArm){_healArm=0;fixScroll(true);}},{passive:true});
-try{const _po=new MutationObserver(()=>{const pp=$('#push');if(!pp)return;if(pp.classList.contains('on')){setTimeout(()=>{if(pp.classList.contains('on'))pp.classList.add('still');},480);}else pp.classList.remove('still');});_po.observe($('#push'),{attributes:true,attributeFilter:['class']});}catch(e){} /* v3.19.48: demote .push transform after slide-in so #pbody's scroller is no longer under a transformed ancestor */
+try{const _po=new MutationObserver(()=>{const pp=$('#push');if(!pp)return;if(pp.classList.contains('on')){setTimeout(()=>{if(pp.classList.contains('on'))pp.classList.add('still');},480);}else pp.classList.remove('still');});_po.observe($('#push'),{attributes:true,attributeFilter:['class']});}catch(e){} /* v3.19.49: demote .push transform after slide-in so #pbody's scroller is no longer under a transformed ancestor */
 function scrollDiag(){try{const q=s2=>{const e=$(s2);if(!e)return s2+' = -';const cs=getComputedStyle(e);return s2+'\n clientH='+e.clientHeight+' scrollH='+e.scrollHeight+' st='+Math.round(e.scrollTop)+' oy='+cs.overflowY+' ta='+cs.touchAction;};
   const vv=window.visualViewport;const ep=document.elementFromPoint(innerWidth/2,innerHeight/2);let chain=[],n=ep;while(n&&chain.length<4){chain.push(n.tagName+(n.id?'#'+n.id:'')+'.'+String(n.className).split(' ')[0]);n=n.parentElement;}
   const app=$('#app');
@@ -1024,8 +1024,8 @@ ${q('#pbody')}
 centerEl=${chain.join(' < ')}
 push=${$('#push')?.className} sheet=${$('#sheet')?.className} player=${$('#player')?.className}
 body=${document.body.className}</pre><button class="btn-gold" style="width:100%" data-act="sheetclose">بستن</button>`);
-}catch(e){toast('خطا در تشخیص: '+e.message);}} /* v3.19.48 hidden diagnostic: triple-tap anywhere */
-let _lpT=null,_lpX=0,_lpY=0;document.addEventListener('touchstart',e=>{const t=e.touches&&e.touches[0];if(!t)return;_lpX=t.clientX;_lpY=t.clientY;clearTimeout(_lpT);_lpT=setTimeout(scrollDiag,900);},{passive:true});document.addEventListener('touchmove',e=>{const t=e.touches&&e.touches[0];if(t&&Math.hypot(t.clientX-_lpX,t.clientY-_lpY)>12)clearTimeout(_lpT);},{passive:true});document.addEventListener('touchend',()=>clearTimeout(_lpT),{passive:true}); /* v3.19.48 diagnostic trigger: press-and-hold 0.9s */
+}catch(e){toast('خطا در تشخیص: '+e.message);}} /* v3.19.49 hidden diagnostic: triple-tap anywhere */
+let _lpT=null,_lpX=0,_lpY=0;document.addEventListener('touchstart',e=>{const t=e.touches&&e.touches[0];if(!t)return;_lpX=t.clientX;_lpY=t.clientY;clearTimeout(_lpT);_lpT=setTimeout(scrollDiag,900);},{passive:true});document.addEventListener('touchmove',e=>{const t=e.touches&&e.touches[0];if(t&&Math.hypot(t.clientX-_lpX,t.clientY-_lpY)>12)clearTimeout(_lpT);},{passive:true});document.addEventListener('touchend',()=>clearTimeout(_lpT),{passive:true}); /* v3.19.49 diagnostic trigger: press-and-hold 0.9s */
 function sheet(html){const s=$('#sheet');s.innerHTML=`<div class="bk" data-act="sheetclose"></div><div class="pn"><div class="grab"></div>${html}</div>`;requestAnimationFrame(()=>s.classList.add('on'));}
 function closeSheet(){const s=$('#sheet');s.classList.remove('on');setTimeout(()=>{if(!s.classList.contains('on'))s.innerHTML='';},450);healSoon();render();}
 function measForm(){const last=S.data.meas[S.data.meas.length-1]||{};
