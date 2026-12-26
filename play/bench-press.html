@@ -9646,7 +9646,8 @@ function hamProne(){return mod({trOff:0,
      ON the pads, shin roller moved toward the knee (shin*.60) so ankle/foot stay clear beyond it. */
   setup(){const d=cur.dims;this.P=V(.05,.47,0);this.bt=.47;this.inc=10*D; /* v3.19.67 body inclined ~10deg, head end low — NOT flat */
     const rb=(cur.cal&&cur.cal.limb&&cur.cal.limb.thigh)?cur.cal.limb.thigh.at(.9)[1]:.065;
-    this.K=V(this.P.x+d.thigh*.96,this.P.y+Math.sin(this.inc)*d.thigh*.96+rb*.35,0);this.rb=rb;},
+    this.K=V(this.P.x+d.thigh*.96,this.P.y+Math.sin(this.inc)*d.thigh*.96+rb*.35,0);this.rb=rb;
+    this.gx=this.P.x-d.spine*1.45;this.gy=this.P.y-Math.sin(this.inc)*d.spine*1.45-.055;}, /* v3.19.68 grips well beyond the shoulders (head-end posts) */
   th(s){return lerp(112,4,s)*D;},
   sdir(s){const a=this.th(s)+this.inc;return V(Math.cos(a),Math.sin(a),0);}, /* v3.19.67 shin angles relative to inclined thigh line */
   pose(s){const d=cur.dims;setTorso(this.P,rotV(FX.clone(),ZZ,this.inc),rotV(V(0,-1,0),ZZ,this.inc)); /* v3.19.67 inclined torso */
@@ -9654,10 +9655,10 @@ function hamProne(){return mod({trOff:0,
     const o=O({feet:{},toeDir:{},toeFree:true,kneePole:V(0,-1,0),kneeOut:.04});
     for(const [sd,sg] of [['L',1],['R',-1]]){const A=A1.clone();A.z=sg*d.hipW*.88;if(fxOn()&&FXO.uni&&sg!==altSg()){A.copy(this.K).addScaledVector(this.sdir(1),d.shin*.98);A.z=sg*d.hipW*.88;}o.feet[sd]=A;
       o.toeDir[sd]=rotV(sd0,ZZ,-30*D);} /* v3.19.67 pointed toes continuing the shin line (ankle visible) */
-    const hx=this.P.x-d.spine*.82,hy=this.P.y-Math.sin(this.inc)*d.spine*.82-.05;
-    for(const [sd,sg] of [['L',1],['R',-1]]){const C=V(hx,hy,sg*.25);
-      o.hands[sd]=wristFor(C,nz(C.clone().sub(SJ(sg))),V(0,-1,0));o.palm[sd]=V(0,-1,0);
-      o.elbowPoles[sd]=vsum(WY,-1,XX,.35,ZZ,sg*.35);} /* v3.19.66 grips at head-end handles */
+    const pd=nz(vsum(WY,-1,FX,.35));
+    for(const [sd,sg] of [['L',1],['R',-1]]){const C=V(this.gx,this.gy,sg*.17);
+      o.hands[sd]=wristFor(C,nz(C.clone().sub(SJ(sg))),pd);o.palm[sd]=pd;
+      o.elbowPoles[sd]=vsum(WY,-1,XX,.45,ZZ,sg*.3);} /* v3.19.68 grips on head-end posts, elbows down-back */
     o.headRoll=1.15;o.bar=A1.clone();return o;},
   equip(){const g=eqG,d=cur.dims,K=this.K,P=this.P,rb=this.rb||.065;
     /* ===== v3.19.66 SCRATCH REBUILD — selectorized lying leg curl per reference photo:
@@ -9678,7 +9679,7 @@ function hamProne(){return mod({trOff:0,
     /* spine beam under the segments, visible through the gaps */
     rbox((thX2-chX1)+.06,.06,.17,.01,DK,(chX1+thX2)/2,.262,0,g);
     /* base rails + feet */
-    const railX1=chX1-.12,railX2=K.x+d.shin*1.02+.34;
+    const railX1=chX1-.12,railX2=K.x+d.shin*.62+.08; /* v3.19.68 */
     for(const sg of[1,-1]){rbox(railX2-railX1,.07,.09,.012,DK,(railX1+railX2)/2,.055,sg*.30,g);
       rbox(.30,.035,.16,.008,M.rubber,railX1+.12,.018,sg*.30,g);rbox(.30,.035,.16,.008,M.rubber,railX2-.12,.018,sg*.30,g);}
     rbox(.08,.06,.66,.01,DK,railX1+.06,.055,0,g);
@@ -9690,37 +9691,42 @@ function hamProne(){return mod({trOff:0,
       cyl(V(mx-.40,.07,sg*.30),V(mx-.03,.24,sg*.18),.022,DK,g,12);
       cyl(V(K.x+.16,.07,sg*.30),V(K.x+.04,K.y-.20,sg*.20),.024,DK,g,12);}
     cyl(V(chX1+.15,.26,-.09),V(chX1+.15,.26,.09),.02,DK,g,10);
-    /* head-end grip handles (sync with pose hands) */
-    const hx=P.x-d.spine*.82,hy=P.y-Math.sin(inc)*d.spine*.82-.05;
-    for(const sg of[1,-1]){cyl(V(hx,.20,sg*.25),V(hx,hy-.02,sg*.25),.016,M.alu,g,12);
-      cyl(V(hx-.09,hy,sg*.25),V(hx+.09,hy,sg*.25),.019,M.rubber,g,14);
-      mesh(new THREE.SphereGeometry(.023,12,10),M.rubber,hx-.095,hy,sg*.25,g);
-      mesh(new THREE.SphereGeometry(.023,12,10),M.rubber,hx+.095,hy,sg*.25,g);}
+    /* v3.19.68 head-end grip tongue (thin, below the overhanging face) + angled posts + rubber grips */
+    const gx=this.gx,gy=this.gy;
+    rbox(gx*-1-chX1+.34,.045,.34,.01,DK,(gx+chX1)/2-.06,.205,0,g);
+    for(const sg of[1,-1]){
+      cyl(V(gx+.10,.19,sg*.17),V(gx+.03,gy-.01,sg*.17),.016,M.alu,g,12);
+      cyl(V(gx-.085,gy,sg*.17),V(gx+.085,gy,sg*.17),.017,M.rubber,g,14);
+      mesh(new THREE.SphereGeometry(.021,12,10),M.rubber,gx-.09,gy,sg*.17,g);
+      mesh(new THREE.SphereGeometry(.021,12,10),M.rubber,gx+.09,gy,sg*.17,g);}
     /* knee pivot cheeks + discs + axle */
     for(const sg of[1,-1]){rbox(.08,.32,.04,.012,DK,K.x+.01,K.y-.11,sg*.20,g);
       cyl(V(K.x,K.y,sg*.22),V(K.x,K.y,sg*.25),.07,M.black,g,24);
       cyl(V(K.x,K.y,sg*.25),V(K.x,K.y,sg*.272),.035,M.chrome,g,14);}
-    cyl(V(K.x,K.y,-.272),V(K.x,K.y,.272),.024,M.chrome,g,12);
-    /* ===== stack tower at the feet end ===== */
-    const frontX=K.x+d.shin*1.02+.16,twCx=frontX+.22,twH=1.34;
-    rbox(.62,.13,.62,.02,DK,frontX+.16,.075,0,g); /* plinth joining the rails */
-    rbox(.44,twH,.58,.03,DK,twCx,twH/2+.04,0,g);
-    rbox(.36,.22,.50,.03,DK,twCx,twH+.13,0,g);
-    const cap=rbox(.54,.045,.44,.01,DK,twCx+.10,twH+.30,0,g);cap.rotation.z=-.45;
-    /* stack panel on the broad +Z face (per photo): slot, pin holes, vents, selector pin */
-    rbox(.36,.92,.025,.01,M.alu,twCx-.01,.60,.292,g);
-    rbox(.075,.62,.014,.005,M.rubber,twCx-.11,.64,.307,g);
-    this.stkB=rbox(.10,.30,.016,.004,DK,twCx-.11,.58,.309,g);this.stkY=.58;
-    for(let i=0;i<7;i++)cyl(V(twCx-.01,.36+i*.1,.303),V(twCx-.01,.36+i*.1,.315),.011,M.rubber,g,10);
-    for(let i=0;i<6;i++)rbox(.11,.014,.012,.004,M.rubber,twCx+.115,.40+i*.09,.304,g);
-    cyl(V(twCx-.11,.56,.30),V(twCx-.11,.56,.362),.013,M.chrome,g,12);
-    cyl(V(twCx-.11,.56,.362),V(twCx-.11,.56,.382),.021,M.black,g,12);
-    /* top pulley + cable to the lever */
-    this.pulP=V(frontX-.03,1.24,0);
-    cyl(V(frontX-.01,1.24,-.05),V(frontX-.01,1.24,.05),.02,M.alu,g,10);
+    /* v3.19.68: no through-axle across the knees — side discs only, like the real machine */
+    /* ===== v3.19.68 stack tower at the HEAD/HIP end, behind the bench (per reference photo):
+       trapezoidal shroud rising behind the hip pad, stack face toward the camera (+Z),
+       top pulley bracketing to the centreline, cable down to the lever lug ===== */
+    const twCx=P.x+.16,twCz=-.50,twH=1.46;
+    rbox(.54,.11,.98,.02,DK,twCx,.055,-.24,g); /* plinth joining tower to both rails */
+    rbox(.38,twH,.54,.03,DK,twCx,twH/2+.05,twCz,g);
+    rbox(.30,.16,.46,.03,DK,twCx,twH+.12,twCz,g);
+    const cap=rbox(.34,.045,.40,.01,DK,twCx+.09,twH+.25,twCz,g);cap.rotation.z=-.42;
+    const fz=twCz+.27; /* tower front face z (behind bench) */
+    rbox(.30,.95,.02,.01,M.alu,twCx-.02,.62,fz+.015,g);
+    rbox(.07,.60,.012,.005,M.rubber,twCx-.08,.66,fz+.03,g);
+    this.stkB=rbox(.09,.30,.014,.004,DK,twCx-.08,.58,fz+.032,g);this.stkY=.58;
+    for(let i=0;i<7;i++)cyl(V(twCx+.03,.38+i*.1,fz+.026),V(twCx+.03,.38+i*.1,fz+.038),.011,M.rubber,g,10);
+    for(let i=0;i<6;i++)rbox(.11,.014,.012,.004,M.rubber,twCx+.115,.42+i*.09,fz+.028,g);
+    cyl(V(twCx-.08,.56,fz+.02),V(twCx-.08,.56,fz+.085),.013,M.chrome,g,12);
+    cyl(V(twCx-.08,.56,fz+.085),V(twCx-.08,.56,fz+.105),.021,M.black,g,12);
+    /* top pulley on a bracket reaching to the centreline + cable to the lever (update) */
+    this.pulP=V(twCx+.30,1.38,0);
+    cyl(V(twCx+.19,1.40,fz+.02),V(twCx+.30,1.38,-.03),.018,M.alu,g,10);
+    cyl(V(twCx+.30,1.38,-.05),V(twCx+.30,1.38,.05),.02,M.alu,g,10);
     const pul=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.03,20),M.black);pul.rotation.x=Math.PI/2;pul.position.copy(this.pulP);pul.castShadow=true;g.add(pul);
     this.cab=tubeM(g,.0075,M.rubber,6);
-    try{badge(g,'PUTTCLUB','LYING LEG CURL',.36,.10,twCx,1.19,.295,0);}catch(e){}
+    try{badge(g,'PUTTCLUB','LYING LEG CURL',.34,.095,twCx,1.30,fz+.02,0);}catch(e){}
     /* ===== moving lever + roller (armG pivots at the knee axis) ===== */
     const rx=d.shin*.76; /* v3.19.67 roller proximal: ankle + pointed foot clear beyond */
     this.armG=new THREE.Group();this.armG.position.set(K.x,K.y,0);g.add(this.armG);
@@ -9728,9 +9734,9 @@ function hamProne(){return mod({trOff:0,
     for(const sg of[1,-1]){
       rbox(rx+.12,.09,.04,.012,DK,(rx-.02)/2,0,sg*.26,ag);
       cyl(V(0,0,sg*.26),V(0,0,sg*.29),.05,M.alu,ag,20);
-      cyl(V(rx,.14,sg*.238),V(rx,.14,sg*.258),.098,M.chrome,ag,24);}
-    cyl(V(rx,.14,-.23),V(rx,.14,.23),.095,PD,ag,28);
-    cyl(V(rx,.14,-.27),V(rx,.14,.27),.024,M.chrome,ag,12);
+      cyl(V(rx,.125,sg*.212),V(rx,.125,sg*.232),.075,DK,ag,24);} /* v3.19.68 smaller caps */
+    cyl(V(rx,.125,-.21),V(rx,.125,.21),.072,PD,ag,28); /* v3.19.68 roller r=.072 (was .095) */
+    cyl(V(rx,.125,-.245),V(rx,.125,.245),.018,M.alu,ag,12); /* axle hidden inside roller+arms */
     rbox(.06,.05,.06,.008,DK,d.shin*.38,.03,0,ag); /* cable lug */},
   update(o,J,s){const d=cur.dims,dir=this.sdir(s),pb=V(-dir.y,dir.x,0);
     if(this.armG)this.armG.rotation.z=Math.atan2(dir.y,dir.x);
