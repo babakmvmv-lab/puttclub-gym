@@ -9659,7 +9659,7 @@ function hamProne(){return mod({trOff:0,
     for(const [sd,sg] of [['L',1],['R',-1]]){const C=V(this.gx,this.gy,sg*.17);
       o.hands[sd]=wristFor(C,nz(C.clone().sub(SJ(sg))),pd);o.palm[sd]=pd;
       o.elbowPoles[sd]=vsum(WY,-1,XX,.45,ZZ,sg*.3);} /* v3.19.68 grips on head-end posts, elbows down-back */
-    o.headRoll=1.15;o.bar=A1.clone();return o;},
+    o.bar=A1.clone();return o;}, /* v3.19.69 headRoll=1.15 (66deg lateral neck tilt) REMOVED — broken-neck fix */
   equip(){const g=eqG,d=cur.dims,K=this.K,P=this.P,rb=this.rb||.065;
     /* ===== v3.19.66 SCRATCH REBUILD — selectorized lying leg curl per reference photo:
        segmented pads (head/chest/hip/thigh with gaps, body resting ON the pad tops),
@@ -9693,7 +9693,7 @@ function hamProne(){return mod({trOff:0,
     cyl(V(chX1+.15,.26,-.09),V(chX1+.15,.26,.09),.02,DK,g,10);
     /* v3.19.68 head-end grip tongue (thin, below the overhanging face) + angled posts + rubber grips */
     const gx=this.gx,gy=this.gy;
-    rbox(gx*-1-chX1+.34,.045,.34,.01,DK,(gx+chX1)/2-.06,.205,0,g);
+    const rF=gx+.10,rB=chX1+.02;for(const sg of[1,-1])rbox(rB-rF,.04,.055,.01,DK,(rF+rB)/2,.20,sg*.17,g); /* v3.19.69 side rails only — NO slab under neck/face */
     for(const sg of[1,-1]){
       cyl(V(gx+.10,.19,sg*.17),V(gx+.03,gy-.01,sg*.17),.016,M.alu,g,12);
       cyl(V(gx-.085,gy,sg*.17),V(gx+.085,gy,sg*.17),.017,M.rubber,g,14);
@@ -9731,10 +9731,10 @@ function hamProne(){return mod({trOff:0,
     const rx=d.shin*.76; /* v3.19.67 roller proximal: ankle + pointed foot clear beyond */
     this.armG=new THREE.Group();this.armG.position.set(K.x,K.y,0);g.add(this.armG);
     const ag=this.armG;
-    for(const sg of[1,-1]){
-      rbox(rx+.12,.09,.04,.012,DK,(rx-.02)/2,0,sg*.26,ag);
-      cyl(V(0,0,sg*.26),V(0,0,sg*.29),.05,M.alu,ag,20);
-      cyl(V(rx,.125,sg*.212),V(rx,.125,sg*.232),.075,DK,ag,24);} /* v3.19.68 smaller caps */
+    /* v3.19.69 roller supported by ONE side arm only (+Z camera side) like the real machine; far-side arm deleted */
+    rbox(rx+.12,.09,.04,.012,DK,(rx-.02)/2,0,.26,ag);
+    cyl(V(0,0,.26),V(0,0,.29),.055,M.alu,ag,20);
+    cyl(V(rx,.125,.212),V(rx,.125,.232),.075,DK,ag,24);
     cyl(V(rx,.125,-.21),V(rx,.125,.21),.072,PD,ag,28); /* v3.19.68 roller r=.072 (was .095) */
     cyl(V(rx,.125,-.245),V(rx,.125,.245),.018,M.alu,ag,12); /* axle hidden inside roller+arms */
     rbox(.06,.05,.06,.008,DK,d.shin*.38,.03,0,ag); /* cable lug */},
