@@ -2838,7 +2838,7 @@ function intelGlobalHtml(){
  ).join('');
  const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
  return '<div class="aa-card ovx-intel-hero">'
- +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.71</span></div>'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.72</span></div>'
  +'<div class="ovx-intel-kpis">'
  +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
  +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
