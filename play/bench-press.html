@@ -6905,13 +6905,13 @@ const BARS={20:{len:2.2,r:.014,kg:20},15:{len:2.01,r:.0125,kg:15},10:{len:1.6,r:
    Fields (mirrors gym.fx_clean): grip 0.7–2.2 (× shoulder half-width, bench family) · depth .4–1 (ROM fraction) ·
    tempo [ecc,pause,con,lock] seconds · foot high|mid|low + stance narrow|normal|wide (leg press) · note (display only). */
 function resolveEX(code,fx){
-  const base=EXD[code];if(!base)return base;var _pck='m';try{if(typeof cur!=='undefined'&&cur&&cur.pk)_pck=cur.pk;}catch(e){_pck='m';}if(_pck==='m'){if(code==='bench_incline'||code==='incline_chest_press_machine'){if(EXD.pc_press_incline_bb)return Object.assign({},EXD.pc_press_incline_bb);}else if(code==='db_incline'||code==='db_incline_neutral'){if(EXD.pc_press_incline_db)return Object.assign({},EXD.pc_press_incline_db);}else if(code==='bench'&&fx&&fx.angle==='incline'&&(fx.impl==='barbell'||!fx.impl)){if(EXD.pc_press_incline_bb)return Object.assign({},EXD.pc_press_incline_bb);}}if(!fx||!Object.keys(fx).length)return base;
+  const base=EXD[code];if(!base)return base;var _pck='m';try{if(typeof cur!=='undefined'&&cur&&cur.pk)_pck=cur.pk;}catch(e){_pck='m';}if(_pck==='m'&&code==='db_incline'){if(EXD.pc_press_incline_db)return Object.assign({},EXD.pc_press_incline_db);}if(!fx||!Object.keys(fx).length)return base;
   const sp=x=>Object.assign({},base,x);
   try{
   const comp={'bench|dumbbell||neutral':'db_neutral','bench|dumbbell|incline|neutral':'db_incline_neutral','db_fly|cable|incline|':'incline_cable_flye','db_fly|cable|flat|':'flat_bench_cable_flyes'};
   const ck=[code,fx.impl||'',fx.angle||'',fx.grip_or||''].join('|');
   if(comp[ck]&&EXD[comp[ck]])return Object.assign({},EXD[comp[ck]]);
-  if(_pck==='m'&&code==='bench'&&fx.angle==='incline'&&fx.impl==='machine'&&EXD.pc_press_incline_bb)return Object.assign({},EXD.pc_press_incline_bb);if(_pck==='m'&&code==='bench'&&fx.angle==='incline'&&fx.impl==='dumbbell'&&EXD.pc_press_incline_db)return Object.assign({},EXD.pc_press_incline_db);
+  
    const IM={dumbbell:'db_bench',smith:'smith_bench',machine:'machine_press'};
   if(code==='bench'&&IM[fx.impl||'']&&EXD[IM[fx.impl]])return Object.assign({},EXD[IM[fx.impl]]);
   const RM={db_fly:{machine:'machine_fly',cable:'cable_cross_high'},straight_arm_pulldown:{dumbbell:'pullover_db',machine:'pullover_db'},squat:{dumbbell:'goblet_squat',kettlebell:'goblet_squat',machine:'pendulum_squat'},bb_row:{dumbbell:'db_row',cable:'cable_row',machine:'machine_row',bodyweight:'inverted_row'},machine_crunch:{bodyweight:'floor_crunch',cable:'cable_crunch'},captains_chair:{bodyweight:'revcrunch'},pullup:{cable:'assisted_pullup_neutral_pulldown'},calf_raise_machine:{dumbbell:'calf_db'},hip_thrust:{bodyweight:'glute_bridge'},bb_curl:{machine:'preacher_machine',dumbbell:'db_curl_sup'},reverse_lunge:{dumbbell:'db_lunge'}}; /* v3.19.11 audit b5 */
@@ -10879,11 +10879,22 @@ const PCFIT = {
   t:{pu:0.03, pn:0.75,  ax:-0.56, fz:0.38, kp:[-0.45,1,0.45]}
 };
 const _fitCache = {};
-function pcFitFor(pk){
-  if(_fitCache[pk]) return _fitCache[pk];
+function pcAngDegMain(){
+  try{ var v=parseFloat(QP.get('pcang')); if(isFinite(v)) return Math.max(0,Math.min(70,v)); }catch(e){}
+  try{ var sq=new URLSearchParams(location.search||''), hq=new URLSearchParams((location.hash||'').replace(/^#/,'')), v2=parseFloat(sq.get('pcang')); if(!isFinite(v2)) v2=parseFloat(hq.get('pcang')); if(isFinite(v2)) return Math.max(0,Math.min(70,v2)); }catch(e){}
+  return 35.36;
+}
+function pcFitFor(pk, angDeg){
+  const _ak = Math.round((angDeg!=null?angDeg:35.36)*2)/2, _ck = pk+'@'+_ak;
+  if(_fitCache[_ck]) return _fitCache[_ck];
   const c = PCFIT[pk] || PCFIT.m, d = cur.dims;
-  const u = PCP2.UB.clone().normalize(), n = PCP2.NB.clone().normalize();
-  const P = V(0,0,0).addScaledVector(u, c.pu).addScaledVector(n, c.pn);
+  const u35 = PCP2.UB.clone().normalize(), n35 = PCP2.NB.clone().normalize();
+  const th = _ak*Math.PI/180, th35 = Math.atan2(u35.y, u35.x);
+  const u = V(Math.cos(th), Math.sin(th), 0), n = V(-Math.sin(th), Math.cos(th), 0);
+  const P35 = V(0,0,0).addScaledVector(u35, c.pu).addScaledVector(n35, c.pn);
+  const HINGE = V(-0.24464, 0.46547, 0), rel = P35.clone().sub(HINGE);
+  const cs = Math.cos(th-th35), sn = Math.sin(th-th35);
+  const P = HINGE.clone().add(V(rel.x*cs - rel.y*sn, rel.x*sn + rel.y*cs, 0));
   const feetL = V(c.ax, d.ankleH, c.fz), feetR = V(c.ax, d.ankleH, -c.fz);
   const kpL = nz(V(c.kp[0], c.kp[1], Math.abs(c.kp[2]))), kpR = nz(V(c.kp[0], c.kp[1], -Math.abs(c.kp[2])));
   const ht = d.spine * 0.66, barR = barSpec().r;
@@ -10893,15 +10904,15 @@ function pcFitFor(pk){
   const Sh0 = G.S.clone();
   let lo = 0.15, hi = 0.85;
   for(let i=0;i<24;i++){ const mm=(lo+hi)/2, C=Cbot.clone().addScaledVector(pd, mm); if(C.distanceTo(Sh0) < armL()*0.86) lo=mm; else hi=mm; }
-  const fit = {P, u, n, feetL, feetR, kpL, kpR, ht, Cbot, pd, travel:(lo+hi)/2};
-  _fitCache[pk] = fit;
+  const fit = {P, u, n, feetL, feetR, kpL, kpR, ht, Cbot, pd, travel:(lo+hi)/2, ang:_ak};
+  _fitCache[_ck] = fit;
   return fit;
 }
 function pcPressMod(isDB){
   return mod({ trOff: 0,
-    setup(){ const f = pcFitFor(cur.pk); setTorso(f.P, f.u, f.n); this._f = f; },
+    setup(){ const f = pcFitFor(cur.pk, pcAngDegMain()); setTorso(f.P, f.u, f.n); this._f = f; },
     pose(s){
-      const fit = pcFitFor(cur.pk);
+      const fit = pcFitFor(cur.pk, pcAngDegMain());
       const d = cur.dims, P = fit.P, u = fit.u, n = fit.n;
       setTorso(P, u, n);
       const gripZ = isDB ? (d.shW * 1.5) : (d.shW * 1.25);
@@ -11717,6 +11728,8 @@ if(FB3D[QP.get('ex')]&&EXD[QP.get('ex')]){EXK=QP.get('ex');EXN=resolveEX(EXK,FXO
 
 
 
+
+
 <!-- PCP3 v3.19.87 -->
 <script>
 /* ===== PCP3 — PuttClub designed incline press (blend-accurate materials/plates) · v3.19.87 =====
@@ -11731,6 +11744,13 @@ var DENOMS = [25,20,15,10,5,2.5,1.25];
 var PSIZE = {25:[.225,.034],20:[.225,.040],15:[.20,.034],10:[.1625,.030],5:[.115,.024],2.5:[.095,.019],1.25:[.08,.015]};
 var PCOL = {25:[.509,.021,.034],20:[.018,.109,.491],15:[.745,.546,.023],10:[.007,.235,.065],5:[.011,.014,.021],2.5:[.037,.044,.056],1.25:[.474,.515,.558]};
 var D2R = Math.PI/180;
+function pcAngDeg(){
+  var v = NaN;
+  try{ v = parseFloat(new URLSearchParams(location.search||'').get('pcang')); }catch(e){}
+  if(!(v===v)) { try{ v = parseFloat(new URLSearchParams((location.hash||'').replace(/^#/,'')).get('pcang')); }catch(e){} }
+  if(!(v===v) || !isFinite(v)) return 35.36;
+  return Math.max(0, Math.min(70, v));
+}
 function LM(c, rough, metal, extra){
   var m = new THREE.MeshStandardMaterial({roughness:rough, metalness:metal});
   m.color.setRGB(c[0], c[1], c[2]);
@@ -11819,6 +11839,7 @@ function buildPC3(){
   barG3.visible = false;
   scene.add(barG3);
   rig.add(frameG, backG);
+  if(backG) backG.rotation.z = (pcAngDeg() - 35.36) * D2R;
   /* storage pegs loaded with the designed 25 kg plates */
   storageG = new THREE.Group();
   [1,-1].forEach(function(sg){
@@ -11864,40 +11885,8 @@ function layoutPlates(total){
 var NB3 = new THREE.Vector3(-0.57857, 0.815633, 0);
 var state = { mode:null, total:60, lastSync:-1, manualTotal:null, ang:0, pressOn:false, pressOff:0, only:false, bodyRoot:null };
 var fa = function(n){ return Number(n).toLocaleString('fa-IR'); };
-/* ---------- control panel ---------- */
-var panel = document.createElement('div');
-panel.id = 'pc3panel';
-panel.style.cssText = 'position:fixed;left:10px;bottom:70px;z-index:999;width:' + (window.innerWidth < 560 ? '252px' : '292px') + ';max-width:calc(100vw - 20px);display:none';
-panel.innerHTML =
- '<div class="card" style="padding:12px 14px">' +
- '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
-   '<b style="font-size:14px;color:var(--gold2,#E4FF9E)">دستگاه پرس اینکلاین PuttClub</b>' +
-   '<span style="font-size:10px;color:var(--mut,#9fb3a6)">کتابخانه وسایل · ۱</span></div>' +
- '<div id="pc3wrow">' +
-   '<div class="lbl">وزنهٔ هالتر (صفحه‌های طراحی‌شده)</div>' +
-   '<div style="display:flex;gap:8px;align-items:center">' +
-     '<button id="pc3minus" style="flex:0 0 44px;padding:8px 0;font-size:18px;border-radius:10px">−</button>' +
-     '<div style="flex:1;text-align:center"><b id="pc3kgVal" style="font-size:17px">۶۰</b> <span style="color:var(--mut,#9fb3a6);font-size:12px">کیلوگرم</span>' +
-     '<div id="pc3combo" style="font-size:11px;color:var(--mut,#9fb3a6);margin-top:2px"></div></div>' +
-     '<button id="pc3plus" style="flex:0 0 44px;padding:8px 0;font-size:18px;border-radius:10px">+</button>' +
-   '</div></div>' +
- '<div style="margin-top:10px"><div class="lbl">زاویهٔ پشتی نیمکت: <b id="pc3angVal">۳۵°</b></div>' +
-   '<input id="pc3ang" type="range" min="-14" max="22" step="1" value="0" style="width:100%"></div>' +
- '<div id="pc3prow" style="margin-top:10px"><div class="lbl" style="display:flex;gap:6px;align-items:center">' +
-   '<input id="pc3pressOn" type="checkbox"> تست حرکت پرس (بالا/پایین دستی): <b id="pc3pressVal">۰</b> سانتی‌متر</div>' +
-   '<input id="pc3press" type="range" min="0" max="100" step="1" value="50" style="width:100%"></div>' +
- '<label style="display:flex;gap:6px;align-items:center;margin-top:10px;font-size:13px">' +
-   '<input id="pc3only" type="checkbox"> فقط دستگاه (تست عملکرد وسیله)</label>' +
- '<div style="font-size:10.5px;color:var(--mut,#9fb3a6);margin-top:8px;line-height:1.7">متریال و لوگو مطابق دستگاه‌های ساخته‌شدهٔ قبلی (بدنه گرافیتی، چرم سبز، طلایی، پیچ‌ها). صفحه‌ها: ۲۵ قرمز، ۲۰ آبی، ۱۵ زرد، ۱۰ سبز، ۵، ۲٫۵، ۱٫۲۵.</div>' +
- '</div>';
-document.body.appendChild(panel);
-function syncLabels(){
-  var combo = splitPC(state.total);
-  var el = document.getElementById('pc3kgVal'); if(el) el.textContent = fa(state.total % 1 ? state.total : Math.round(state.total));
-  var c = document.getElementById('pc3combo');
-  if(c) c.textContent = combo.length ? ('هر طرف: ' + combo.map(fa).join(' + ')) : 'بدون صفحه (فقط هالتر ۲۰ کیلویی)';
-  var av = document.getElementById('pc3angVal'); if(av) av.textContent = fa(Math.round(35.36 + state.ang)) + '°';
-}
+/* PCP3 .89: on-screen panel removed per owner (no ad-hoc UI outside app structure) */
+function syncLabels(){}
 function curTotalFallback(){
   try{ if(typeof loadKg === 'function'){ var v = loadKg(); if(v) return v; } }catch(e){}
   try{ if(typeof LOADQ !== 'undefined' && LOADQ) return LOADQ; }catch(e){}
@@ -11913,35 +11902,6 @@ function setTotal(t){
   state.lastSync = state.total;
   syncLabels();
 }
-document.getElementById('pc3minus').addEventListener('click', function(){ setTotal(state.total - 2.5); });
-document.getElementById('pc3plus').addEventListener('click', function(){ setTotal(state.total + 2.5); });
-document.getElementById('pc3ang').addEventListener('input', function(){
-  state.ang = parseFloat(this.value);
-  if(backG) backG.rotation.z = state.ang * D2R;
-  syncLabels();
-});
-document.getElementById('pc3pressOn').addEventListener('change', function(){ state.pressOn = this.checked; });
-document.getElementById('pc3press').addEventListener('input', function(){
-  state.pressOff = (parseFloat(this.value) - 50) / 50 * 0.30;
-  var pv = document.getElementById('pc3pressVal'); if(pv) pv.textContent = fa(Math.round(state.pressOff*100));
-});
-document.getElementById('pc3only').addEventListener('change', function(){
-  state.only = this.checked;
-  if(!state.only){
-    try{ rig.children.forEach(function(c){ if(c !== frameG && c !== backG) c.visible = true; }); }catch(e){}
-    try{ if(typeof benchFlat !== 'undefined') benchFlat.visible = true; }catch(e){}
-    try{ if(typeof trace !== 'undefined') trace.visible = true; }catch(e){}
-    try{ if(state.bodyRoot) state.bodyRoot.visible = true; }catch(e){}
-  }
-  try{ if(typeof benchFlat !== 'undefined') benchFlat.visible = !state.only; }catch(e){}
-  try{
-    rig.children.forEach(function(c){
-      if(c === frameG || c === backG || c === eqG || c === dbRoot) return;
-      c.visible = !state.only;
-    });
-  }catch(e){}
-  try{ if(typeof trace !== 'undefined') trace.visible = !state.only; }catch(e){}
-});
 function findBodyRoot(){
   var found = null;
   try{
@@ -11965,7 +11925,7 @@ function stageFrame(){ requestAnimationFrame(frame); }
 function frame(){
   stageFrame();
   var mode = null;
-  try{ var _profM = (typeof cur === 'undefined' || !cur || !cur.pk || cur.pk === 'm'); if(_profM){ var mvx = (typeof EXN !== 'undefined' && EXN) ? EXN.mv : null; if(mvx === 'pcpress') mode = 'bb'; else if(mvx === 'pcpressdb') mode = 'db'; else if(typeof EXK !== 'undefined'){ if(EXK === 'pc_press_incline_bb') mode = 'bb'; else if(EXK === 'pc_press_incline_db') mode = 'db'; } } }catch(e){}
+  try{ var _profM = (typeof cur === 'undefined' || !cur || !cur.pk || cur.pk === 'm'); if(_profM){ var mvx = (typeof EXN !== 'undefined' && EXN) ? EXN.mv : null; if(mvx === 'pcpressdb') mode = 'db'; else if(typeof EXK !== 'undefined' && EXK === 'pc_press_incline_db') mode = 'db'; } }catch(e){}
   if(mode && !frameG){ try{ buildPC3(); }catch(e){} }
   if(mode !== state.mode){
     state.mode = mode;
@@ -11974,15 +11934,11 @@ function frame(){
       frameG.visible = true; backG.visible = true;
       barG3.visible = (mode === 'bb');
       try{ bar.visible = !(mode === 'bb'); }catch(e){}
-      document.getElementById('pc3wrow').style.display = (mode === 'bb') ? '' : 'none';
-      document.getElementById('pc3prow').style.display = (mode === 'bb') ? '' : 'none';
-      panel.style.display = '';
       if(mode === 'bb'){ state.lastSync = -1; }
     } else {
       if(frameG){ frameG.visible = false; backG.visible = false; barG3.visible = false; }
       try{ eqG.visible = true; }catch(e){}
       try{ bar.visible = true; }catch(e){}
-      panel.style.display = 'none';
     }
   }
   if(state.only){

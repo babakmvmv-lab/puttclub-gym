@@ -1,6 +1,6 @@
 {
   "library": "PuttClub Equipment Library",
-  "version": "3.19.88",
+  "version": "3.19.89",
   "standardMaterials": {
     "source": "PUTT_CLUB_PRESS_INCLINE_2x25kg.blend (PC_PALETTE_MASTER + PC_PLATE_WEIGHT_COLORS)",
     "frameGraphite": [
@@ -92,12 +92,15 @@
         "machine-only test mode"
       ],
       "movements": {
-        "barbellInclinePressCode": "bench_incline",
         "dumbbellInclinePressCode": "db_incline",
-        "machineInclinePressCode": "incline_chest_press_machine",
-        "fxRoute": "resolveEX in bench-press.html routes bench_incline/db_incline/incline_chest_press_machine and bench+fx{angle:incline} to pc_press_incline_bb/db (adult-male profile; other profiles keep imported PCP2 bench without panel)"
+        "movableBench": "file bench (PCP3 frame/backrest, hinged backrest)",
+        "benchAngleDefaultDeg": 35.36,
+        "postureFollowsAngle": "pcPressMod fit rotates with bench angle about hinge (-0.24464,0.46547,0); QA verified at 0/20/35/50/65 deg (torso on pad, pelvis on seat, feet planted)",
+        "barbellInclinePress": "reverted to previous procedural incline bench (pending barbell incline table file from owner)",
+        "machineInclinePress": "reverted to previous generic machine (pending incline machine device file from owner)",
+        "panel": "removed per owner (.89) - no ad-hoc on-screen controls"
       },
-      "status": "LIVE v3.19.88 via app URL keys (bench_incline/db_incline/incline_chest_press_machine); PCP3 panel on adult-male profile"
+      "status": "LIVE v3.19.89: db_incline on movable file bench (m profile), angle-aware posture; bb/machine reverted"
     }
   ],
   "pendingUserFiles": [
