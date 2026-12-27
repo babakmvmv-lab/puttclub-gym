@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.95'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.96'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -230,9 +230,9 @@ const SYNC={state:'idle',last:0,busy:false,
   key(){return 'pcgym.q.'+(S.prof?S.prof.user:'_');},q(){return LS.get(this.key(),[]);},save(q){LS.set(this.key(),q);},
   add(a,p,noFlush){if(!S.sess||!S.prof)return;const q=this.q().filter(o=>!(o.a===a&&p.id&&o.p.id===p.id));q.push({a,p});this.save(q);updSync();if(!noFlush)this.flush();},
   async flush(){if(this.busy||!S.sess||!S.prof)return;this.busy=true;
-    try{for(;;){const q=this.q();if(!q.length){this.state='ok';break;}const o=q[0];let r;
-      try{r=o.a==='pushup_save'?await pcgRpc('save',o.p):await rpc(o.a,o.p);}catch(e){this.state=e.status===401?'auth':'offline';break;}
-      if(r&&r.ok){if(r.workout)swap(S.data.logs,r.workout);if(r.meas)swap(S.data.meas,r.meas);if(r.workout||r.meas)saveData();if(r.question)upsertQ(r.question);if(o.a==='pushup_save')pcgApplyServer(r);if(o.a==='message_seen'&&o.p&&o.p.id)markMsgRead(o.p.id);}
+    try{const _q0=this.q().filter(o=>o.a!=='pushup_save');if(_q0.length!==this.q().length)this.save(_q0);for(;;){const q=this.q();if(!q.length){this.state='ok';break;}const o=q[0];let r;
+      try{r=await rpc(o.a,o.p);}catch(e){this.state=e.status===401?'auth':'offline';break;}
+      if(r&&r.ok){if(r.workout)swap(S.data.logs,r.workout);if(r.meas)swap(S.data.meas,r.meas);if(r.workout||r.meas)saveData();if(r.question)upsertQ(r.question);if(o.a==='message_seen'&&o.p&&o.p.id)markMsgRead(o.p.id);}
       else if(r&&r.err==='feature_off')toast('این بخش در اشتراک شما فعال نیست؛ ذخیره در دیتابیس انجام نشد.',3600);
       const q2=this.q(),k=JSON.stringify(o),i=q2.findIndex(x=>JSON.stringify(x)===k);if(i>=0){q2.splice(i,1);this.save(q2);}
       this.last=Date.now();}}
@@ -460,20 +460,6 @@ function vSummary(){
    <div class="mc" style="font-size:13px;line-height:2"><b>ثبت اندازه‌گیری هفتگی</b><br>${hasHeight?(measAgeDays>900?'هنوز اندازه‌گیری‌ای ثبت نکرده‌ای.':'آخرین اندازه‌گیری '+nf(measAgeDays)+' روز پیش بوده است.'):'قدت هنوز ثبت نشده است؛ یک بار قد و وزن را کامل ثبت کن تا تحلیل‌های بدنی در پنل مربی کامل شوند.'} فقط وزن کافی است و کمتر از یک دقیقه طول می‌کشد.</div>
    <div style="margin-top:10px"><span class="btn-gold" style="display:inline-flex;width:auto;height:auto;padding:9px 18px;border-radius:999px;font-size:13.5px;line-height:1.4;white-space:nowrap">ثبت اندازه‌گیری ←</span></div>
   </div></div>`);
-  const _pu=(typeof pcgLocal==='function')?pcgLocal():null;
-  const _puBest=_pu&&_pu.best?+_pu.best.reps:0,_puToday=_pu&&_pu.today?+_pu.today.reps:0;
-  sec.push(`
-  <div class="sec"><div class="card tap act pcg-card" data-act="challenge" role="button" aria-label="چلنج پوش‌آپ">
-    <img class="pcg-card-bg" src="${AU('assets/game/gym_bg.jpg')}" alt="">
-    <div class="pcg-card-shade"></div>
-    <div class="pcg-card-in">
-      <img class="pcg-card-char" src="${AU('assets/game/char_'+k+'.png')}" alt="">
-      <div class="pcg-card-tx"><b>چلنج پوش‌آپ 🏆</b>
-       <span>با ریتم و صدای مربی شنا بزن؛ کاراکتر هم‌زمان با تو حرکت می‌کند و رکوردت هر روز ثبت می‌شود.</span>
-       <div class="pcg-card-stats"><span>رکورد من <b class="num">${_puBest?nf(_puBest):'—'}</b></span><span>امروز <b class="num">${nf(_puToday)}</b></span><span>${esc((typeof pcgMedal==='function')?pcgMedal(_puToday):'')}</span></div>
-       <span class="btn-gold pcg-card-btn">شروع بازی ←</span>
-      </div>
-    </div></div></div>`);
   if(can('gym.summary.metrics'))sec.push(`
   <div class="sec"><h3>معیارها</h3><div class="grid2">
    <div class="card"><div class="mt c1">جلسات هفته</div><div class="mv num">${nf(days.size)}<small>از ${nf(pw.n)}</small></div>
@@ -1099,7 +1085,7 @@ fxsave:()=>{const cv=f=>{const e=document.querySelector('.fxchip.on[data-f="'+f+
  progstart:a=>pickProg(a.dataset.c,true),
  progclear:()=>{S.data.prog=null;S.data.active=null;_spCache=null;_spKey='';saveData();closeSheet();S.dayTouched=false;render('train');toast('انتخاب برنامه حذف شد — برنامهٔ مربی/پیش‌فرض فعال است');}};
 Object.assign(ACT,{
- challenge:()=>openPushGame(),inlineplay:a=>{const gi=+a.dataset.g||0;mountInlinePlayer(gi);const pb=$('#pbody');if(pb)pb.scrollTo({top:0,behavior:'smooth'});},
+ inlineplay:a=>{const gi=+a.dataset.g||0;mountInlinePlayer(gi);const pb=$('#pbody');if(pb)pb.scrollTo({top:0,behavior:'smooth'});},
  ipexpand:()=>{const s=document.getElementById('ipslot');if(!s)return;const on=s.classList.toggle('full');document.body.classList.toggle('ipfull',on);
    try{if(IP.f&&IP.f.contentWindow&&IP.f.contentWindow.__bp)IP.f.contentWindow.__bp.freeze(!on&&!isVisibleSlot(s));if(IP.f.contentWindow.__bp.setHud)IP.f.contentWindow.__bp.setHud(on);}catch(e){}},
  exask:a=>{const ex=a.dataset.ex;if(!ex)return;const A=S.data&&S.data.active;const pid=(plan()&&plan().id)||null;const wd=(A&&A.day!=null)?A.day:(S.day!=null?S.day:null);openExAsk(ex,pid,wd);},

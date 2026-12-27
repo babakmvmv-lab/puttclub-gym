@@ -74,7 +74,7 @@ function eqSubstitute(code,set){
    .slice(0,2).map(o=>o.e.name||o.code);
 }
 const NAVS=[
- ['dash','داشبورد','▦'],['overview','اورویو عضو','◈'],['members','اعضا','◉'],['plans','ماتریس دسترسی','⚿'],['programs','برنامه‌ها','▤'],['exercises','حرکات','🏋'],['assign','تخصیص برنامه','⇄'],['questions','پرسش‌های اعضا','❓'],['equipment','تجهیزات و باشگاه‌ها','⚙'],['challenge','چلنج','🏆']
+ ['dash','داشبورد','▦'],['overview','اورویو عضو','◈'],['members','اعضا','◉'],['plans','ماتریس دسترسی','⚿'],['programs','برنامه‌ها','▤'],['exercises','حرکات','🏋'],['assign','تخصیص برنامه','⇄'],['questions','پرسش‌های اعضا','❓'],['equipment','تجهیزات و باشگاه‌ها','⚙']
 ];
 
 const ST={
@@ -91,7 +91,7 @@ const ST={
  pickerCat:'all',pickerQ:'',pickMode:'all',eqData:null,eqErr:'',qInbox:null,qErr:'',qStatus:'open',qOpenN:null,eqQ:'',eqFam:'all',eqAct:'all',edMemberCodes:null,
  exQ:'',exCat:'all',exSec:'all',exG13:'all',exM2:'all',exGrp:'all',exSt:'all',rv:null,
  modals:[],confirmCb:null,mReqTag:0,
- p3:null,chRows:null,chLoading:false,chErr:''
+ p3:null
 };
 
 /* ---------- tiny safe helpers ---------- */
@@ -385,8 +385,7 @@ function updateChrome(){
   exercises:['حرکات و تمرین‌ها','فهرست کامل حرکات کتابخانه — پیش‌نمایش سه‌بعدی و بررسی تک‌تک'],
   assign:['تخصیص برنامه به اعضا','تخصیص تکی و گروهی بر اساس گروه مخاطب (جنسیت و سن)'],
   questions:['پرسش‌های اعضا دربارهٔ حرکات','پاسخ مربی دقیقاً در گفت‌وگوی همان حرکت و همان عضو نمایش داده می‌شود'],
-  equipment:['بانک مرکزی تجهیزات و باشگاه‌ها','خانواده‌ها و مدل‌ها، تجهیزات هر باشگاه، لینک حرکت↔تجهیز و پوشش تجهیزات اعضا'],
-  challenge:['چلنج پوش‌آپ — برترین رکوردها','رکورد روزانه و بهترین رکورد هر عضو، تاریخ بهترین رکورد و مدال چلنج']};
+  equipment:['بانک مرکزی تجهیزات و باشگاه‌ها','خانواده‌ها و مدل‌ها، تجهیزات هر باشگاه، لینک حرکت↔تجهیز و پوشش تجهیزات اعضا']};
  const t=titles[ST.view]||['مدیریت',''];
  const _app=document.getElementById('adminApp');if(_app)_app.classList.toggle('ovx-focus',ST.view==='overview');
  const e1=document.getElementById('aaPageTitle'),e2=document.getElementById('aaPageSub');if(e1)e1.textContent=t[0];if(e2)e2.textContent=t[1];
@@ -411,7 +410,6 @@ function renderView(){
  else if(ST.view==='exercises')v.innerHTML=vExercises();
  else if(ST.view==='questions')v.innerHTML=vQuestions();
  else if(ST.view==='equipment')v.innerHTML=vEquipment();
- else if(ST.view==='challenge')v.innerHTML=vChallenge();
 }
 
 function goView(v){
@@ -431,7 +429,6 @@ function ensureForView(v,force){
  if(v==='assign'){if(force||!ST.members)loadMembers(force);if(force||!ST.progs)loadProgs(force);}
  if(v==='questions'){loadQInbox();}
  if(v==='equipment'){loadEqData(force);}
- if(v==='challenge'){loadChallenge(force);}
 }
 
 function openAdmin(){
@@ -441,55 +438,6 @@ function openAdmin(){
  renderView();
  ensureForView(ST.view,false);
  return true;
-}
-
-/* ================= Push-Up Challenge («چلنج») ================= */
-function chMedal(r){r=+r||0;return r>=100?'🏆 افسانه‌ای':r>=75?'💎 الماس':r>=50?'🥇 طلا':r>=25?'🥈 نقره':r>=10?'🥉 برنز':'—';}
-async function loadChallenge(force){
- if(ST.chLoading)return;
- if(ST.chRows&&!force)return;
- ST.chLoading=true;ST.chErr='';
- if(ST.view==='challenge'&&!ST.chRows)renderView();
- try{
-  if(typeof pcgRpc!=='function')throw new Error('سرویس چلنج در این نسخه فعال نیست.');
-  const j=await pcgRpc('admin_list',{});
-  if(!j||j.ok!==true)throw new Error((j&&(j.msg||j.err))||'خطا در دریافت رکوردها');
-  ST.chRows=Array.isArray(j.rows)?j.rows:[];
- }catch(e){ST.chErr=e.message||'خطا';}
- finally{ST.chLoading=false;if(ST.open&&ST.view==='challenge')renderView();}
-}
-function vChallenge(){
- const rows=ST.chRows||[];
- if(ST.chLoading&&!ST.chRows)return `<div class="aa-card-hd"><h3>چلنج پوش‌آپ</h3></div><span class="aa-spin"></span>`;
- if(ST.chErr)return `<div class="aa-card"><div class="aa-card-hd"><h3>چلنج پوش‌آپ</h3></div><div class="aa-empty">خطا در دریافت رکوردها: ${E(ST.chErr)}<br><br><button type="button" class="aa-btn sm" data-aa="refresh">تلاش دوباره</button></div></div>`;
- const best=rows.length?Math.max(...rows.map(r=>+r.best_reps||0)):0;
- const todayBest=rows.length?Math.max(...rows.map(r=>+r.today_reps||0)):0;
- const sess=rows.reduce((a,r)=>a+(+r.sessions||0),0);
- const todayN=rows.filter(r=>+r.today_reps>0).length;
- const top=rows[0]||null;
- const kpis=`<div class="aa-kpis">
-   <div class="aa-kpi"><div class="k"><span>چلنج‌کنندگان</span><span>🏆</span></div><div class="v num">${FN(rows.length)}</div><div class="s">${FN(todayN)} عضو امروز رکورد دارند</div></div>
-   <div class="aa-kpi gold"><div class="k"><span>رکورد باشگاه</span><span>🥇</span></div><div class="v num">${FN(best)}<small> تکرار</small></div><div class="s">${top?E(top.name||top.username||'—'):'—'}</div></div>
-   <div class="aa-kpi"><div class="k"><span>بهترین رکورد امروز</span><span>🔥</span></div><div class="v num">${FN(todayBest)}<small> تکرار</small></div><div class="s">${chMedal(todayBest)}</div></div>
-   <div class="aa-kpi"><div class="k"><span>مجموع تلاش‌ها</span><span>↻</span></div><div class="v num">${FN(sess)}</div><div class="s">همهٔ بازی‌های ثبت‌شده</div></div>
-  </div>`;
- const table=rows.length?`<div class="aa-chwrap"><table class="aa-chtbl">
-   <thead><tr><th>رتبه</th><th>عضو</th><th>بهترین رکورد</th><th>تاریخ بهترین رکورد</th><th>رکورد امروز</th><th>مدال امروز</th><th>آخرین بازی</th><th>تعداد تلاش</th></tr></thead>
-   <tbody>${rows.map((r,i)=>`<tr class="${i===0?'top1':i===1?'top2':i===2?'top3':''}">
-     <td>${i===0?'🥇':i===1?'🥈':i===2?'🥉':`<span class="num">${FN(i+1)}</span>`}</td>
-     <td><b>${E(r.name||r.username||'—')}</b><small class="ltr aa-dim">${E(r.username||'')}</small></td>
-     <td><b class="num">${FN(r.best_reps)}</b> تکرار</td>
-     <td>${fmtDT(r.best_date)}</td>
-     <td class="num">${FN(r.today_reps||0)}</td>
-     <td>${chMedal(r.today_reps)}</td>
-     <td>${fmtDT(r.last_at)}</td>
-     <td class="num">${FN(r.sessions||0)}</td>
-    </tr>`).join('')}</tbody></table></div>`
-  :'<div class="aa-empty">هنوز رکوردی در چلنج پوش‌آپ ثبت نشده است.</div>';
- return kpis+`<div class="aa-card">
-   <div class="aa-card-hd"><h3>برترین‌های چلنج پوش‌آپ <small>مرتب‌سازی بر اساس بهترین رکورد · مدال‌ها از رکورد روزانه: برنز ۱۰ · نقره ۲۵ · طلا ۵۰ · الماس ۷۵ · افسانه‌ای ۱۰۰+</small></h3><button type="button" class="aa-btn sm aa-btn-out" data-aa="refresh">↻ بروزرسانی</button></div>
-   ${table}
-  </div>`;
 }
 
 /* ---------- data loaders ---------- */
@@ -2897,7 +2845,7 @@ function intelGlobalHtml(){
  ).join('');
  const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
  return '<div class="aa-card ovx-intel-hero">'
- +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.95</span></div>'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.96</span></div>'
  +'<div class="ovx-intel-kpis">'
  +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
  +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
