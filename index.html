@@ -1925,15 +1925,17 @@ body.ipfull .w2-slotwrap{overflow:visible}
 .pcg-round b{color:#8fe3ff}
 .pcg-rbar{margin-top:6px;width:124px;height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
 .pcg-rbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#37d6ff,#8ff3ff);box-shadow:0 0 8px rgba(55,214,255,.9);transition:width .3s ease}
+.pcg-roundsub{margin-top:5px;font-size:10px;font-weight:700;letter-spacing:.2em;color:rgba(255,255,255,.55)}
 .pcg-combo{margin-top:6px;font-weight:900;letter-spacing:.1em;color:#ffd84d;font-size:14px;text-shadow:0 2px 8px #000;min-height:18px}
 /* big counter (top-right, like the concept) */
 .pcg-countwrap{position:absolute;top:calc(env(safe-area-inset-top,0px) + 62px);right:18px;z-index:6;pointer-events:none;text-align:right}
 .pcg-count{font-size:88px;font-weight:900;line-height:.95;color:#fff;text-shadow:0 0 26px rgba(140,230,255,.45),0 4px 18px rgba(0,0,0,.7)}
 /* minimal NEXT line + glow streak */
-.pcg-nextwrap{position:absolute;top:calc(env(safe-area-inset-top,0px) + 118px);left:0;right:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none}
-.pcg-next{font-weight:800;letter-spacing:.24em;font-size:15px;color:#dff6ff;text-shadow:0 0 12px rgba(55,214,255,.85),0 2px 8px #000;white-space:nowrap}
-.pcg-next.go{animation:pcgNextPop 1s ease-out both}
-@keyframes pcgNextPop{0%{transform:scale(.58);opacity:0}22%{transform:scale(1.15);opacity:1}45%{transform:scale(1);opacity:1}100%{transform:scale(1.03);opacity:.72}}
+.pcg-nextwrap{position:absolute;top:calc(env(safe-area-inset-top,0px) + 104px);left:0;right:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none}
+.pcg-nextlbl{font-size:11px;font-weight:800;letter-spacing:.42em;color:#8fe3ff;text-shadow:0 0 10px rgba(55,214,255,.8)}
+.pcg-next{font-weight:900;font-size:min(16vw,64px);line-height:1.05;color:#fff;text-shadow:0 0 26px rgba(140,230,255,.8),0 6px 22px rgba(0,0,0,.65);white-space:nowrap;text-transform:uppercase}
+.pcg-next.go{animation:pcgNextPop .85s ease-out both}
+@keyframes pcgNextPop{0%{transform:scale(.5);opacity:0}25%{transform:scale(1.12);opacity:1}48%{transform:scale(1);opacity:1}100%{transform:scale(1.06);opacity:.28}}
 .pcg-nextline{width:min(62vw,260px);height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(140,230,255,.95),transparent);box-shadow:0 0 10px rgba(55,214,255,.8)}
 .pcg-judge{position:absolute;top:33%;left:0;right:0;z-index:7;text-align:center;font-weight:900;letter-spacing:.18em;font-size:30px;opacity:0;pointer-events:none;text-shadow:0 3px 14px #000}
 .pcg-judge.show{animation:pcgJudgePop .5s ease-out}
@@ -1967,6 +1969,16 @@ body.ipfull .w2-slotwrap{overflow:visible}
 .pcg-x.wide{width:auto;padding:0 14px;font-size:12px;font-weight:800;letter-spacing:.08em}
 .pcg-endtop{display:none}
 .pcg.playing .pcg-endtop{display:block}
+.pcg-splash{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+.pcg-splash[hidden]{display:none}
+.pcg-splash-round{font-size:min(13vw,52px);font-weight:900;letter-spacing:.08em;color:#fff;text-shadow:0 0 22px rgba(140,230,255,.8),0 6px 20px rgba(0,0,0,.7)}
+.pcg-splash-go{font-size:min(22vw,92px);font-weight:900;letter-spacing:.06em;color:#fff;text-shadow:0 0 30px rgba(255,216,77,.85),0 8px 26px rgba(0,0,0,.7)}
+.pcg-splash.show{animation:pcgSplashFade 1.5s ease-out both}
+.pcg-splash.show .pcg-splash-round{animation:pcgSplashRound .5s ease-out both}
+.pcg-splash.show .pcg-splash-go{animation:pcgSplashGo .45s ease-out .55s both}
+@keyframes pcgSplashFade{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@keyframes pcgSplashRound{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes pcgSplashGo{0%{transform:scale(.45);opacity:0}60%{transform:scale(1.14);opacity:1}100%{transform:scale(1);opacity:1}}
 .pcg-result{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:9;background:rgba(8,16,22,.78);backdrop-filter:blur(16px);border:1px solid rgba(255,216,77,.5);border-radius:20px;padding:18px 26px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}
 .pcg-result b{display:block;font-size:34px;color:#fff}
 .pcg-result span{display:block;margin-top:6px;font-size:13px;color:#bfe6f5}
@@ -1974,7 +1986,6 @@ body.ipfull .w2-slotwrap{overflow:visible}
   .pcg-count{font-size:68px}
   .pcg-rec{gap:9px;font-size:11px}
   .pcg-rec b{font-size:16px}
-  .pcg-next{font-size:13px}
 }
 
 /* dashboard entry card */
@@ -2027,7 +2038,7 @@ body.ipfull .w2-slotwrap{overflow:visible}
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.93'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.94'};
 const GEO={"m":{"c":[0.1715,0.8465],"top":0.1784,"neck":[0.2733,0.4562,0.5425],"chest":[0.3353,0.385,0.615],"waist":[0.4289,0.405,0.5938],"hip":[0.5043,0.3812,0.6162],"biceps":[0.3645,0.32,0.374],"forearm":[0.4396,0.305,0.3575],"thigh":[0.5538,0.505,0.625],"calf":[0.6879,0.5312,0.6075]},"f":{"c":[0.166,0.8438],"top":0.1729,"neck":[0.288,0.465,0.5337],"chest":[0.3397,0.41,0.59],"waist":[0.4155,0.43,0.5687],"hip":[0.4857,0.39,0.6088],"biceps":[0.3664,0.3475,0.4],"forearm":[0.4333,0.3225,0.3675],"thigh":[0.5393,0.505,0.6125],"calf":[0.6821,0.54,0.6075]},"g":{"c":[0.1924,0.8479],"top":0.1993,"neck":[0.2914,0.4637,0.535],"chest":[0.343,0.405,0.595],"waist":[0.4187,0.4188,0.5813],"hip":[0.4888,0.395,0.6025],"biceps":[0.368,0.355,0.4075],"forearm":[0.4373,0.33,0.3725],"thigh":[0.5424,0.5038,0.6062],"calf":[0.6869,0.535,0.6062]},"t":{"c":[0.1931,0.8465],"top":0.2,"neck":[0.2955,0.4662,0.5325],"chest":[0.3548,0.38,0.62],"waist":[0.4444,0.3937,0.605],"hip":[0.5165,0.3912,0.6075],"biceps":[0.3825,0.3325,0.4],"forearm":[0.4545,0.31,0.3663],"thigh":[0.564,0.5012,0.615],"calf":[0.6922,0.525,0.6112]}};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -2799,7 +2810,7 @@ function finish(){
 /* ---------- offline package: all heavy files (3D player + images) live in IndexedDB.
    Downloaded once via the «بروزرسانی» screen; later only changed files (by hash) are fetched.
    version.json is always read fresh (no cache), so a new release is detected immediately. ---------- */
-const PKG={code:'b85cd4448b',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_arms_f.webp":["48b0961d3d",80178],"assets/cat_arms_g.webp":["91d4740a81",82918],"assets/cat_arms_m.webp":["55f102d26a",63266],"assets/cat_arms_t.webp":["1e46f36fdc",81464],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_back_f.webp":["a7905e7866",131794],"assets/cat_back_g.webp":["b49818377c",97760],"assets/cat_back_m.webp":["7eedda9928",48740],"assets/cat_back_t.webp":["1fbb7b538c",139886],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_chest_f.webp":["358b698849",122808],"assets/cat_chest_g.webp":["47765b151f",100462],"assets/cat_chest_m.webp":["f3272672fa",49214],"assets/cat_chest_t.webp":["ec98fb7244",97432],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_core_f.webp":["a72b712491",68160],"assets/cat_core_g.webp":["50bc152f69",72382],"assets/cat_core_m.webp":["5e15fdfe18",108148],"assets/cat_core_t.webp":["06da9399d6",82482],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_golf_f.webp":["0e939a2a82",130810],"assets/cat_golf_g.webp":["8bb68586af",85512],"assets/cat_golf_m.webp":["2c54535d96",59480],"assets/cat_golf_t.webp":["59fa8c2211",83182],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_f.webp":["8a7a499154",118686],"assets/cat_lower_body_g.webp":["553d2dd046",98406],"assets/cat_lower_body_m.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_t.webp":["f7e7335a3d",116696],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_neck_f.webp":["ed6d3d92da",75562],"assets/cat_neck_g.webp":["b674ad0d58",85044],"assets/cat_neck_m.webp":["b7e0720f95",66804],"assets/cat_neck_t.webp":["08972b6def",92136],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/cat_shoulders_f.webp":["9779997e46",118886],"assets/cat_shoulders_g.webp":["7de743b516",107290],"assets/cat_shoulders_m.webp":["ad485f98df",64958],"assets/cat_shoulders_t.webp":["dc454223e3",127640],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["5068a8886a",244666],"assets/poster_M10.jpg":["f91aef05fb",293889],"assets/poster_M11.jpg":["dc642aed73",300653],"assets/poster_M12.jpg":["5c87777aca",252605],"assets/poster_M13.jpg":["5701e37e7e",302165],"assets/poster_M14.jpg":["40da4b68c9",236320],"assets/poster_M15.jpg":["5b518878ba",299947],"assets/poster_P01.jpg":["4de816e9d0",204519],"assets/poster_W06.jpg":["d0939a367f",245071],"assets/poster_W07.jpg":["8a6bc0016c",262100],"assets/poster_W08.jpg":["9da015ade7",222122],"assets/poster_W09.jpg":["73b2ea917d",287490],"assets/poster_W10.jpg":["fb55ddd31b",251426],"assets/poster_W11.jpg":["bc3ef5d593",224606],"assets/poster_W12.jpg":["24e7c3788a",247816],"assets/poster_W13.jpg":["654966c062",257367],"assets/poster_W14.jpg":["b7f894bc1a",194883],"assets/poster_W15.jpg":["1da90db2be",189497],"assets/poster_W16.jpg":["58fa7047ac",243654],"assets/poster_W17.jpg":["3817bf9303",249688],"assets/audio/back1.mp3":["2c9e477fbc",17901],"assets/audio/back2.mp3":["dc49b3f755",16461],"assets/audio/back3.mp3":["fc5ad306fe",18189],"assets/audio/chest1.mp3":["da90dd9767",17421],"assets/audio/chest2.mp3":["318f3393cc",20301],"assets/audio/chest3.mp3":["9356261730",17421],"assets/audio/go.mp3":["0c9778eb84",5613],"assets/audio/leg2.mp3":["5ca811b4e0",14061],"assets/audio/leg3.mp3":["1d938fe0c2",16461],"assets/audio/mot1.mp3":["730f38f151",11469],"assets/audio/mot2.mp3":["f19ce804e3",7053],"assets/audio/mot3.mp3":["1084e46104",10989],"assets/audio/mot4.mp3":["5f385442f2",10701],"assets/audio/mot5.mp3":["68f43b4b09",6861],"assets/audio/mot6.mp3":["1da337917b",8109],"assets/audio/n1.mp3":["3ba7447611",5421],"assets/audio/n2.mp3":["66c6c3af53",4461],"assets/audio/n3.mp3":["8716a2b44f",4653],"assets/audio/n4.mp3":["8c3fe83162",6093],"assets/audio/n5.mp3":["1f3e40ea15",6189],"assets/audio/pause1.mp3":["4f2026e2b5",9741],"assets/audio/pause2.mp3":["34a92740c9",5613],"assets/audio/pause3.mp3":["adc68aba11",11853],"assets/audio/pause4.mp3":["4bfdef3d21",10413],"assets/audio/ready.mp3":["02d9998ab3",8781],"assets/audio/twoleft.mp3":["7442b75870",8781],"assets/equipment/incline-press.jpg":["3600af1e1b",51705],"assets/game/char_f.png":["7d5807d71e",610139],"assets/game/char_g.png":["64d66a9b3d",368389],"assets/game/char_m.png":["9509adba3d",931872],"assets/game/char_t.png":["6356ea4719",381059],"assets/game/gym_bg.jpg":["cc5de9635f",100928],"assets/game/voice_down.mp3":["ad09b8ece7",7959],"assets/game/voice_hold.mp3":["35fb9d0782",7750],"assets/game/voice_left.mp3":["43239c9ff1",9004],"assets/game/voice_right.mp3":["03be01b685",9422],"assets/ov2/bg.webp":["7dcbc1d2a7",207504],"assets/ov2/body-back.png":["ff6c897576",1261650],"assets/ov2/body-boy-back.png":["342d7dc565",1105685],"assets/ov2/body-boy-front.png":["cc4b1c0681",1039164],"assets/ov2/body-f-back.png":["5f5676ace1",1043256],"assets/ov2/body-f-front.png":["2772faaba5",1131256],"assets/ov2/body-front.png":["310c1244aa",1377034],"assets/ov2/body-girl-back.png":["68c3ec6d0a",1034876],"assets/ov2/body-girl-front.png":["e06cf8eaa3",837976],"play/bench-press.html":["2633a602c7",26434736]}};   // what THIS build expects: {path:[hash,bytes]}
+const PKG={code:'fee11476c0',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_arms_f.webp":["48b0961d3d",80178],"assets/cat_arms_g.webp":["91d4740a81",82918],"assets/cat_arms_m.webp":["55f102d26a",63266],"assets/cat_arms_t.webp":["1e46f36fdc",81464],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_back_f.webp":["a7905e7866",131794],"assets/cat_back_g.webp":["b49818377c",97760],"assets/cat_back_m.webp":["7eedda9928",48740],"assets/cat_back_t.webp":["1fbb7b538c",139886],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_chest_f.webp":["358b698849",122808],"assets/cat_chest_g.webp":["47765b151f",100462],"assets/cat_chest_m.webp":["f3272672fa",49214],"assets/cat_chest_t.webp":["ec98fb7244",97432],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_core_f.webp":["a72b712491",68160],"assets/cat_core_g.webp":["50bc152f69",72382],"assets/cat_core_m.webp":["5e15fdfe18",108148],"assets/cat_core_t.webp":["06da9399d6",82482],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_golf_f.webp":["0e939a2a82",130810],"assets/cat_golf_g.webp":["8bb68586af",85512],"assets/cat_golf_m.webp":["2c54535d96",59480],"assets/cat_golf_t.webp":["59fa8c2211",83182],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_f.webp":["8a7a499154",118686],"assets/cat_lower_body_g.webp":["553d2dd046",98406],"assets/cat_lower_body_m.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_t.webp":["f7e7335a3d",116696],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_neck_f.webp":["ed6d3d92da",75562],"assets/cat_neck_g.webp":["b674ad0d58",85044],"assets/cat_neck_m.webp":["b7e0720f95",66804],"assets/cat_neck_t.webp":["08972b6def",92136],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/cat_shoulders_f.webp":["9779997e46",118886],"assets/cat_shoulders_g.webp":["7de743b516",107290],"assets/cat_shoulders_m.webp":["ad485f98df",64958],"assets/cat_shoulders_t.webp":["dc454223e3",127640],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["5068a8886a",244666],"assets/poster_M10.jpg":["f91aef05fb",293889],"assets/poster_M11.jpg":["dc642aed73",300653],"assets/poster_M12.jpg":["5c87777aca",252605],"assets/poster_M13.jpg":["5701e37e7e",302165],"assets/poster_M14.jpg":["40da4b68c9",236320],"assets/poster_M15.jpg":["5b518878ba",299947],"assets/poster_P01.jpg":["4de816e9d0",204519],"assets/poster_W06.jpg":["d0939a367f",245071],"assets/poster_W07.jpg":["8a6bc0016c",262100],"assets/poster_W08.jpg":["9da015ade7",222122],"assets/poster_W09.jpg":["73b2ea917d",287490],"assets/poster_W10.jpg":["fb55ddd31b",251426],"assets/poster_W11.jpg":["bc3ef5d593",224606],"assets/poster_W12.jpg":["24e7c3788a",247816],"assets/poster_W13.jpg":["654966c062",257367],"assets/poster_W14.jpg":["b7f894bc1a",194883],"assets/poster_W15.jpg":["1da90db2be",189497],"assets/poster_W16.jpg":["58fa7047ac",243654],"assets/poster_W17.jpg":["3817bf9303",249688],"assets/audio/back1.mp3":["2c9e477fbc",17901],"assets/audio/back2.mp3":["dc49b3f755",16461],"assets/audio/back3.mp3":["fc5ad306fe",18189],"assets/audio/chest1.mp3":["da90dd9767",17421],"assets/audio/chest2.mp3":["318f3393cc",20301],"assets/audio/chest3.mp3":["9356261730",17421],"assets/audio/go.mp3":["0c9778eb84",5613],"assets/audio/leg2.mp3":["5ca811b4e0",14061],"assets/audio/leg3.mp3":["1d938fe0c2",16461],"assets/audio/mot1.mp3":["730f38f151",11469],"assets/audio/mot2.mp3":["f19ce804e3",7053],"assets/audio/mot3.mp3":["1084e46104",10989],"assets/audio/mot4.mp3":["5f385442f2",10701],"assets/audio/mot5.mp3":["68f43b4b09",6861],"assets/audio/mot6.mp3":["1da337917b",8109],"assets/audio/n1.mp3":["3ba7447611",5421],"assets/audio/n2.mp3":["66c6c3af53",4461],"assets/audio/n3.mp3":["8716a2b44f",4653],"assets/audio/n4.mp3":["8c3fe83162",6093],"assets/audio/n5.mp3":["1f3e40ea15",6189],"assets/audio/pause1.mp3":["4f2026e2b5",9741],"assets/audio/pause2.mp3":["34a92740c9",5613],"assets/audio/pause3.mp3":["adc68aba11",11853],"assets/audio/pause4.mp3":["4bfdef3d21",10413],"assets/audio/ready.mp3":["02d9998ab3",8781],"assets/audio/twoleft.mp3":["7442b75870",8781],"assets/equipment/incline-press.jpg":["3600af1e1b",51705],"assets/game/char_f.png":["7d5807d71e",610139],"assets/game/char_g.png":["64d66a9b3d",368389],"assets/game/char_m.png":["9509adba3d",931872],"assets/game/char_t.png":["6356ea4719",381059],"assets/game/gym_bg.jpg":["cc5de9635f",100928],"assets/game/voice_down.mp3":["ad09b8ece7",7959],"assets/game/voice_go.mp3":["5d910899c0",6914],"assets/game/voice_hold.mp3":["35fb9d0782",7750],"assets/game/voice_left.mp3":["43239c9ff1",9004],"assets/game/voice_right.mp3":["03be01b685",9422],"assets/ov2/bg.webp":["7dcbc1d2a7",207504],"assets/ov2/body-back.png":["ff6c897576",1261650],"assets/ov2/body-boy-back.png":["342d7dc565",1105685],"assets/ov2/body-boy-front.png":["cc4b1c0681",1039164],"assets/ov2/body-f-back.png":["5f5676ace1",1043256],"assets/ov2/body-f-front.png":["2772faaba5",1131256],"assets/ov2/body-front.png":["310c1244aa",1377034],"assets/ov2/body-girl-back.png":["68c3ec6d0a",1034876],"assets/ov2/body-girl-front.png":["e06cf8eaa3",837976],"play/bench-press.html":["2633a602c7",26434736]}};   // what THIS build expects: {path:[hash,bytes]}
 const PK={db:null,urls:{},meta:LS.get('pcgym.pkg')||{},checked:0,busy:false};
 function pkDB(){return PK.db||(PK.db=new Promise((ok,no)=>{const r=indexedDB.open('pcgym-pkg',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}));}
 async function pkTx(mode,fn){const db=await pkDB();return new Promise((ok,no)=>{const t=db.transaction('f',mode),st=t.objectStore('f');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
@@ -10500,7 +10511,7 @@ function intelGlobalHtml(){
  ).join('');
  const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
  return '<div class="aa-card ovx-intel-hero">'
- +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.93</span></div>'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.94</span></div>'
  +'<div class="ovx-intel-kpis">'
  +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
  +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
@@ -12129,13 +12140,21 @@ function pcgPaintRecords(){
   if(t)t.textContent=fa(today);
   if(m)m.textContent=pcgMedal(today);
 }
-const PCG_VOICE_FILES={Down:'voice_down',Left:'voice_left',Right:'voice_right',Hold:'voice_hold'};
+const PCG_VOICE_FILES={Down:'voice_down',Left:'voice_left',Right:'voice_right',Hold:'voice_hold',Go:'voice_go'};
+function pcgUnlockAudio(){
+  try{PCG.clips=PCG.clips||{};
+   for(const w in PCG_VOICE_FILES){if(PCG.clips[w])continue;
+     const a=new Audio(AU('assets/game/'+PCG_VOICE_FILES[w]+'.mp3'));a.preload='auto';a.muted=true;
+     const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});
+     PCG.clips[w]=a;}}catch(e){}
+}
 function pcgSay(word){
   try{if(!S.data.set.sound)return;
+    if(PCG&&PCG.clips)for(const k in PCG.clips){if(k!==word){try{PCG.clips[k].pause();}catch(e){}}}
+    const a=PCG&&PCG.clips&&PCG.clips[word];
+    if(a){a.muted=false;if(PCG)PCG.voiceAu=a;try{a.currentTime=0;}catch(e){}const pr=a.play();if(pr&&pr.catch)pr.catch(()=>pcgSayTTS(word));return;}
     const f=PCG_VOICE_FILES[word];
-    if(f){if(PCG&&PCG.voiceAu){try{PCG.voiceAu.pause();}catch(e){}}
-      const a=new Audio(AU('assets/game/'+f+'.mp3'));a.volume=.95;if(PCG)PCG.voiceAu=a;
-      const pr=a.play();if(pr&&pr.catch)pr.catch(()=>pcgSayTTS(word));return;}
+    if(f){const na=new Audio(AU('assets/game/'+f+'.mp3'));na.volume=.95;if(PCG){PCG.clips=PCG.clips||{};PCG.clips[word]=na;PCG.voiceAu=na;}const pr=na.play();if(pr&&pr.catch)pr.catch(()=>pcgSayTTS(word));return;}
     pcgSayTTS(word);}catch(e){}
 }
 function pcgSayTTS(word){
@@ -12144,13 +12163,55 @@ function pcgSayTTS(word){
     const vs=speechSynthesis.getVoices()||[];const v=vs.find(x=>/en[-_]/i.test(x.lang||'')&&/male|david|daniel|fred|alex|george/i.test(x.name))||vs.find(x=>/^en[-_]/i.test(x.lang||''))||vs.find(x=>/english/i.test(x.name));
     if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}
 }
-function pcgBeatSound(accent){
-  try{if(!PCG||!PCG.ac)return;const t0=PCG.ac.currentTime;
-    const o=PCG.ac.createOscillator(),g=PCG.ac.createGain();o.type='sine';
-    o.frequency.setValueAtTime(accent?220:160,t0);o.frequency.exponentialRampToValueAtTime(55,t0+0.09);
-    g.gain.setValueAtTime(accent?0.22:0.13,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+0.11);
-    o.connect(g).connect(PCG.ac.destination);o.start(t0);o.stop(t0+0.12);}catch(e){}
+function pcgNoiseBuf(){
+  if(!PCG||!PCG.ac)return null;if(PCG.noiseBuf)return PCG.noiseBuf;
+  const len=PCG.ac.sampleRate,buf=PCG.ac.createBuffer(1,len,PCG.ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  PCG.noiseBuf=buf;return buf;
 }
+function pcgKick(t0,acc){
+  const ac=PCG.ac,o=ac.createOscillator(),g=ac.createGain();o.type='sine';
+  o.frequency.setValueAtTime(acc?155:132,t0);o.frequency.exponentialRampToValueAtTime(42,t0+0.11);
+  g.gain.setValueAtTime(acc?0.95:0.7,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+0.17);
+  o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+0.19);
+}
+function pcgBassNote(t0,idx){
+  const roots=[55,55,49,43.65],f=roots[Math.abs(idx)%4],ac=PCG.ac;
+  const o=ac.createOscillator(),fl=ac.createBiquadFilter(),g=ac.createGain();
+  o.type='triangle';o.frequency.setValueAtTime(f,t0);
+  fl.type='lowpass';fl.frequency.value=320;
+  g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.55,t0+0.02);g.gain.exponentialRampToValueAtTime(0.001,t0+0.36);
+  o.connect(fl).connect(g).connect(ac.destination);o.start(t0);o.stop(t0+0.38);
+}
+function pcgHat(t0,open,vol){
+  const ac=PCG.ac,buf=pcgNoiseBuf();if(!buf)return;
+  const src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+  const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=7200;
+  const g=ac.createGain();const dur=open?0.22:0.045;
+  g.gain.setValueAtTime(vol||0.1,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+  src.connect(hp).connect(g).connect(ac.destination);src.start(t0);src.stop(t0+dur+0.03);
+}
+function pcgClap(t0){
+  const ac=PCG.ac,buf=pcgNoiseBuf();if(!buf)return;
+  const src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+  const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1700;bp.Q.value=1.1;
+  const g=ac.createGain();
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(0.32,t0+0.012);
+  g.gain.exponentialRampToValueAtTime(0.06,t0+0.07);
+  g.gain.exponentialRampToValueAtTime(0.22,t0+0.11);
+  g.gain.exponentialRampToValueAtTime(0.001,t0+0.24);
+  src.connect(bp).connect(g).connect(ac.destination);src.start(t0);src.stop(t0+0.3);
+}
+function pcgPlayBeat(accent){
+  try{if(!PCG||!PCG.ac||!S.data.set.sound)return;const ac=PCG.ac;if(ac.state==='suspended')ac.resume();
+   const t0=ac.currentTime+0.02,bs=60/PCG.bpm;
+   pcgKick(t0,accent);pcgBassNote(t0,PCG.beatIdx);pcgHat(t0+bs/2,false,.11);
+   if(PCG.round>=2&&(PCG.beatIdx%4===1||PCG.beatIdx%4===3))pcgClap(t0);
+   if(accent)pcgHat(t0+bs*.75,true,.07);
+  }catch(e){}
+}
+function pcgBeatSound(accent){try{if(!PCG||!PCG.ac||!S.data.set.sound)return;pcgHat(PCG.ac.currentTime+0.01,false,.13);}catch(e){}}
 function pcgSetPose(name,ms){
   const w=document.getElementById('pcgCharWrap');if(!w)return;
   w.dataset.pose=name;
@@ -12159,6 +12220,12 @@ function pcgSetPose(name,ms){
 function pcgShowNext(txt){
   const el=document.getElementById('pcgNext');if(!el)return;
   el.textContent=txt;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
+}
+function pcgSplash(r){
+  const el=document.getElementById('pcgSplash'),rt=document.getElementById('pcgSplashRound');if(!el)return;
+  if(rt)rt.textContent='ROUND '+r;
+  el.hidden=false;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+  clearTimeout(PCG&&PCG.spT);if(PCG)PCG.spT=setTimeout(()=>{el.hidden=true;el.classList.remove('show');},1500);
 }
 function pcgJudgePop(txt,cls){
   const el=document.getElementById('pcgJudge');if(!el)return;
@@ -12182,7 +12249,7 @@ function pcgLeadFor(r){return r<=1?3400:r===2?3000:Math.max(2100,2600-(r-3)*100)
 function pcgWindows(){const beatMs=60000/PCG.bpm;return {good:Math.max(320,Math.min(480,beatMs*0.36)),perf:Math.max(130,Math.min(210,beatMs*0.17))};}
 function pcgGenNote(at){
   const r=PCG.round||1;
-  const pool=r<=1?['down']:r===2?['down','down','down','down','left','down','right','down','hold']:['down','down','down','left','down','right','down','hold','left','right'];
+  const pool=r<=1?['down','down','down','left','down','right','down','left','down','right']:r===2?['down','down','down','down','left','down','right','down','hold']:['down','down','down','left','down','right','down','hold','left','right'];
   const type=pool[Math.floor(Math.random()*pool.length)];
   const info=pcgTypeInfo(type);const beatMs=60000/PCG.bpm;
   return {type,lane:info.lane,hitAt:at,holdMs:type==='hold'?Math.round(beatMs*2):0,judged:false,cued:false,said:false,cueAt:0,poseDone:false,holding:false};
@@ -12197,7 +12264,7 @@ function pcgCountHit(n,kind){
   n.judged=true;PCG.reps++;PCG.combo++;PCG.maxCombo=Math.max(PCG.maxCombo,PCG.combo);
   if(kind==='perfect')PCG.perfects++;
   const nr=Math.floor(PCG.reps/10)+1;
-  if(nr!==PCG.round){PCG.round=nr;PCG.bpm=Math.min(100,44+(nr-1)*4);PCG.leadMs=pcgLeadFor(nr);toast(nr===2?'راند ۲ — حرکت‌های چپ/راست و نگه‌داشتن اضافه شد 💪':'راند '+nr+' — ریتم کمی تندتر شد 🔥');}
+  if(nr!==PCG.round){PCG.round=nr;PCG.bpm=Math.min(100,44+(nr-1)*4);PCG.leadMs=pcgLeadFor(nr);pcgSplash(nr);}
   pcgJudgePop(kind==='perfect'?'PERFECT':'GOOD',kind==='perfect'?'perfect':'good');
   pcgPaintHud();
 }
@@ -12233,6 +12300,11 @@ function pcgResize(){
 function pcgAnimChar(now){
   const img=document.getElementById('pcgChar');if(!img||!PCG)return;
   const sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+  if(PCG.playing){
+    const n0=PCG.lastDown,holdActive=PCG.holdNote&&PCG.holdNote.holding;
+    const expired=!n0||(n0.cueAt&&now-n0.cueAt>Math.max(220,(n0.hitAt-n0.cueAt)*2)+90);
+    if(expired&&!holdActive)PCG.lastDown={type:'down',cueAt:now,hitAt:now+650};
+  }
   let amt=0;
   const n=PCG.lastDown;
   if(n&&n.cueAt){
@@ -12247,10 +12319,10 @@ function pcgAnimChar(now){
   PCG.shiftX+=(((PCG.shiftTarget||0))-(PCG.shiftX||0))*0.16;
   const holding=PCG.holdNote&&PCG.holdNote.holding;
   const trem=holding?Math.sin(now/28)*1.6:0;
-  const ty=42*amt+trem,sy=1-0.17*amt,sx=1+0.05*amt;
-  let rot=0,filt='';
-  if(PCG.missT&&now-PCG.missT<280){rot=3;filt='grayscale(.5) ';}
-  img.style.transform='translateY('+ty.toFixed(1)+'px) translateX('+((PCG.shiftX||0)).toFixed(1)+'px) rotate('+rot+'deg) scaleX('+sx.toFixed(3)+') scaleY('+sy.toFixed(3)+')';
+  const ty=54*amt+trem,sy=1-0.20*amt,sx=1+0.06*amt;
+  let rot=Math.max(-5,Math.min(5,(PCG.shiftX||0)*0.1)),filt='';
+  if(PCG.missT&&now-PCG.missT<280){rot+=3;filt='grayscale(.5) ';}
+  img.style.transform='translateY('+ty.toFixed(1)+'px) translateX('+((PCG.shiftX||0)).toFixed(1)+'px) rotate('+rot.toFixed(2)+'deg) scaleX('+sx.toFixed(3)+') scaleY('+sy.toFixed(3)+')';
   img.style.filter=filt+'drop-shadow(0 18px 22px rgba(0,0,0,.55))';
 }
 function pcgDraw(now){
@@ -12334,16 +12406,16 @@ function pcgTick(now){
   PCG.raf=requestAnimationFrame(pcgTick);
   const beatMs=60000/PCG.bpm;
   /* beat clock + tick sound */
-  if(now>=PCG.nextBeatAt){const accent=(PCG.beatIdx%4===0);pcgBeatSound(accent);PCG.beatIdx++;PCG.nextBeatAt+=beatMs;if(PCG.nextBeatAt<now)PCG.nextBeatAt=now+beatMs;}
+  if(now>=PCG.nextBeatAt){const accent=(PCG.beatIdx%4===0);pcgPlayBeat(accent);PCG.beatIdx++;PCG.nextBeatAt+=beatMs;if(PCG.nextBeatAt<now)PCG.nextBeatAt=now+beatMs;}
   pcgEnsureChart(now);
   const _win=pcgWindows(),voiceLead=Math.max(420,Math.min(750,beatMs*0.55));
   /* cues: NEXT text first (reading time), coach voice right before the beat */
   for(const n of PCG.notes){
-    if(!n.cued&&now>=n.hitAt-PCG.leadMs*0.62){n.cued=true;pcgShowNext(pcgTypeInfo(n.type).next);}
+    if(!n.cued&&now>=n.hitAt-PCG.leadMs*0.62){n.cued=true;pcgShowNext(pcgTypeInfo(n.type).label);}
     if(!n.said&&now>=n.hitAt-voiceLead){n.said=true;n.cueAt=now;pcgSay(pcgTypeInfo(n.type).say);
       if(n.type==='down'||n.type==='hold'){PCG.lastDown=n;PCG.shiftTarget=0;}
-      else if(n.type==='left')PCG.shiftTarget=-22;
-      else if(n.type==='right')PCG.shiftTarget=22;}
+      else if(n.type==='left')PCG.shiftTarget=-34;
+      else if(n.type==='right')PCG.shiftTarget=34;}
   }
   /* character mirrors every command exactly on its hit time */
   for(const n of PCG.notes){
@@ -12368,16 +12440,17 @@ function pcgTick(now){
 function pcgStart(){
   const ov=pcgEl();if(!ov)return;
   try{if(!PCG||!PCG.ac)PCG.ac=new (window.AudioContext||window.webkitAudioContext)();if(PCG.ac.state==='suspended')PCG.ac.resume();}catch(e){}
+  pcgUnlockAudio();
   const now=performance.now();
   PCG.playing=true;PCG.reps=0;PCG.combo=0;PCG.maxCombo=0;PCG.perfects=0;PCG.misses=0;PCG.round=1;PCG.bpm=44;PCG.leadMs=pcgLeadFor(1);
-  PCG.notes=[];PCG.lastDown=null;PCG.shiftTarget=0;PCG.shiftX=0;PCG.amtCur=0;PCG.missT=0;PCG.beatIdx=0;PCG.nextBeatAt=now+600;PCG.nextHitAt=now+PCG.leadMs+900;PCG.saved=false;PCG.holdNote=null;PCG.poseUntil=0;
+  PCG.notes=[];PCG.lastDown={type:'down',cueAt:now,hitAt:now+650};PCG.shiftTarget=0;PCG.shiftX=0;PCG.amtCur=0;PCG.missT=0;PCG.beatIdx=0;PCG.nextBeatAt=now+600;PCG.nextHitAt=now+PCG.leadMs+900;PCG.saved=false;PCG.holdNote=null;PCG.poseUntil=0;
   ov.classList.add('playing');
   const tg=document.getElementById('pcgToggle');if(tg)tg.textContent='■ END';
   const res=document.getElementById('pcgResult');if(res)res.hidden=true;
   const w=document.getElementById('pcgCharWrap');if(w)w.dataset.pose='up';
   PCG.lastDown=null;PCG.shiftTarget=0;PCG.shiftX=0;
   const cimg=document.getElementById('pcgChar');if(cimg){cimg.style.transform='';cimg.style.filter='';}
-  pcgShowNext('NEXT: PUSH-UP DOWN');
+  pcgShowNext('DOWN');pcgSplash(1);setTimeout(()=>{if(PCG&&PCG.playing)pcgSay('Go');},620);
   pcgResize();pcgPaintHud();
   cancelAnimationFrame(PCG.raf);PCG.raf=requestAnimationFrame(pcgTick);
 }
@@ -12420,9 +12493,9 @@ function openPushGame(){
      '<button type="button" class="pcg-x sm" id="pcgSound" aria-label="صدا">♪</button>'+
      '<button type="button" class="pcg-x wide pcg-endtop" id="pcgEndTop">END</button>'+
    '</div>'+
-   '<div class="pcg-roundwrap"><div class="pcg-round">ROUND <b id="pcgRound">1</b></div><div class="pcg-rbar"><i id="pcgRoundBar"></i></div><div class="pcg-combo" id="pcgCombo"></div></div>'+
+   '<div class="pcg-roundwrap"><div class="pcg-round">ROUND <b id="pcgRound">1</b></div><div class="pcg-rbar"><i id="pcgRoundBar"></i></div><div class="pcg-roundsub">10 PUSH-UPS</div><div class="pcg-combo" id="pcgCombo"></div></div>'+
    '<div class="pcg-countwrap"><div class="pcg-count num" id="pcgCount">0</div></div>'+
-   '<div class="pcg-nextwrap"><div class="pcg-next" id="pcgNext">NEXT: PUSH-UP DOWN</div><div class="pcg-nextline"></div></div>'+
+   '<div class="pcg-nextwrap"><div class="pcg-nextlbl">NEXT</div><div class="pcg-next" id="pcgNext">DOWN</div></div>'+
    '<div class="pcg-judge" id="pcgJudge"></div>'+
    '<div class="pcg-charwrap" id="pcgCharWrap" data-pose="up"><img id="pcgChar" src="'+AU('assets/game/char_'+k+'.png')+'" alt=""></div>'+
    '<div class="pcg-zones">'+
@@ -12431,6 +12504,7 @@ function openPushGame(){
      '<button type="button" class="pcg-zone" data-lane="right"><span class="pcg-zarrow">▶</span><span class="pcg-zlbl">RIGHT</span></button>'+
    '</div>'+
    '<button type="button" id="pcgToggle" class="pcg-toggle">▶ START</button>'+
+   '<div class="pcg-splash" id="pcgSplash" hidden><div class="pcg-splash-round" id="pcgSplashRound">ROUND 1</div><div class="pcg-splash-go">GO!</div></div>'+
    '<div class="pcg-result" id="pcgResult" hidden></div>';
   document.body.appendChild(ov);
   PCG={playing:false,reps:0,combo:0,maxCombo:0,perfects:0,misses:0,round:1,bpm:44,leadMs:3400,voiceAu:null,lastDown:null,shiftTarget:0,shiftX:0,amtCur:0,missT:0,notes:[],nextHitAt:0,nextBeatAt:0,beatIdx:0,raf:0,ac:null,ctx:null,W:0,H:0,holdNote:null,poseUntil:0,saved:false,jT:null};
@@ -12464,7 +12538,7 @@ window.__pcgame={
   chart:()=>PCG?PCG.notes.filter(n=>!n.judged).slice(0,6).map(n=>({type:n.type,at:Math.round(n.hitAt-performance.now())})):[] ,
   teleportHold:()=>{if(!PCG)return false;const n=PCG.notes.find(x=>!x.judged&&x.type==='hold');if(!n)return false;n.hitAt=performance.now()+250;n.cued=true;n.said=true;return true;},
   start:()=>pcgStart(),end:()=>pcgEnd(true),tap:lane=>pcgTap(lane,false),
-  state:()=>PCG?{playing:PCG.playing,reps:PCG.reps,combo:PCG.combo,perfects:PCG.perfects,misses:PCG.misses,round:PCG.round,bpm:PCG.bpm,leadMs:PCG.leadMs,amt:PCG.amtCur||0,charW:document.getElementById('pcgCharWrap')?Math.round(document.getElementById('pcgCharWrap').getBoundingClientRect().width):0,voice:PCG.voiceAu?String(PCG.voiceAu.src).split('/').pop().split('?')[0]:null,open:!!(pcgEl()&&pcgEl().classList.contains('on'))}:null,
+  state:()=>PCG?{playing:PCG.playing,reps:PCG.reps,combo:PCG.combo,perfects:PCG.perfects,misses:PCG.misses,round:PCG.round,bpm:PCG.bpm,leadMs:PCG.leadMs,amt:PCG.amtCur||0,shiftX:Math.round(PCG.shiftX||0),charW:document.getElementById('pcgCharWrap')?Math.round(document.getElementById('pcgCharWrap').getBoundingClientRect().width):0,voice:PCG.voiceAu?String(PCG.voiceAu.src).split('/').pop().split('?')[0]:null,open:!!(pcgEl()&&pcgEl().classList.contains('on'))}:null,
   debugPerfect:()=>{if(!PCG||!PCG.playing)return false;const now=performance.now();let n=PCG.notes.find(x=>!x.judged&&x.type!=='hold')||PCG.notes.find(x=>!x.judged);if(!n){PCG.nextHitAt=now;pcgEnsureChart(now);n=PCG.notes.find(x=>!x.judged);}
     if(!n)return false;n.hitAt=now;n.cued=true;n.said=true;
     if(n.type==='hold'){pcgSetPose('hold',n.holdMs);pcgCountHit(n,'perfect');}
