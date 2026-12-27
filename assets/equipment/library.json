@@ -1,18 +1,58 @@
 {
   "library": "PuttClub Equipment Library",
-  "version": "3.19.87",
+  "version": "3.19.88",
   "standardMaterials": {
     "source": "PUTT_CLUB_PRESS_INCLINE_2x25kg.blend (PC_PALETTE_MASTER + PC_PLATE_WEIGHT_COLORS)",
-    "frameGraphite": [0.021, 0.025, 0.026],
-    "leatherDark": [0.004, 0.024, 0.014],
-    "leatherLight": [0.007, 0.040, 0.020],
-    "goldHardware": [0.418, 0.305, 0.168],
-    "goldWordmark": [0.565, 0.407, 0.181],
-    "goldPiping": [0.423, 0.314, 0.175],
-    "stitch": [0.212, 0.195, 0.117],
-    "fasteners": [0.007, 0.010, 0.012],
-    "rubber": [0.005, 0.007, 0.007],
-    "chrome": [0.480, 0.530, 0.580],
+    "frameGraphite": [
+      0.021,
+      0.025,
+      0.026
+    ],
+    "leatherDark": [
+      0.004,
+      0.024,
+      0.014
+    ],
+    "leatherLight": [
+      0.007,
+      0.04,
+      0.02
+    ],
+    "goldHardware": [
+      0.418,
+      0.305,
+      0.168
+    ],
+    "goldWordmark": [
+      0.565,
+      0.407,
+      0.181
+    ],
+    "goldPiping": [
+      0.423,
+      0.314,
+      0.175
+    ],
+    "stitch": [
+      0.212,
+      0.195,
+      0.117
+    ],
+    "fasteners": [
+      0.007,
+      0.01,
+      0.012
+    ],
+    "rubber": [
+      0.005,
+      0.007,
+      0.007
+    ],
+    "chrome": [
+      0.48,
+      0.53,
+      0.58
+    ],
     "note": "All equipment must use these exact materials: uniform graphite frame, green leather with debossed logo, gold piping/wordmark/hardware, dark fasteners with gold washers."
   },
   "items": [
@@ -21,17 +61,43 @@
       "name": "PuttClub Incline Press (designed)",
       "sourceBlend": "PUTT_CLUB_PRESS_INCLINE_2x25kg.blend",
       "photo": "incline-press.jpg",
-      "includes": ["PC-PRESS-INCLINE bench/rack", "PC-BAR-025 barbell (2.2 m)", "PC-PLATE set"],
-      "plateSetKg": [25, 20, 15, 10, 5, 2.5, 1.25],
-      "plateColors": {"25": "red", "20": "blue", "15": "yellow", "10": "green", "5": "black", "2.5": "dark", "1.25": "chrome"},
-      "backrestAngleDeg": 35.4,
-      "previewControls": ["weight +/- (plate pairs on bar)", "backrest angle slider", "press travel test slider", "machine-only test mode"],
-      "movements": {
-        "barbellInclinePressCode": "pc_press_incline_bb",
-        "dumbbellInclinePressCode": "pc_press_incline_db",
-        "fxRoute": "bench + fx{impl:'machine', angle:'incline'} -> pc_press_incline_bb (resolveEX in bench-press.html)"
+      "includes": [
+        "PC-PRESS-INCLINE bench/rack",
+        "PC-BAR-025 barbell (2.2 m)",
+        "PC-PLATE set"
+      ],
+      "plateSetKg": [
+        25,
+        20,
+        15,
+        10,
+        5,
+        2.5,
+        1.25
+      ],
+      "plateColors": {
+        "25": "red",
+        "20": "blue",
+        "15": "yellow",
+        "10": "green",
+        "5": "black",
+        "2.5": "dark",
+        "1.25": "chrome"
       },
-      "status": "live in 3D preview (adult profile; other profiles keep procedural bench)"
+      "backrestAngleDeg": 35.4,
+      "previewControls": [
+        "weight +/- (plate pairs on bar)",
+        "backrest angle slider",
+        "press travel test slider",
+        "machine-only test mode"
+      ],
+      "movements": {
+        "barbellInclinePressCode": "bench_incline",
+        "dumbbellInclinePressCode": "db_incline",
+        "machineInclinePressCode": "incline_chest_press_machine",
+        "fxRoute": "resolveEX in bench-press.html routes bench_incline/db_incline/incline_chest_press_machine and bench+fx{angle:incline} to pc_press_incline_bb/db (adult-male profile; other profiles keep imported PCP2 bench without panel)"
+      },
+      "status": "LIVE v3.19.88 via app URL keys (bench_incline/db_incline/incline_chest_press_machine); PCP3 panel on adult-male profile"
     }
   ],
   "pendingUserFiles": [

@@ -6905,13 +6905,14 @@ const BARS={20:{len:2.2,r:.014,kg:20},15:{len:2.01,r:.0125,kg:15},10:{len:1.6,r:
    Fields (mirrors gym.fx_clean): grip 0.7–2.2 (× shoulder half-width, bench family) · depth .4–1 (ROM fraction) ·
    tempo [ecc,pause,con,lock] seconds · foot high|mid|low + stance narrow|normal|wide (leg press) · note (display only). */
 function resolveEX(code,fx){
-  const base=EXD[code];if(!base||!fx||!Object.keys(fx).length)return base;
+  const base=EXD[code];if(!base)return base;var _pck='m';try{if(typeof cur!=='undefined'&&cur&&cur.pk)_pck=cur.pk;}catch(e){_pck='m';}if(_pck==='m'){if(code==='bench_incline'||code==='incline_chest_press_machine'){if(EXD.pc_press_incline_bb)return Object.assign({},EXD.pc_press_incline_bb);}else if(code==='db_incline'||code==='db_incline_neutral'){if(EXD.pc_press_incline_db)return Object.assign({},EXD.pc_press_incline_db);}else if(code==='bench'&&fx&&fx.angle==='incline'&&(fx.impl==='barbell'||!fx.impl)){if(EXD.pc_press_incline_bb)return Object.assign({},EXD.pc_press_incline_bb);}}if(!fx||!Object.keys(fx).length)return base;
   const sp=x=>Object.assign({},base,x);
   try{
   const comp={'bench|dumbbell||neutral':'db_neutral','bench|dumbbell|incline|neutral':'db_incline_neutral','db_fly|cable|incline|':'incline_cable_flye','db_fly|cable|flat|':'flat_bench_cable_flyes'};
   const ck=[code,fx.impl||'',fx.angle||'',fx.grip_or||''].join('|');
   if(comp[ck]&&EXD[comp[ck]])return Object.assign({},EXD[comp[ck]]);
-  const IM={dumbbell:'db_bench',smith:'smith_bench',machine:'machine_press'};
+  if(_pck==='m'&&code==='bench'&&fx.angle==='incline'&&fx.impl==='machine'&&EXD.pc_press_incline_bb)return Object.assign({},EXD.pc_press_incline_bb);if(_pck==='m'&&code==='bench'&&fx.angle==='incline'&&fx.impl==='dumbbell'&&EXD.pc_press_incline_db)return Object.assign({},EXD.pc_press_incline_db);
+   const IM={dumbbell:'db_bench',smith:'smith_bench',machine:'machine_press'};
   if(code==='bench'&&IM[fx.impl||'']&&EXD[IM[fx.impl]])return Object.assign({},EXD[IM[fx.impl]]);
   const RM={db_fly:{machine:'machine_fly',cable:'cable_cross_high'},straight_arm_pulldown:{dumbbell:'pullover_db',machine:'pullover_db'},squat:{dumbbell:'goblet_squat',kettlebell:'goblet_squat',machine:'pendulum_squat'},bb_row:{dumbbell:'db_row',cable:'cable_row',machine:'machine_row',bodyweight:'inverted_row'},machine_crunch:{bodyweight:'floor_crunch',cable:'cable_crunch'},captains_chair:{bodyweight:'revcrunch'},pullup:{cable:'assisted_pullup_neutral_pulldown'},calf_raise_machine:{dumbbell:'calf_db'},hip_thrust:{bodyweight:'glute_bridge'},bb_curl:{machine:'preacher_machine',dumbbell:'db_curl_sup'},reverse_lunge:{dumbbell:'db_lunge'}}; /* v3.19.11 audit b5 */
   if(code==='bb_curl'&&fx.impl==='dumbbell'&&fx.grip_or==='neutral'&&EXD.hammer_curl)return Object.assign({},EXD.hammer_curl);
@@ -11712,6 +11713,10 @@ if(FB3D[QP.get('ex')]&&EXD[QP.get('ex')]){EXK=QP.get('ex');EXN=resolveEX(EXK,FXO
 
 
 
+
+
+
+
 <!-- PCP3 v3.19.87 -->
 <script>
 /* ===== PCP3 — PuttClub designed incline press (blend-accurate materials/plates) · v3.19.87 =====
@@ -11960,7 +11965,7 @@ function stageFrame(){ requestAnimationFrame(frame); }
 function frame(){
   stageFrame();
   var mode = null;
-  try{ if(typeof EXK !== 'undefined' && (!cur || !cur.pk || cur.pk === 'm')){ if(EXK === 'pc_press_incline_bb') mode = 'bb'; else if(EXK === 'pc_press_incline_db') mode = 'db'; } }catch(e){}
+  try{ var _profM = (typeof cur === 'undefined' || !cur || !cur.pk || cur.pk === 'm'); if(_profM){ var mvx = (typeof EXN !== 'undefined' && EXN) ? EXN.mv : null; if(mvx === 'pcpress') mode = 'bb'; else if(mvx === 'pcpressdb') mode = 'db'; else if(typeof EXK !== 'undefined'){ if(EXK === 'pc_press_incline_bb') mode = 'bb'; else if(EXK === 'pc_press_incline_db') mode = 'db'; } } }catch(e){}
   if(mode && !frameG){ try{ buildPC3(); }catch(e){} }
   if(mode !== state.mode){
     state.mode = mode;
