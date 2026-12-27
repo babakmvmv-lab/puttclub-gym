@@ -2258,7 +2258,7 @@ document.addEventListener('click',e=>{
   case 'intelMus':ST.intelMus=b.dataset.m||'';renderView();break;
   case 'ov2lang':ST.ovLang=ST.ovLang==='en'?'fa':'en';ssSet('pcgym.adm.ovlang',ST.ovLang);renderView();break;
   case 'ov2day':ST.ov2Day=+b.dataset.i;renderView();break;
-  case 'ov2fig':{const w2=document.getElementById('aaOv2');if(w2){w2.classList.toggle('showBack',b.dataset.side==='back');w2.querySelectorAll('.fdot').forEach(d=>d.classList.toggle('on',d.dataset.side===b.dataset.side));}break;}
+  case 'ov2fig':{const w2=document.getElementById('aaOv2');if(w2){w2.classList.toggle('showBack',b.dataset.side==='back');w2.querySelectorAll('.fdot').forEach(d=>d.classList.toggle('on',d.dataset.side===b.dataset.side));requestAnimationFrame(()=>w2.querySelectorAll('canvas.ov2-glow').forEach(ov2DrawGlow));}break;}
   case 'ov2col':{const pp=document.getElementById(b.dataset.p);if(pp)pp.classList.toggle('collapsed');break;}
   case 'ov2phase':{const p2=document.getElementById('ov2PhasePop');if(p2)p2.classList.toggle('show');break;}
   case 'ov2daypop':{const p3=document.getElementById('ov2DayPop');if(p3)p3.classList.toggle('show');break;}
@@ -2845,7 +2845,7 @@ function intelGlobalHtml(){
  ).join('');
  const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
  return '<div class="aa-card ovx-intel-hero">'
- +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.83</span></div>'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.84</span></div>'
  +'<div class="ovx-intel-kpis">'
  +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
  +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
@@ -3247,8 +3247,8 @@ const OV2IC={
 function ov2au(p){try{if(typeof AU==='function')return AU(p);}catch(e){}return p;}
 /* muscle glow spots on the silver figures: [cx%, cy%, radius% of width] */
 const OV2_SPOTS={
- front:{neck:[[50,15,6]],pec:[[41,27,13],[59,27,13]],deltA:[[30,24,7.5],[70,24,7.5]],biceps:[[26,33,6.5],[74,33,6.5],[26,39,6],[74,39,6]],forearm:[[22,45,6],[78,45,6]],serratus:[[37,32,6],[63,32,6]],abs:[[50,36,11]],oblique:[[39,41,7],[61,41,7]],adductor:[[47,55,6],[53,55,6]],quads:[[41,54,11],[59,54,11],[41,63,10],[59,63,10]],tibialis:[[42,77,7],[58,77,7]]},
- back:{neck:[[50,15,6]],traps:[[50,24,13]],deltP:[[30,25,9],[70,25,9]],cuff:[[36,28,5],[64,28,5]],triceps:[[26,33,8],[74,33,8],[26,39,7],[74,39,7]],forearm:[[23,45,7],[77,45,7]],lats:[[41,37,12],[59,37,12]],erector:[[50,38,7]],glutes:[[41,48,10],[59,48,10]],hams:[[41,61,10],[59,61,10]],calves:[[42,75,8],[58,75,8]]}
+ front:{neck:[[50,14.5,5.5,0,1.2]],pec:[[40.5,27,12.5,-10,.72],[59.5,27,12.5,10,.72]],deltA:[[29.5,24,7,0,1.15],[70.5,24,7,0,1.15]],biceps:[[26,34,6.2,6,1.7],[74,34,6.2,-6,1.7],[26,40,5.6,6,1.7],[74,40,5.6,-6,1.7]],forearm:[[22,45.5,5.8,5,1.8],[78,45.5,5.8,-5,1.8]],serratus:[[36.5,33,5.5,18,1.25],[63.5,33,5.5,-18,1.25]],abs:[[50,37.5,10.5,0,1.45]],oblique:[[38.5,42,6.5,14,1.5],[61.5,42,6.5,-14,1.5]],adductor:[[45.8,55,5.8,-16,1.6],[54.2,55,5.8,16,1.6]],quads:[[40.5,54.5,10.5,3,1.85],[59.5,54.5,10.5,-3,1.85],[40.5,64,9.5,2,1.8],[59.5,64,9.5,-2,1.8]],tibialis:[[43,78,6.2,0,1.8],[57,78,6.2,0,1.8]]},
+ back:{neck:[[50,14.5,5.5,0,1.2]],traps:[[50,23.5,12.5,0,.68]],deltP:[[29.5,25,7,0,1.15],[70.5,25,7,0,1.15]],cuff:[[35.5,28.5,5.2,24,1.2],[64.5,28.5,5.2,-24,1.2]],triceps:[[26,34,6.4,6,1.75],[74,34,6.4,-6,1.75],[26,40,5.8,6,1.7],[74,40,5.8,-6,1.7]],forearm:[[22.5,46,5.8,5,1.8],[77.5,46,5.8,-5,1.8]],lats:[[40.5,38,11.5,13,1.65],[59.5,38,11.5,-13,1.65]],erector:[[50,40,6.2,0,2.0]],glutes:[[40.5,48.5,9.8,9,1.25],[59.5,48.5,9.8,-9,1.25]],hams:[[40.5,62,9.8,2,1.9],[59.5,62,9.8,-2,1.9]],calves:[[43,75.5,6.6,0,1.55],[57,75.5,6.6,0,1.55]]}
 };
 function ov2Program(r){
  const code=r&&r.assigned&&r.assigned.code?String(r.assigned.code):'';
@@ -3671,23 +3671,41 @@ function ov2Fit(){
 }
 function ov2DrawGlow(cv){
  const W=cv.offsetWidth,H=cv.offsetHeight;if(!W||!H)return;
- const dpr=2;cv.width=W*dpr;cv.height=H*dpr;
+ const fig=cv.parentElement;const img=fig?fig.querySelector('img.body'):null;
+ if(img&&!img.complete&&!cv._glowHook){cv._glowHook=true;img.addEventListener('load',()=>{cv._glowHook=false;ov2DrawGlow(cv);},{once:true});}
+ const dpr=Math.min(2,window.devicePixelRatio||1);
+ cv.width=Math.max(1,Math.round(W*dpr));cv.height=Math.max(1,Math.round(H*dpr));
  const ctx=cv.getContext('2d');if(!ctx)return;
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
  let data={};try{data=JSON.parse(cv.dataset.glow||'{}');}catch(e){}
  const side=cv.dataset.side,spots=OV2_SPOTS[side]||{};
+ /* drawn figure rect (contain-aware; desktop fill = full canvas) */
+ let rx=0,ry=0,rw=W,rh=H;
+ if(img&&img.naturalWidth){const sc=Math.min(W/img.naturalWidth,H/img.naturalHeight);rw=img.naturalWidth*sc;rh=img.naturalHeight*sc;rx=(W-rw)/2;ry=(H-rh)/2;}
+ const off=document.createElement('canvas');off.width=cv.width;off.height=cv.height;
+ const o=off.getContext('2d');o.setTransform(dpr,0,0,dpr,0,0);
  Object.keys(spots).forEach(code=>{
   const inten=+data[code]||0;if(inten<=0.02)return;
+  const a=.30+.68*inten;
   spots[code].forEach(sp=>{
-   const cx=sp[0]/100*W,cy=sp[1]/100*H,r=sp[2]/100*W;
-   const a=Math.min(.72,.10+inten*.60);
-   const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
-   g.addColorStop(0,'rgba(255,150,45,'+a.toFixed(2)+')');
-   g.addColorStop(.55,'rgba(245,115,20,'+(a*.45).toFixed(2)+')');
-   g.addColorStop(1,'rgba(240,115,15,0)');
-   ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+   const cx=rx+sp[0]/100*rw,cy=ry+sp[1]/100*rh,r=sp[2]/100*rw;
+   const rot=(sp[3]||0)*Math.PI/180,asp=sp[4]||1;
+   o.save();o.translate(cx,cy);o.rotate(rot);o.scale(1,asp);
+   const g=o.createRadialGradient(0,0,0,0,0,r);
+   g.addColorStop(0,'rgba(255,64,8,'+Math.min(.97,a).toFixed(2)+')');
+   g.addColorStop(.45,'rgba(255,105,10,'+(a*.85).toFixed(2)+')');
+   g.addColorStop(.75,'rgba(255,160,30,'+(a*.40).toFixed(2)+')');
+   g.addColorStop(1,'rgba(255,150,30,0)');
+   o.fillStyle=g;o.beginPath();o.arc(0,0,r,0,7);o.fill();o.restore();
   });
  });
+ /* color only lands on the body silhouette — untrained areas stay silver */
+ if(img&&img.complete&&img.naturalWidth){
+  o.globalCompositeOperation='destination-in';
+  o.drawImage(img,rx,ry,rw,rh);
+  o.globalCompositeOperation='source-over';
+ }
+ ctx.drawImage(off,0,0,W,H);
 }
 function ov2CountUp(el){
  const to=parseFloat(el.dataset.count);if(isNaN(to))return;
@@ -3734,6 +3752,7 @@ function ov2Init(){
   const back=dx<-36?true:(dx>36?false:wrap.classList.contains('showBack'));
   wrap.classList.toggle('showBack',back);
   wrap.querySelectorAll('.fdot').forEach(d=>d.classList.toggle('on',(d.dataset.side==='back')===back));
+  requestAnimationFrame(()=>wrap.querySelectorAll('canvas.ov2-glow').forEach(ov2DrawGlow));
   tx=null;
  },{passive:true});
 }
