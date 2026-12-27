@@ -1370,6 +1370,299 @@ body.ipfull{overflow:hidden}
 #adminApp .aa-ovx .aa-qcard textarea{border-radius:13px;background:rgba(6,14,28,.65);border-color:rgba(148,197,255,.25);color:var(--g-tx)}
 #adminApp .aa-ovx .aa-qcard textarea:focus{border-color:rgba(34,211,238,.6);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
 
+/* ================= OV2: Member Overview — new design (admin) ================= */
+#aaOv2{position:relative;width:100%}
+#aaOv2 .ov2-stage{position:absolute;left:0;top:0;width:1448px;height:1086px;transform-origin:top left;overflow:hidden;border-radius:24px;color:#f4f6fa;font-family:'Inter',Tahoma,system-ui,sans-serif}
+#aaOv2 .ov2-bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+#aaOv2 .ov2-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 120% 105% at 50% 42%,transparent 52%,rgba(3,7,14,.42) 88%,rgba(2,5,10,.66) 100%)}
+#aaOv2 .ov2-figlight{position:absolute;left:280px;top:80px;width:800px;height:880px;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,rgba(175,205,245,.20) 0%,rgba(130,170,225,.07) 48%,transparent 72%)}
+#aaOv2 .glass{background:linear-gradient(145deg,rgba(150,175,210,.23),rgba(30,45,70,.37) 45%,rgba(12,20,36,.45));backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(210,225,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -18px 30px rgba(0,0,0,.12),0 18px 40px rgba(0,0,0,.38);border-radius:22px}
+#aaOv2 .glassInner{background:rgba(10,18,32,.32);border:1px solid rgba(210,225,255,.12);border-radius:14px}
+#aaOv2 .primary{background:linear-gradient(180deg,#ffb257,#f07a12);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 14px rgba(255,138,31,.35)}
+#aaOv2 button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+#aaOv2 button:focus-visible{outline:2px solid #ffb257;outline-offset:2px;border-radius:8px}
+#aaOv2 .panel{position:absolute;z-index:5;padding:18px 20px;transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s}
+#aaOv2 .panel:hover{transform:translateY(-3px) scale(1.008);border-color:rgba(226,238,255,.42)}
+#aaOv2 .panel.collapsed{height:auto!important}
+#aaOv2 .panel.collapsed .panelBody{display:none}
+#aaOv2 .panel.collapsed .colBtn svg{transform:rotate(-90deg)}
+#aaOv2 .pHead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#aaOv2 .pHead h2{font-size:18px;font-weight:600;letter-spacing:.1px}
+#aaOv2 .hIcon{display:inline-flex;color:#ff8a1f;flex:none}
+#aaOv2 .hIcon svg{width:22px;height:22px}
+#aaOv2 .ml{margin-left:auto}
+#aaOv2 [dir="rtl"] .ml{margin-left:0;margin-right:auto}
+#aaOv2 .colBtn{width:29px;height:29px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:rgba(10,18,32,.35);border:1px solid rgba(210,225,255,.16);color:#c6d0df;transition:border-color .2s,background .2s}
+#aaOv2 .colBtn:hover{border-color:rgba(226,238,255,.4);background:rgba(20,32,52,.5)}
+#aaOv2 .colBtn svg{width:16px;height:16px;transition:transform .25s}
+/* figures */
+#aaOv2 .figure{position:absolute;z-index:3;margin:0}
+#aaOv2 .figure .body{width:100%;height:100%;object-fit:fill;display:block}
+#aaOv2 .figFront{left:371px;top:150px;width:258px;height:690px}
+#aaOv2 .figBack{left:654px;top:152px;width:232px;height:690px;z-index:2}
+#aaOv2 .ov2-glow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+#aaOv2 .reflWrap{position:absolute;left:0;top:100%;width:100%;height:190px;overflow:hidden;pointer-events:none}
+#aaOv2 .reflWrap .refl{position:absolute;left:0;top:0;width:100%;height:690px;object-fit:fill;transform:scaleY(-1);opacity:.24;-webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 92%);mask-image:linear-gradient(to bottom,#000 0%,transparent 92%)}
+#aaOv2 .figshadow{position:absolute;left:6%;right:6%;top:calc(100% - 12px);height:30px;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,.55) 0%,transparent 70%)}
+#aaOv2 .ov2-muscap{position:absolute;left:50%;transform:translateX(-50%);top:866px;z-index:6;padding:8px 18px;border-radius:99px;font-size:13px;font-weight:600;color:#f3d9b8;background:rgba(12,20,36,.55);border:1px solid rgba(255,160,60,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap;pointer-events:none}
+#aaOv2 .ov2-muscap b{color:#ffb257}
+#aaOv2 .figDots{display:none}
+/* header */
+#aaOv2 .hdr{position:absolute;left:26px;top:12px;width:1400px;z-index:8;display:flex;align-items:flex-start}
+#aaOv2 .hdrLeft{display:flex;flex-direction:column}
+#aaOv2 .dateChip{align-self:flex-start;display:flex;align-items:center;height:33px;padding:0 18px;border-radius:99px;font-size:14.5px;color:#e8eef7;letter-spacing:.2px;background:rgba(12,20,36,.45);border:1px solid rgba(210,225,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin:9px 0 0 13px}
+#aaOv2 .idRow{display:flex;align-items:center;gap:11px;margin-top:14px}
+#aaOv2 .avatarBtn{width:92px;height:92px;border-radius:50%;overflow:hidden;flex:none;padding:0;position:relative;border:2px solid rgba(235,242,252,.5);box-shadow:0 10px 26px rgba(0,0,0,.45);transition:transform .22s cubic-bezier(.2,.8,.2,1);background:linear-gradient(145deg,#31435f,#141f33);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;color:#dbe7f7;cursor:default}
+#aaOv2 .avatarBtn img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+#aaOv2 .idText .crumb{font-size:16px;color:#c6d0df;font-weight:500;margin-bottom:5px}
+#aaOv2 .nameRow{display:flex;align-items:center;gap:14px}
+#aaOv2 .nameRow h1{font-size:34px;font-weight:700;line-height:1;letter-spacing:.2px;white-space:nowrap}
+#aaOv2 .activeChip{display:inline-flex;align-items:center;gap:7px;height:27px;padding:0 13px;border-radius:99px;background:rgba(20,34,52,.55);border:1px solid rgba(210,225,255,.18);font-size:13px;font-weight:600;color:#9fe8bb;white-space:nowrap}
+#aaOv2 .activeChip .dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.9)}
+#aaOv2 .activeChip.off{color:#a7b4c6}
+#aaOv2 .activeChip.off .dot{background:#8fa1b8;box-shadow:none}
+#aaOv2 .vdiv{width:1px;height:62px;background:rgba(255,255,255,.18);margin:0 1px 0 4px;flex:none}
+#aaOv2 .phaseBlock .phaseLabel{font-size:14.5px;color:#c6d0df;margin-bottom:8px}
+#aaOv2 .pillBtn{display:inline-flex;align-items:center;gap:10px;height:39px;padding:0 16px;border-radius:13px;background:rgba(14,23,40,.55);border:1px solid rgba(210,225,255,.18);font-size:15px;font-weight:550;color:#f4f6fa;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:border-color .2s,transform .22s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
+#aaOv2 .pillBtn:hover{transform:translateY(-2px);border-color:rgba(226,238,255,.4)}
+#aaOv2 .pillBtn svg{width:17px;height:17px;color:#c6d0df}
+#aaOv2 .pillBtn .org{color:#ff8a1f;font-weight:650}
+#aaOv2 .pillBtn.small{height:37px;font-size:14px;padding:0 14px;border-radius:11px}
+#aaOv2 .ddWrap{position:relative}
+#aaOv2 .popover{position:absolute;top:calc(100% + 8px);left:0;min-width:210px;padding:8px;z-index:40;border-radius:16px;background:linear-gradient(145deg,rgba(52,70,100,.9),rgba(16,26,44,.94));border:1px solid rgba(210,225,255,.28);box-shadow:0 22px 44px rgba(0,0,0,.5);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);opacity:0;transform:translateY(-6px) scale(.98);pointer-events:none;transition:opacity .18s,transform .18s}
+#aaOv2 .popover.right{left:auto;right:0}
+#aaOv2 [dir="rtl"] .popover.right{left:0;right:auto}
+#aaOv2 .popover.show{opacity:1;transform:none;pointer-events:auto}
+#aaOv2 .popItem{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:10px 12px;border-radius:10px;font-size:14.5px;color:#e6edf7;transition:background .15s}
+#aaOv2 [dir="rtl"] .popItem{text-align:right}
+#aaOv2 .popItem:hover{background:rgba(255,255,255,.10)}
+#aaOv2 .popItem .org{color:#ff8a1f;font-weight:650}
+#aaOv2 .popItem .tick{color:#7ee2a8;display:inline-flex}
+#aaOv2 .popItem .tick svg{width:16px;height:16px}
+#aaOv2 .popStatic{padding:10px 12px;font-size:13.5px;line-height:2;color:#c9d6e8}
+#aaOv2 .hdrRight{display:flex;align-items:flex-start;gap:14px;margin:36px 0 0 auto}
+#aaOv2 [dir="rtl"] .hdrRight{margin:36px auto 0 0}
+#aaOv2 #mainNav{position:relative;display:flex;align-items:center;gap:4px;padding:8px;border-radius:20px;width:588px;height:61px}
+#aaOv2 #navInd{position:absolute;top:8px;bottom:8px;left:8px;width:120px;border-radius:13px;background:#eef2f8;box-shadow:0 4px 14px rgba(0,0,0,.30);transition:left .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1);z-index:0}
+#aaOv2 .navBtn{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:9px;flex:1;height:45px;border-radius:13px;font-size:15px;font-weight:560;color:#c9d4e4;transition:color .2s}
+#aaOv2 .navBtn svg{width:18px;height:18px;flex:none}
+#aaOv2 .navBtn:hover{color:#fff}
+#aaOv2 .navBtn.active{color:#101a2c;font-weight:650}
+#aaOv2 .circBtn{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#dbe4f2;transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s;flex:none}
+#aaOv2 .circBtn:hover{transform:translateY(-3px) scale(1.008);border-color:rgba(226,238,255,.45)}
+#aaOv2 .circBtn svg{width:24px;height:24px}
+#aaOv2 .langBtn{height:44px;padding:0 18px;border-radius:99px;font-size:14px;font-weight:700;color:#e8eef7;display:inline-flex;align-items:center;gap:8px;margin-top:7px;transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s}
+#aaOv2 .langBtn:hover{transform:translateY(-3px);border-color:rgba(226,238,255,.45)}
+#aaOv2 .langBtn svg{width:17px;height:17px;color:#ffb257}
+/* score ring */
+#aaOv2 .scoreCard{position:absolute;left:42px;top:151px;width:270px;height:270px;z-index:4}
+#aaOv2 .ringSvg{position:absolute;inset:0}
+#aaOv2 .ringOuter{fill:none;stroke:rgba(236,243,253,.55);stroke-width:2;stroke-dasharray:712 80;transform:rotate(112deg);transform-origin:center}
+#aaOv2 .ringTrack{fill:none;stroke:rgba(255,150,50,.16);stroke-width:8}
+#aaOv2 .ringProg{fill:none;stroke:url(#ov2grad);stroke-width:8;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;filter:drop-shadow(0 0 9px rgba(255,138,31,.8));transition:stroke-dashoffset 1.15s cubic-bezier(.2,.8,.2,1)}
+#aaOv2 .scoreText{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#aaOv2 .scoreLabel{font-size:15px;font-weight:550;color:#e3eaf6;line-height:1.42;margin-top:-26px}
+#aaOv2 .scoreNum{font-size:84px;font-weight:700;line-height:1.04;font-variant-numeric:tabular-nums;text-shadow:0 6px 24px rgba(0,0,0,.35)}
+#aaOv2 .scoreDelta{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:#8fe6b0;margin-top:2px}
+#aaOv2 .scoreDelta svg{width:15px;height:15px}
+#aaOv2 [dir="rtl"] .scoreDelta svg{transform:scaleX(-1)}
+/* recovery ring */
+#aaOv2 .recRing{position:relative;width:112px;height:112px;flex:none}
+#aaOv2 .ringTrackSm{fill:none;stroke:rgba(255,150,50,.16);stroke-width:7}
+#aaOv2 .ringProgSm{fill:none;stroke:url(#ov2grad);stroke-width:7;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;filter:drop-shadow(0 0 7px rgba(255,138,31,.75));transition:stroke-dashoffset 1.15s cubic-bezier(.2,.8,.2,1)}
+#aaOv2 .recRingText{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#aaOv2 .recRingText span{font-size:27px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+#aaOv2 .recRingText small{font-size:11px;color:#aab4c4;margin-top:3px}
+/* panel positions */
+#aaOv2 #panelComp{left:28px;top:439px;width:318px;height:243px}
+#aaOv2 #panelRecovery{left:28px;top:694px;width:359px;height:187px}
+#aaOv2 #panelWorkout{left:907px;top:135px;width:512px;height:323px;padding:16px 20px 8px}
+#aaOv2 #panelLive{left:643px;top:559px;width:407px;height:309px}
+#aaOv2 #panelNotes{left:1073px;top:479px;width:348px;height:393px;padding:16px 20px 12px}
+#aaOv2 #panelProg{left:29px;top:902px;width:1400px;height:126px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 28px}
+/* body composition */
+#aaOv2 .compInner{padding:14px 16px 10px}
+#aaOv2 .compRow{display:flex;align-items:center;gap:11px;height:31px}
+#aaOv2 .compRow svg{width:19px;height:19px;color:#9fb0c6;flex:none}
+#aaOv2 .compLabel{font-size:14px;color:#c8d2e0}
+#aaOv2 .compValWrap{margin-left:auto;display:flex;align-items:baseline;gap:6px}
+#aaOv2 [dir="rtl"] .compValWrap{margin-left:0;margin-right:auto}
+#aaOv2 .compVal{font-size:16.5px;font-weight:650;font-variant-numeric:tabular-nums}
+#aaOv2 .compUnit{font-size:12px;color:#aab4c4}
+#aaOv2 .compDelta{font-size:12px;color:#8fa1b8;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+#aaOv2 [dir="rtl"] .compDelta{text-align:left}
+#aaOv2 #spark{width:100%;height:46px;display:block;margin-top:7px}
+/* recovery */
+#aaOv2 .recBody{display:flex;align-items:center;gap:24px;margin-top:4px}
+#aaOv2 .recRows{flex:1;display:flex;flex-direction:column;gap:19px}
+#aaOv2 .recRow{display:flex;align-items:center;gap:11px}
+#aaOv2 .recRow svg{width:19px;height:19px;color:#e6edf7;flex:none}
+#aaOv2 .recLabel{font-size:14px;color:#c8d2e0}
+#aaOv2 .recVal{margin-left:auto;font-size:15.5px;font-weight:620;font-variant-numeric:tabular-nums}
+#aaOv2 [dir="rtl"] .recVal{margin-left:0;margin-right:auto}
+#aaOv2 .recVal.na{color:#8fa1b8;font-weight:500}
+/* workout */
+#aaOv2 .workRow{display:flex;align-items:center;gap:14px;padding:7px 2px;border-bottom:1px solid rgba(210,225,255,.07)}
+#aaOv2 .workRow:last-child{border-bottom:none}
+#aaOv2 .thumb{width:66px;height:48px;border-radius:10px;border:1px solid rgba(255,255,255,.14);flex:none;background:linear-gradient(145deg,#22344f,#101a2c);display:flex;align-items:center;justify-content:center;color:#7d94b5}
+#aaOv2 .thumb svg{width:26px;height:26px}
+#aaOv2 .wInfo{flex:none;min-width:118px}
+#aaOv2 .wName{font-size:16px;font-weight:620}
+#aaOv2 .wSub{font-size:12.5px;color:#aab4c4;margin-top:2px}
+#aaOv2 .wChips{display:flex;gap:7px;margin-left:auto}
+#aaOv2 [dir="rtl"] .wChips{margin-left:0;margin-right:auto}
+#aaOv2 .chip{min-width:38px;height:30px;padding:0 9px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#3d1e02;font-variant-numeric:tabular-nums}
+#aaOv2 .wWeight{height:29px;padding:0 13px;border-radius:9px;display:inline-flex;align-items:center;font-size:14px;font-weight:620;background:rgba(10,18,32,.35);border:1px solid rgba(210,225,255,.18);font-variant-numeric:tabular-nums;flex:none}
+/* live sets */
+#aaOv2 .setGroup{margin-bottom:12px}
+#aaOv2 .setGroup:last-child{margin-bottom:2px}
+#aaOv2 .sgHead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px}
+#aaOv2 .sgName{font-size:16px;font-weight:620}
+#aaOv2 .sgSets{font-size:13px;color:#aab4c4}
+#aaOv2 .sgCells{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#aaOv2 .setCell{background:rgba(8,14,26,.38);border:1px solid rgba(210,225,255,.10);border-radius:14px;padding:7px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:3px}
+#aaOv2 .scNum{font-size:12.5px;color:#aab4c4;font-variant-numeric:tabular-nums}
+#aaOv2 .scReps{font-size:13px;font-weight:560;color:#d7e0ec;font-variant-numeric:tabular-nums;white-space:nowrap}
+#aaOv2 .scStatus{display:flex;align-items:center;justify-content:center;height:20px;margin-top:2px}
+#aaOv2 .scStatus svg{width:19px;height:19px}
+#aaOv2 .spinner{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,150,50,.25);border-top-color:#ff8a1f;animation:ov2spin .8s linear infinite}
+@keyframes ov2spin{to{transform:rotate(360deg)}}
+/* notes */
+#aaOv2 .noteBox{padding:11px 15px;margin-bottom:11px}
+#aaOv2 .noteBox p{font-size:14px;line-height:1.7;color:#dbe4f0}
+#aaOv2 .adhRow{display:flex;align-items:center;gap:10px}
+#aaOv2 .adhLabel{font-size:16.5px;font-weight:640}
+#aaOv2 .adhVal{margin-left:auto;font-size:17px;font-weight:700;color:#7ee2a8;font-variant-numeric:tabular-nums}
+#aaOv2 [dir="rtl"] .adhVal{margin-left:0;margin-right:auto}
+#aaOv2 .adhBar{height:9px;border-radius:99px;background:rgba(255,255,255,.10);margin:9px 0 11px;overflow:hidden}
+#aaOv2 .adhFill{height:100%;border-radius:99px;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+#aaOv2 .habitsHead{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:640;margin-bottom:10px}
+#aaOv2 .habitList{list-style:none;display:flex;flex-direction:column;gap:9px}
+#aaOv2 .habitList li{display:flex;align-items:center;gap:11px;font-size:14px;color:#d3dcea}
+#aaOv2 .habitList li svg{width:20px;height:20px;flex:none}
+#aaOv2 .habitList li.pending{color:#93a3ba}
+/* progression */
+#aaOv2 .progLeft{flex:none;width:182px}
+#aaOv2 .progTitleRow{display:flex;align-items:center;gap:10px}
+#aaOv2 .progTitleRow h2{font-size:18px;font-weight:640;white-space:nowrap}
+#aaOv2 .progSub{font-size:13px;color:#aab4c4;margin:7px 0 0 32px}
+#aaOv2 [dir="rtl"] .progSub{margin:7px 32px 0 0}
+#aaOv2 .vdiv2{width:1px;height:76px;background:rgba(255,255,255,.13);flex:none}
+#aaOv2 .progStats{display:flex;gap:34px;flex:none}
+#aaOv2 .pVal{font-size:23px;font-weight:700;color:#7ee2a8;font-variant-numeric:tabular-nums;white-space:nowrap}
+#aaOv2 .pLab{font-size:12.5px;color:#aab4c4;margin-top:5px;white-space:nowrap}
+#aaOv2 .ov2-empty{font-size:13px;color:#93a3ba;line-height:1.9}
+/* below-stage preserved sections */
+.ov2-below{margin-top:18px}
+.ov2-kpistrip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.ov2-kpi{padding:14px 16px}
+.ov2-kpi small{display:block;color:#93a3ba;font-size:11.5px;margin-bottom:6px}
+.ov2-kpi b{font-size:20px;font-weight:700}
+.ov2-kpi .sub{display:block;color:#8fa1b8;font-size:11.5px;margin-top:4px}
+@media (prefers-reduced-motion:reduce){
+  #aaOv2 .panel,#aaOv2 .ringProg,#aaOv2 .ringProgSm,#aaOv2 .adhFill,#aaOv2 .spinner{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+/* mobile */
+@media (max-width:899px){
+  #aaOv2 .ov2-stage{position:relative;width:100%;height:auto;display:flex;flex-direction:column;padding:16px 14px 26px;gap:14px;border-radius:22px}
+  #aaOv2 .ov2-bgimg{border-radius:22px}
+  #aaOv2 .hdr{position:relative;left:auto;top:auto;width:auto;flex-direction:column;order:1}
+  #aaOv2 .dateChip{margin:0 0 14px 0}
+  #aaOv2 .idRow{margin-top:0;flex-wrap:wrap}
+  #aaOv2 .avatarBtn{width:64px;height:64px;font-size:22px}
+  #aaOv2 .nameRow h1{font-size:26px}
+  #aaOv2 .vdiv{display:none}
+  #aaOv2 .phaseBlock{margin-top:12px;width:100%}
+  #aaOv2 .phaseBlock .phaseLabel{display:inline-block;color:#eef4fc;background:rgba(9,16,29,.55);padding:3px 11px;border-radius:8px;margin-bottom:8px}
+  #aaOv2 .phaseBlock .pillBtn{width:100%;justify-content:space-between}
+  #aaOv2 .hdrRight{margin:14px 0 0 0}
+  #aaOv2 [dir="rtl"] .hdrRight{margin:14px 0 0 0}
+  #aaOv2 #moreBtn{display:none}
+  #aaOv2 #mainNav{width:100%;height:58px;padding:6px}
+  #aaOv2 #navInd{display:none}
+  #aaOv2 .navBtn{height:46px;font-size:13.5px;gap:6px}
+  #aaOv2 .navBtn.active{background:#eef2f8;border-radius:12px}
+  #aaOv2 .navBtn svg{width:17px;height:17px}
+  #aaOv2 .figure{position:relative;left:auto!important;top:auto!important;width:100%;height:430px;order:2;margin:0 auto;max-width:340px}
+  #aaOv2 .figure .body{object-fit:contain}
+  #aaOv2 .figure .reflWrap{display:none}
+  #aaOv2 .figBack{display:none}
+  #aaOv2.showBack .figFront{display:none}
+  #aaOv2.showBack .figBack{display:block}
+  #aaOv2 .figDots{display:flex;order:3;justify-content:center;gap:8px;margin-top:-4px}
+  #aaOv2 .fdot{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.35);transition:all .25s;cursor:pointer}
+  #aaOv2 .fdot.on{background:#ff8a1f;width:22px}
+  #aaOv2 .ov2-muscap{position:relative;left:auto;transform:none;top:auto;order:3;align-self:center}
+  #aaOv2 .scoreCard{position:relative;left:auto;top:auto;width:auto;height:auto;order:4;background:linear-gradient(145deg,rgba(150,175,210,.23),rgba(30,45,70,.37) 45%,rgba(12,20,36,.45));border:1px solid rgba(210,225,255,.22);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 18px 40px rgba(0,0,0,.38);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);display:flex;justify-content:center;padding:20px 0 14px}
+  #aaOv2 .scoreCard .ringSvg{position:relative;width:220px;height:220px}
+  #aaOv2 .scoreText{position:absolute}
+  #aaOv2 #panelWorkout{order:5}
+  #aaOv2 #panelLive{order:6}
+  #aaOv2 #panelRecovery{order:7}
+  #aaOv2 #panelComp{order:8}
+  #aaOv2 #panelNotes{order:9}
+  #aaOv2 #panelProg{order:10}
+  #aaOv2 .panel{position:relative;left:auto!important;top:auto!important;width:auto!important;height:auto!important}
+  #aaOv2 #panelProg{flex-wrap:wrap;gap:18px;padding:20px}
+  #aaOv2 .progLeft{width:auto}
+  #aaOv2 .vdiv2{display:none}
+  #aaOv2 .progStats{gap:22px;flex-wrap:wrap}
+  #aaOv2 #progLine{width:100%}
+  #aaOv2 .workRow{flex-wrap:wrap;row-gap:8px}
+  #aaOv2 .wInfo{min-width:0;flex:1}
+  #aaOv2 .wWeight{order:2;margin-left:auto}
+  #aaOv2 [dir="rtl"] .wWeight{margin-left:0;margin-right:auto}
+  #aaOv2 .wChips{order:3;flex-basis:100%;margin-left:80px}
+  #aaOv2 [dir="rtl"] .wChips{margin-left:0;margin-right:80px}
+  #aaOv2 .sgCells{grid-template-columns:repeat(2,1fr)}
+  .ov2-kpistrip{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:480px){
+  #aaOv2 .navBtn{justify-content:center}
+  #aaOv2 .wChips{margin-left:0}
+  #aaOv2 [dir="rtl"] .wChips{margin-right:0}
+  #aaOv2 .chip{min-width:32px}
+  #aaOv2 .pVal{font-size:20px}
+}
+@media (max-width:379px){ #aaOv2 .navBtn span{display:none} }
+
+/* OV2 fixes .82: pointer events, score delta fit, prog mobile overflow */
+#aaOv2 .ov2-bgimg,#aaOv2 .ov2-vignette,#aaOv2 .ov2-figlight{pointer-events:none}
+#aaOv2 .scoreDelta{font-size:12.5px;justify-content:center;max-width:236px}
+#aaOv2 .figure img,#aaOv2 .figure canvas{pointer-events:none}
+@media (max-width:899px){
+ #aaOv2 .figDots{position:relative;z-index:40}
+ #aaOv2 #panelProg .progStats{flex:1 1 100%;justify-content:space-between;gap:12px;min-width:0}
+ #aaOv2 .pStat{min-width:0}
+ #aaOv2 #panelProg svg{max-width:100%}
+ #aaOv2 #progLine{width:100%;min-width:0}
+ #aaOv2 #progLine svg{width:100%;height:auto}
+}
+
+/* OV2 mobile header fit .82 */
+@media (max-width:899px){
+ #aaOv2 .nameRow{flex-wrap:wrap;min-width:0}
+ #aaOv2 .idText{min-width:0}
+ #aaOv2 .hdrRight{flex-wrap:wrap;gap:8px}
+ #aaOv2 #mainNav{flex:1 1 200px;min-width:0;width:auto}
+ #aaOv2 .navBtn{flex:1;min-width:0;padding:0 4px;font-size:12px;gap:4px}
+ #aaOv2 .navBtn svg{width:15px;height:15px;flex:none}
+ #aaOv2 .navBtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* OV2 nav icons-only small screens .82 */
+#aaOv2{scroll-margin-top:84px}
+@media (max-width:560px){
+ #aaOv2 .navBtn span{display:none}
+ #aaOv2 .navBtn{justify-content:center}
+}
+
+/* OV2 muscap mobile fit .82 */
+@media (max-width:899px){
+ #aaOv2 .ov2-muscap{max-width:calc(100% - 4px);font-size:11px;line-height:1.7;text-align:center;white-space:normal}
+}
+
+
 /* ===== Workout Session Player v2 (poster 2.0) — scoped under .w2 so the rest of the app is untouched ===== */
 .w2{
  --w-bg:#050608;--w-bg2:#090C0E;--w-card:#0D1113;--w-card2:#12171A;--w-line:rgba(255,255,255,.10);
@@ -1636,7 +1929,7 @@ body.ipfull .w2-slotwrap{overflow:visible}
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.81'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.82'};
 const GEO={"m":{"c":[0.1715,0.8465],"top":0.1784,"neck":[0.2733,0.4562,0.5425],"chest":[0.3353,0.385,0.615],"waist":[0.4289,0.405,0.5938],"hip":[0.5043,0.3812,0.6162],"biceps":[0.3645,0.32,0.374],"forearm":[0.4396,0.305,0.3575],"thigh":[0.5538,0.505,0.625],"calf":[0.6879,0.5312,0.6075]},"f":{"c":[0.166,0.8438],"top":0.1729,"neck":[0.288,0.465,0.5337],"chest":[0.3397,0.41,0.59],"waist":[0.4155,0.43,0.5687],"hip":[0.4857,0.39,0.6088],"biceps":[0.3664,0.3475,0.4],"forearm":[0.4333,0.3225,0.3675],"thigh":[0.5393,0.505,0.6125],"calf":[0.6821,0.54,0.6075]},"g":{"c":[0.1924,0.8479],"top":0.1993,"neck":[0.2914,0.4637,0.535],"chest":[0.343,0.405,0.595],"waist":[0.4187,0.4188,0.5813],"hip":[0.4888,0.395,0.6025],"biceps":[0.368,0.355,0.4075],"forearm":[0.4373,0.33,0.3725],"thigh":[0.5424,0.5038,0.6062],"calf":[0.6869,0.535,0.6062]},"t":{"c":[0.1931,0.8465],"top":0.2,"neck":[0.2955,0.4662,0.5325],"chest":[0.3548,0.38,0.62],"waist":[0.4444,0.3937,0.605],"hip":[0.5165,0.3912,0.6075],"biceps":[0.3825,0.3325,0.4],"forearm":[0.4545,0.31,0.3663],"thigh":[0.564,0.5012,0.615],"calf":[0.6922,0.525,0.6112]}};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -2394,7 +2687,7 @@ function finish(){
 /* ---------- offline package: all heavy files (3D player + images) live in IndexedDB.
    Downloaded once via the «بروزرسانی» screen; later only changed files (by hash) are fetched.
    version.json is always read fresh (no cache), so a new release is detected immediately. ---------- */
-const PKG={code:'8e57a61fbc',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_arms_f.webp":["48b0961d3d",80178],"assets/cat_arms_g.webp":["91d4740a81",82918],"assets/cat_arms_m.webp":["55f102d26a",63266],"assets/cat_arms_t.webp":["1e46f36fdc",81464],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_back_f.webp":["a7905e7866",131794],"assets/cat_back_g.webp":["b49818377c",97760],"assets/cat_back_m.webp":["7eedda9928",48740],"assets/cat_back_t.webp":["1fbb7b538c",139886],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_chest_f.webp":["358b698849",122808],"assets/cat_chest_g.webp":["47765b151f",100462],"assets/cat_chest_m.webp":["f3272672fa",49214],"assets/cat_chest_t.webp":["ec98fb7244",97432],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_core_f.webp":["a72b712491",68160],"assets/cat_core_g.webp":["50bc152f69",72382],"assets/cat_core_m.webp":["5e15fdfe18",108148],"assets/cat_core_t.webp":["06da9399d6",82482],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_golf_f.webp":["0e939a2a82",130810],"assets/cat_golf_g.webp":["8bb68586af",85512],"assets/cat_golf_m.webp":["2c54535d96",59480],"assets/cat_golf_t.webp":["59fa8c2211",83182],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_f.webp":["8a7a499154",118686],"assets/cat_lower_body_g.webp":["553d2dd046",98406],"assets/cat_lower_body_m.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_t.webp":["f7e7335a3d",116696],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_neck_f.webp":["ed6d3d92da",75562],"assets/cat_neck_g.webp":["b674ad0d58",85044],"assets/cat_neck_m.webp":["b7e0720f95",66804],"assets/cat_neck_t.webp":["08972b6def",92136],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/cat_shoulders_f.webp":["9779997e46",118886],"assets/cat_shoulders_g.webp":["7de743b516",107290],"assets/cat_shoulders_m.webp":["ad485f98df",64958],"assets/cat_shoulders_t.webp":["dc454223e3",127640],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["5068a8886a",244666],"assets/poster_M10.jpg":["f91aef05fb",293889],"assets/poster_M11.jpg":["dc642aed73",300653],"assets/poster_M12.jpg":["5c87777aca",252605],"assets/poster_M13.jpg":["5701e37e7e",302165],"assets/poster_M14.jpg":["40da4b68c9",236320],"assets/poster_M15.jpg":["5b518878ba",299947],"assets/poster_P01.jpg":["4de816e9d0",204519],"assets/poster_W06.jpg":["d0939a367f",245071],"assets/poster_W07.jpg":["8a6bc0016c",262100],"assets/poster_W08.jpg":["9da015ade7",222122],"assets/poster_W09.jpg":["73b2ea917d",287490],"assets/poster_W10.jpg":["fb55ddd31b",251426],"assets/poster_W11.jpg":["bc3ef5d593",224606],"assets/poster_W12.jpg":["24e7c3788a",247816],"assets/poster_W13.jpg":["654966c062",257367],"assets/poster_W14.jpg":["b7f894bc1a",194883],"assets/poster_W15.jpg":["1da90db2be",189497],"assets/poster_W16.jpg":["58fa7047ac",243654],"assets/poster_W17.jpg":["3817bf9303",249688],"assets/audio/back1.mp3":["2c9e477fbc",17901],"assets/audio/back2.mp3":["dc49b3f755",16461],"assets/audio/back3.mp3":["fc5ad306fe",18189],"assets/audio/chest1.mp3":["da90dd9767",17421],"assets/audio/chest2.mp3":["318f3393cc",20301],"assets/audio/chest3.mp3":["9356261730",17421],"assets/audio/go.mp3":["0c9778eb84",5613],"assets/audio/leg2.mp3":["5ca811b4e0",14061],"assets/audio/leg3.mp3":["1d938fe0c2",16461],"assets/audio/mot1.mp3":["730f38f151",11469],"assets/audio/mot2.mp3":["f19ce804e3",7053],"assets/audio/mot3.mp3":["1084e46104",10989],"assets/audio/mot4.mp3":["5f385442f2",10701],"assets/audio/mot5.mp3":["68f43b4b09",6861],"assets/audio/mot6.mp3":["1da337917b",8109],"assets/audio/n1.mp3":["3ba7447611",5421],"assets/audio/n2.mp3":["66c6c3af53",4461],"assets/audio/n3.mp3":["8716a2b44f",4653],"assets/audio/n4.mp3":["8c3fe83162",6093],"assets/audio/n5.mp3":["1f3e40ea15",6189],"assets/audio/pause1.mp3":["4f2026e2b5",9741],"assets/audio/pause2.mp3":["34a92740c9",5613],"assets/audio/pause3.mp3":["adc68aba11",11853],"assets/audio/pause4.mp3":["4bfdef3d21",10413],"assets/audio/ready.mp3":["02d9998ab3",8781],"assets/audio/twoleft.mp3":["7442b75870",8781],"play/bench-press.html":["8fe9d0738a",18401646]}};   // what THIS build expects: {path:[hash,bytes]}
+const PKG={code:'840cd8ef13',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_arms_f.webp":["48b0961d3d",80178],"assets/cat_arms_g.webp":["91d4740a81",82918],"assets/cat_arms_m.webp":["55f102d26a",63266],"assets/cat_arms_t.webp":["1e46f36fdc",81464],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_back_f.webp":["a7905e7866",131794],"assets/cat_back_g.webp":["b49818377c",97760],"assets/cat_back_m.webp":["7eedda9928",48740],"assets/cat_back_t.webp":["1fbb7b538c",139886],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_chest_f.webp":["358b698849",122808],"assets/cat_chest_g.webp":["47765b151f",100462],"assets/cat_chest_m.webp":["f3272672fa",49214],"assets/cat_chest_t.webp":["ec98fb7244",97432],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_core_f.webp":["a72b712491",68160],"assets/cat_core_g.webp":["50bc152f69",72382],"assets/cat_core_m.webp":["5e15fdfe18",108148],"assets/cat_core_t.webp":["06da9399d6",82482],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_golf_f.webp":["0e939a2a82",130810],"assets/cat_golf_g.webp":["8bb68586af",85512],"assets/cat_golf_m.webp":["2c54535d96",59480],"assets/cat_golf_t.webp":["59fa8c2211",83182],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_f.webp":["8a7a499154",118686],"assets/cat_lower_body_g.webp":["553d2dd046",98406],"assets/cat_lower_body_m.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_t.webp":["f7e7335a3d",116696],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_neck_f.webp":["ed6d3d92da",75562],"assets/cat_neck_g.webp":["b674ad0d58",85044],"assets/cat_neck_m.webp":["b7e0720f95",66804],"assets/cat_neck_t.webp":["08972b6def",92136],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/cat_shoulders_f.webp":["9779997e46",118886],"assets/cat_shoulders_g.webp":["7de743b516",107290],"assets/cat_shoulders_m.webp":["ad485f98df",64958],"assets/cat_shoulders_t.webp":["dc454223e3",127640],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["5068a8886a",244666],"assets/poster_M10.jpg":["f91aef05fb",293889],"assets/poster_M11.jpg":["dc642aed73",300653],"assets/poster_M12.jpg":["5c87777aca",252605],"assets/poster_M13.jpg":["5701e37e7e",302165],"assets/poster_M14.jpg":["40da4b68c9",236320],"assets/poster_M15.jpg":["5b518878ba",299947],"assets/poster_P01.jpg":["4de816e9d0",204519],"assets/poster_W06.jpg":["d0939a367f",245071],"assets/poster_W07.jpg":["8a6bc0016c",262100],"assets/poster_W08.jpg":["9da015ade7",222122],"assets/poster_W09.jpg":["73b2ea917d",287490],"assets/poster_W10.jpg":["fb55ddd31b",251426],"assets/poster_W11.jpg":["bc3ef5d593",224606],"assets/poster_W12.jpg":["24e7c3788a",247816],"assets/poster_W13.jpg":["654966c062",257367],"assets/poster_W14.jpg":["b7f894bc1a",194883],"assets/poster_W15.jpg":["1da90db2be",189497],"assets/poster_W16.jpg":["58fa7047ac",243654],"assets/poster_W17.jpg":["3817bf9303",249688],"assets/audio/back1.mp3":["2c9e477fbc",17901],"assets/audio/back2.mp3":["dc49b3f755",16461],"assets/audio/back3.mp3":["fc5ad306fe",18189],"assets/audio/chest1.mp3":["da90dd9767",17421],"assets/audio/chest2.mp3":["318f3393cc",20301],"assets/audio/chest3.mp3":["9356261730",17421],"assets/audio/go.mp3":["0c9778eb84",5613],"assets/audio/leg2.mp3":["5ca811b4e0",14061],"assets/audio/leg3.mp3":["1d938fe0c2",16461],"assets/audio/mot1.mp3":["730f38f151",11469],"assets/audio/mot2.mp3":["f19ce804e3",7053],"assets/audio/mot3.mp3":["1084e46104",10989],"assets/audio/mot4.mp3":["5f385442f2",10701],"assets/audio/mot5.mp3":["68f43b4b09",6861],"assets/audio/mot6.mp3":["1da337917b",8109],"assets/audio/n1.mp3":["3ba7447611",5421],"assets/audio/n2.mp3":["66c6c3af53",4461],"assets/audio/n3.mp3":["8716a2b44f",4653],"assets/audio/n4.mp3":["8c3fe83162",6093],"assets/audio/n5.mp3":["1f3e40ea15",6189],"assets/audio/pause1.mp3":["4f2026e2b5",9741],"assets/audio/pause2.mp3":["34a92740c9",5613],"assets/audio/pause3.mp3":["adc68aba11",11853],"assets/audio/pause4.mp3":["4bfdef3d21",10413],"assets/audio/ready.mp3":["02d9998ab3",8781],"assets/audio/twoleft.mp3":["7442b75870",8781],"assets/ov2/bg.webp":["7dcbc1d2a7",207504],"assets/ov2/body-back.png":["ff6c897576",1261650],"assets/ov2/body-front.png":["310c1244aa",1377034],"play/bench-press.html":["8fe9d0738a",18401646]}};   // what THIS build expects: {path:[hash,bytes]}
 const PK={db:null,urls:{},meta:LS.get('pcgym.pkg')||{},checked:0,busy:false};
 function pkDB(){return PK.db||(PK.db=new Promise((ok,no)=>{const r=indexedDB.open('pcgym-pkg',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}));}
 async function pkTx(mode,fn){const db=await pkDB();return new Promise((ok,no)=>{const t=db.transaction('f',mode),st=t.objectStore('f');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
@@ -7279,7 +7572,7 @@ const ST={
  open:false,view:'dash',dashReq:0,
  stats:null,statsDays:28,statsLoading:false,statsErr:'',
  members:null,membersLoading:false,membersErr:'',membersReq:0,
- mq:'',ovUser:'',ovData:null,ovLoading:false,ovErr:'',ovQ:'',intelMus:'',ovResetFor:null,ovResetBusy:false,fProg:'',fAcc:'',fSub:'',fGender:'',
+ mq:'',ovUser:'',ovData:null,ovLoading:false,ovErr:'',ovQ:'',intelMus:'',ovLang:(ssGet('pcgym.adm.ovlang')||'fa'),ov2Day:-1,ovResetFor:null,ovResetBusy:false,fProg:'',fAcc:'',fSub:'',fGender:'',
  sel:new Set(),
  meta:null,metaLoading:false,metaErr:'',selPlan:'professional',planDraft:{},planDirty:false,plAll:false,
  progs:null,progsLoading:false,progsErr:'',pq:'',pType:'all',pAud:'all',
@@ -7600,7 +7893,7 @@ function renderView(){
  const v=document.getElementById('aaView');if(!v)return;
  updateChrome();
  if(ST.view==='dash')v.innerHTML=vDash();
- else if(ST.view==='overview')v.innerHTML=vOverview();
+ else if(ST.view==='overview'){v.innerHTML=vOverview();requestAnimationFrame(()=>{try{ov2Init();}catch(e){}});}
  else if(ST.view==='members')v.innerHTML=vMembers();
  else if(ST.view==='plans')v.innerHTML=vPlans();
  else if(ST.view==='programs')v.innerHTML=vPrograms();
@@ -9454,6 +9747,13 @@ document.addEventListener('click',e=>{
   case 'ovscrim':{const _a=document.getElementById('adminApp');if(_a)_a.classList.remove('ovx-drawer');break;}
   case 'ovpick':loadOv(b.dataset.u);break;
   case 'intelMus':ST.intelMus=b.dataset.m||'';renderView();break;
+  case 'ov2lang':ST.ovLang=ST.ovLang==='en'?'fa':'en';ssSet('pcgym.adm.ovlang',ST.ovLang);renderView();break;
+  case 'ov2day':ST.ov2Day=+b.dataset.i;renderView();break;
+  case 'ov2fig':{const w2=document.getElementById('aaOv2');if(w2){w2.classList.toggle('showBack',b.dataset.side==='back');w2.querySelectorAll('.fdot').forEach(d=>d.classList.toggle('on',d.dataset.side===b.dataset.side));}break;}
+  case 'ov2col':{const pp=document.getElementById(b.dataset.p);if(pp)pp.classList.toggle('collapsed');break;}
+  case 'ov2phase':{const p2=document.getElementById('ov2PhasePop');if(p2)p2.classList.toggle('show');break;}
+  case 'ov2daypop':{const p3=document.getElementById('ov2DayPop');if(p3)p3.classList.toggle('show');break;}
+  case 'ov2more':{const p4=document.getElementById('ov2MorePop');if(p4)p4.classList.toggle('show');break;}
   case 'intelProg':ST.ovQ=b.dataset.c||'';ST.ovUser='';renderView();break;
   case 'intelUser':loadOv(b.dataset.u);break;
   case 'ovtheme':ovToggleTheme();break;
@@ -10036,7 +10336,7 @@ function intelGlobalHtml(){
  ).join('');
  const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
  return '<div class="aa-card ovx-intel-hero">'
- +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.81</span></div>'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.82</span></div>'
  +'<div class="ovx-intel-kpis">'
  +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
  +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
@@ -10390,10 +10690,540 @@ function ovDash(r){
  +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.user+'</span>جمع‌بندی مربی</h3><p>تحلیل خودکار از سوابق همین عضو</p></div></div>'+(insights?'<ul class="ovx-ins">'+insights+'</ul>':'<div class="aa-muted">برای جمع‌بندی خودکار، سوابق تمرین کافی ثبت نشده است.</div>')+'<div class="ovx-wline">'+ovLine(A.wts)+'</div></div>'
  +'</div></div>'+intelMemberHtml(r,A);
 }
+/* ================= OV2: Member Overview — new design over REAL admin data =================
+   All values come from existing data only: admin_member RPC (workouts/meas/profile/sub/assigned),
+   ovAgg(), piActual()/piBody()/piRecoveryOf() engine, PROGS19/ST.progs programs, LIBX muscle coef.
+   Muscle glow = last-7-days actual load (piActual frac). Sleep/HRV/Hydration read from RPC fields
+   when present (future member-app fields), otherwise shown as not-recorded. */
+const OV2_EN={pec:'Pectoralis major',deltA:'Anterior deltoid',deltL:'Middle deltoid',deltP:'Posterior deltoid',triceps:'Triceps',biceps:'Biceps brachii',forearm:'Forearms & wrists',abs:'Rectus abdominis',oblique:'Obliques',serratus:'Serratus anterior',lats:'Latissimus dorsi (lats)',traps:'Trapezius',erector:'Erector spinae',cuff:'Rotator cuff',glutes:'Glutes',quads:'Quadriceps',hams:'Hamstrings',calves:'Calves',adductor:'Adductors',tibialis:'Tibialis anterior',neck:'Neck'};
+function ov2Lang(){return ST.ovLang==='en'?'en':'fa';}
+function ov2T(fa,en){return ov2Lang()==='en'?en:fa;}
+function ov2N(v,d){d=d||0;if(v==null||v===''||isNaN(+v))return ov2Lang()==='en'?'—':'۰';return ov2Lang()==='en'?Number(v).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:0}):FN(v,d);}
+function ov2Date(iso){
+ if(!iso)return '—';
+ try{
+  const d=new Date(String(iso).length<=10?String(iso).slice(0,10)+'T12:00:00':iso);if(isNaN(d))return String(iso).slice(0,10);
+  return ov2Lang()==='en'?new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d):new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);
+ }catch(e){return String(iso).slice(0,10);}
+}
+function ov2MusName(code){return ov2Lang()==='en'?(OV2_EN[code]||code):piFa(code);}
+function ov2ExName(ex){
+ if(ov2Lang()==='en'){try{if(typeof LIBX!=='undefined'&&LIBX[ex]&&LIBX[ex].en)return LIBX[ex].en;}catch(e){}}
+ return piExName(ex);
+}
+const OV2IC={
+ dumbbell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11"/><path d="M3.5 9.5v5"/><path d="M17.5 6.5v11"/><path d="M20.5 9.5v5"/><path d="M6.5 12h11"/></svg>',
+ activity:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+ note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+ target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>',
+ bars:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M21 20H3" stroke-width="0"/></svg>',
+ grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>',
+ sliders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="20" x2="16" y2="20"/><line x1="12" y1="20" x2="3" y2="20"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="22"/></svg>',
+ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>',
+ chevD:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
+ chevR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+ moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.2 12h5.3l1-2.2 2 4.4 1.8-6.2 1.4 4h5.1"/></svg>',
+ drop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>',
+ weight:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 6.2a3 3 0 0 1 5.6 0"/><circle cx="12" cy="14.6" r="6.4"/></svg>',
+ fat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.8" r="2.1"/><path d="M12 8v5.2"/><path d="M7.2 10.2c1.6.7 3.2 1 4.8 1s3.2-.3 4.8-1"/><path d="m9.6 21-1.3-6.2 3.7-2.1 3.7 2.1L14.4 21"/></svg>',
+ lean:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 21v-5.4c0-1.4.8-2.5 2-3.1-.9-.9-1.3-2.2-1-3.5.4-1.9 1.9-3.3 3.8-3.8 1.9-.5 3.7.2 4.7 1.5.8 1 1.1 2.3.9 3.5l2-.6c1.1-.3 2.2.3 2.5 1.4.3 1-.2 2-1.1 2.4l-2.5 1.2V18c0 1.7-1.3 3-3 3H6.8z"/></svg>',
+ checkDone:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#f5831f"/><path d="M7.5 12.6l3 3L16.8 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ checkTodo:'<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#7d8ca3" stroke-width="2"/></svg>',
+ tick:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+ arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>',
+ globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20z"/></svg>',
+ dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+};
+function ov2au(p){try{if(typeof AU==='function')return AU(p);}catch(e){}return p;}
+/* muscle glow spots on the silver figures: [cx%, cy%, radius% of width] */
+const OV2_SPOTS={
+ front:{neck:[[50,15,6]],pec:[[41,27,13],[59,27,13]],deltA:[[30,24,7.5],[70,24,7.5]],biceps:[[26,33,6.5],[74,33,6.5],[26,39,6],[74,39,6]],forearm:[[22,45,6],[78,45,6]],serratus:[[37,32,6],[63,32,6]],abs:[[50,36,11]],oblique:[[39,41,7],[61,41,7]],adductor:[[47,55,6],[53,55,6]],quads:[[41,54,11],[59,54,11],[41,63,10],[59,63,10]],tibialis:[[42,77,7],[58,77,7]]},
+ back:{neck:[[50,15,6]],traps:[[50,24,13]],deltP:[[30,25,9],[70,25,9]],cuff:[[36,28,5],[64,28,5]],triceps:[[26,33,8],[74,33,8],[26,39,7],[74,39,7]],forearm:[[23,45,7],[77,45,7]],lats:[[41,37,12],[59,37,12]],erector:[[50,38,7]],glutes:[[41,48,10],[59,48,10]],hams:[[41,61,10],[59,61,10]],calves:[[42,75,8],[58,75,8]]}
+};
+function ov2Program(r){
+ const code=r&&r.assigned&&r.assigned.code?String(r.assigned.code):'';
+ if(!code)return null;
+ let raw=null;try{raw=intelProgByCode()[code]||null;}catch(e){}
+ if(!raw)return null;
+ const norm=piNormProgram(raw);if(!norm||!norm.sessions.length)return null;
+ const titles=[];
+ if(Array.isArray(raw.ss))raw.ss.forEach(s=>titles.push(String((s&&s.t)||'')));
+ else if(raw.days&&typeof raw.days==='object')Object.keys(raw.days).sort((a,b)=>(+a)-(+b)).forEach(k=>titles.push(String(((raw.days||{})[k]||{}).t||'')));
+ while(titles.length<norm.sessions.length)titles.push('');
+ return {raw:raw,norm:norm,titles:titles,code:code,name:norm.name||String((r.assigned&&r.assigned.name)||code)};
+}
+function ov2TodayIdx(pr){
+ if(!pr||!pr.norm.sessions.length)return -1;
+ let wdMap=null;try{wdMap=WD19[pr.norm.sessions.length]||null;}catch(e){}
+ if(!wdMap)wdMap=[0,2,4].slice(0,pr.norm.sessions.length);
+ const todayW=(new Date().getDay()+1)%7;
+ let idx=wdMap.indexOf(todayW);
+ if(idx<0){for(let k=1;k<=7;k++){const j=wdMap.indexOf((todayW+k)%7);if(j>=0){idx=j;break;}}}
+ return idx<0?0:idx;
+}
+function ov2SortedWorkouts(r){
+ return (Array.isArray(r.workouts)?r.workouts:[]).slice().sort((a,b)=>piDateMs(a.date)-piDateMs(b.date));
+}
+function ov2LastForEx(ws,ex){
+ for(let i=ws.length-1;i>=0;i--){if(String(ws[i].ex||'')===String(ex))return ws[i];}
+ return null;
+}
+function ov2Navy(measArr,B,r){
+ const list=(Array.isArray(measArr)?measArr:[]).slice().sort((a,b)=>piDateMs(a.at||a.date||a.d)-piDateMs(b.at||b.date||b.d));
+ for(let i=list.length-1;i>=0;i--){
+  const m=list[i],h=+m.height||+(B&&B.height)||0,neck=+m.neck||0,waist=+m.waist||0,hip=+m.hip||0;
+  if(!(h>0&&neck>0&&waist>0))continue;
+  const male=!(r&&r.profile&&/زن|خانم|دختر|female/i.test(String(r.profile.gender||'')));
+  let v=null;
+  if(male){const dd=waist-neck;if(dd>0)v=495/(1.0324-.19077*Math.log10(dd)+.15456*Math.log10(h))-450;}
+  else if(hip>0){const dd=waist+hip-neck;if(dd>0)v=495/(1.29579-.35004*Math.log10(dd)+.221*Math.log10(h))-450;}
+  if(v!=null&&isFinite(v))return Math.round(clamp(v,2,60)*10)/10;
+ }
+ return null;
+}
+function ov2Recovery(r,now){
+ const ws=ov2SortedWorkouts(r);if(!ws.length)return 100;
+ const last=ws[ws.length-1];
+ const h=Math.max(0,(now-piDateMs(last.date))/36e5);
+ const vols=ws.slice(-12).map(w=>+w.vol||0).filter(v=>v>0);
+ const typ=vols.length?vols.reduce((a,b)=>a+b,0)/vols.length:0;
+ const hard=clamp((+last.vol||0)/((typ||1)),.5,1.6);
+ return Math.round(clamp(100-(42*hard)*Math.exp(-h/26),5,100));
+}
+function ov2Data(r){
+ const now=Date.now();
+ const A=ovAgg(r);
+ const p7=piActual(r.workouts||[],7,now);
+ const p28=piActual(r.workouts||[],28,now);
+ const pr=ov2Program(r);
+ const sessN=pr?pr.norm.sessions.length:0;
+ const presWeekSets=pr?pr.norm.sessions.reduce((a,s)=>a+s.reduce((x,it)=>x+(+it.sets||0),0),0):0;
+ const adhSets=presWeekSets>0?clamp(Math.round(p28.nSets/(presWeekSets*4)*100),0,100):null;
+ const cons28=clamp(Math.round(A.s28/28*100),0,100);
+ const attendance=sessN>0?clamp(Math.round(A.s28/(sessN*4)*100),0,100):cons28;
+ let vol28=0,volP=0;const t28=now-28*864e5,t56=now-56*864e5;
+ Object.keys(A.byDate||{}).forEach(k=>{const t=piDateMs(k);if(t>=t28)vol28+=A.byDate[k].vol;else if(t>=t56)volP+=A.byDate[k].vol;});
+ const volDeltaPct=volP>0?Math.round((vol28-volP)/volP*100):null;
+ const trendScore=volDeltaPct==null?50:clamp(Math.round(50+volDeltaPct*1.2),5,100);
+ const score=Math.round(.45*attendance+.35*(adhSets==null?attendance:adhSets)+.20*trendScore);
+ const B=piBody(r.meas||[]);
+ const wts=A.wts||[];
+ const bf=B.bf||ov2Navy(r.meas,B,r);
+ let prevBf=null;{const ms=(r.meas||[]).slice().sort((a,b)=>piDateMs(a.at||a.date||a.d)-piDateMs(b.at||b.date||b.d));const withBf=ms.filter(m=>m.extra&&+m.extra.bf>0);if(withBf.length>1)prevBf=+withBf[withBf.length-2].extra.bf;}
+ const lean=(bf!=null&&B.weight)?Math.round(B.weight*(1-bf/100)*10)/10:null;
+ const recovery=ov2Recovery(r,now);
+ /* muscle glow (7 days) */
+ const per7=p7.per||{};
+ const maxF=Math.max(1,...Object.values(per7).map(e=>e.frac||0));
+ const glow={};Object.values(per7).forEach(e=>{glow[e.code]=Math.round(clamp((e.frac||0)/maxF,0,1)*100)/100;});
+ const tot7=Object.values(per7).reduce((a,e)=>a+(e.frac||0),0)||1;
+ const topMus=Object.values(per7).filter(e=>(e.frac||0)>0).sort((a,b)=>b.frac-a.frac).slice(0,3).map(e=>({code:e.code,frac:e.frac,share:Math.round(e.frac/tot7*100)}));
+ const ws=ov2SortedWorkouts(r);
+ return {now:now,A:A,p7:p7,p28:p28,pr:pr,sessN:sessN,presWeekSets:presWeekSets,adhSets:adhSets,cons28:cons28,attendance:attendance,volDeltaPct:volDeltaPct,score:score,B:B,bf:bf,prevBf:prevBf,lean:lean,recovery:recovery,glow:glow,topMus:topMus,ws:ws};
+}
+function ov2PrescribedSets(D,ex){
+ if(!D.pr)return 0;
+ for(const sess of D.pr.norm.sessions){for(const it of sess){if(String(it.ex)===String(ex))return +it.sets||0;}}
+ return 0;
+}
+function ov2DayItems(r,D,idx){
+ if(!D.pr||idx<0)return [];
+ const sess=D.pr.norm.sessions[idx]||[];
+ return sess.map(it=>{
+  const last=ov2LastForEx(D.ws,it.ex);
+  const lastSets=last?(last.sets||[]).filter(s=>s&&s.done!==false):[];
+  let chips=lastSets.slice(0,3).map(s=>+s.reps||0).filter(v=>v>0);
+  while(chips.length<Math.min(3,+it.sets||1))chips.push(+it.reps||0);
+  const kg=lastSets.length?Math.max(...lastSets.map(s=>+s.kg||0)):(+it.kg||0);
+  return {ex:it.ex,name:ov2ExName(it.ex),sets:+it.sets||0,reps:+it.reps||0,chips:chips.slice(0,3),kg:kg||0};
+ });
+}
+function ov2Live(r,D){
+ const ws=D.ws;if(!ws.length)return [];
+ const lk=String(ws[ws.length-1].date||'').slice(0,10);
+ const day=ws.filter(w=>String(w.date||'').slice(0,10)===lk);
+ return day.slice(0,2).map(w=>{
+  const pres=ov2PrescribedSets(D,w.ex);
+  const cells=(Array.isArray(w.sets)?w.sets:[]).map((s,i)=>({n:i+1,reps:+s.reps||0,kg:+s.kg||0,done:!s||s.done!==false}));
+  let guard=0;
+  while(cells.filter(c=>c.done).length<pres&&cells.length<Math.max(pres,1)&&guard++<12)cells.push({n:cells.length+1,reps:0,kg:0,done:false});
+  return {ex:w.ex,name:ov2ExName(w.ex),cells:cells.slice(0,8),doneN:cells.filter(c=>c.done).length,date:lk};
+ });
+}
+function ov2Habits(r,A,D){
+ if(Array.isArray(r.habits)&&r.habits.length)return r.habits.slice(0,4).map(h=>({t:String(ov2Lang()==='en'?(h.en||h.t||h.text||''):((h.fa!==undefined?h.fa:(h.t||h.text||'')))),done:!!h.done}));
+ const wk=A.weeks[A.weeks.length-1];
+ const ms=(r.meas||[]).slice().sort((a,b)=>piDateMs(a.at||a.date||a.d)-piDateMs(b.at||b.date||b.d));
+ const lm=ms[ms.length-1];
+ const measAge=lm?Math.floor((D.now-piDateMs(lm.at||lm.date||lm.d))/864e5):999;
+ return ov2T([
+  {t:'تمرین منظم این هفته',done:!!(wk&&wk.cnt>=2)},
+  {t:'ثبت اندازه‌گیری اخیر (≤۱۴ روز)',done:measAge<=14},
+  {t:'استریک فعال تمرین',done:A.streak>=3},
+  {t:'تکمیل ست‌های برنامه',done:D.adhSets==null?(A.s28>=8):D.adhSets>=80},
+ ],[
+  {t:'Trained this week',done:!!(wk&&wk.cnt>=2)},
+  {t:'Recent body check-in (≤14 d)',done:measAge<=14},
+  {t:'Active training streak',done:A.streak>=3},
+  {t:'Program set completion',done:D.adhSets==null?(A.s28>=8):D.adhSets>=80},
+ ]);
+}
+function ov2Notes(r,A,D){
+ const out=[];
+ const cn=r.coach_note||(r.profile&&r.profile.coach_note);
+ if(cn)out.push(E(String(cn)));
+ const dv=D.volDeltaPct;
+ if(dv!=null&&dv!==0){
+  out.push(ov2Lang()==='en'
+   ?('28-day volume '+(dv>0?'grew ':'fell ')+'<b>'+(dv>0?'+':'−')+ov2N(Math.abs(dv))+'%</b> vs the previous 28 days — '+(dv>0?'keep the momentum.':'consider shorter return sessions to rebuild rhythm.'))
+   :('روند ۲۸ روز اخیر نسبت به دورهٔ قبل <b>'+(dv>0?'+':'−')+ov2N(Math.abs(dv))+'٪</b> '+(dv>0?'رشد کرده است؛ استمرار را حفظ کند.':'افت کرده است؛ برای بازگشت به ریتم، جلسه‌های کوتاه‌تر پیشنهاد می‌شود.')));
+ }
+ const bx=A.exs&&A.exs[0];
+ if(bx){
+  const rec=bx.bestKg>0?(ov2N(bx.bestKg,1)+(ov2Lang()==='en'?' kg':' kg')+(bx.bestReps?' × '+ov2N(bx.bestReps):'')):(bx.best1>0?ov2N(bx.best1,1)+' e1RM':'—');
+  out.push(ov2Lang()==='en'
+   ?('Top exercise: <b>'+E(ov2ExName(bx.ex))+'</b> — best <span>'+rec+'</span>.')
+   :('پرحجم‌ترین حرکت: <b>'+E(ov2ExName(bx.ex))+'</b> با رکورد <span>'+rec+'</span>.'));
+ }
+ if(!out.length)out.push(E(ov2T('دادهٔ کافی برای یادداشت مربی ثبت نشده است؛ با چند جلسه و اندازه‌گیری، بینش‌های خودکار این‌جا ساخته می‌شوند.','Not enough logged data for coach notes yet — insights will appear after a few sessions and check-ins.')));
+ return out.slice(0,2).join(' ');
+}
+function ov2InsightsList(r,A,D){
+ const items=[];
+ const dv=D.volDeltaPct;
+ if(dv!=null&&dv!==0)items.push(ov2Lang()==='en'
+  ?('28-day volume '+(dv>0?'grew ':'fell ')+'<b>'+(dv>0?'+':'−')+ov2N(Math.abs(dv))+'%</b> vs the previous 28 days.')
+  :('روند ۲۸ روز اخیر نسبت به دورهٔ قبل <b>'+(dv>0?'+':'−')+ov2N(Math.abs(dv))+'٪</b> '+(dv>0?'رشد کرده است.':'افت کرده است.')));
+ if(A.bestWeek&&A.bestWeek.vol>0)items.push(ov2Lang()==='en'
+  ?('Best week: <b>'+ov2N(Math.round(A.bestWeek.vol))+' kg</b> volume ('+E(ov2Date(A.bestWeek.start))+').')
+  :('بهترین هفته: <b>'+ov2N(A.bestWeek.vol)+' kg</b> حجم ('+E(fmtD(A.bestWeek.start))+').'));
+ const bx=A.exs&&A.exs[0];
+ if(bx)items.push(ov2Lang()==='en'
+  ?('Top exercise: <b>'+E(ov2ExName(bx.ex))+'</b> — '+ov2N(Math.round(bx.vol))+' kg total volume.')
+  :('پرحجم‌ترین حرکت: <b>'+E(ov2ExName(bx.ex))+'</b> با حجم کل <span>'+ov2N(Math.round(bx.vol))+' kg</span>.'));
+ if(A.streak>1)items.push(ov2Lang()==='en'
+  ?('Current streak is <b>'+ov2N(A.streak)+' days</b> — don\'t break the chain.')
+  :('استریک فعلی <b>'+ov2N(A.streak)+' روز</b> است — زنجیره را نشکند.'));
+ if(A.wts&&A.wts.length>=2)items.push(ov2Lang()==='en'
+  ?('Body-weight trend: from <b>'+ov2N(A.wts[0].w,1)+' kg</b> to <b>'+ov2N(A.wts[A.wts.length-1].w,1)+' kg</b>.')
+  :('روند وزن: از <span>'+ov2N(A.wts[0].w,1)+' kg</span> به <span>'+ov2N(A.wts[A.wts.length-1].w,1)+' kg</span> رسیده است.'));
+ return items;
+}
+function ov2BarsSVG(vals){
+ const W=196,H=76,bw=13,gap=vals.length>1?(W-bw*vals.length)/(vals.length-1):0;
+ const mx=Math.max(1,...vals);
+ let bars='';
+ vals.forEach((v,i)=>{
+  const h=10+(v/mx)*(H-22);const x=i*(bw+gap),y=H-h;
+  bars+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw+'" height="'+h.toFixed(1)+'" rx="5" fill="url(#ov2barGrad)" opacity="'+(i===vals.length-1?1:.82)+'"/>';
+ });
+ return '<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-hidden="true"><defs><linearGradient id="ov2barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffb257"/><stop offset="100%" stop-color="#ef7a12"/></linearGradient></defs>'+bars+'</svg>';
+}
+function ov2LineSVG(vals,w,h){
+ w=w||230;h=h||76;
+ const max=Math.max(...vals,1),min=Math.min(...vals,0),pad=8;
+ const pts=vals.map((v,i)=>[pad+i*(w-2*pad)/Math.max(1,vals.length-1),h-10-((v-min)/((max-min)||1))*(h-26)]);
+ let d='M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
+ const dots=pts.map(p=>'<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4" fill="#fff" stroke="#ff9a3d" stroke-width="2"/>').join('');
+ return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" aria-hidden="true"><path d="'+d+'" fill="none" stroke="#ff9a3d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+dots+'</svg>';
+}
+function ov2SparkSVG(vals){
+ const w=260,h=48,pad=3;const mx=Math.max(...vals,1),mn=Math.min(...vals,0);
+ const pts=vals.map((v,i)=>[pad+i*(w-2*pad)/Math.max(1,vals.length-1),h-5-((v-mn)/((mx-mn)||1))*(h-13)]);
+ const line='M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
+ const area=line+' L'+(w-pad)+','+h+' L'+pad+','+h+' Z';
+ return '<svg id="spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ov2sparkGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9a3d" stop-opacity=".38"/><stop offset="100%" stop-color="#ff9a3d" stop-opacity="0"/></linearGradient></defs><path d="'+area+'" fill="url(#ov2sparkGrad)"/><path d="'+line+'" fill="none" stroke="#ffa14d" stroke-width="2.2" stroke-linecap="round"/></svg>';
+}
+function ov2DonutHTML(A){
+ const cols=['#22d3ee','#2dd4bf','#a5b4fc','#fbbf24','#BAFC50','#5b7ba6'];
+ const segs=A.exs.slice(0,5).map(x=>({nm:ov2ExName(x.ex),vol:x.vol}));
+ if(A.totVol>0&&A.exs.length>5){const rest=A.exs.slice(5).reduce((a,x)=>a+x.vol,0);if(rest>0)segs.push({nm:ov2T('سایر حرکات','Other exercises'),vol:rest});}
+ const DC=2*Math.PI*34;let off=0;
+ const dsegs=segs.map((x,i)=>{const share=A.totVol>0?x.vol/A.totVol:0;const len=Math.max(0,share*DC-2);const c='<circle cx="42" cy="42" r="34" fill="none" stroke="'+cols[i%cols.length]+'" stroke-width="11" stroke-dasharray="'+len.toFixed(1)+' '+DC.toFixed(1)+'" stroke-dashoffset="'+(-off).toFixed(1)+'"/>';off+=share*DC;return c;}).join('');
+ const donut='<svg class="ovx-donut" viewBox="0 0 84 84"><g transform="rotate(-90 42 42)">'+dsegs+'</g></svg>';
+ const dleg=segs.map((x,i)=>{const sh=A.totVol>0?Math.round(x.vol/A.totVol*100):0;return '<div class="ovx-dleg"><i style="background:'+cols[i%cols.length]+'"></i><span class="ovx-dlegnm">'+E(x.nm)+'</span><b class="num">'+ov2N(sh)+'%</b><small class="num">'+ov2N(Math.round(x.vol))+' kg</small></div>';}).join('');
+ return '<div class="ovx-dwrap" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">'+donut+'<div class="ovx-dlegwrap" style="flex:1;min-width:180px">'+(dleg||'<div class="aa-muted">'+E(ov2T('داده‌ای نیست.','No data.'))+'</div>')+'</div></div>';
+}
+function ov2TopExHTML(A){
+ const rows=A.exs.slice(0,6).map((x,i)=>{
+  const nm=ov2ExName(x.ex);
+  const share=A.totVol>0?Math.round(x.vol/A.totVol*100):0;
+  const rec=x.bestKg>0?ov2N(x.bestKg,1)+' kg'+(x.bestReps?' × '+ov2N(x.bestReps):''):(x.best1>0?ov2N(x.best1,1)+' e1RM':'—');
+  return '<div class="ovx-ex"><span class="ovx-exn">'+ov2N(i+1)+'</span><div class="ovx-extx"><div class="ovx-exr"><b>'+E(nm)+'</b><span class="ovx-rec num">'+rec+'</span></div><div class="aa-minibar"><i style="width:'+share+'%"></i></div><small>'+E(ov2T('حجم','Volume'))+' <span class="num">'+ov2N(Math.round(x.vol))+' kg</span> · <span class="num">'+ov2N(share)+'%</span> · '+ov2N(x.n)+' '+E(ov2T('جلسه','sessions'))+'</small></div></div>';
+ }).join('');
+ return rows||'<div class="aa-muted">'+E(ov2T('هنوز تمرین ثبت‌شده‌ای برای این عضو وجود ندارد.','No logged training for this member yet.'))+'</div>';
+}
+function ov2DeltaChip(dv){
+ if(dv==null)return '<span class="aa-delta flat">—</span>';
+ return dv>=0?'<span class="aa-delta up">▲ '+ov2N(dv)+'%</span>':'<span class="aa-delta dn">▼ '+ov2N(Math.abs(dv))+'%</span>';
+}
+function ovDash2(r){
+ const D=ov2Data(r),A=D.A,p=r.profile||{},u=r.username||ST.ovUser||'';
+ const en=ov2Lang()==='en';
+ const lang=ov2Lang();
+ /* header bits */
+ const mrow=(ST.members||[]).find(m=>String(m.username||'')===String(u));
+ const isActive=mrow?(mrow.active!==false):(r.sub?r.sub.status==='active':(D.ws.length?((D.now-piDateMs(D.ws[D.ws.length-1].date))<14*864e5):false));
+ const ag=ageSafe(p.birth);
+ const pr=D.pr;
+ let phaseTxt='';
+ if(pr){
+  const startIso=r.assigned&&(r.assigned.start||r.assigned.start_date||r.assigned.started_at);
+  const weeksTot=+((pr.raw&&pr.raw.wk)||8)||8;
+  let wk=null;
+  if(startIso){const dd=Math.floor((D.now-piDateMs(startIso))/864e5);if(dd>=0)wk=clamp(Math.floor(dd/7)+1,1,weeksTot);}
+  phaseTxt=E(pr.name)+' • '+(en?('Week <span class="org">'+(wk!=null?wk:'—')+' of '+weeksTot+'</span>'):('هفتهٔ <span class="org">'+ov2N(wk==null?'—':wk)+' از '+ov2N(weeksTot)+'</span>'));
+ }else{
+  phaseTxt=E(ov2T('بدون برنامهٔ فعال','No active program'));
+ }
+ const phasePop=pr?('<div class="popStatic">'+E(ov2T('برنامهٔ تخصیصی','Assigned program'))+': <b>'+E(pr.code)+'</b><br>'+E(ov2T('جلسات هفتگی','Sessions / week'))+': '+ov2N(D.sessN)+'<br>'+E(ov2T('مدت دوره','Duration'))+': '+ov2N(+((pr.raw&&pr.raw.wk)||8)||8)+' '+E(ov2T('هفته','weeks'))+'</div>'):'<div class="popStatic">'+E(ov2T('برنامه‌ای به این عضو تخصیص داده نشده است.','No program assigned to this member yet.'))+'</div>';
+ /* score */
+ const CS=2*Math.PI*106;
+ /* body comp */
+ const B=D.B;
+ const lastW=B.weight, prevW=(A.wts&&A.wts.length>1)?A.wts[A.wts.length-2].w:null;
+ const dW=(lastW!=null&&prevW!=null)?Math.round((lastW-prevW)*10)/10:null;
+ const dBf=(D.bf!=null&&D.prevBf!=null)?Math.round((D.bf-D.prevBf)*10)/10:null;
+ const compRows=[
+  {ic:OV2IC.weight,l:ov2T('وزن','Weight'),v:lastW!=null?ov2N(lastW,1):'—',u:ov2T('کیلو','kg'),d:dW!=null?((dW>0?'+':'')+ov2N(dW,1)+' '+ov2T('کیلو','kg')):''},
+  {ic:OV2IC.fat,l:ov2T('درصد چربی','Body Fat'),v:D.bf!=null?ov2N(D.bf,1):'—',u:'%',d:dBf!=null?((dBf>0?'+':'')+ov2N(dBf,1)+' %'):''},
+  {ic:OV2IC.lean,l:ov2T('تودهٔ بدون چربی','Lean Mass'),v:D.lean!=null?ov2N(D.lean,1):'—',u:ov2T('کیلو','kg'),d:''},
+ ];
+ const sparkVals=(A.wts||[]).slice(-12).map(x=>x.w);
+ /* recovery rows */
+ const sleepV=p.sleep||r.sleep||null,hrvV=p.hrv||r.hrv||null,hydV=p.hydration||r.hydration||null;
+ const naTxt=ov2T('ثبت نشده','Not recorded');
+ const recRow=(ic,l,v)=>'<div class="recRow">'+ic+'<span class="recLabel">'+l+'</span><span class="recVal'+(v==null?' na':'')+'">'+(v==null?naTxt:E(String(v)))+'</span></div>';
+ const CR=2*Math.PI*47;
+ /* today / selected day */
+ let dayIdx=ov2TodayIdx(pr);
+ if(ST.ov2Day!=null&&ST.ov2Day>=0&&pr&&ST.ov2Day<pr.norm.sessions.length)dayIdx=ST.ov2Day;
+ const dayItems=ov2DayItems(r,D,dayIdx);
+ const dayTitle=pr?((pr.titles[dayIdx]||'').trim()||ov2T('جلسهٔ '+(dayIdx+1),'Session '+(dayIdx+1))):ov2T('بدون برنامه','No program');
+ const dayPopItems=pr?pr.norm.sessions.map((s,i)=>{
+   const t=((pr.titles[i]||'').trim())||ov2T('جلسهٔ '+(i+1),'Session '+(i+1));
+   return '<button type="button" class="popItem" data-aa="ov2day" data-i="'+i+'"><span>'+E(t)+'</span>'+(i===dayIdx?'<span class="tick">'+OV2IC.tick+'</span>':'')+'</button>';
+ }).join(''):'';
+ const workRows=pr?(dayItems.length?dayItems.map(it=>
+   '<div class="workRow"><span class="thumb">'+OV2IC.dumbbell+'</span><div class="wInfo"><div class="wName">'+E(it.name)+'</div><div class="wSub">'+ov2N(it.sets)+' '+E(ov2T('ست','sets'))+'</div></div><div class="wChips">'+it.chips.map(c=>'<span class="chip primary">'+ov2N(c)+'</span>').join('')+'</div><span class="wWeight">'+(it.kg>0?(ov2N(it.kg,1)+' '+ov2T('کیلو','kg')):'—')+'</span></div>'
+ ).join(''):'<div class="ov2-empty">'+E(ov2T('برای این جلسه حرکتی تعریف نشده است.','No exercises defined for this session.'))+'</div>')
+ :'<div class="ov2-empty">'+E(ov2T('برنامهٔ فعالی برای این جلسه وجود ندارد. از پنل برنامه‌ها برنامه تخصیص دهید.','No active program for this session. Assign one from Programs.'))+'</div>';
+ /* live sets */
+ const live=ov2Live(r,D);
+ const checkSvg='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3ecf6e"/><path d="M8 12.5l2.6 2.6L16 9.5" fill="none" stroke="#06240f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const liveHtml=live.length?live.map(g=>
+   '<div class="setGroup"><div class="sgHead"><span class="sgName">'+E(g.name)+'</span><span class="sgSets">'+ov2N(g.doneN)+' / '+ov2N(g.cells.length)+' '+E(ov2T('ست','sets'))+'</span></div><div class="sgCells">'
+   +g.cells.map(c=>'<div class="setCell"><span class="scNum">'+ov2N(c.n)+'</span><span class="scReps">'+(c.done?(ov2N(c.reps)+' × '+ov2N(c.kg,1)):'—')+'</span><span class="scStatus">'+(c.done?checkSvg:'<span class="spinner" aria-label="'+E(ov2T('در انتظار','Pending'))+'"></span>')+'</span></div>').join('')
+   +'</div></div>'
+ ).join(''):'<div class="ov2-empty">'+E(ov2T('هنوز جلسه‌ای ثبت نشده است.','No sessions logged yet.'))+'</div>';
+ /* notes / habits */
+ const habits=ov2Habits(r,A,D);
+ const adhPct=D.adhSets!=null?D.adhSets:Math.round(clamp(A.s28/(Math.max(1,D.sessN)*4)*100,0,100));
+ /* progression */
+ const week8=A.weeks.slice(-8);
+ const wtsD=(A.wts&&A.wts.length>=2)?Math.round((A.wts[A.wts.length-1].w-A.wts[0].w)*10)/10:null;
+ const best1=A.exs.reduce((m,x)=>Math.max(m,x.best1||0),0);
+ const progStats=[
+  {v:(D.volDeltaPct!=null?((D.volDeltaPct>0?'+':'')+ov2N(D.volDeltaPct)+' %'):'—'),l:ov2T('حجم ۲۸ روز اخیر','28-day volume Δ')},
+  {v:(wtsD!=null?((wtsD>0?'+':'')+ov2N(wtsD,1)+' '+ov2T('کیلو','kg')):(B.weight!=null?ov2N(B.weight,1)+' '+ov2T('کیلو','kg'):'—')),l:ov2T('تغییر وزن بدن','Body-weight change')},
+  {v:(best1>0?ov2N(best1,1)+' '+ov2T('کیلو','kg'):(D.bf!=null?ov2N(D.bf,1)+' %':'—')),l:(best1>0?ov2T('بهترین رکورد تخمینی','Best est. 1RM'):ov2T('درصد چربی بدن','Body fat %'))},
+ ];
+ const lineVals=(A.wts&&A.wts.length>=3)?A.wts.slice(-12).map(x=>x.w):week8.map(w=>w.vol);
+ /* muscle caption */
+ const musCap=D.topMus.length?(ov2T('فشار ۷ روز اخیر: ','Last 7 days: ')+D.topMus.map(m=>'<b>'+E(ov2MusName(m.code))+'</b> '+ov2N(m.share)+'%').join(' · ')):'';
+ /* avatar */
+ const photo=p.photo&&/^https?:|^data:|^blob:/.test(String(p.photo))?String(p.photo):'';
+ const avatarInner=photo?'<img src="'+E(photo)+'" alt="">':E(initials(p.name||'',u));
+ /* header chips like current */
+ const chips=(p.gender?'<span class="activeChip" style="color:#dbe7f7">'+E(p.gender)+'</span>':'')+(ag!=null?'<span class="activeChip" style="color:#dbe7f7">'+ov2N(ag)+' '+E(ov2T('ساله','yo'))+'</span>':'')+((r.sub&&r.sub.plan)?'<span class="activeChip">'+E(OV_PLAN[r.sub.plan]||r.sub.plan)+'</span>':'')+(pr?'<span class="activeChip" style="color:#dbe7f7">'+E(pr.code)+'</span>':'');
+ const CSr=(CS).toFixed(1), CRr=(CR).toFixed(1);
+ const stage=
+ '<div class="ov2-stage" dir="'+(en?'ltr':'rtl')+'">'
+ +'<img class="ov2-bgimg" src="'+ov2au('assets/ov2/bg.webp')+'" alt="" aria-hidden="true">'
+ +'<div class="ov2-vignette" aria-hidden="true"></div><div class="ov2-figlight" aria-hidden="true"></div>'
+ /* figures */
+ +'<figure class="figure figBack" aria-label="'+E(ov2T('نمای پشت بدن','Back view'))+'"><img class="body" src="'+ov2au('assets/ov2/body-back.png')+'" alt=""><canvas class="ov2-glow" data-side="back" data-glow=\''+JSON.stringify(D.glow)+'\'></canvas><div class="figshadow" aria-hidden="true"></div><div class="reflWrap" aria-hidden="true"><img class="refl" src="'+ov2au('assets/ov2/body-back.png')+'" alt=""></div></figure>'
+ +'<figure class="figure figFront" aria-label="'+E(ov2T('نمای جلوی بدن','Front view'))+'"><img class="body" src="'+ov2au('assets/ov2/body-front.png')+'" alt=""><canvas class="ov2-glow" data-side="front" data-glow=\''+JSON.stringify(D.glow)+'\'></canvas><div class="figshadow" aria-hidden="true"></div><div class="reflWrap" aria-hidden="true"><img class="refl" src="'+ov2au('assets/ov2/body-front.png')+'" alt=""></div></figure>'
+ +(musCap?'<div class="ov2-muscap">'+musCap+'</div>':'')
+ +'<div class="figDots" aria-hidden="true"><span class="fdot on" data-aa="ov2fig" data-side="front"></span><span class="fdot" data-aa="ov2fig" data-side="back"></span></div>'
+ /* header */
+ +'<header class="hdr"><div class="hdrLeft">'
+ +'<div class="dateChip glassInner"><span>'+E(ov2Date(new Date().toISOString().slice(0,10)))+'</span></div>'
+ +'<div class="idRow"><span class="avatarBtn" aria-label="'+E(ov2T('آواتار عضو','Member avatar'))+'">'+avatarInner+'</span>'
+ +'<div class="idText"><div class="crumb">'+E(ov2T('نمای کلی مربی','Coach Overview'))+'</div><div class="nameRow"><h1>'+E(p.name||u)+'</h1><span class="activeChip'+(isActive?'':' off')+'"><span class="dot"></span>'+E(isActive?ov2T('فعال','Active'):ov2T('غیرفعال','Inactive'))+'</span>'+chips+'</div></div>'
+ +'<div class="vdiv" aria-hidden="true"></div>'
+ +'<div class="phaseBlock"><div class="phaseLabel">'+E(ov2T('برنامهٔ فعلی','Current Phase'))+'</div><div class="ddWrap"><button type="button" class="pillBtn" data-aa="ov2phase" aria-haspopup="true"><span>'+phaseTxt+'</span>'+OV2IC.chevD+'</button><div id="ov2PhasePop" class="popover" role="menu">'+phasePop+'</div></div></div>'
+ +'</div></div>'
+ +'<div class="hdrRight">'
+ +'<nav id="mainNav" class="glass" aria-label="Main"><span id="navInd" aria-hidden="true"></span>'
+ +'<button type="button" class="navBtn active" data-aa="nav" data-v="overview" aria-label="'+E(ov2T('نمای کلی','Overview'))+'">'+OV2IC.grid+'<span>'+E(ov2T('نمای کلی','Overview'))+'</span></button>'
+ +'<button type="button" class="navBtn" data-aa="nav" data-v="programs" aria-label="'+E(ov2T('برنامه‌ها','Program'))+'">'+OV2IC.sliders+'<span>'+E(ov2T('برنامه‌ها','Program'))+'</span></button>'
+ +'<button type="button" class="navBtn" data-aa="nav" data-v="dash" aria-label="'+E(ov2T('پیشرفت','Progress'))+'">'+OV2IC.chart+'<span>'+E(ov2T('پیشرفت','Progress'))+'</span></button>'
+ +'<button type="button" class="navBtn" data-aa="nav" data-v="dash" aria-label="'+E(ov2T('معیارها','Metrics'))+'">'+OV2IC.activity+'<span>'+E(ov2T('معیارها','Metrics'))+'</span></button>'
+ +'</nav>'
+ +'<button type="button" class="langBtn glass" data-aa="ov2lang" title="'+E(ov2T('تغییر زبان','Switch language'))+'">'+OV2IC.globe+'<span>'+(en?'فا':'EN')+'</span></button>'
+ +'<div class="ddWrap"><button id="moreBtn" type="button" class="circBtn glass" data-aa="ov2more" aria-label="'+E(ov2T('گزینه‌های بیشتر','More options'))+'">'+OV2IC.dots+'</button>'
+ +'<div id="ov2MorePop" class="popover right" role="menu">'
+ +'<button type="button" class="popItem" data-aa="mopen" data-u="'+E(u)+'"><span>'+E(ov2T('کارت عضو','Member card'))+'</span></button>'
+ +'<button type="button" class="popItem" data-aa="ovreset" data-u="'+E(u)+'"><span>'+E(ov2T('ریست داده‌های تمرینی','Reset training data'))+'</span></button>'
+ +'</div></div>'
+ +'</div></header>'
+ /* score */
+ +'<section class="scoreCard" aria-label="'+E(ov2T('امتیاز عملکرد','Performance score'))+'">'
+ +'<svg class="ringSvg" viewBox="0 0 270 270" width="270" height="270" aria-hidden="true"><defs><linearGradient id="ov2grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffb257"/><stop offset="100%" stop-color="#f07a12"/></linearGradient></defs>'
+ +'<circle class="ringOuter" cx="135" cy="135" r="124"/><circle class="ringTrack" cx="135" cy="135" r="106"/>'
+ +'<circle class="ringProg ov2-ring-prog" data-pct="'+D.score+'" cx="135" cy="135" r="106" style="stroke-dasharray:'+CSr+';stroke-dashoffset:'+CSr+'"/></svg>'
+ +'<div class="scoreText"><div class="scoreLabel">'+ov2T('امتیاز<br>عملکرد','Performance<br>Score')+'</div>'
+ +'<div class="scoreNum" data-count="'+D.score+'">'+ov2N(D.score)+'</div>'
+ +'<div class="scoreDelta">'+OV2IC.arrow+'<span>'+(D.volDeltaPct!=null?E((D.volDeltaPct>0?'+':'')+ov2N(D.volDeltaPct)+'% '+(en?'vol vs prev 28d':'نسبت به ۲۸ روز قبل')):E(ov2T('استمرار ۲۸ روز اخیر: ','28-day consistency: ')+ov2N(D.cons28)+'%'))+'</span></div></div></section>'
+ /* body composition */
+ +'<section id="panelComp" class="glass panel"><div class="pHead"><h2>'+E(ov2T('ترکیب بدن','Body Composition'))+'</h2><button type="button" class="colBtn ml" data-aa="ov2col" data-p="panelComp" aria-label="'+E(ov2T('جمع‌کردن پنل','Collapse panel'))+'">'+(en?OV2IC.chevR:OV2IC.chevR)+'</button></div>'
+ +'<div class="panelBody"><div class="glassInner compInner"><div>'
+ +compRows.map(c=>'<div class="compRow">'+c.ic+'<span class="compLabel">'+E(c.l)+'</span><span class="compValWrap"><span class="compVal">'+E(c.v)+'</span><span class="compUnit">'+E(c.u)+'</span></span><span class="compDelta">'+E(c.d)+'</span></div>').join('')
+ +'</div>'+(sparkVals.length>=2?ov2SparkSVG(sparkVals):'')+'</div></div></section>'
+ /* recovery */
+ +'<section id="panelRecovery" class="glass panel"><div class="pHead"><h2>'+E(ov2T('ریکاوری و آمادگی','Recovery & Readiness'))+'</h2><button type="button" class="colBtn ml" data-aa="ov2col" data-p="panelRecovery" aria-label="'+E(ov2T('جمع‌کردن پنل','Collapse panel'))+'">'+OV2IC.chevR+'</button></div>'
+ +'<div class="panelBody recBody"><div class="recRing"><svg viewBox="0 0 112 112" width="112" height="112" aria-hidden="true"><defs><linearGradient id="ov2grad2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffb257"/><stop offset="100%" stop-color="#f07a12"/></linearGradient></defs><circle class="ringTrackSm" cx="56" cy="56" r="47"/><circle class="ringProgSm ov2-ring-prog" data-pct="'+D.recovery+'" cx="56" cy="56" r="47" style="stroke:url(#ov2grad2);stroke-dasharray:'+CRr+';stroke-dashoffset:'+CRr+'"/></svg>'
+ +'<div class="recRingText"><span data-count="'+D.recovery+'" data-suffix="%">'+ov2N(D.recovery)+'%</span><small>'+E(ov2T('ریکاوری','Recovered'))+'</small></div></div>'
+ +'<div class="recRows">'
+ +recRow(OV2IC.moon,ov2T('خواب','Sleep'),sleepV?String(sleepV):null)
+ +recRow(OV2IC.heart,ov2T('ضربان قلب (HRV)','HRV'),hrvV?String(hrvV):null)
+ +recRow(OV2IC.drop,ov2T('آبرسانی','Hydration'),hydV?String(hydV):null)
+ +'</div></div></section>'
+ /* today workout */
+ +'<section id="panelWorkout" class="glass panel"><div class="pHead"><span class="hIcon">'+OV2IC.dumbbell+'</span><h2>'+E(ov2T('تمرین امروز','Today\'s Workout'))+'</h2>'
+ +'<div class="ddWrap ml"><button type="button" class="pillBtn small" data-aa="ov2daypop" aria-haspopup="true"><span>'+E(dayTitle)+'</span>'+OV2IC.chevD+'</button><div id="ov2DayPop" class="popover right" role="menu">'+dayPopItems+'</div></div></div>'
+ +'<div class="panelBody">'+workRows+'</div></section>'
+ /* live sets */
+ +'<section id="panelLive" class="glass panel"><div class="pHead"><span class="hIcon">'+OV2IC.activity+'</span><h2>'+E(ov2T('عملکرد ست‌های جلسهٔ اخیر','Live Set Performance'))+'</h2><button type="button" class="colBtn ml" data-aa="ov2col" data-p="panelLive" aria-label="'+E(ov2T('جمع‌کردن پنل','Collapse panel'))+'">'+OV2IC.chevD+'</button></div>'
+ +'<div class="panelBody">'+liveHtml+'</div></section>'
+ /* coach notes */
+ +'<section id="panelNotes" class="glass panel"><div class="pHead"><span class="hIcon">'+OV2IC.note+'</span><h2>'+E(ov2T('یادداشت مربی','Coach Notes'))+'</h2><button type="button" class="colBtn ml" data-aa="ov2col" data-p="panelNotes" aria-label="'+E(ov2T('جمع‌کردن پنل','Collapse panel'))+'">'+OV2IC.chevD+'</button></div>'
+ +'<div class="panelBody"><div class="glassInner noteBox"><p>'+ov2Notes(r,A,D)+'</p></div>'
+ +'<div class="adhRow"><span class="hIcon">'+OV2IC.target+'</span><span class="adhLabel">'+E(ov2T('پایبندی','Adherence'))+'</span><span class="adhVal">'+ov2N(adhPct)+' %</span></div>'
+ +'<div class="adhBar"><div class="adhFill primary" data-w="'+adhPct+'"></div></div>'
+ +'<div class="habitsHead"><span class="hIcon">'+OV2IC.bars+'</span><span>'+E(ov2T('عادت‌های تمرینی','Habits'))+'</span></div>'
+ +'<ul class="habitList">'+habits.map(h=>'<li class="'+(h.done?'':'pending')+'">'+(h.done?OV2IC.checkDone:OV2IC.checkTodo)+'<span>'+E(h.t)+'</span></li>').join('')+'</ul>'
+ +'</div></section>'
+ /* progression */
+ +'<section id="panelProg" class="glass panel"><div class="progLeft"><div class="progTitleRow"><span class="hIcon">'+OV2IC.bars+'</span><h2>'+E(ov2T('پیشرفت تمرین','Training Progression'))+'</h2></div><div class="progSub">'+E(ov2T('۸ هفتهٔ اخیر','Last 8 Weeks'))+'</div></div>'
+ +ov2BarsSVG(week8.map(w=>w.vol))
+ +'<div class="vdiv2" aria-hidden="true"></div><div class="progStats">'
+ +progStats.map(s=>'<div class="pStat"><div class="pVal">'+E(s.v)+'</div><div class="pLab">'+E(s.l)+'</div></div>').join('')
+ +'</div><div class="vdiv2" aria-hidden="true"></div>'
+ +'<div id="progLine">'+ov2LineSVG(lineVals)+'</div>'
+ +'</section>'
+ +'</div>';
+ /* ---------- below stage: preserved analyses ---------- */
+ const bw=A.bestWeek&&A.bestWeek.vol>0?'<span class="aa-pill grn">'+E(ov2T('بهترین هفته: ','Best week: '))+'<span class="num">'+ov2N(Math.round(A.bestWeek.vol))+' kg</span></span>':'';
+ const ins=ov2InsightsList(r,A,D);
+ const below=
+ '<div class="ov2-below">'
+ +'<div class="ov2-kpistrip">'
+ +'<div class="aa-card ov2-kpi"><small>'+E(ov2T('جلسات تمرین','Training sessions'))+'</small><b class="num">'+ov2N(A.sessions)+'</b><span class="sub">'+ov2N(A.s28)+' '+E(ov2T('جلسه در ۲۸ روز اخیر','sessions in last 28 days'))+' '+ov2DeltaChip(D.volDeltaPct)+'</span></div>'
+ +'<div class="aa-card ov2-kpi"><small>'+E(ov2T('حجم کل تمرین','Total volume'))+'</small><b class="num">'+ov2N(Math.round(A.totVol))+' kg</b><span class="sub">'+E(ov2T('میانگین هر جلسه: ','Avg / session: '))+ov2N(A.sessions?Math.round(A.totVol/A.sessions):0)+' kg</span></div>'
+ +'<div class="aa-card ov2-kpi"><small>'+E(ov2T('ست‌های انجام‌شده','Sets done'))+'</small><b class="num">'+ov2N(A.totSets)+'</b><span class="sub">'+ov2N(A.exs.length)+' '+E(ov2T('حرکت مختلف در سوابق','different exercises'))+'</span></div>'
+ +'<div class="aa-card ov2-kpi"><small>'+E(ov2T('استریک تمرین','Training streak'))+'</small><b class="num">'+ov2N(A.streak)+' '+E(ov2T('روز','days'))+'</b><span class="sub">'+E(ov2T('روزهای فعال ۲۸ روز اخیر: ','Active days (28d): '))+ov2N(A.s28)+'</span></div>'
+ +'</div>'
+ +'<div class="ovx-grid2">'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.trend+'</span>'+E(ov2T('حجم تمرین هفتگی','Weekly training volume'))+'</h3><p>'+E(ov2T('۱۲ هفتهٔ اخیر — مجموع kg × تکرار','Last 12 weeks — total kg × reps'))+'</p></div>'+bw+'</div>'+ovBars(A.weeks)+'</div>'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.pie+'</span>'+E(ov2T('توزیع حجم حرکات','Exercise volume distribution'))+'</h3><p>'+E(ov2T('سهم هر حرکت از حجم کل سوابق','Share of each exercise in total logged volume'))+'</p></div></div>'+ov2DonutHTML(A)+'</div>'
+ +'</div>'
+ +'<div class="ovx-grid2">'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.trophy+'</span>'+E(ov2T('حرکات برتر و رکوردها','Top exercises & records'))+'</h3><p>'+E(ov2T('بر اساس حجم کل در سوابق ثبت‌شده','By total volume in logged history'))+'</p></div></div>'+ov2TopExHTML(A)+'</div>'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.grid+'</span>'+E(ov2T('نقشهٔ استمرار تمرین','Training consistency map'))+'</h3><p>'+E(ov2T('هر خانه یک روز — ۱۷ هفتهٔ اخیر','Each cell is a day — last 17 weeks'))+'</p></div><span class="aa-pill num">'+ov2N(A.streak)+' '+E(ov2T('روز استریک','day streak'))+'</span></div>'+ovHeat(A)+'</div>'
+ +'</div>'
+ +'<div class="ovx-grid2">'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.user+'</span>'+E(ov2T('جمع‌بندی مربی','Coach summary'))+'</h3><p>'+E(ov2T('تحلیل خودکار از سوابق همین عضو','Auto-analysis from this member\'s logs'))+'</p></div></div>'+(ins.length?'<ul class="ovx-ins">'+ins.map(t=>'<li>'+t+'</li>').join('')+'</ul>':'<div class="aa-muted">'+E(ov2T('برای جمع‌بندی خودکار، سوابق تمرین کافی ثبت نشده است.','Not enough logged training for an auto summary yet.'))+'</div>')+'<div class="ovx-wline">'+ovLine(A.wts)+'</div></div>'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.flame+'</span>'+E(ov2T('وضعیت اشتراک و پروفایل','Subscription & profile'))+'</h3></div></div><div class="aa-ov-chips" style="padding:4px 2px 10px">'+chips+'</div><div class="ov2-empty">'+E(ov2T('آخرین تمرین: ','Last workout: '))+(A.lastDate?E(ov2Date(A.lastDate)):'—')+'</div></div>'
+ +'</div>'
+ +intelMemberHtml(r,A)
+ +'</div>';
+ return '<div id="aaOv2">'+stage+'</div>'+below;
+}
+/* ---------- fit / glow / count-up / rings ---------- */
+function ov2Fit(){
+ const wrap=document.getElementById('aaOv2');if(!wrap)return;
+ const st=wrap.querySelector('.ov2-stage');if(!st)return;
+ if(window.matchMedia('(max-width:899px)').matches){st.style.transform='';st.style.position='';wrap.style.height='';return;}
+ const w=wrap.clientWidth||1448;const s=w/1448;
+ st.style.transform='scale('+s+')';
+ wrap.style.height=(1086*s)+'px';
+}
+function ov2DrawGlow(cv){
+ const W=cv.offsetWidth,H=cv.offsetHeight;if(!W||!H)return;
+ const dpr=2;cv.width=W*dpr;cv.height=H*dpr;
+ const ctx=cv.getContext('2d');if(!ctx)return;
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ let data={};try{data=JSON.parse(cv.dataset.glow||'{}');}catch(e){}
+ const side=cv.dataset.side,spots=OV2_SPOTS[side]||{};
+ Object.keys(spots).forEach(code=>{
+  const inten=+data[code]||0;if(inten<=0.02)return;
+  spots[code].forEach(sp=>{
+   const cx=sp[0]/100*W,cy=sp[1]/100*H,r=sp[2]/100*W;
+   const a=Math.min(.72,.10+inten*.60);
+   const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+   g.addColorStop(0,'rgba(255,150,45,'+a.toFixed(2)+')');
+   g.addColorStop(.55,'rgba(245,115,20,'+(a*.45).toFixed(2)+')');
+   g.addColorStop(1,'rgba(240,115,15,0)');
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+  });
+ });
+}
+function ov2CountUp(el){
+ const to=parseFloat(el.dataset.count);if(isNaN(to))return;
+ const suf=el.dataset.suffix||'';
+ const fmt=v=>ov2Lang()==='en'?Math.round(v).toLocaleString('en-US')+suf:FN(Math.round(v))+suf;
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=fmt(to);return;}
+ const t0=performance.now(),dur=950;
+ (function tick(now){
+  const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);
+  el.textContent=fmt(to*e);
+  if(p<1)requestAnimationFrame(tick);
+ })(t0);
+}
+function ov2Init(){
+ const wrap=document.getElementById('aaOv2');if(!wrap)return;
+ ov2Fit();
+ wrap.querySelectorAll('canvas.ov2-glow').forEach(ov2DrawGlow);
+ wrap.querySelectorAll('.ov2-ring-prog').forEach(c=>{
+  const pct=clamp(parseFloat(c.dataset.pct)||0,0,100);
+  const r=parseFloat(c.getAttribute('r'));const C=2*Math.PI*r;
+  c.style.strokeDasharray=C.toFixed(1);c.style.strokeDashoffset=C.toFixed(1);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.strokeDashoffset=(C*(1-pct/100)).toFixed(1);}));
+ });
+ wrap.querySelectorAll('[data-count]').forEach(ov2CountUp);
+ wrap.querySelectorAll('.adhFill[data-w]').forEach(f=>{requestAnimationFrame(()=>{f.style.width=(clamp(parseFloat(f.dataset.w)||0,0,100))+'%';});});
+ /* nav indicator */
+ const nav=wrap.querySelector('#mainNav'),ind=wrap.querySelector('#navInd'),act=wrap.querySelector('.navBtn.active');
+ if(nav&&ind&&act){ind.style.left=act.offsetLeft+'px';ind.style.width=act.offsetWidth+'px';}
+ /* scaling observer */
+ if(wrap._ro)wrap._ro.disconnect();
+ if('ResizeObserver' in window){
+  wrap._ro=new ResizeObserver(()=>{ov2Fit();wrap.querySelectorAll('canvas.ov2-glow').forEach(ov2DrawGlow);const a2=wrap.querySelector('.navBtn.active');if(ind&&a2){ind.style.left=a2.offsetLeft+'px';ind.style.width=a2.offsetWidth+'px';}});
+  wrap._ro.observe(wrap);
+ }
+ /* mobile swipe */
+ let tx=null;
+ wrap.addEventListener('touchstart',e=>{
+  if(!window.matchMedia('(max-width:899px)').matches)return;
+  if(e.target.closest&&e.target.closest('.figure'))tx=e.touches[0].clientX;
+ },{passive:true});
+ wrap.addEventListener('touchend',e=>{
+  if(tx==null)return;
+  const dx=e.changedTouches[0].clientX-tx;
+  const back=dx<-36?true:(dx>36?false:wrap.classList.contains('showBack'));
+  wrap.classList.toggle('showBack',back);
+  wrap.querySelectorAll('.fdot').forEach(d=>d.classList.toggle('on',(d.dataset.side==='back')===back));
+  tx=null;
+ },{passive:true});
+}
+
 function vOverview(){
  const right=ST.ovLoading?'<div class="aa-card aa-ov-empty"><span class="aa-spin"></span><div style="margin-top:8px">در حال دریافت سوابق عضو…</div></div>'
   :ST.ovErr?'<div class="aa-card aa-ov-empty">'+E(ST.ovErr)+'<button class="aa-btn sm" data-aa="ovpick" data-u="'+E(ST.ovUser)+'" style="margin-top:8px">تلاش دوباره</button></div>'
-  :ST.ovData?ovDash(ST.ovData)
+  :ST.ovData?ovDash2(ST.ovData)
   :'<div class="aa-card aa-ov-empty"><div class="aa-ov-big">◈</div><b>عضوی را از فهرست انتخاب کنید</b><p>تمام تحلیل‌های تمرین او — جلسات، حجم، رکوردها، استمرار و روند وزن — این‌جا با نمودار نمایش داده می‌شود.</p></div>';
  return '<div class="aa-ov aa-ovx"><div class="ovx-topbar aa-card"><span class="ovx-logo">'+OVIC.search+'</span><div class="ovx-brandtx"><b>نمای کلی عضو</b><small>تحلیل تمرین، حجم، رکوردها و استمرار</small></div><input data-ovq="1" type="search" placeholder="جستجو در اعضا: نام، نام کاربری، برنامه…" value="'+E(ST.ovQ||'')+'"></div>'
  +intelGlobalHtml()+'<div class="aa-ov-strip aa-card"><div class="aa-ov-pickh"><h3>انتخاب عضو</h3><span class="aa-pill num">'+FN((ST.members||[]).length)+' عضو</span></div>'

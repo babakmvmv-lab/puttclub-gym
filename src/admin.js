@@ -81,7 +81,7 @@ const ST={
  open:false,view:'dash',dashReq:0,
  stats:null,statsDays:28,statsLoading:false,statsErr:'',
  members:null,membersLoading:false,membersErr:'',membersReq:0,
- mq:'',ovUser:'',ovData:null,ovLoading:false,ovErr:'',ovQ:'',intelMus:'',ovResetFor:null,ovResetBusy:false,fProg:'',fAcc:'',fSub:'',fGender:'',
+ mq:'',ovUser:'',ovData:null,ovLoading:false,ovErr:'',ovQ:'',intelMus:'',ovLang:(ssGet('pcgym.adm.ovlang')||'fa'),ov2Day:-1,ovResetFor:null,ovResetBusy:false,fProg:'',fAcc:'',fSub:'',fGender:'',
  sel:new Set(),
  meta:null,metaLoading:false,metaErr:'',selPlan:'professional',planDraft:{},planDirty:false,plAll:false,
  progs:null,progsLoading:false,progsErr:'',pq:'',pType:'all',pAud:'all',
@@ -402,7 +402,7 @@ function renderView(){
  const v=document.getElementById('aaView');if(!v)return;
  updateChrome();
  if(ST.view==='dash')v.innerHTML=vDash();
- else if(ST.view==='overview')v.innerHTML=vOverview();
+ else if(ST.view==='overview'){v.innerHTML=vOverview();requestAnimationFrame(()=>{try{ov2Init();}catch(e){}});}
  else if(ST.view==='members')v.innerHTML=vMembers();
  else if(ST.view==='plans')v.innerHTML=vPlans();
  else if(ST.view==='programs')v.innerHTML=vPrograms();
@@ -2256,6 +2256,13 @@ document.addEventListener('click',e=>{
   case 'ovscrim':{const _a=document.getElementById('adminApp');if(_a)_a.classList.remove('ovx-drawer');break;}
   case 'ovpick':loadOv(b.dataset.u);break;
   case 'intelMus':ST.intelMus=b.dataset.m||'';renderView();break;
+  case 'ov2lang':ST.ovLang=ST.ovLang==='en'?'fa':'en';ssSet('pcgym.adm.ovlang',ST.ovLang);renderView();break;
+  case 'ov2day':ST.ov2Day=+b.dataset.i;renderView();break;
+  case 'ov2fig':{const w2=document.getElementById('aaOv2');if(w2){w2.classList.toggle('showBack',b.dataset.side==='back');w2.querySelectorAll('.fdot').forEach(d=>d.classList.toggle('on',d.dataset.side===b.dataset.side));}break;}
+  case 'ov2col':{const pp=document.getElementById(b.dataset.p);if(pp)pp.classList.toggle('collapsed');break;}
+  case 'ov2phase':{const p2=document.getElementById('ov2PhasePop');if(p2)p2.classList.toggle('show');break;}
+  case 'ov2daypop':{const p3=document.getElementById('ov2DayPop');if(p3)p3.classList.toggle('show');break;}
+  case 'ov2more':{const p4=document.getElementById('ov2MorePop');if(p4)p4.classList.toggle('show');break;}
   case 'intelProg':ST.ovQ=b.dataset.c||'';ST.ovUser='';renderView();break;
   case 'intelUser':loadOv(b.dataset.u);break;
   case 'ovtheme':ovToggleTheme();break;
@@ -2838,7 +2845,7 @@ function intelGlobalHtml(){
  ).join('');
  const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
  return '<div class="aa-card ovx-intel-hero">'
- +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.81</span></div>'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.82</span></div>'
  +'<div class="ovx-intel-kpis">'
  +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
  +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
@@ -3192,10 +3199,540 @@ function ovDash(r){
  +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.user+'</span>جمع‌بندی مربی</h3><p>تحلیل خودکار از سوابق همین عضو</p></div></div>'+(insights?'<ul class="ovx-ins">'+insights+'</ul>':'<div class="aa-muted">برای جمع‌بندی خودکار، سوابق تمرین کافی ثبت نشده است.</div>')+'<div class="ovx-wline">'+ovLine(A.wts)+'</div></div>'
  +'</div></div>'+intelMemberHtml(r,A);
 }
+/* ================= OV2: Member Overview — new design over REAL admin data =================
+   All values come from existing data only: admin_member RPC (workouts/meas/profile/sub/assigned),
+   ovAgg(), piActual()/piBody()/piRecoveryOf() engine, PROGS19/ST.progs programs, LIBX muscle coef.
+   Muscle glow = last-7-days actual load (piActual frac). Sleep/HRV/Hydration read from RPC fields
+   when present (future member-app fields), otherwise shown as not-recorded. */
+const OV2_EN={pec:'Pectoralis major',deltA:'Anterior deltoid',deltL:'Middle deltoid',deltP:'Posterior deltoid',triceps:'Triceps',biceps:'Biceps brachii',forearm:'Forearms & wrists',abs:'Rectus abdominis',oblique:'Obliques',serratus:'Serratus anterior',lats:'Latissimus dorsi (lats)',traps:'Trapezius',erector:'Erector spinae',cuff:'Rotator cuff',glutes:'Glutes',quads:'Quadriceps',hams:'Hamstrings',calves:'Calves',adductor:'Adductors',tibialis:'Tibialis anterior',neck:'Neck'};
+function ov2Lang(){return ST.ovLang==='en'?'en':'fa';}
+function ov2T(fa,en){return ov2Lang()==='en'?en:fa;}
+function ov2N(v,d){d=d||0;if(v==null||v===''||isNaN(+v))return ov2Lang()==='en'?'—':'۰';return ov2Lang()==='en'?Number(v).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:0}):FN(v,d);}
+function ov2Date(iso){
+ if(!iso)return '—';
+ try{
+  const d=new Date(String(iso).length<=10?String(iso).slice(0,10)+'T12:00:00':iso);if(isNaN(d))return String(iso).slice(0,10);
+  return ov2Lang()==='en'?new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d):new Intl.DateTimeFormat('fa-IR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);
+ }catch(e){return String(iso).slice(0,10);}
+}
+function ov2MusName(code){return ov2Lang()==='en'?(OV2_EN[code]||code):piFa(code);}
+function ov2ExName(ex){
+ if(ov2Lang()==='en'){try{if(typeof LIBX!=='undefined'&&LIBX[ex]&&LIBX[ex].en)return LIBX[ex].en;}catch(e){}}
+ return piExName(ex);
+}
+const OV2IC={
+ dumbbell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11"/><path d="M3.5 9.5v5"/><path d="M17.5 6.5v11"/><path d="M20.5 9.5v5"/><path d="M6.5 12h11"/></svg>',
+ activity:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+ note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+ target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>',
+ bars:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M21 20H3" stroke-width="0"/></svg>',
+ grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>',
+ sliders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="4" x2="14" y2="4"/><line x1="10" y1="4" x2="3" y2="4"/><line x1="21" y1="12" x2="12" y2="12"/><line x1="8" y1="12" x2="3" y2="12"/><line x1="21" y1="20" x2="16" y2="20"/><line x1="12" y1="20" x2="3" y2="20"/><line x1="14" y1="2" x2="14" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="16" y1="18" x2="16" y2="22"/></svg>',
+ chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>',
+ chevD:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>',
+ chevR:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+ moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.2 12h5.3l1-2.2 2 4.4 1.8-6.2 1.4 4h5.1"/></svg>',
+ drop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>',
+ weight:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 6.2a3 3 0 0 1 5.6 0"/><circle cx="12" cy="14.6" r="6.4"/></svg>',
+ fat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.8" r="2.1"/><path d="M12 8v5.2"/><path d="M7.2 10.2c1.6.7 3.2 1 4.8 1s3.2-.3 4.8-1"/><path d="m9.6 21-1.3-6.2 3.7-2.1 3.7 2.1L14.4 21"/></svg>',
+ lean:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 21v-5.4c0-1.4.8-2.5 2-3.1-.9-.9-1.3-2.2-1-3.5.4-1.9 1.9-3.3 3.8-3.8 1.9-.5 3.7.2 4.7 1.5.8 1 1.1 2.3.9 3.5l2-.6c1.1-.3 2.2.3 2.5 1.4.3 1-.2 2-1.1 2.4l-2.5 1.2V18c0 1.7-1.3 3-3 3H6.8z"/></svg>',
+ checkDone:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#f5831f"/><path d="M7.5 12.6l3 3L16.8 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ checkTodo:'<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#7d8ca3" stroke-width="2"/></svg>',
+ tick:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+ arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>',
+ globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20z"/></svg>',
+ dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+};
+function ov2au(p){try{if(typeof AU==='function')return AU(p);}catch(e){}return p;}
+/* muscle glow spots on the silver figures: [cx%, cy%, radius% of width] */
+const OV2_SPOTS={
+ front:{neck:[[50,15,6]],pec:[[41,27,13],[59,27,13]],deltA:[[30,24,7.5],[70,24,7.5]],biceps:[[26,33,6.5],[74,33,6.5],[26,39,6],[74,39,6]],forearm:[[22,45,6],[78,45,6]],serratus:[[37,32,6],[63,32,6]],abs:[[50,36,11]],oblique:[[39,41,7],[61,41,7]],adductor:[[47,55,6],[53,55,6]],quads:[[41,54,11],[59,54,11],[41,63,10],[59,63,10]],tibialis:[[42,77,7],[58,77,7]]},
+ back:{neck:[[50,15,6]],traps:[[50,24,13]],deltP:[[30,25,9],[70,25,9]],cuff:[[36,28,5],[64,28,5]],triceps:[[26,33,8],[74,33,8],[26,39,7],[74,39,7]],forearm:[[23,45,7],[77,45,7]],lats:[[41,37,12],[59,37,12]],erector:[[50,38,7]],glutes:[[41,48,10],[59,48,10]],hams:[[41,61,10],[59,61,10]],calves:[[42,75,8],[58,75,8]]}
+};
+function ov2Program(r){
+ const code=r&&r.assigned&&r.assigned.code?String(r.assigned.code):'';
+ if(!code)return null;
+ let raw=null;try{raw=intelProgByCode()[code]||null;}catch(e){}
+ if(!raw)return null;
+ const norm=piNormProgram(raw);if(!norm||!norm.sessions.length)return null;
+ const titles=[];
+ if(Array.isArray(raw.ss))raw.ss.forEach(s=>titles.push(String((s&&s.t)||'')));
+ else if(raw.days&&typeof raw.days==='object')Object.keys(raw.days).sort((a,b)=>(+a)-(+b)).forEach(k=>titles.push(String(((raw.days||{})[k]||{}).t||'')));
+ while(titles.length<norm.sessions.length)titles.push('');
+ return {raw:raw,norm:norm,titles:titles,code:code,name:norm.name||String((r.assigned&&r.assigned.name)||code)};
+}
+function ov2TodayIdx(pr){
+ if(!pr||!pr.norm.sessions.length)return -1;
+ let wdMap=null;try{wdMap=WD19[pr.norm.sessions.length]||null;}catch(e){}
+ if(!wdMap)wdMap=[0,2,4].slice(0,pr.norm.sessions.length);
+ const todayW=(new Date().getDay()+1)%7;
+ let idx=wdMap.indexOf(todayW);
+ if(idx<0){for(let k=1;k<=7;k++){const j=wdMap.indexOf((todayW+k)%7);if(j>=0){idx=j;break;}}}
+ return idx<0?0:idx;
+}
+function ov2SortedWorkouts(r){
+ return (Array.isArray(r.workouts)?r.workouts:[]).slice().sort((a,b)=>piDateMs(a.date)-piDateMs(b.date));
+}
+function ov2LastForEx(ws,ex){
+ for(let i=ws.length-1;i>=0;i--){if(String(ws[i].ex||'')===String(ex))return ws[i];}
+ return null;
+}
+function ov2Navy(measArr,B,r){
+ const list=(Array.isArray(measArr)?measArr:[]).slice().sort((a,b)=>piDateMs(a.at||a.date||a.d)-piDateMs(b.at||b.date||b.d));
+ for(let i=list.length-1;i>=0;i--){
+  const m=list[i],h=+m.height||+(B&&B.height)||0,neck=+m.neck||0,waist=+m.waist||0,hip=+m.hip||0;
+  if(!(h>0&&neck>0&&waist>0))continue;
+  const male=!(r&&r.profile&&/زن|خانم|دختر|female/i.test(String(r.profile.gender||'')));
+  let v=null;
+  if(male){const dd=waist-neck;if(dd>0)v=495/(1.0324-.19077*Math.log10(dd)+.15456*Math.log10(h))-450;}
+  else if(hip>0){const dd=waist+hip-neck;if(dd>0)v=495/(1.29579-.35004*Math.log10(dd)+.221*Math.log10(h))-450;}
+  if(v!=null&&isFinite(v))return Math.round(clamp(v,2,60)*10)/10;
+ }
+ return null;
+}
+function ov2Recovery(r,now){
+ const ws=ov2SortedWorkouts(r);if(!ws.length)return 100;
+ const last=ws[ws.length-1];
+ const h=Math.max(0,(now-piDateMs(last.date))/36e5);
+ const vols=ws.slice(-12).map(w=>+w.vol||0).filter(v=>v>0);
+ const typ=vols.length?vols.reduce((a,b)=>a+b,0)/vols.length:0;
+ const hard=clamp((+last.vol||0)/((typ||1)),.5,1.6);
+ return Math.round(clamp(100-(42*hard)*Math.exp(-h/26),5,100));
+}
+function ov2Data(r){
+ const now=Date.now();
+ const A=ovAgg(r);
+ const p7=piActual(r.workouts||[],7,now);
+ const p28=piActual(r.workouts||[],28,now);
+ const pr=ov2Program(r);
+ const sessN=pr?pr.norm.sessions.length:0;
+ const presWeekSets=pr?pr.norm.sessions.reduce((a,s)=>a+s.reduce((x,it)=>x+(+it.sets||0),0),0):0;
+ const adhSets=presWeekSets>0?clamp(Math.round(p28.nSets/(presWeekSets*4)*100),0,100):null;
+ const cons28=clamp(Math.round(A.s28/28*100),0,100);
+ const attendance=sessN>0?clamp(Math.round(A.s28/(sessN*4)*100),0,100):cons28;
+ let vol28=0,volP=0;const t28=now-28*864e5,t56=now-56*864e5;
+ Object.keys(A.byDate||{}).forEach(k=>{const t=piDateMs(k);if(t>=t28)vol28+=A.byDate[k].vol;else if(t>=t56)volP+=A.byDate[k].vol;});
+ const volDeltaPct=volP>0?Math.round((vol28-volP)/volP*100):null;
+ const trendScore=volDeltaPct==null?50:clamp(Math.round(50+volDeltaPct*1.2),5,100);
+ const score=Math.round(.45*attendance+.35*(adhSets==null?attendance:adhSets)+.20*trendScore);
+ const B=piBody(r.meas||[]);
+ const wts=A.wts||[];
+ const bf=B.bf||ov2Navy(r.meas,B,r);
+ let prevBf=null;{const ms=(r.meas||[]).slice().sort((a,b)=>piDateMs(a.at||a.date||a.d)-piDateMs(b.at||b.date||b.d));const withBf=ms.filter(m=>m.extra&&+m.extra.bf>0);if(withBf.length>1)prevBf=+withBf[withBf.length-2].extra.bf;}
+ const lean=(bf!=null&&B.weight)?Math.round(B.weight*(1-bf/100)*10)/10:null;
+ const recovery=ov2Recovery(r,now);
+ /* muscle glow (7 days) */
+ const per7=p7.per||{};
+ const maxF=Math.max(1,...Object.values(per7).map(e=>e.frac||0));
+ const glow={};Object.values(per7).forEach(e=>{glow[e.code]=Math.round(clamp((e.frac||0)/maxF,0,1)*100)/100;});
+ const tot7=Object.values(per7).reduce((a,e)=>a+(e.frac||0),0)||1;
+ const topMus=Object.values(per7).filter(e=>(e.frac||0)>0).sort((a,b)=>b.frac-a.frac).slice(0,3).map(e=>({code:e.code,frac:e.frac,share:Math.round(e.frac/tot7*100)}));
+ const ws=ov2SortedWorkouts(r);
+ return {now:now,A:A,p7:p7,p28:p28,pr:pr,sessN:sessN,presWeekSets:presWeekSets,adhSets:adhSets,cons28:cons28,attendance:attendance,volDeltaPct:volDeltaPct,score:score,B:B,bf:bf,prevBf:prevBf,lean:lean,recovery:recovery,glow:glow,topMus:topMus,ws:ws};
+}
+function ov2PrescribedSets(D,ex){
+ if(!D.pr)return 0;
+ for(const sess of D.pr.norm.sessions){for(const it of sess){if(String(it.ex)===String(ex))return +it.sets||0;}}
+ return 0;
+}
+function ov2DayItems(r,D,idx){
+ if(!D.pr||idx<0)return [];
+ const sess=D.pr.norm.sessions[idx]||[];
+ return sess.map(it=>{
+  const last=ov2LastForEx(D.ws,it.ex);
+  const lastSets=last?(last.sets||[]).filter(s=>s&&s.done!==false):[];
+  let chips=lastSets.slice(0,3).map(s=>+s.reps||0).filter(v=>v>0);
+  while(chips.length<Math.min(3,+it.sets||1))chips.push(+it.reps||0);
+  const kg=lastSets.length?Math.max(...lastSets.map(s=>+s.kg||0)):(+it.kg||0);
+  return {ex:it.ex,name:ov2ExName(it.ex),sets:+it.sets||0,reps:+it.reps||0,chips:chips.slice(0,3),kg:kg||0};
+ });
+}
+function ov2Live(r,D){
+ const ws=D.ws;if(!ws.length)return [];
+ const lk=String(ws[ws.length-1].date||'').slice(0,10);
+ const day=ws.filter(w=>String(w.date||'').slice(0,10)===lk);
+ return day.slice(0,2).map(w=>{
+  const pres=ov2PrescribedSets(D,w.ex);
+  const cells=(Array.isArray(w.sets)?w.sets:[]).map((s,i)=>({n:i+1,reps:+s.reps||0,kg:+s.kg||0,done:!s||s.done!==false}));
+  let guard=0;
+  while(cells.filter(c=>c.done).length<pres&&cells.length<Math.max(pres,1)&&guard++<12)cells.push({n:cells.length+1,reps:0,kg:0,done:false});
+  return {ex:w.ex,name:ov2ExName(w.ex),cells:cells.slice(0,8),doneN:cells.filter(c=>c.done).length,date:lk};
+ });
+}
+function ov2Habits(r,A,D){
+ if(Array.isArray(r.habits)&&r.habits.length)return r.habits.slice(0,4).map(h=>({t:String(ov2Lang()==='en'?(h.en||h.t||h.text||''):((h.fa!==undefined?h.fa:(h.t||h.text||'')))),done:!!h.done}));
+ const wk=A.weeks[A.weeks.length-1];
+ const ms=(r.meas||[]).slice().sort((a,b)=>piDateMs(a.at||a.date||a.d)-piDateMs(b.at||b.date||b.d));
+ const lm=ms[ms.length-1];
+ const measAge=lm?Math.floor((D.now-piDateMs(lm.at||lm.date||lm.d))/864e5):999;
+ return ov2T([
+  {t:'تمرین منظم این هفته',done:!!(wk&&wk.cnt>=2)},
+  {t:'ثبت اندازه‌گیری اخیر (≤۱۴ روز)',done:measAge<=14},
+  {t:'استریک فعال تمرین',done:A.streak>=3},
+  {t:'تکمیل ست‌های برنامه',done:D.adhSets==null?(A.s28>=8):D.adhSets>=80},
+ ],[
+  {t:'Trained this week',done:!!(wk&&wk.cnt>=2)},
+  {t:'Recent body check-in (≤14 d)',done:measAge<=14},
+  {t:'Active training streak',done:A.streak>=3},
+  {t:'Program set completion',done:D.adhSets==null?(A.s28>=8):D.adhSets>=80},
+ ]);
+}
+function ov2Notes(r,A,D){
+ const out=[];
+ const cn=r.coach_note||(r.profile&&r.profile.coach_note);
+ if(cn)out.push(E(String(cn)));
+ const dv=D.volDeltaPct;
+ if(dv!=null&&dv!==0){
+  out.push(ov2Lang()==='en'
+   ?('28-day volume '+(dv>0?'grew ':'fell ')+'<b>'+(dv>0?'+':'−')+ov2N(Math.abs(dv))+'%</b> vs the previous 28 days — '+(dv>0?'keep the momentum.':'consider shorter return sessions to rebuild rhythm.'))
+   :('روند ۲۸ روز اخیر نسبت به دورهٔ قبل <b>'+(dv>0?'+':'−')+ov2N(Math.abs(dv))+'٪</b> '+(dv>0?'رشد کرده است؛ استمرار را حفظ کند.':'افت کرده است؛ برای بازگشت به ریتم، جلسه‌های کوتاه‌تر پیشنهاد می‌شود.')));
+ }
+ const bx=A.exs&&A.exs[0];
+ if(bx){
+  const rec=bx.bestKg>0?(ov2N(bx.bestKg,1)+(ov2Lang()==='en'?' kg':' kg')+(bx.bestReps?' × '+ov2N(bx.bestReps):'')):(bx.best1>0?ov2N(bx.best1,1)+' e1RM':'—');
+  out.push(ov2Lang()==='en'
+   ?('Top exercise: <b>'+E(ov2ExName(bx.ex))+'</b> — best <span>'+rec+'</span>.')
+   :('پرحجم‌ترین حرکت: <b>'+E(ov2ExName(bx.ex))+'</b> با رکورد <span>'+rec+'</span>.'));
+ }
+ if(!out.length)out.push(E(ov2T('دادهٔ کافی برای یادداشت مربی ثبت نشده است؛ با چند جلسه و اندازه‌گیری، بینش‌های خودکار این‌جا ساخته می‌شوند.','Not enough logged data for coach notes yet — insights will appear after a few sessions and check-ins.')));
+ return out.slice(0,2).join(' ');
+}
+function ov2InsightsList(r,A,D){
+ const items=[];
+ const dv=D.volDeltaPct;
+ if(dv!=null&&dv!==0)items.push(ov2Lang()==='en'
+  ?('28-day volume '+(dv>0?'grew ':'fell ')+'<b>'+(dv>0?'+':'−')+ov2N(Math.abs(dv))+'%</b> vs the previous 28 days.')
+  :('روند ۲۸ روز اخیر نسبت به دورهٔ قبل <b>'+(dv>0?'+':'−')+ov2N(Math.abs(dv))+'٪</b> '+(dv>0?'رشد کرده است.':'افت کرده است.')));
+ if(A.bestWeek&&A.bestWeek.vol>0)items.push(ov2Lang()==='en'
+  ?('Best week: <b>'+ov2N(Math.round(A.bestWeek.vol))+' kg</b> volume ('+E(ov2Date(A.bestWeek.start))+').')
+  :('بهترین هفته: <b>'+ov2N(A.bestWeek.vol)+' kg</b> حجم ('+E(fmtD(A.bestWeek.start))+').'));
+ const bx=A.exs&&A.exs[0];
+ if(bx)items.push(ov2Lang()==='en'
+  ?('Top exercise: <b>'+E(ov2ExName(bx.ex))+'</b> — '+ov2N(Math.round(bx.vol))+' kg total volume.')
+  :('پرحجم‌ترین حرکت: <b>'+E(ov2ExName(bx.ex))+'</b> با حجم کل <span>'+ov2N(Math.round(bx.vol))+' kg</span>.'));
+ if(A.streak>1)items.push(ov2Lang()==='en'
+  ?('Current streak is <b>'+ov2N(A.streak)+' days</b> — don\'t break the chain.')
+  :('استریک فعلی <b>'+ov2N(A.streak)+' روز</b> است — زنجیره را نشکند.'));
+ if(A.wts&&A.wts.length>=2)items.push(ov2Lang()==='en'
+  ?('Body-weight trend: from <b>'+ov2N(A.wts[0].w,1)+' kg</b> to <b>'+ov2N(A.wts[A.wts.length-1].w,1)+' kg</b>.')
+  :('روند وزن: از <span>'+ov2N(A.wts[0].w,1)+' kg</span> به <span>'+ov2N(A.wts[A.wts.length-1].w,1)+' kg</span> رسیده است.'));
+ return items;
+}
+function ov2BarsSVG(vals){
+ const W=196,H=76,bw=13,gap=vals.length>1?(W-bw*vals.length)/(vals.length-1):0;
+ const mx=Math.max(1,...vals);
+ let bars='';
+ vals.forEach((v,i)=>{
+  const h=10+(v/mx)*(H-22);const x=i*(bw+gap),y=H-h;
+  bars+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw+'" height="'+h.toFixed(1)+'" rx="5" fill="url(#ov2barGrad)" opacity="'+(i===vals.length-1?1:.82)+'"/>';
+ });
+ return '<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-hidden="true"><defs><linearGradient id="ov2barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffb257"/><stop offset="100%" stop-color="#ef7a12"/></linearGradient></defs>'+bars+'</svg>';
+}
+function ov2LineSVG(vals,w,h){
+ w=w||230;h=h||76;
+ const max=Math.max(...vals,1),min=Math.min(...vals,0),pad=8;
+ const pts=vals.map((v,i)=>[pad+i*(w-2*pad)/Math.max(1,vals.length-1),h-10-((v-min)/((max-min)||1))*(h-26)]);
+ let d='M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
+ const dots=pts.map(p=>'<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4" fill="#fff" stroke="#ff9a3d" stroke-width="2"/>').join('');
+ return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" aria-hidden="true"><path d="'+d+'" fill="none" stroke="#ff9a3d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+dots+'</svg>';
+}
+function ov2SparkSVG(vals){
+ const w=260,h=48,pad=3;const mx=Math.max(...vals,1),mn=Math.min(...vals,0);
+ const pts=vals.map((v,i)=>[pad+i*(w-2*pad)/Math.max(1,vals.length-1),h-5-((v-mn)/((mx-mn)||1))*(h-13)]);
+ const line='M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
+ const area=line+' L'+(w-pad)+','+h+' L'+pad+','+h+' Z';
+ return '<svg id="spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ov2sparkGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9a3d" stop-opacity=".38"/><stop offset="100%" stop-color="#ff9a3d" stop-opacity="0"/></linearGradient></defs><path d="'+area+'" fill="url(#ov2sparkGrad)"/><path d="'+line+'" fill="none" stroke="#ffa14d" stroke-width="2.2" stroke-linecap="round"/></svg>';
+}
+function ov2DonutHTML(A){
+ const cols=['#22d3ee','#2dd4bf','#a5b4fc','#fbbf24','#BAFC50','#5b7ba6'];
+ const segs=A.exs.slice(0,5).map(x=>({nm:ov2ExName(x.ex),vol:x.vol}));
+ if(A.totVol>0&&A.exs.length>5){const rest=A.exs.slice(5).reduce((a,x)=>a+x.vol,0);if(rest>0)segs.push({nm:ov2T('سایر حرکات','Other exercises'),vol:rest});}
+ const DC=2*Math.PI*34;let off=0;
+ const dsegs=segs.map((x,i)=>{const share=A.totVol>0?x.vol/A.totVol:0;const len=Math.max(0,share*DC-2);const c='<circle cx="42" cy="42" r="34" fill="none" stroke="'+cols[i%cols.length]+'" stroke-width="11" stroke-dasharray="'+len.toFixed(1)+' '+DC.toFixed(1)+'" stroke-dashoffset="'+(-off).toFixed(1)+'"/>';off+=share*DC;return c;}).join('');
+ const donut='<svg class="ovx-donut" viewBox="0 0 84 84"><g transform="rotate(-90 42 42)">'+dsegs+'</g></svg>';
+ const dleg=segs.map((x,i)=>{const sh=A.totVol>0?Math.round(x.vol/A.totVol*100):0;return '<div class="ovx-dleg"><i style="background:'+cols[i%cols.length]+'"></i><span class="ovx-dlegnm">'+E(x.nm)+'</span><b class="num">'+ov2N(sh)+'%</b><small class="num">'+ov2N(Math.round(x.vol))+' kg</small></div>';}).join('');
+ return '<div class="ovx-dwrap" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">'+donut+'<div class="ovx-dlegwrap" style="flex:1;min-width:180px">'+(dleg||'<div class="aa-muted">'+E(ov2T('داده‌ای نیست.','No data.'))+'</div>')+'</div></div>';
+}
+function ov2TopExHTML(A){
+ const rows=A.exs.slice(0,6).map((x,i)=>{
+  const nm=ov2ExName(x.ex);
+  const share=A.totVol>0?Math.round(x.vol/A.totVol*100):0;
+  const rec=x.bestKg>0?ov2N(x.bestKg,1)+' kg'+(x.bestReps?' × '+ov2N(x.bestReps):''):(x.best1>0?ov2N(x.best1,1)+' e1RM':'—');
+  return '<div class="ovx-ex"><span class="ovx-exn">'+ov2N(i+1)+'</span><div class="ovx-extx"><div class="ovx-exr"><b>'+E(nm)+'</b><span class="ovx-rec num">'+rec+'</span></div><div class="aa-minibar"><i style="width:'+share+'%"></i></div><small>'+E(ov2T('حجم','Volume'))+' <span class="num">'+ov2N(Math.round(x.vol))+' kg</span> · <span class="num">'+ov2N(share)+'%</span> · '+ov2N(x.n)+' '+E(ov2T('جلسه','sessions'))+'</small></div></div>';
+ }).join('');
+ return rows||'<div class="aa-muted">'+E(ov2T('هنوز تمرین ثبت‌شده‌ای برای این عضو وجود ندارد.','No logged training for this member yet.'))+'</div>';
+}
+function ov2DeltaChip(dv){
+ if(dv==null)return '<span class="aa-delta flat">—</span>';
+ return dv>=0?'<span class="aa-delta up">▲ '+ov2N(dv)+'%</span>':'<span class="aa-delta dn">▼ '+ov2N(Math.abs(dv))+'%</span>';
+}
+function ovDash2(r){
+ const D=ov2Data(r),A=D.A,p=r.profile||{},u=r.username||ST.ovUser||'';
+ const en=ov2Lang()==='en';
+ const lang=ov2Lang();
+ /* header bits */
+ const mrow=(ST.members||[]).find(m=>String(m.username||'')===String(u));
+ const isActive=mrow?(mrow.active!==false):(r.sub?r.sub.status==='active':(D.ws.length?((D.now-piDateMs(D.ws[D.ws.length-1].date))<14*864e5):false));
+ const ag=ageSafe(p.birth);
+ const pr=D.pr;
+ let phaseTxt='';
+ if(pr){
+  const startIso=r.assigned&&(r.assigned.start||r.assigned.start_date||r.assigned.started_at);
+  const weeksTot=+((pr.raw&&pr.raw.wk)||8)||8;
+  let wk=null;
+  if(startIso){const dd=Math.floor((D.now-piDateMs(startIso))/864e5);if(dd>=0)wk=clamp(Math.floor(dd/7)+1,1,weeksTot);}
+  phaseTxt=E(pr.name)+' • '+(en?('Week <span class="org">'+(wk!=null?wk:'—')+' of '+weeksTot+'</span>'):('هفتهٔ <span class="org">'+ov2N(wk==null?'—':wk)+' از '+ov2N(weeksTot)+'</span>'));
+ }else{
+  phaseTxt=E(ov2T('بدون برنامهٔ فعال','No active program'));
+ }
+ const phasePop=pr?('<div class="popStatic">'+E(ov2T('برنامهٔ تخصیصی','Assigned program'))+': <b>'+E(pr.code)+'</b><br>'+E(ov2T('جلسات هفتگی','Sessions / week'))+': '+ov2N(D.sessN)+'<br>'+E(ov2T('مدت دوره','Duration'))+': '+ov2N(+((pr.raw&&pr.raw.wk)||8)||8)+' '+E(ov2T('هفته','weeks'))+'</div>'):'<div class="popStatic">'+E(ov2T('برنامه‌ای به این عضو تخصیص داده نشده است.','No program assigned to this member yet.'))+'</div>';
+ /* score */
+ const CS=2*Math.PI*106;
+ /* body comp */
+ const B=D.B;
+ const lastW=B.weight, prevW=(A.wts&&A.wts.length>1)?A.wts[A.wts.length-2].w:null;
+ const dW=(lastW!=null&&prevW!=null)?Math.round((lastW-prevW)*10)/10:null;
+ const dBf=(D.bf!=null&&D.prevBf!=null)?Math.round((D.bf-D.prevBf)*10)/10:null;
+ const compRows=[
+  {ic:OV2IC.weight,l:ov2T('وزن','Weight'),v:lastW!=null?ov2N(lastW,1):'—',u:ov2T('کیلو','kg'),d:dW!=null?((dW>0?'+':'')+ov2N(dW,1)+' '+ov2T('کیلو','kg')):''},
+  {ic:OV2IC.fat,l:ov2T('درصد چربی','Body Fat'),v:D.bf!=null?ov2N(D.bf,1):'—',u:'%',d:dBf!=null?((dBf>0?'+':'')+ov2N(dBf,1)+' %'):''},
+  {ic:OV2IC.lean,l:ov2T('تودهٔ بدون چربی','Lean Mass'),v:D.lean!=null?ov2N(D.lean,1):'—',u:ov2T('کیلو','kg'),d:''},
+ ];
+ const sparkVals=(A.wts||[]).slice(-12).map(x=>x.w);
+ /* recovery rows */
+ const sleepV=p.sleep||r.sleep||null,hrvV=p.hrv||r.hrv||null,hydV=p.hydration||r.hydration||null;
+ const naTxt=ov2T('ثبت نشده','Not recorded');
+ const recRow=(ic,l,v)=>'<div class="recRow">'+ic+'<span class="recLabel">'+l+'</span><span class="recVal'+(v==null?' na':'')+'">'+(v==null?naTxt:E(String(v)))+'</span></div>';
+ const CR=2*Math.PI*47;
+ /* today / selected day */
+ let dayIdx=ov2TodayIdx(pr);
+ if(ST.ov2Day!=null&&ST.ov2Day>=0&&pr&&ST.ov2Day<pr.norm.sessions.length)dayIdx=ST.ov2Day;
+ const dayItems=ov2DayItems(r,D,dayIdx);
+ const dayTitle=pr?((pr.titles[dayIdx]||'').trim()||ov2T('جلسهٔ '+(dayIdx+1),'Session '+(dayIdx+1))):ov2T('بدون برنامه','No program');
+ const dayPopItems=pr?pr.norm.sessions.map((s,i)=>{
+   const t=((pr.titles[i]||'').trim())||ov2T('جلسهٔ '+(i+1),'Session '+(i+1));
+   return '<button type="button" class="popItem" data-aa="ov2day" data-i="'+i+'"><span>'+E(t)+'</span>'+(i===dayIdx?'<span class="tick">'+OV2IC.tick+'</span>':'')+'</button>';
+ }).join(''):'';
+ const workRows=pr?(dayItems.length?dayItems.map(it=>
+   '<div class="workRow"><span class="thumb">'+OV2IC.dumbbell+'</span><div class="wInfo"><div class="wName">'+E(it.name)+'</div><div class="wSub">'+ov2N(it.sets)+' '+E(ov2T('ست','sets'))+'</div></div><div class="wChips">'+it.chips.map(c=>'<span class="chip primary">'+ov2N(c)+'</span>').join('')+'</div><span class="wWeight">'+(it.kg>0?(ov2N(it.kg,1)+' '+ov2T('کیلو','kg')):'—')+'</span></div>'
+ ).join(''):'<div class="ov2-empty">'+E(ov2T('برای این جلسه حرکتی تعریف نشده است.','No exercises defined for this session.'))+'</div>')
+ :'<div class="ov2-empty">'+E(ov2T('برنامهٔ فعالی برای این جلسه وجود ندارد. از پنل برنامه‌ها برنامه تخصیص دهید.','No active program for this session. Assign one from Programs.'))+'</div>';
+ /* live sets */
+ const live=ov2Live(r,D);
+ const checkSvg='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3ecf6e"/><path d="M8 12.5l2.6 2.6L16 9.5" fill="none" stroke="#06240f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const liveHtml=live.length?live.map(g=>
+   '<div class="setGroup"><div class="sgHead"><span class="sgName">'+E(g.name)+'</span><span class="sgSets">'+ov2N(g.doneN)+' / '+ov2N(g.cells.length)+' '+E(ov2T('ست','sets'))+'</span></div><div class="sgCells">'
+   +g.cells.map(c=>'<div class="setCell"><span class="scNum">'+ov2N(c.n)+'</span><span class="scReps">'+(c.done?(ov2N(c.reps)+' × '+ov2N(c.kg,1)):'—')+'</span><span class="scStatus">'+(c.done?checkSvg:'<span class="spinner" aria-label="'+E(ov2T('در انتظار','Pending'))+'"></span>')+'</span></div>').join('')
+   +'</div></div>'
+ ).join(''):'<div class="ov2-empty">'+E(ov2T('هنوز جلسه‌ای ثبت نشده است.','No sessions logged yet.'))+'</div>';
+ /* notes / habits */
+ const habits=ov2Habits(r,A,D);
+ const adhPct=D.adhSets!=null?D.adhSets:Math.round(clamp(A.s28/(Math.max(1,D.sessN)*4)*100,0,100));
+ /* progression */
+ const week8=A.weeks.slice(-8);
+ const wtsD=(A.wts&&A.wts.length>=2)?Math.round((A.wts[A.wts.length-1].w-A.wts[0].w)*10)/10:null;
+ const best1=A.exs.reduce((m,x)=>Math.max(m,x.best1||0),0);
+ const progStats=[
+  {v:(D.volDeltaPct!=null?((D.volDeltaPct>0?'+':'')+ov2N(D.volDeltaPct)+' %'):'—'),l:ov2T('حجم ۲۸ روز اخیر','28-day volume Δ')},
+  {v:(wtsD!=null?((wtsD>0?'+':'')+ov2N(wtsD,1)+' '+ov2T('کیلو','kg')):(B.weight!=null?ov2N(B.weight,1)+' '+ov2T('کیلو','kg'):'—')),l:ov2T('تغییر وزن بدن','Body-weight change')},
+  {v:(best1>0?ov2N(best1,1)+' '+ov2T('کیلو','kg'):(D.bf!=null?ov2N(D.bf,1)+' %':'—')),l:(best1>0?ov2T('بهترین رکورد تخمینی','Best est. 1RM'):ov2T('درصد چربی بدن','Body fat %'))},
+ ];
+ const lineVals=(A.wts&&A.wts.length>=3)?A.wts.slice(-12).map(x=>x.w):week8.map(w=>w.vol);
+ /* muscle caption */
+ const musCap=D.topMus.length?(ov2T('فشار ۷ روز اخیر: ','Last 7 days: ')+D.topMus.map(m=>'<b>'+E(ov2MusName(m.code))+'</b> '+ov2N(m.share)+'%').join(' · ')):'';
+ /* avatar */
+ const photo=p.photo&&/^https?:|^data:|^blob:/.test(String(p.photo))?String(p.photo):'';
+ const avatarInner=photo?'<img src="'+E(photo)+'" alt="">':E(initials(p.name||'',u));
+ /* header chips like current */
+ const chips=(p.gender?'<span class="activeChip" style="color:#dbe7f7">'+E(p.gender)+'</span>':'')+(ag!=null?'<span class="activeChip" style="color:#dbe7f7">'+ov2N(ag)+' '+E(ov2T('ساله','yo'))+'</span>':'')+((r.sub&&r.sub.plan)?'<span class="activeChip">'+E(OV_PLAN[r.sub.plan]||r.sub.plan)+'</span>':'')+(pr?'<span class="activeChip" style="color:#dbe7f7">'+E(pr.code)+'</span>':'');
+ const CSr=(CS).toFixed(1), CRr=(CR).toFixed(1);
+ const stage=
+ '<div class="ov2-stage" dir="'+(en?'ltr':'rtl')+'">'
+ +'<img class="ov2-bgimg" src="'+ov2au('assets/ov2/bg.webp')+'" alt="" aria-hidden="true">'
+ +'<div class="ov2-vignette" aria-hidden="true"></div><div class="ov2-figlight" aria-hidden="true"></div>'
+ /* figures */
+ +'<figure class="figure figBack" aria-label="'+E(ov2T('نمای پشت بدن','Back view'))+'"><img class="body" src="'+ov2au('assets/ov2/body-back.png')+'" alt=""><canvas class="ov2-glow" data-side="back" data-glow=\''+JSON.stringify(D.glow)+'\'></canvas><div class="figshadow" aria-hidden="true"></div><div class="reflWrap" aria-hidden="true"><img class="refl" src="'+ov2au('assets/ov2/body-back.png')+'" alt=""></div></figure>'
+ +'<figure class="figure figFront" aria-label="'+E(ov2T('نمای جلوی بدن','Front view'))+'"><img class="body" src="'+ov2au('assets/ov2/body-front.png')+'" alt=""><canvas class="ov2-glow" data-side="front" data-glow=\''+JSON.stringify(D.glow)+'\'></canvas><div class="figshadow" aria-hidden="true"></div><div class="reflWrap" aria-hidden="true"><img class="refl" src="'+ov2au('assets/ov2/body-front.png')+'" alt=""></div></figure>'
+ +(musCap?'<div class="ov2-muscap">'+musCap+'</div>':'')
+ +'<div class="figDots" aria-hidden="true"><span class="fdot on" data-aa="ov2fig" data-side="front"></span><span class="fdot" data-aa="ov2fig" data-side="back"></span></div>'
+ /* header */
+ +'<header class="hdr"><div class="hdrLeft">'
+ +'<div class="dateChip glassInner"><span>'+E(ov2Date(new Date().toISOString().slice(0,10)))+'</span></div>'
+ +'<div class="idRow"><span class="avatarBtn" aria-label="'+E(ov2T('آواتار عضو','Member avatar'))+'">'+avatarInner+'</span>'
+ +'<div class="idText"><div class="crumb">'+E(ov2T('نمای کلی مربی','Coach Overview'))+'</div><div class="nameRow"><h1>'+E(p.name||u)+'</h1><span class="activeChip'+(isActive?'':' off')+'"><span class="dot"></span>'+E(isActive?ov2T('فعال','Active'):ov2T('غیرفعال','Inactive'))+'</span>'+chips+'</div></div>'
+ +'<div class="vdiv" aria-hidden="true"></div>'
+ +'<div class="phaseBlock"><div class="phaseLabel">'+E(ov2T('برنامهٔ فعلی','Current Phase'))+'</div><div class="ddWrap"><button type="button" class="pillBtn" data-aa="ov2phase" aria-haspopup="true"><span>'+phaseTxt+'</span>'+OV2IC.chevD+'</button><div id="ov2PhasePop" class="popover" role="menu">'+phasePop+'</div></div></div>'
+ +'</div></div>'
+ +'<div class="hdrRight">'
+ +'<nav id="mainNav" class="glass" aria-label="Main"><span id="navInd" aria-hidden="true"></span>'
+ +'<button type="button" class="navBtn active" data-aa="nav" data-v="overview" aria-label="'+E(ov2T('نمای کلی','Overview'))+'">'+OV2IC.grid+'<span>'+E(ov2T('نمای کلی','Overview'))+'</span></button>'
+ +'<button type="button" class="navBtn" data-aa="nav" data-v="programs" aria-label="'+E(ov2T('برنامه‌ها','Program'))+'">'+OV2IC.sliders+'<span>'+E(ov2T('برنامه‌ها','Program'))+'</span></button>'
+ +'<button type="button" class="navBtn" data-aa="nav" data-v="dash" aria-label="'+E(ov2T('پیشرفت','Progress'))+'">'+OV2IC.chart+'<span>'+E(ov2T('پیشرفت','Progress'))+'</span></button>'
+ +'<button type="button" class="navBtn" data-aa="nav" data-v="dash" aria-label="'+E(ov2T('معیارها','Metrics'))+'">'+OV2IC.activity+'<span>'+E(ov2T('معیارها','Metrics'))+'</span></button>'
+ +'</nav>'
+ +'<button type="button" class="langBtn glass" data-aa="ov2lang" title="'+E(ov2T('تغییر زبان','Switch language'))+'">'+OV2IC.globe+'<span>'+(en?'فا':'EN')+'</span></button>'
+ +'<div class="ddWrap"><button id="moreBtn" type="button" class="circBtn glass" data-aa="ov2more" aria-label="'+E(ov2T('گزینه‌های بیشتر','More options'))+'">'+OV2IC.dots+'</button>'
+ +'<div id="ov2MorePop" class="popover right" role="menu">'
+ +'<button type="button" class="popItem" data-aa="mopen" data-u="'+E(u)+'"><span>'+E(ov2T('کارت عضو','Member card'))+'</span></button>'
+ +'<button type="button" class="popItem" data-aa="ovreset" data-u="'+E(u)+'"><span>'+E(ov2T('ریست داده‌های تمرینی','Reset training data'))+'</span></button>'
+ +'</div></div>'
+ +'</div></header>'
+ /* score */
+ +'<section class="scoreCard" aria-label="'+E(ov2T('امتیاز عملکرد','Performance score'))+'">'
+ +'<svg class="ringSvg" viewBox="0 0 270 270" width="270" height="270" aria-hidden="true"><defs><linearGradient id="ov2grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffb257"/><stop offset="100%" stop-color="#f07a12"/></linearGradient></defs>'
+ +'<circle class="ringOuter" cx="135" cy="135" r="124"/><circle class="ringTrack" cx="135" cy="135" r="106"/>'
+ +'<circle class="ringProg ov2-ring-prog" data-pct="'+D.score+'" cx="135" cy="135" r="106" style="stroke-dasharray:'+CSr+';stroke-dashoffset:'+CSr+'"/></svg>'
+ +'<div class="scoreText"><div class="scoreLabel">'+ov2T('امتیاز<br>عملکرد','Performance<br>Score')+'</div>'
+ +'<div class="scoreNum" data-count="'+D.score+'">'+ov2N(D.score)+'</div>'
+ +'<div class="scoreDelta">'+OV2IC.arrow+'<span>'+(D.volDeltaPct!=null?E((D.volDeltaPct>0?'+':'')+ov2N(D.volDeltaPct)+'% '+(en?'vol vs prev 28d':'نسبت به ۲۸ روز قبل')):E(ov2T('استمرار ۲۸ روز اخیر: ','28-day consistency: ')+ov2N(D.cons28)+'%'))+'</span></div></div></section>'
+ /* body composition */
+ +'<section id="panelComp" class="glass panel"><div class="pHead"><h2>'+E(ov2T('ترکیب بدن','Body Composition'))+'</h2><button type="button" class="colBtn ml" data-aa="ov2col" data-p="panelComp" aria-label="'+E(ov2T('جمع‌کردن پنل','Collapse panel'))+'">'+(en?OV2IC.chevR:OV2IC.chevR)+'</button></div>'
+ +'<div class="panelBody"><div class="glassInner compInner"><div>'
+ +compRows.map(c=>'<div class="compRow">'+c.ic+'<span class="compLabel">'+E(c.l)+'</span><span class="compValWrap"><span class="compVal">'+E(c.v)+'</span><span class="compUnit">'+E(c.u)+'</span></span><span class="compDelta">'+E(c.d)+'</span></div>').join('')
+ +'</div>'+(sparkVals.length>=2?ov2SparkSVG(sparkVals):'')+'</div></div></section>'
+ /* recovery */
+ +'<section id="panelRecovery" class="glass panel"><div class="pHead"><h2>'+E(ov2T('ریکاوری و آمادگی','Recovery & Readiness'))+'</h2><button type="button" class="colBtn ml" data-aa="ov2col" data-p="panelRecovery" aria-label="'+E(ov2T('جمع‌کردن پنل','Collapse panel'))+'">'+OV2IC.chevR+'</button></div>'
+ +'<div class="panelBody recBody"><div class="recRing"><svg viewBox="0 0 112 112" width="112" height="112" aria-hidden="true"><defs><linearGradient id="ov2grad2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffb257"/><stop offset="100%" stop-color="#f07a12"/></linearGradient></defs><circle class="ringTrackSm" cx="56" cy="56" r="47"/><circle class="ringProgSm ov2-ring-prog" data-pct="'+D.recovery+'" cx="56" cy="56" r="47" style="stroke:url(#ov2grad2);stroke-dasharray:'+CRr+';stroke-dashoffset:'+CRr+'"/></svg>'
+ +'<div class="recRingText"><span data-count="'+D.recovery+'" data-suffix="%">'+ov2N(D.recovery)+'%</span><small>'+E(ov2T('ریکاوری','Recovered'))+'</small></div></div>'
+ +'<div class="recRows">'
+ +recRow(OV2IC.moon,ov2T('خواب','Sleep'),sleepV?String(sleepV):null)
+ +recRow(OV2IC.heart,ov2T('ضربان قلب (HRV)','HRV'),hrvV?String(hrvV):null)
+ +recRow(OV2IC.drop,ov2T('آبرسانی','Hydration'),hydV?String(hydV):null)
+ +'</div></div></section>'
+ /* today workout */
+ +'<section id="panelWorkout" class="glass panel"><div class="pHead"><span class="hIcon">'+OV2IC.dumbbell+'</span><h2>'+E(ov2T('تمرین امروز','Today\'s Workout'))+'</h2>'
+ +'<div class="ddWrap ml"><button type="button" class="pillBtn small" data-aa="ov2daypop" aria-haspopup="true"><span>'+E(dayTitle)+'</span>'+OV2IC.chevD+'</button><div id="ov2DayPop" class="popover right" role="menu">'+dayPopItems+'</div></div></div>'
+ +'<div class="panelBody">'+workRows+'</div></section>'
+ /* live sets */
+ +'<section id="panelLive" class="glass panel"><div class="pHead"><span class="hIcon">'+OV2IC.activity+'</span><h2>'+E(ov2T('عملکرد ست‌های جلسهٔ اخیر','Live Set Performance'))+'</h2><button type="button" class="colBtn ml" data-aa="ov2col" data-p="panelLive" aria-label="'+E(ov2T('جمع‌کردن پنل','Collapse panel'))+'">'+OV2IC.chevD+'</button></div>'
+ +'<div class="panelBody">'+liveHtml+'</div></section>'
+ /* coach notes */
+ +'<section id="panelNotes" class="glass panel"><div class="pHead"><span class="hIcon">'+OV2IC.note+'</span><h2>'+E(ov2T('یادداشت مربی','Coach Notes'))+'</h2><button type="button" class="colBtn ml" data-aa="ov2col" data-p="panelNotes" aria-label="'+E(ov2T('جمع‌کردن پنل','Collapse panel'))+'">'+OV2IC.chevD+'</button></div>'
+ +'<div class="panelBody"><div class="glassInner noteBox"><p>'+ov2Notes(r,A,D)+'</p></div>'
+ +'<div class="adhRow"><span class="hIcon">'+OV2IC.target+'</span><span class="adhLabel">'+E(ov2T('پایبندی','Adherence'))+'</span><span class="adhVal">'+ov2N(adhPct)+' %</span></div>'
+ +'<div class="adhBar"><div class="adhFill primary" data-w="'+adhPct+'"></div></div>'
+ +'<div class="habitsHead"><span class="hIcon">'+OV2IC.bars+'</span><span>'+E(ov2T('عادت‌های تمرینی','Habits'))+'</span></div>'
+ +'<ul class="habitList">'+habits.map(h=>'<li class="'+(h.done?'':'pending')+'">'+(h.done?OV2IC.checkDone:OV2IC.checkTodo)+'<span>'+E(h.t)+'</span></li>').join('')+'</ul>'
+ +'</div></section>'
+ /* progression */
+ +'<section id="panelProg" class="glass panel"><div class="progLeft"><div class="progTitleRow"><span class="hIcon">'+OV2IC.bars+'</span><h2>'+E(ov2T('پیشرفت تمرین','Training Progression'))+'</h2></div><div class="progSub">'+E(ov2T('۸ هفتهٔ اخیر','Last 8 Weeks'))+'</div></div>'
+ +ov2BarsSVG(week8.map(w=>w.vol))
+ +'<div class="vdiv2" aria-hidden="true"></div><div class="progStats">'
+ +progStats.map(s=>'<div class="pStat"><div class="pVal">'+E(s.v)+'</div><div class="pLab">'+E(s.l)+'</div></div>').join('')
+ +'</div><div class="vdiv2" aria-hidden="true"></div>'
+ +'<div id="progLine">'+ov2LineSVG(lineVals)+'</div>'
+ +'</section>'
+ +'</div>';
+ /* ---------- below stage: preserved analyses ---------- */
+ const bw=A.bestWeek&&A.bestWeek.vol>0?'<span class="aa-pill grn">'+E(ov2T('بهترین هفته: ','Best week: '))+'<span class="num">'+ov2N(Math.round(A.bestWeek.vol))+' kg</span></span>':'';
+ const ins=ov2InsightsList(r,A,D);
+ const below=
+ '<div class="ov2-below">'
+ +'<div class="ov2-kpistrip">'
+ +'<div class="aa-card ov2-kpi"><small>'+E(ov2T('جلسات تمرین','Training sessions'))+'</small><b class="num">'+ov2N(A.sessions)+'</b><span class="sub">'+ov2N(A.s28)+' '+E(ov2T('جلسه در ۲۸ روز اخیر','sessions in last 28 days'))+' '+ov2DeltaChip(D.volDeltaPct)+'</span></div>'
+ +'<div class="aa-card ov2-kpi"><small>'+E(ov2T('حجم کل تمرین','Total volume'))+'</small><b class="num">'+ov2N(Math.round(A.totVol))+' kg</b><span class="sub">'+E(ov2T('میانگین هر جلسه: ','Avg / session: '))+ov2N(A.sessions?Math.round(A.totVol/A.sessions):0)+' kg</span></div>'
+ +'<div class="aa-card ov2-kpi"><small>'+E(ov2T('ست‌های انجام‌شده','Sets done'))+'</small><b class="num">'+ov2N(A.totSets)+'</b><span class="sub">'+ov2N(A.exs.length)+' '+E(ov2T('حرکت مختلف در سوابق','different exercises'))+'</span></div>'
+ +'<div class="aa-card ov2-kpi"><small>'+E(ov2T('استریک تمرین','Training streak'))+'</small><b class="num">'+ov2N(A.streak)+' '+E(ov2T('روز','days'))+'</b><span class="sub">'+E(ov2T('روزهای فعال ۲۸ روز اخیر: ','Active days (28d): '))+ov2N(A.s28)+'</span></div>'
+ +'</div>'
+ +'<div class="ovx-grid2">'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.trend+'</span>'+E(ov2T('حجم تمرین هفتگی','Weekly training volume'))+'</h3><p>'+E(ov2T('۱۲ هفتهٔ اخیر — مجموع kg × تکرار','Last 12 weeks — total kg × reps'))+'</p></div>'+bw+'</div>'+ovBars(A.weeks)+'</div>'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.pie+'</span>'+E(ov2T('توزیع حجم حرکات','Exercise volume distribution'))+'</h3><p>'+E(ov2T('سهم هر حرکت از حجم کل سوابق','Share of each exercise in total logged volume'))+'</p></div></div>'+ov2DonutHTML(A)+'</div>'
+ +'</div>'
+ +'<div class="ovx-grid2">'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.trophy+'</span>'+E(ov2T('حرکات برتر و رکوردها','Top exercises & records'))+'</h3><p>'+E(ov2T('بر اساس حجم کل در سوابق ثبت‌شده','By total volume in logged history'))+'</p></div></div>'+ov2TopExHTML(A)+'</div>'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.grid+'</span>'+E(ov2T('نقشهٔ استمرار تمرین','Training consistency map'))+'</h3><p>'+E(ov2T('هر خانه یک روز — ۱۷ هفتهٔ اخیر','Each cell is a day — last 17 weeks'))+'</p></div><span class="aa-pill num">'+ov2N(A.streak)+' '+E(ov2T('روز استریک','day streak'))+'</span></div>'+ovHeat(A)+'</div>'
+ +'</div>'
+ +'<div class="ovx-grid2">'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.user+'</span>'+E(ov2T('جمع‌بندی مربی','Coach summary'))+'</h3><p>'+E(ov2T('تحلیل خودکار از سوابق همین عضو','Auto-analysis from this member\'s logs'))+'</p></div></div>'+(ins.length?'<ul class="ovx-ins">'+ins.map(t=>'<li>'+t+'</li>').join('')+'</ul>':'<div class="aa-muted">'+E(ov2T('برای جمع‌بندی خودکار، سوابق تمرین کافی ثبت نشده است.','Not enough logged training for an auto summary yet.'))+'</div>')+'<div class="ovx-wline">'+ovLine(A.wts)+'</div></div>'
+ +'<div class="aa-card ovx-chart"><div class="aa-chart-h"><div><h3><span class="ovx-hic">'+OVIC.flame+'</span>'+E(ov2T('وضعیت اشتراک و پروفایل','Subscription & profile'))+'</h3></div></div><div class="aa-ov-chips" style="padding:4px 2px 10px">'+chips+'</div><div class="ov2-empty">'+E(ov2T('آخرین تمرین: ','Last workout: '))+(A.lastDate?E(ov2Date(A.lastDate)):'—')+'</div></div>'
+ +'</div>'
+ +intelMemberHtml(r,A)
+ +'</div>';
+ return '<div id="aaOv2">'+stage+'</div>'+below;
+}
+/* ---------- fit / glow / count-up / rings ---------- */
+function ov2Fit(){
+ const wrap=document.getElementById('aaOv2');if(!wrap)return;
+ const st=wrap.querySelector('.ov2-stage');if(!st)return;
+ if(window.matchMedia('(max-width:899px)').matches){st.style.transform='';st.style.position='';wrap.style.height='';return;}
+ const w=wrap.clientWidth||1448;const s=w/1448;
+ st.style.transform='scale('+s+')';
+ wrap.style.height=(1086*s)+'px';
+}
+function ov2DrawGlow(cv){
+ const W=cv.offsetWidth,H=cv.offsetHeight;if(!W||!H)return;
+ const dpr=2;cv.width=W*dpr;cv.height=H*dpr;
+ const ctx=cv.getContext('2d');if(!ctx)return;
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ let data={};try{data=JSON.parse(cv.dataset.glow||'{}');}catch(e){}
+ const side=cv.dataset.side,spots=OV2_SPOTS[side]||{};
+ Object.keys(spots).forEach(code=>{
+  const inten=+data[code]||0;if(inten<=0.02)return;
+  spots[code].forEach(sp=>{
+   const cx=sp[0]/100*W,cy=sp[1]/100*H,r=sp[2]/100*W;
+   const a=Math.min(.72,.10+inten*.60);
+   const g=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+   g.addColorStop(0,'rgba(255,150,45,'+a.toFixed(2)+')');
+   g.addColorStop(.55,'rgba(245,115,20,'+(a*.45).toFixed(2)+')');
+   g.addColorStop(1,'rgba(240,115,15,0)');
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+  });
+ });
+}
+function ov2CountUp(el){
+ const to=parseFloat(el.dataset.count);if(isNaN(to))return;
+ const suf=el.dataset.suffix||'';
+ const fmt=v=>ov2Lang()==='en'?Math.round(v).toLocaleString('en-US')+suf:FN(Math.round(v))+suf;
+ if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=fmt(to);return;}
+ const t0=performance.now(),dur=950;
+ (function tick(now){
+  const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);
+  el.textContent=fmt(to*e);
+  if(p<1)requestAnimationFrame(tick);
+ })(t0);
+}
+function ov2Init(){
+ const wrap=document.getElementById('aaOv2');if(!wrap)return;
+ ov2Fit();
+ wrap.querySelectorAll('canvas.ov2-glow').forEach(ov2DrawGlow);
+ wrap.querySelectorAll('.ov2-ring-prog').forEach(c=>{
+  const pct=clamp(parseFloat(c.dataset.pct)||0,0,100);
+  const r=parseFloat(c.getAttribute('r'));const C=2*Math.PI*r;
+  c.style.strokeDasharray=C.toFixed(1);c.style.strokeDashoffset=C.toFixed(1);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.strokeDashoffset=(C*(1-pct/100)).toFixed(1);}));
+ });
+ wrap.querySelectorAll('[data-count]').forEach(ov2CountUp);
+ wrap.querySelectorAll('.adhFill[data-w]').forEach(f=>{requestAnimationFrame(()=>{f.style.width=(clamp(parseFloat(f.dataset.w)||0,0,100))+'%';});});
+ /* nav indicator */
+ const nav=wrap.querySelector('#mainNav'),ind=wrap.querySelector('#navInd'),act=wrap.querySelector('.navBtn.active');
+ if(nav&&ind&&act){ind.style.left=act.offsetLeft+'px';ind.style.width=act.offsetWidth+'px';}
+ /* scaling observer */
+ if(wrap._ro)wrap._ro.disconnect();
+ if('ResizeObserver' in window){
+  wrap._ro=new ResizeObserver(()=>{ov2Fit();wrap.querySelectorAll('canvas.ov2-glow').forEach(ov2DrawGlow);const a2=wrap.querySelector('.navBtn.active');if(ind&&a2){ind.style.left=a2.offsetLeft+'px';ind.style.width=a2.offsetWidth+'px';}});
+  wrap._ro.observe(wrap);
+ }
+ /* mobile swipe */
+ let tx=null;
+ wrap.addEventListener('touchstart',e=>{
+  if(!window.matchMedia('(max-width:899px)').matches)return;
+  if(e.target.closest&&e.target.closest('.figure'))tx=e.touches[0].clientX;
+ },{passive:true});
+ wrap.addEventListener('touchend',e=>{
+  if(tx==null)return;
+  const dx=e.changedTouches[0].clientX-tx;
+  const back=dx<-36?true:(dx>36?false:wrap.classList.contains('showBack'));
+  wrap.classList.toggle('showBack',back);
+  wrap.querySelectorAll('.fdot').forEach(d=>d.classList.toggle('on',(d.dataset.side==='back')===back));
+  tx=null;
+ },{passive:true});
+}
+
 function vOverview(){
  const right=ST.ovLoading?'<div class="aa-card aa-ov-empty"><span class="aa-spin"></span><div style="margin-top:8px">در حال دریافت سوابق عضو…</div></div>'
   :ST.ovErr?'<div class="aa-card aa-ov-empty">'+E(ST.ovErr)+'<button class="aa-btn sm" data-aa="ovpick" data-u="'+E(ST.ovUser)+'" style="margin-top:8px">تلاش دوباره</button></div>'
-  :ST.ovData?ovDash(ST.ovData)
+  :ST.ovData?ovDash2(ST.ovData)
   :'<div class="aa-card aa-ov-empty"><div class="aa-ov-big">◈</div><b>عضوی را از فهرست انتخاب کنید</b><p>تمام تحلیل‌های تمرین او — جلسات، حجم، رکوردها، استمرار و روند وزن — این‌جا با نمودار نمایش داده می‌شود.</p></div>';
  return '<div class="aa-ov aa-ovx"><div class="ovx-topbar aa-card"><span class="ovx-logo">'+OVIC.search+'</span><div class="ovx-brandtx"><b>نمای کلی عضو</b><small>تحلیل تمرین، حجم، رکوردها و استمرار</small></div><input data-ovq="1" type="search" placeholder="جستجو در اعضا: نام، نام کاربری، برنامه…" value="'+E(ST.ovQ||'')+'"></div>'
  +intelGlobalHtml()+'<div class="aa-ov-strip aa-card"><div class="aa-ov-pickh"><h3>انتخاب عضو</h3><span class="aa-pill num">'+FN((ST.members||[]).length)+' عضو</span></div>'
