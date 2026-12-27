@@ -1663,6 +1663,18 @@ body.ipfull{overflow:hidden}
 }
 
 
+/* Push-Up Challenge leaderboard table (v3.19.90) */
+#adminApp .aa-chwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#adminApp .aa-chtbl{width:100%;min-width:780px;border-collapse:collapse;font-size:13px}
+#adminApp .aa-chtbl th{text-align:right;color:var(--aa-t2);font-weight:700;font-size:12px;padding:9px 10px;border-bottom:1px solid var(--aa-bd);white-space:nowrap}
+#adminApp .aa-chtbl td{padding:10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle;white-space:nowrap}
+#adminApp .aa-chtbl td small{display:block;font-size:11px;margin-top:2px}
+#adminApp .aa-chtbl tbody tr:hover td{background:rgba(255,255,255,.03)}
+#adminApp .aa-chtbl tr.top1 td{background:rgba(217,168,78,.10)}
+#adminApp .aa-chtbl tr.top2 td{background:rgba(180,190,205,.06)}
+#adminApp .aa-chtbl tr.top3 td{background:rgba(205,127,50,.07)}
+@media print{#adminApp .aa-chtbl{min-width:0}#adminApp .aa-chtbl th,#adminApp .aa-chtbl td{white-space:normal}}
+
 /* ===== Workout Session Player v2 (poster 2.0) — scoped under .w2 so the rest of the app is untouched ===== */
 .w2{
  --w-bg:#050608;--w-bg2:#090C0E;--w-card:#0D1113;--w-card2:#12171A;--w-line:rgba(255,255,255,.10);
@@ -1891,6 +1903,77 @@ body.ipfull .w2-slotwrap{overflow:visible}
 .w2-dock .btn-gold{margin-top:6px;min-height:40px}
 .w2-skiprow{margin-top:3px}
 .w2-skiprow button{padding:3px 0;line-height:1.3}
+
+
+/* ---------- Push-Up Challenge game (v3.19.90) ---------- */
+.pcg{position:fixed;inset:0;z-index:400;display:none;overflow:hidden;background:#06090c;color:#eaf7ff;font-family:inherit;touch-action:none}
+.pcg.on{display:block}
+.pcg-bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+.pcg #pcgCv{position:absolute;inset:0;z-index:3}
+.pcg .glass{background:rgba(10,18,24,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(140,230,255,.28);box-shadow:0 10px 34px rgba(0,0,0,.45)}
+.pcg-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:10px;z-index:6;border-radius:18px;padding:9px 12px;display:flex;align-items:center;gap:10px}
+.pcg-x{flex:0 0 auto;width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-size:16px;cursor:pointer}
+.pcg-title{font-weight:900;letter-spacing:.06em;font-size:15px;line-height:1.1;white-space:nowrap}
+.pcg-title small{display:block;font-size:11px;font-weight:700;color:#8fe3ff;letter-spacing:0}
+.pcg-rec{margin-inline-start:auto;display:flex;align-items:center;gap:14px;font-size:12px;color:#bfe6f5;white-space:nowrap}
+.pcg-rec b{font-size:19px;color:#fff}
+.pcg-rec small{color:#8fb8c9;font-size:11px}
+.pcg-medal{color:#ffd84d;font-weight:800}
+.pcg-hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 74px);left:14px;z-index:6;pointer-events:none}
+.pcg-round{font-weight:800;letter-spacing:.12em;font-size:13px;color:#cfeefc;text-shadow:0 2px 10px #000}
+.pcg-count{font-size:64px;font-weight:900;line-height:1;color:#fff;text-shadow:0 4px 24px rgba(55,214,255,.45),0 2px 8px #000}
+.pcg-combo{font-weight:900;letter-spacing:.08em;color:#ffd84d;font-size:14px;text-shadow:0 2px 8px #000;min-height:18px}
+.pcg-nextwrap{position:absolute;top:17%;left:0;right:0;z-index:6;display:flex;justify-content:center;pointer-events:none}
+.pcg-next{font-weight:900;letter-spacing:.14em;font-size:15px;color:#eaf7ff;background:rgba(8,14,20,.5);border:1px solid rgba(140,230,255,.3);border-radius:999px;padding:7px 16px;opacity:.92}
+.pcg-next.go{animation:pcgNextPop .55s ease-out}
+@keyframes pcgNextPop{0%{transform:scale(.55);opacity:0}35%{transform:scale(1.18);opacity:1}100%{transform:scale(1);opacity:.92}}
+.pcg-judge{position:absolute;top:30%;left:0;right:0;z-index:7;text-align:center;font-weight:900;letter-spacing:.18em;font-size:30px;opacity:0;pointer-events:none;text-shadow:0 3px 14px #000}
+.pcg-judge.show{animation:pcgJudgePop .5s ease-out}
+.pcg-judge.perfect{color:#7dff9a}.pcg-judge.good{color:#8fe3ff}.pcg-judge.miss{color:#ff5a5a}
+@keyframes pcgJudgePop{0%{transform:scale(.6);opacity:0}30%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:0}}
+.pcg-charwrap{position:absolute;left:50%;bottom:122px;transform:translateX(-50%);z-index:2;width:min(88vw,520px);pointer-events:none}
+.pcg-charwrap img{width:100%;display:block;transition:transform .16s ease-out,filter .16s ease-out;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55))}
+.pcg-charwrap[data-pose="down"] img{transform:translateY(18px) scaleY(.92) scaleX(1.03)}
+.pcg-charwrap[data-pose="left"] img{transform:translateX(-20px) rotate(-2deg)}
+.pcg-charwrap[data-pose="right"] img{transform:translateX(20px) rotate(2deg)}
+.pcg-charwrap[data-pose="hold"] img{transform:translateY(21px) scaleY(.90) scaleX(1.04);filter:drop-shadow(0 0 22px rgba(255,45,45,.65)) drop-shadow(0 18px 22px rgba(0,0,0,.55));animation:pcgHoldTremble .12s infinite alternate}
+@keyframes pcgHoldTremble{from{margin-top:0}to{margin-top:2px}}
+.pcg-charwrap[data-pose="stumble"] img{transform:rotate(3deg);filter:grayscale(.45) drop-shadow(0 18px 22px rgba(0,0,0,.55))}
+.pcg-zones{position:absolute;left:10px;right:10px;bottom:58px;z-index:5;display:flex;gap:8px}
+.pcg-zone{flex:1;height:58px;border-radius:16px;border:1px solid rgba(140,230,255,.4);background:rgba(10,18,24,.55);backdrop-filter:blur(10px);color:#eaf7ff;font-weight:900;letter-spacing:.08em;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.pcg-zone b{font-size:16px}
+.pcg-zone.mid{border-color:rgba(255,216,77,.55)}
+.pcg-zone.hit{background:rgba(55,214,255,.35)}
+.pcg-zone:active{background:rgba(55,214,255,.4)}
+.pcg-bar{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:6;border-radius:16px;padding:7px;display:flex;gap:8px;align-items:center}
+.pcg-btn{flex:1;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);color:#fff;font-weight:900;letter-spacing:.1em;cursor:pointer}
+.pcg-btn.gold{background:linear-gradient(180deg,#ffd84d,#d9a84e);color:#221a05;border:none}
+.pcg-btn.sm{flex:0 0 46px;font-size:18px}
+.pcg-btn.off{opacity:.45}
+.pcg-btn:disabled{opacity:.4}
+.pcg-result{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:8;background:rgba(8,16,22,.78);backdrop-filter:blur(16px);border:1px solid rgba(255,216,77,.5);border-radius:20px;padding:18px 26px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.pcg-result b{display:block;font-size:34px;color:#fff}
+.pcg-result span{display:block;margin-top:6px;font-size:13px;color:#bfe6f5}
+@media (max-width:560px){
+  .pcg-count{font-size:48px}
+  .pcg-rec{gap:9px;font-size:11px}
+  .pcg-rec b{font-size:16px}
+  .pcg-charwrap{bottom:118px}
+  .pcg-title{font-size:13px}
+}
+
+/* dashboard entry card */
+.pcg-card{position:relative;overflow:hidden;padding:0;cursor:pointer}
+.pcg-card-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.pcg-card-shade{position:absolute;inset:0;background:linear-gradient(270deg,rgba(6,12,16,.92),rgba(6,12,16,.55) 55%,rgba(6,12,16,.22))}
+.pcg-card-in{position:relative;z-index:1;display:flex;align-items:center;gap:14px;padding:16px}
+.pcg-card-char{flex:0 0 auto;width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+.pcg-card-tx{flex:1;min-width:0;text-align:right}
+.pcg-card-tx b{font-size:18px;color:#fff}
+.pcg-card-tx span{display:block;font-size:12.5px;color:#bfe6f5;margin-top:3px;line-height:1.7}
+.pcg-card-stats{display:flex;gap:14px;margin-top:7px;font-size:12px;color:#9fc6d8}
+.pcg-card-stats b{font-size:16px;color:#fff}
+.pcg-card-btn{display:inline-block;margin-top:9px;background:linear-gradient(180deg,#ffd84d,#d9a84e);color:#221a05;font-weight:900;border-radius:12px;padding:9px 16px;font-size:13px}
 </style>
 </head>
 <body>
@@ -1929,7 +2012,7 @@ body.ipfull .w2-slotwrap{overflow:visible}
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.89'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.90'};
 const GEO={"m":{"c":[0.1715,0.8465],"top":0.1784,"neck":[0.2733,0.4562,0.5425],"chest":[0.3353,0.385,0.615],"waist":[0.4289,0.405,0.5938],"hip":[0.5043,0.3812,0.6162],"biceps":[0.3645,0.32,0.374],"forearm":[0.4396,0.305,0.3575],"thigh":[0.5538,0.505,0.625],"calf":[0.6879,0.5312,0.6075]},"f":{"c":[0.166,0.8438],"top":0.1729,"neck":[0.288,0.465,0.5337],"chest":[0.3397,0.41,0.59],"waist":[0.4155,0.43,0.5687],"hip":[0.4857,0.39,0.6088],"biceps":[0.3664,0.3475,0.4],"forearm":[0.4333,0.3225,0.3675],"thigh":[0.5393,0.505,0.6125],"calf":[0.6821,0.54,0.6075]},"g":{"c":[0.1924,0.8479],"top":0.1993,"neck":[0.2914,0.4637,0.535],"chest":[0.343,0.405,0.595],"waist":[0.4187,0.4188,0.5813],"hip":[0.4888,0.395,0.6025],"biceps":[0.368,0.355,0.4075],"forearm":[0.4373,0.33,0.3725],"thigh":[0.5424,0.5038,0.6062],"calf":[0.6869,0.535,0.6062]},"t":{"c":[0.1931,0.8465],"top":0.2,"neck":[0.2955,0.4662,0.5325],"chest":[0.3548,0.38,0.62],"waist":[0.4444,0.3937,0.605],"hip":[0.5165,0.3912,0.6075],"biceps":[0.3825,0.3325,0.4],"forearm":[0.4545,0.31,0.3663],"thigh":[0.564,0.5012,0.615],"calf":[0.6922,0.525,0.6112]}};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -2157,8 +2240,8 @@ const SYNC={state:'idle',last:0,busy:false,
   add(a,p,noFlush){if(!S.sess||!S.prof)return;const q=this.q().filter(o=>!(o.a===a&&p.id&&o.p.id===p.id));q.push({a,p});this.save(q);updSync();if(!noFlush)this.flush();},
   async flush(){if(this.busy||!S.sess||!S.prof)return;this.busy=true;
     try{for(;;){const q=this.q();if(!q.length){this.state='ok';break;}const o=q[0];let r;
-      try{r=await rpc(o.a,o.p);}catch(e){this.state=e.status===401?'auth':'offline';break;}
-      if(r&&r.ok){if(r.workout)swap(S.data.logs,r.workout);if(r.meas)swap(S.data.meas,r.meas);if(r.workout||r.meas)saveData();if(r.question)upsertQ(r.question);if(o.a==='message_seen'&&o.p&&o.p.id)markMsgRead(o.p.id);}
+      try{r=o.a==='pushup_save'?await pcgRpc('save',o.p):await rpc(o.a,o.p);}catch(e){this.state=e.status===401?'auth':'offline';break;}
+      if(r&&r.ok){if(r.workout)swap(S.data.logs,r.workout);if(r.meas)swap(S.data.meas,r.meas);if(r.workout||r.meas)saveData();if(r.question)upsertQ(r.question);if(o.a==='pushup_save')pcgApplyServer(r);if(o.a==='message_seen'&&o.p&&o.p.id)markMsgRead(o.p.id);}
       else if(r&&r.err==='feature_off')toast('این بخش در اشتراک شما فعال نیست؛ ذخیره در دیتابیس انجام نشد.',3600);
       const q2=this.q(),k=JSON.stringify(o),i=q2.findIndex(x=>JSON.stringify(x)===k);if(i>=0){q2.splice(i,1);this.save(q2);}
       this.last=Date.now();}}
@@ -2386,6 +2469,20 @@ function vSummary(){
    <div class="mc" style="font-size:13px;line-height:2"><b>ثبت اندازه‌گیری هفتگی</b><br>${hasHeight?(measAgeDays>900?'هنوز اندازه‌گیری‌ای ثبت نکرده‌ای.':'آخرین اندازه‌گیری '+nf(measAgeDays)+' روز پیش بوده است.'):'قدت هنوز ثبت نشده است؛ یک بار قد و وزن را کامل ثبت کن تا تحلیل‌های بدنی در پنل مربی کامل شوند.'} فقط وزن کافی است و کمتر از یک دقیقه طول می‌کشد.</div>
    <div style="margin-top:10px"><span class="btn-gold" style="display:inline-block;padding:9px 18px;border-radius:12px;font-weight:800">ثبت اندازه‌گیری ←</span></div>
   </div></div>`);
+  const _pu=(typeof pcgLocal==='function')?pcgLocal():null;
+  const _puBest=_pu&&_pu.best?+_pu.best.reps:0,_puToday=_pu&&_pu.today?+_pu.today.reps:0;
+  sec.push(`
+  <div class="sec"><div class="card tap act pcg-card" data-act="challenge" role="button" aria-label="چلنج پوش‌آپ">
+    <img class="pcg-card-bg" src="${AU('assets/game/gym_bg.jpg')}" alt="">
+    <div class="pcg-card-shade"></div>
+    <div class="pcg-card-in">
+      <img class="pcg-card-char" src="${AU('assets/game/char_'+k+'.png')}" alt="">
+      <div class="pcg-card-tx"><b>چلنج پوش‌آپ 🏆</b>
+       <span>با ریتم و صدای مربی شنا بزن؛ کاراکتر هم‌زمان با تو حرکت می‌کند و رکوردت هر روز ثبت می‌شود.</span>
+       <div class="pcg-card-stats"><span>رکورد من <b class="num">${_puBest?nf(_puBest):'—'}</b></span><span>امروز <b class="num">${nf(_puToday)}</b></span><span>${esc((typeof pcgMedal==='function')?pcgMedal(_puToday):'')}</span></div>
+       <span class="pcg-card-btn">شروع بازی ▸</span>
+      </div>
+    </div></div></div>`);
   if(can('gym.summary.metrics'))sec.push(`
   <div class="sec"><h3>معیارها</h3><div class="grid2">
    <div class="card"><div class="mt c1">جلسات هفته</div><div class="mv num">${nf(days.size)}<small>از ${nf(pw.n)}</small></div>
@@ -2687,7 +2784,7 @@ function finish(){
 /* ---------- offline package: all heavy files (3D player + images) live in IndexedDB.
    Downloaded once via the «بروزرسانی» screen; later only changed files (by hash) are fetched.
    version.json is always read fresh (no cache), so a new release is detected immediately. ---------- */
-const PKG={code:'4dcf52aca1',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_arms_f.webp":["48b0961d3d",80178],"assets/cat_arms_g.webp":["91d4740a81",82918],"assets/cat_arms_m.webp":["55f102d26a",63266],"assets/cat_arms_t.webp":["1e46f36fdc",81464],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_back_f.webp":["a7905e7866",131794],"assets/cat_back_g.webp":["b49818377c",97760],"assets/cat_back_m.webp":["7eedda9928",48740],"assets/cat_back_t.webp":["1fbb7b538c",139886],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_chest_f.webp":["358b698849",122808],"assets/cat_chest_g.webp":["47765b151f",100462],"assets/cat_chest_m.webp":["f3272672fa",49214],"assets/cat_chest_t.webp":["ec98fb7244",97432],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_core_f.webp":["a72b712491",68160],"assets/cat_core_g.webp":["50bc152f69",72382],"assets/cat_core_m.webp":["5e15fdfe18",108148],"assets/cat_core_t.webp":["06da9399d6",82482],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_golf_f.webp":["0e939a2a82",130810],"assets/cat_golf_g.webp":["8bb68586af",85512],"assets/cat_golf_m.webp":["2c54535d96",59480],"assets/cat_golf_t.webp":["59fa8c2211",83182],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_f.webp":["8a7a499154",118686],"assets/cat_lower_body_g.webp":["553d2dd046",98406],"assets/cat_lower_body_m.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_t.webp":["f7e7335a3d",116696],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_neck_f.webp":["ed6d3d92da",75562],"assets/cat_neck_g.webp":["b674ad0d58",85044],"assets/cat_neck_m.webp":["b7e0720f95",66804],"assets/cat_neck_t.webp":["08972b6def",92136],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/cat_shoulders_f.webp":["9779997e46",118886],"assets/cat_shoulders_g.webp":["7de743b516",107290],"assets/cat_shoulders_m.webp":["ad485f98df",64958],"assets/cat_shoulders_t.webp":["dc454223e3",127640],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["5068a8886a",244666],"assets/poster_M10.jpg":["f91aef05fb",293889],"assets/poster_M11.jpg":["dc642aed73",300653],"assets/poster_M12.jpg":["5c87777aca",252605],"assets/poster_M13.jpg":["5701e37e7e",302165],"assets/poster_M14.jpg":["40da4b68c9",236320],"assets/poster_M15.jpg":["5b518878ba",299947],"assets/poster_P01.jpg":["4de816e9d0",204519],"assets/poster_W06.jpg":["d0939a367f",245071],"assets/poster_W07.jpg":["8a6bc0016c",262100],"assets/poster_W08.jpg":["9da015ade7",222122],"assets/poster_W09.jpg":["73b2ea917d",287490],"assets/poster_W10.jpg":["fb55ddd31b",251426],"assets/poster_W11.jpg":["bc3ef5d593",224606],"assets/poster_W12.jpg":["24e7c3788a",247816],"assets/poster_W13.jpg":["654966c062",257367],"assets/poster_W14.jpg":["b7f894bc1a",194883],"assets/poster_W15.jpg":["1da90db2be",189497],"assets/poster_W16.jpg":["58fa7047ac",243654],"assets/poster_W17.jpg":["3817bf9303",249688],"assets/audio/back1.mp3":["2c9e477fbc",17901],"assets/audio/back2.mp3":["dc49b3f755",16461],"assets/audio/back3.mp3":["fc5ad306fe",18189],"assets/audio/chest1.mp3":["da90dd9767",17421],"assets/audio/chest2.mp3":["318f3393cc",20301],"assets/audio/chest3.mp3":["9356261730",17421],"assets/audio/go.mp3":["0c9778eb84",5613],"assets/audio/leg2.mp3":["5ca811b4e0",14061],"assets/audio/leg3.mp3":["1d938fe0c2",16461],"assets/audio/mot1.mp3":["730f38f151",11469],"assets/audio/mot2.mp3":["f19ce804e3",7053],"assets/audio/mot3.mp3":["1084e46104",10989],"assets/audio/mot4.mp3":["5f385442f2",10701],"assets/audio/mot5.mp3":["68f43b4b09",6861],"assets/audio/mot6.mp3":["1da337917b",8109],"assets/audio/n1.mp3":["3ba7447611",5421],"assets/audio/n2.mp3":["66c6c3af53",4461],"assets/audio/n3.mp3":["8716a2b44f",4653],"assets/audio/n4.mp3":["8c3fe83162",6093],"assets/audio/n5.mp3":["1f3e40ea15",6189],"assets/audio/pause1.mp3":["4f2026e2b5",9741],"assets/audio/pause2.mp3":["34a92740c9",5613],"assets/audio/pause3.mp3":["adc68aba11",11853],"assets/audio/pause4.mp3":["4bfdef3d21",10413],"assets/audio/ready.mp3":["02d9998ab3",8781],"assets/audio/twoleft.mp3":["7442b75870",8781],"assets/equipment/incline-press.jpg":["3600af1e1b",51705],"assets/ov2/bg.webp":["7dcbc1d2a7",207504],"assets/ov2/body-back.png":["ff6c897576",1261650],"assets/ov2/body-boy-back.png":["342d7dc565",1105685],"assets/ov2/body-boy-front.png":["cc4b1c0681",1039164],"assets/ov2/body-f-back.png":["5f5676ace1",1043256],"assets/ov2/body-f-front.png":["2772faaba5",1131256],"assets/ov2/body-front.png":["310c1244aa",1377034],"assets/ov2/body-girl-back.png":["68c3ec6d0a",1034876],"assets/ov2/body-girl-front.png":["e06cf8eaa3",837976],"play/bench-press.html":["2633a602c7",26434736]}};   // what THIS build expects: {path:[hash,bytes]}
+const PKG={code:'f0aac51394',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_arms_f.webp":["48b0961d3d",80178],"assets/cat_arms_g.webp":["91d4740a81",82918],"assets/cat_arms_m.webp":["55f102d26a",63266],"assets/cat_arms_t.webp":["1e46f36fdc",81464],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_back_f.webp":["a7905e7866",131794],"assets/cat_back_g.webp":["b49818377c",97760],"assets/cat_back_m.webp":["7eedda9928",48740],"assets/cat_back_t.webp":["1fbb7b538c",139886],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_chest_f.webp":["358b698849",122808],"assets/cat_chest_g.webp":["47765b151f",100462],"assets/cat_chest_m.webp":["f3272672fa",49214],"assets/cat_chest_t.webp":["ec98fb7244",97432],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_core_f.webp":["a72b712491",68160],"assets/cat_core_g.webp":["50bc152f69",72382],"assets/cat_core_m.webp":["5e15fdfe18",108148],"assets/cat_core_t.webp":["06da9399d6",82482],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_golf_f.webp":["0e939a2a82",130810],"assets/cat_golf_g.webp":["8bb68586af",85512],"assets/cat_golf_m.webp":["2c54535d96",59480],"assets/cat_golf_t.webp":["59fa8c2211",83182],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_f.webp":["8a7a499154",118686],"assets/cat_lower_body_g.webp":["553d2dd046",98406],"assets/cat_lower_body_m.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_t.webp":["f7e7335a3d",116696],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_neck_f.webp":["ed6d3d92da",75562],"assets/cat_neck_g.webp":["b674ad0d58",85044],"assets/cat_neck_m.webp":["b7e0720f95",66804],"assets/cat_neck_t.webp":["08972b6def",92136],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/cat_shoulders_f.webp":["9779997e46",118886],"assets/cat_shoulders_g.webp":["7de743b516",107290],"assets/cat_shoulders_m.webp":["ad485f98df",64958],"assets/cat_shoulders_t.webp":["dc454223e3",127640],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["5068a8886a",244666],"assets/poster_M10.jpg":["f91aef05fb",293889],"assets/poster_M11.jpg":["dc642aed73",300653],"assets/poster_M12.jpg":["5c87777aca",252605],"assets/poster_M13.jpg":["5701e37e7e",302165],"assets/poster_M14.jpg":["40da4b68c9",236320],"assets/poster_M15.jpg":["5b518878ba",299947],"assets/poster_P01.jpg":["4de816e9d0",204519],"assets/poster_W06.jpg":["d0939a367f",245071],"assets/poster_W07.jpg":["8a6bc0016c",262100],"assets/poster_W08.jpg":["9da015ade7",222122],"assets/poster_W09.jpg":["73b2ea917d",287490],"assets/poster_W10.jpg":["fb55ddd31b",251426],"assets/poster_W11.jpg":["bc3ef5d593",224606],"assets/poster_W12.jpg":["24e7c3788a",247816],"assets/poster_W13.jpg":["654966c062",257367],"assets/poster_W14.jpg":["b7f894bc1a",194883],"assets/poster_W15.jpg":["1da90db2be",189497],"assets/poster_W16.jpg":["58fa7047ac",243654],"assets/poster_W17.jpg":["3817bf9303",249688],"assets/audio/back1.mp3":["2c9e477fbc",17901],"assets/audio/back2.mp3":["dc49b3f755",16461],"assets/audio/back3.mp3":["fc5ad306fe",18189],"assets/audio/chest1.mp3":["da90dd9767",17421],"assets/audio/chest2.mp3":["318f3393cc",20301],"assets/audio/chest3.mp3":["9356261730",17421],"assets/audio/go.mp3":["0c9778eb84",5613],"assets/audio/leg2.mp3":["5ca811b4e0",14061],"assets/audio/leg3.mp3":["1d938fe0c2",16461],"assets/audio/mot1.mp3":["730f38f151",11469],"assets/audio/mot2.mp3":["f19ce804e3",7053],"assets/audio/mot3.mp3":["1084e46104",10989],"assets/audio/mot4.mp3":["5f385442f2",10701],"assets/audio/mot5.mp3":["68f43b4b09",6861],"assets/audio/mot6.mp3":["1da337917b",8109],"assets/audio/n1.mp3":["3ba7447611",5421],"assets/audio/n2.mp3":["66c6c3af53",4461],"assets/audio/n3.mp3":["8716a2b44f",4653],"assets/audio/n4.mp3":["8c3fe83162",6093],"assets/audio/n5.mp3":["1f3e40ea15",6189],"assets/audio/pause1.mp3":["4f2026e2b5",9741],"assets/audio/pause2.mp3":["34a92740c9",5613],"assets/audio/pause3.mp3":["adc68aba11",11853],"assets/audio/pause4.mp3":["4bfdef3d21",10413],"assets/audio/ready.mp3":["02d9998ab3",8781],"assets/audio/twoleft.mp3":["7442b75870",8781],"assets/equipment/incline-press.jpg":["3600af1e1b",51705],"assets/game/char_f.png":["7d5807d71e",610139],"assets/game/char_g.png":["64d66a9b3d",368389],"assets/game/char_m.png":["9509adba3d",931872],"assets/game/char_t.png":["6356ea4719",381059],"assets/game/gym_bg.jpg":["cc5de9635f",100928],"assets/ov2/bg.webp":["7dcbc1d2a7",207504],"assets/ov2/body-back.png":["ff6c897576",1261650],"assets/ov2/body-boy-back.png":["342d7dc565",1105685],"assets/ov2/body-boy-front.png":["cc4b1c0681",1039164],"assets/ov2/body-f-back.png":["5f5676ace1",1043256],"assets/ov2/body-f-front.png":["2772faaba5",1131256],"assets/ov2/body-front.png":["310c1244aa",1377034],"assets/ov2/body-girl-back.png":["68c3ec6d0a",1034876],"assets/ov2/body-girl-front.png":["e06cf8eaa3",837976],"play/bench-press.html":["2633a602c7",26434736]}};   // what THIS build expects: {path:[hash,bytes]}
 const PK={db:null,urls:{},meta:LS.get('pcgym.pkg')||{},checked:0,busy:false};
 function pkDB(){return PK.db||(PK.db=new Promise((ok,no)=>{const r=indexedDB.open('pcgym-pkg',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}));}
 async function pkTx(mode,fn){const db=await pkDB();return new Promise((ok,no)=>{const t=db.transaction('f',mode),st=t.objectStore('f');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
@@ -3011,7 +3108,7 @@ fxsave:()=>{const cv=f=>{const e=document.querySelector('.fxchip.on[data-f="'+f+
  progstart:a=>pickProg(a.dataset.c,true),
  progclear:()=>{S.data.prog=null;S.data.active=null;_spCache=null;_spKey='';saveData();closeSheet();S.dayTouched=false;render('train');toast('انتخاب برنامه حذف شد — برنامهٔ مربی/پیش‌فرض فعال است');}};
 Object.assign(ACT,{
- inlineplay:a=>{const gi=+a.dataset.g||0;mountInlinePlayer(gi);const pb=$('#pbody');if(pb)pb.scrollTo({top:0,behavior:'smooth'});},
+ challenge:()=>openPushGame(),inlineplay:a=>{const gi=+a.dataset.g||0;mountInlinePlayer(gi);const pb=$('#pbody');if(pb)pb.scrollTo({top:0,behavior:'smooth'});},
  ipexpand:()=>{const s=document.getElementById('ipslot');if(!s)return;const on=s.classList.toggle('full');document.body.classList.toggle('ipfull',on);
    try{if(IP.f&&IP.f.contentWindow&&IP.f.contentWindow.__bp)IP.f.contentWindow.__bp.freeze(!on&&!isVisibleSlot(s));if(IP.f.contentWindow.__bp.setHud)IP.f.contentWindow.__bp.setHud(on);}catch(e){}},
  exask:a=>{const ex=a.dataset.ex;if(!ex)return;const A=S.data&&S.data.active;const pid=(plan()&&plan().id)||null;const wd=(A&&A.day!=null)?A.day:(S.day!=null?S.day:null);openExAsk(ex,pid,wd);},
@@ -7565,7 +7662,7 @@ function eqSubstitute(code,set){
    .slice(0,2).map(o=>o.e.name||o.code);
 }
 const NAVS=[
- ['dash','داشبورد','▦'],['overview','اورویو عضو','◈'],['members','اعضا','◉'],['plans','ماتریس دسترسی','⚿'],['programs','برنامه‌ها','▤'],['exercises','حرکات','🏋'],['assign','تخصیص برنامه','⇄'],['questions','پرسش‌های اعضا','❓'],['equipment','تجهیزات و باشگاه‌ها','⚙']
+ ['dash','داشبورد','▦'],['overview','اورویو عضو','◈'],['members','اعضا','◉'],['plans','ماتریس دسترسی','⚿'],['programs','برنامه‌ها','▤'],['exercises','حرکات','🏋'],['assign','تخصیص برنامه','⇄'],['questions','پرسش‌های اعضا','❓'],['equipment','تجهیزات و باشگاه‌ها','⚙'],['challenge','چلنج','🏆']
 ];
 
 const ST={
@@ -7582,7 +7679,7 @@ const ST={
  pickerCat:'all',pickerQ:'',pickMode:'all',eqData:null,eqErr:'',qInbox:null,qErr:'',qStatus:'open',qOpenN:null,eqQ:'',eqFam:'all',eqAct:'all',edMemberCodes:null,
  exQ:'',exCat:'all',exSec:'all',exG13:'all',exM2:'all',exGrp:'all',exSt:'all',rv:null,
  modals:[],confirmCb:null,mReqTag:0,
- p3:null
+ p3:null,chRows:null,chLoading:false,chErr:''
 };
 
 /* ---------- tiny safe helpers ---------- */
@@ -7876,7 +7973,8 @@ function updateChrome(){
   exercises:['حرکات و تمرین‌ها','فهرست کامل حرکات کتابخانه — پیش‌نمایش سه‌بعدی و بررسی تک‌تک'],
   assign:['تخصیص برنامه به اعضا','تخصیص تکی و گروهی بر اساس گروه مخاطب (جنسیت و سن)'],
   questions:['پرسش‌های اعضا دربارهٔ حرکات','پاسخ مربی دقیقاً در گفت‌وگوی همان حرکت و همان عضو نمایش داده می‌شود'],
-  equipment:['بانک مرکزی تجهیزات و باشگاه‌ها','خانواده‌ها و مدل‌ها، تجهیزات هر باشگاه، لینک حرکت↔تجهیز و پوشش تجهیزات اعضا']};
+  equipment:['بانک مرکزی تجهیزات و باشگاه‌ها','خانواده‌ها و مدل‌ها، تجهیزات هر باشگاه، لینک حرکت↔تجهیز و پوشش تجهیزات اعضا'],
+  challenge:['چلنج پوش‌آپ — برترین رکوردها','رکورد روزانه و بهترین رکورد هر عضو، تاریخ بهترین رکورد و مدال چلنج']};
  const t=titles[ST.view]||['مدیریت',''];
  const _app=document.getElementById('adminApp');if(_app)_app.classList.toggle('ovx-focus',ST.view==='overview');
  const e1=document.getElementById('aaPageTitle'),e2=document.getElementById('aaPageSub');if(e1)e1.textContent=t[0];if(e2)e2.textContent=t[1];
@@ -7901,6 +7999,7 @@ function renderView(){
  else if(ST.view==='exercises')v.innerHTML=vExercises();
  else if(ST.view==='questions')v.innerHTML=vQuestions();
  else if(ST.view==='equipment')v.innerHTML=vEquipment();
+ else if(ST.view==='challenge')v.innerHTML=vChallenge();
 }
 
 function goView(v){
@@ -7920,6 +8019,7 @@ function ensureForView(v,force){
  if(v==='assign'){if(force||!ST.members)loadMembers(force);if(force||!ST.progs)loadProgs(force);}
  if(v==='questions'){loadQInbox();}
  if(v==='equipment'){loadEqData(force);}
+ if(v==='challenge'){loadChallenge(force);}
 }
 
 function openAdmin(){
@@ -7929,6 +8029,55 @@ function openAdmin(){
  renderView();
  ensureForView(ST.view,false);
  return true;
+}
+
+/* ================= Push-Up Challenge («چلنج») ================= */
+function chMedal(r){r=+r||0;return r>=100?'🏆 افسانه‌ای':r>=75?'💎 الماس':r>=50?'🥇 طلا':r>=25?'🥈 نقره':r>=10?'🥉 برنز':'—';}
+async function loadChallenge(force){
+ if(ST.chLoading)return;
+ if(ST.chRows&&!force)return;
+ ST.chLoading=true;ST.chErr='';
+ if(ST.view==='challenge'&&!ST.chRows)renderView();
+ try{
+  if(typeof pcgRpc!=='function')throw new Error('سرویس چلنج در این نسخه فعال نیست.');
+  const j=await pcgRpc('admin_list',{});
+  if(!j||j.ok!==true)throw new Error((j&&(j.msg||j.err))||'خطا در دریافت رکوردها');
+  ST.chRows=Array.isArray(j.rows)?j.rows:[];
+ }catch(e){ST.chErr=e.message||'خطا';}
+ finally{ST.chLoading=false;if(ST.open&&ST.view==='challenge')renderView();}
+}
+function vChallenge(){
+ const rows=ST.chRows||[];
+ if(ST.chLoading&&!ST.chRows)return `<div class="aa-card-hd"><h3>چلنج پوش‌آپ</h3></div><span class="aa-spin"></span>`;
+ if(ST.chErr)return `<div class="aa-card"><div class="aa-card-hd"><h3>چلنج پوش‌آپ</h3></div><div class="aa-empty">خطا در دریافت رکوردها: ${E(ST.chErr)}<br><br><button type="button" class="aa-btn sm" data-aa="refresh">تلاش دوباره</button></div></div>`;
+ const best=rows.length?Math.max(...rows.map(r=>+r.best_reps||0)):0;
+ const todayBest=rows.length?Math.max(...rows.map(r=>+r.today_reps||0)):0;
+ const sess=rows.reduce((a,r)=>a+(+r.sessions||0),0);
+ const todayN=rows.filter(r=>+r.today_reps>0).length;
+ const top=rows[0]||null;
+ const kpis=`<div class="aa-kpis">
+   <div class="aa-kpi"><div class="k"><span>چلنج‌کنندگان</span><span>🏆</span></div><div class="v num">${FN(rows.length)}</div><div class="s">${FN(todayN)} عضو امروز رکورد دارند</div></div>
+   <div class="aa-kpi gold"><div class="k"><span>رکورد باشگاه</span><span>🥇</span></div><div class="v num">${FN(best)}<small> تکرار</small></div><div class="s">${top?E(top.name||top.username||'—'):'—'}</div></div>
+   <div class="aa-kpi"><div class="k"><span>بهترین رکورد امروز</span><span>🔥</span></div><div class="v num">${FN(todayBest)}<small> تکرار</small></div><div class="s">${chMedal(todayBest)}</div></div>
+   <div class="aa-kpi"><div class="k"><span>مجموع تلاش‌ها</span><span>↻</span></div><div class="v num">${FN(sess)}</div><div class="s">همهٔ بازی‌های ثبت‌شده</div></div>
+  </div>`;
+ const table=rows.length?`<div class="aa-chwrap"><table class="aa-chtbl">
+   <thead><tr><th>رتبه</th><th>عضو</th><th>بهترین رکورد</th><th>تاریخ بهترین رکورد</th><th>رکورد امروز</th><th>مدال امروز</th><th>آخرین بازی</th><th>تعداد تلاش</th></tr></thead>
+   <tbody>${rows.map((r,i)=>`<tr class="${i===0?'top1':i===1?'top2':i===2?'top3':''}">
+     <td>${i===0?'🥇':i===1?'🥈':i===2?'🥉':`<span class="num">${FN(i+1)}</span>`}</td>
+     <td><b>${E(r.name||r.username||'—')}</b><small class="ltr aa-dim">${E(r.username||'')}</small></td>
+     <td><b class="num">${FN(r.best_reps)}</b> تکرار</td>
+     <td>${fmtDT(r.best_date)}</td>
+     <td class="num">${FN(r.today_reps||0)}</td>
+     <td>${chMedal(r.today_reps)}</td>
+     <td>${fmtDT(r.last_at)}</td>
+     <td class="num">${FN(r.sessions||0)}</td>
+    </tr>`).join('')}</tbody></table></div>`
+  :'<div class="aa-empty">هنوز رکوردی در چلنج پوش‌آپ ثبت نشده است.</div>';
+ return kpis+`<div class="aa-card">
+   <div class="aa-card-hd"><h3>برترین‌های چلنج پوش‌آپ <small>مرتب‌سازی بر اساس بهترین رکورد · مدال‌ها از رکورد روزانه: برنز ۱۰ · نقره ۲۵ · طلا ۵۰ · الماس ۷۵ · افسانه‌ای ۱۰۰+</small></h3><button type="button" class="aa-btn sm aa-btn-out" data-aa="refresh">↻ بروزرسانی</button></div>
+   ${table}
+  </div>`;
 }
 
 /* ---------- data loaders ---------- */
@@ -10336,7 +10485,7 @@ function intelGlobalHtml(){
  ).join('');
  const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
  return '<div class="aa-card ovx-intel-hero">'
- +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.89</span></div>'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.90</span></div>'
  +'<div class="ovx-intel-kpis">'
  +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
  +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
@@ -11945,6 +12094,293 @@ document.addEventListener('input',e=>{
   if(t.id==='wskgval'){const v=num(t.value);if(v!=null){WS.log.kg=v;const ps=$('#wsplatestrip');const A=wsA();if(A&&ps)ps.innerHTML=wsPlateStrip(A.exs[WS.gi].ex,v);const b=$('#wslogbtn');if(b)b.textContent=wsLogBtnText(A.exs[WS.gi],wsSetIdx(A.exs[WS.gi]),WS.log.type);}}
   if(t.id==='wsrepval'){const v=num(t.value);if(v!=null)WS.log.reps=v;}
 });
+
+/* ---------- Push-Up Challenge («چلنج پوش‌آپ») — rhythm game ---------- */
+function pcgEl(){return document.getElementById('pcgame');}
+async function pcgRpc(action,payload){const tok=await token();if(!tok){const e=new Error('auth');e.status=401;throw e;}return api('/rest/v1/rpc/pushup_api',{method:'POST',token:tok,body:{p_action:action,p_payload:payload||{}}});}
+function pcgDayKey(d){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(d||new Date());}catch(e){const n=d||new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');}}
+function pcgLocal(){const D=S.data;if(!D.pushup)D.pushup={best:null,today:null,sessions:0,points:0};const p=D.pushup;const tk=pcgDayKey();if(!p.today||p.today.day!==tk)p.today={day:tk,reps:0,at:null};return p;}
+function pcgMedal(reps){reps=+reps||0;return reps>=100?'افسانه‌ای 🏆':reps>=75?'الماس 💎':reps>=50?'طلا 🥇':reps>=25?'نقره 🥈':reps>=10?'برنز 🥉':'';}
+function pcgFmtDate(iso){if(!iso)return '';try{return new Intl.DateTimeFormat('fa-IR',{month:'short',day:'numeric'}).format(new Date(iso));}catch(e){return '';}}
+function pcgApplyServer(r){try{if(!r||!r.ok)return;const p=pcgLocal();const take=(cur,srv,isToday)=>{if(!srv||!(+srv.reps>0))return cur;const o={reps:+srv.reps,at:srv.played_at||null};if(isToday)o.day=pcgDayKey(new Date(srv.played_at));if(!cur||o.reps>cur.reps)return o;return cur;};p.best=take(p.best,r.best,false);if(r.today&&pcgDayKey(new Date(r.today.played_at))===pcgDayKey())p.today=take(p.today,r.today,true);saveData();pcgPaintRecords();}catch(e){}}
+async function pcgRefreshMine(){if(!S.sess||!S.prof)return;try{const j=await pcgRpc('mine',{});if(j&&j.ok)pcgApplyServer(j);}catch(e){}}
+let PCG=null;
+function pcgPaintRecords(){
+  const p=pcgLocal();let today=p.today.reps||0,best=p.best?p.best.reps:0;
+  if(PCG&&PCG.playing){today=Math.max(today,PCG.reps);best=Math.max(best,PCG.reps);}
+  const b=document.getElementById('pcgBest'),bd=document.getElementById('pcgBestD'),t=document.getElementById('pcgToday'),m=document.getElementById('pcgMedal');
+  if(b)b.textContent=best?fa(best):'—';
+  if(bd)bd.textContent=(p.best&&p.best.at)?' · '+pcgFmtDate(p.best.at):'';
+  if(t)t.textContent=fa(today);
+  if(m)m.textContent=pcgMedal(today);
+}
+function pcgSay(word){
+  try{if(!S.data.set.sound||!('speechSynthesis' in window))return;
+    const u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=1.05;u.pitch=0.85;
+    const vs=speechSynthesis.getVoices()||[];const v=vs.find(x=>/en[-_]/i.test(x.lang||'')&&/male|david|daniel|fred|alex|george/i.test(x.name))||vs.find(x=>/^en[-_]/i.test(x.lang||''))||vs.find(x=>/english/i.test(x.name));
+    if(v)u.voice=v;speechSynthesis.speak(u);}catch(e){}
+}
+function pcgBeatSound(accent){
+  try{if(!PCG||!PCG.ac)return;const t0=PCG.ac.currentTime;
+    const o=PCG.ac.createOscillator(),g=PCG.ac.createGain();o.type='sine';
+    o.frequency.setValueAtTime(accent?220:160,t0);o.frequency.exponentialRampToValueAtTime(55,t0+0.09);
+    g.gain.setValueAtTime(accent?0.22:0.13,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+0.11);
+    o.connect(g).connect(PCG.ac.destination);o.start(t0);o.stop(t0+0.12);}catch(e){}
+}
+function pcgSetPose(name,ms){
+  const w=document.getElementById('pcgCharWrap');if(!w)return;
+  w.dataset.pose=name;
+  if(PCG){PCG.poseUntil=performance.now()+(ms||260);}
+}
+function pcgShowNext(txt){
+  const el=document.getElementById('pcgNext');if(!el)return;
+  el.textContent=txt;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');
+}
+function pcgJudgePop(txt,cls){
+  const el=document.getElementById('pcgJudge');if(!el)return;
+  el.textContent=txt;el.className='pcg-judge show '+(cls||'');clearTimeout(PCG&&PCG.jT);if(PCG)PCG.jT=setTimeout(()=>{el.className='pcg-judge';},520);
+}
+function pcgPaintHud(){
+  const c=document.getElementById('pcgCount'),r=document.getElementById('pcgRound'),cb=document.getElementById('pcgCombo');
+  if(c)c.textContent=fa(PCG?PCG.reps:0);
+  if(r)r.textContent=fa(PCG?PCG.round:1);
+  if(cb)cb.textContent=(PCG&&PCG.combo>=3)?('COMBO ×'+fa(PCG.combo)):'';
+  pcgPaintRecords();
+}
+function pcgTypeInfo(type){
+  return {down:{lane:'center',label:'DOWN',say:'Down',next:'NEXT: PUSH-UP DOWN',col:'#37d6ff'},
+          left:{lane:'left',label:'LEFT',say:'Left',next:'NEXT: PUSH-UP LEFT',col:'#b78cff'},
+          right:{lane:'right',label:'RIGHT',say:'Right',next:'NEXT: PUSH-UP RIGHT',col:'#ffb84d'},
+          hold:{lane:'center',label:'HOLD',say:'Hold',next:'NEXT: HOLD',col:'#ffd84d'}}[type];
+}
+function pcgGenNote(at){
+  const pool=['down','down','down','left','down','right','down','hold','left','right'];
+  const type=pool[Math.floor(Math.random()*pool.length)];
+  const info=pcgTypeInfo(type);const beatMs=60000/PCG.bpm;
+  return {type,lane:info.lane,hitAt:at,holdMs:type==='hold'?Math.round(beatMs*2):0,judged:false,spawned:false,holding:false};
+}
+function pcgEnsureChart(now){
+  const lead=60000/PCG.bpm*2;
+  while(PCG.nextHitAt<now+lead+2500){
+    const n=pcgGenNote(PCG.nextHitAt);PCG.notes.push(n);
+    PCG.nextHitAt+=60000/PCG.bpm*(n.type==='hold'?3:1);
+  }
+}
+function pcgCountHit(n,kind){
+  n.judged=true;PCG.reps++;PCG.combo++;PCG.maxCombo=Math.max(PCG.maxCombo,PCG.combo);
+  if(kind==='perfect')PCG.perfects++;
+  const nr=Math.floor(PCG.reps/20)+1;
+  if(nr!==PCG.round){PCG.round=nr;PCG.bpm=Math.min(132,70+(nr-1)*6);toast('راند '+fa(nr)+' — سریع‌تر! 🔥');}
+  pcgJudgePop(kind==='perfect'?'PERFECT':'GOOD',kind==='perfect'?'perfect':'good');
+  pcgPaintHud();
+}
+function pcgMiss(n){
+  if(n.judged)return;n.judged=true;PCG.misses++;PCG.combo=0;
+  pcgJudgePop('MISS','miss');pcgSetPose('stumble',300);pcgPaintHud();
+}
+function pcgTap(lane,forcePerfect){
+  if(!PCG||!PCG.playing)return;
+  const now=performance.now(),beatMs=60000/PCG.bpm;
+  const goodWin=forcePerfect?1e9:Math.min(310,beatMs*0.42),perfWin=Math.min(165,beatMs*0.22);
+  let best=null,bd=1e18;
+  for(const n of PCG.notes){if(n.judged||n.lane!==lane)continue;const d=Math.abs(now-n.hitAt);if(d<bd){bd=d;best=n;}}
+  const z=document.querySelector('.pcg-zone[data-lane="'+lane+'"]');if(z){z.classList.remove('hit');void z.offsetWidth;z.classList.add('hit');setTimeout(()=>z.classList.remove('hit'),190);}
+  if(!best||bd>goodWin){if(PCG.ac)pcgBeatSound(false);return;}
+  if(best.type==='hold'){best.holding=true;PCG.holdNote=best;return;}
+  pcgCountHit(best,bd<=perfWin?'perfect':'good');
+}
+function pcgRelease(lane){
+  if(!PCG||!PCG.playing)return;
+  const n=PCG.holdNote;
+  if(n&&lane==='center'&&!n.judged&&n.holding){
+    n.holding=false;PCG.holdNote=null;
+    if(performance.now()<n.hitAt+n.holdMs){pcgMiss(n);pcgSetPose('down',180);}
+  }
+}
+function pcgResize(){
+  const ov=pcgEl(),cv=document.getElementById('pcgCv');if(!ov||!cv)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=ov.clientWidth,h=ov.clientHeight;
+  cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';
+  if(PCG){PCG.ctx=cv.getContext('2d');PCG.ctx.setTransform(dpr,0,0,dpr,0,0);PCG.W=w;PCG.H=h;}
+}
+function pcgDraw(now){
+  const cv=document.getElementById('pcgCv');if(!cv||!PCG)return;const g=PCG.ctx,W=PCG.W,H=PCG.H;if(!g)return;
+  g.clearRect(0,0,W,H);
+  const topY=H*0.20,hitY=H*0.60,vpX=W*0.5;
+  const laneBX=[W*0.20,W*0.5,W*0.80],laneTX=[W*0.42,W*0.5,W*0.58];
+  const yAt=p=>topY+(hitY-topY)*Math.pow(Math.max(0,Math.min(1,p)),1.7);
+  const xAt=(lane,p)=>{const e=Math.pow(Math.max(0,Math.min(1,p)),1.7);return laneTX[lane]+(laneBX[lane]-laneTX[lane])*e;};
+  /* lanes */
+  g.lineWidth=2;
+  for(let i=0;i<3;i++){
+    g.strokeStyle='rgba(140,230,255,0.35)';
+    g.beginPath();g.moveTo(laneTX[i],topY);g.lineTo(laneBX[i],hitY);g.stroke();
+    const wdt=W*0.24*(0.3+0.7*1);
+    g.strokeStyle='rgba(255,255,255,0.14)';
+    g.beginPath();g.moveTo(laneTX[i]-W*0.035,topY);g.lineTo(laneBX[i]-wdt/2,hitY);g.stroke();
+    g.beginPath();g.moveTo(laneTX[i]+W*0.035,topY);g.lineTo(laneBX[i]+wdt/2,hitY);g.stroke();
+  }
+  /* hit line */
+  g.strokeStyle='rgba(255,216,77,0.85)';g.lineWidth=3;
+  g.beginPath();g.moveTo(W*0.06,hitY);g.lineTo(W*0.94,hitY);g.stroke();
+  const lead=60000/PCG.bpm*2;
+  const laneIdx={left:0,center:1,right:2};
+  for(const n of PCG.notes){
+    if(n.judged&&now>n.hitAt+n.holdMs+260)continue;
+    const info=pcgTypeInfo(n.type),li=laneIdx[n.lane];
+    const pHead=(now-(n.hitAt-lead))/lead;
+    if(pHead<-0.05||pHead>1.35)continue;
+    const engaged=n.holding&&now>=n.hitAt&&now<=n.hitAt+n.holdMs;
+    const pTail=n.type==='hold'?Math.max(0,Math.min(1,(now-n.holdMs-(n.hitAt-lead))/lead)):pHead;
+    const yH=yAt(Math.max(0,Math.min(1,pHead))),yT=yAt(pTail);
+    const xH=xAt(li,Math.max(0,Math.min(1,pHead))),xT=xAt(li,pTail);
+    const scH=0.3+0.7*Math.pow(Math.max(0,Math.min(1,pHead)),1.7);
+    const nw=W*0.27*scH,nh=Math.max(10,26*scH);
+    g.save();
+    if(n.type==='hold'&&yH-yT>6){
+      g.fillStyle=n.judged?'rgba(255,216,77,0.18)':'rgba(255,216,77,0.30)';
+      g.beginPath();
+      g.moveTo(xT-nw*0.32,yT);g.lineTo(xT+nw*0.32,yT);g.lineTo(xH+nw/2,yH);g.lineTo(xH-nw/2,yH);g.closePath();g.fill();
+    }
+    g.fillStyle=engaged?'rgba(255,216,77,0.85)':(n.judged?'rgba(120,140,150,0.35)':info.col+'3D');
+    g.strokeStyle=info.col;g.lineWidth=Math.max(1.5,3*scH);
+    const rx=xH-nw/2,ry=yH-nh/2;
+    g.beginPath();g.roundRect(rx,ry,nw,nh,Math.min(10,nh/2));g.fill();g.stroke();
+    if(pHead>0.35&&!n.judged){
+      g.fillStyle='#eaf7ff';g.font='800 '+Math.round(Math.max(9,15*scH))+'px system-ui';g.textAlign='center';g.textBaseline='middle';
+      g.fillText(info.label,xH,yH+1);
+    }
+    g.restore();
+  }
+}
+function pcgTick(now){
+  if(!PCG||!PCG.playing)return;
+  PCG.raf=requestAnimationFrame(pcgTick);
+  const beatMs=60000/PCG.bpm;
+  /* beat clock + tick sound */
+  if(now>=PCG.nextBeatAt){const accent=(PCG.beatIdx%4===0);pcgBeatSound(accent);PCG.beatIdx++;PCG.nextBeatAt+=beatMs;if(PCG.nextBeatAt<now)PCG.nextBeatAt=now+beatMs;}
+  pcgEnsureChart(now);
+  /* spawn cues: coach voice + NEXT text (minimal) */
+  for(const n of PCG.notes){
+    if(!n.spawned&&now>=n.hitAt-beatMs*2){n.spawned=true;const info=pcgTypeInfo(n.type);pcgShowNext(info.next);pcgSay(info.say);}
+  }
+  /* character mirrors every command exactly on its hit time */
+  for(const n of PCG.notes){
+    if(!n.poseDone&&now>=n.hitAt){
+      n.poseDone=true;
+      if(n.type==='down')pcgSetPose('down',beatMs*0.85);
+      else if(n.type==='left')pcgSetPose('left',beatMs*0.8);
+      else if(n.type==='right')pcgSetPose('right',beatMs*0.8);
+      else if(n.type==='hold')pcgSetPose('hold',n.holdMs);
+    }
+    if(n.type==='hold'&&n.holding&&!n.judged&&now>=n.hitAt+n.holdMs){
+      PCG.holdNote=null;pcgCountHit(n,'perfect');
+    }
+    if(!n.judged&&now>n.hitAt+Math.min(310,beatMs*0.42)&&!(n.type==='hold'&&n.holding))pcgMiss(n);
+  }
+  if(PCG.poseUntil&&now>PCG.poseUntil){const w=document.getElementById('pcgCharWrap');if(w)w.dataset.pose='up';PCG.poseUntil=0;}
+  PCG.notes=PCG.notes.filter(n=>now<n.hitAt+n.holdMs+600);
+  pcgDraw(now);
+}
+function pcgStart(){
+  const ov=pcgEl();if(!ov)return;
+  try{if(!PCG||!PCG.ac)PCG.ac=new (window.AudioContext||window.webkitAudioContext)();if(PCG.ac.state==='suspended')PCG.ac.resume();}catch(e){}
+  try{speechSynthesis.getVoices();}catch(e){}
+  const now=performance.now(),beatMs=60000/70;
+  PCG.playing=true;PCG.reps=0;PCG.combo=0;PCG.maxCombo=0;PCG.perfects=0;PCG.misses=0;PCG.round=1;PCG.bpm=70;
+  PCG.notes=[];PCG.beatIdx=0;PCG.nextBeatAt=now+300;PCG.nextHitAt=now+beatMs*4;PCG.saved=false;PCG.holdNote=null;
+  const sb=document.getElementById('pcgStart'),eb=document.getElementById('pcgEnd'),res=document.getElementById('pcgResult');
+  if(sb)sb.disabled=true;if(eb)eb.disabled=false;if(res)res.hidden=true;
+  pcgResize();pcgPaintHud();pcgShowNext('NEXT: PUSH-UP DOWN');pcgSay('Down');
+  cancelAnimationFrame(PCG.raf);PCG.raf=requestAnimationFrame(pcgTick);
+}
+function pcgEnd(save){
+  if(!PCG)return;
+  const wasPlaying=PCG.playing;PCG.playing=false;
+  cancelAnimationFrame(PCG.raf);
+  try{speechSynthesis.cancel();}catch(e){}
+  const sb=document.getElementById('pcgStart'),eb=document.getElementById('pcgEnd');
+  if(sb)sb.disabled=false;if(eb)eb.disabled=true;
+  const w=document.getElementById('pcgCharWrap');if(w)w.dataset.pose='up';
+  if(wasPlaying&&PCG.reps>0&&!PCG.saved){
+    PCG.saved=true;
+    const p=pcgLocal(),tk=pcgDayKey(),at=new Date().toISOString();
+    if(!p.today||p.today.day!==tk)p.today={day:tk,reps:PCG.reps,at};else if(PCG.reps>p.today.reps)p.today={day:tk,reps:PCG.reps,at};
+    if(!p.best||PCG.reps>p.best.reps)p.best={reps:PCG.reps,at};
+    p.sessions=(p.sessions||0)+1;p.points=(p.points||0)+PCG.reps*10+PCG.perfects*5;
+    saveData();
+    try{SYNC.add('pushup_save',{id:mid('P'),reps:PCG.reps,combo:PCG.maxCombo,perfects:PCG.perfects,misses:PCG.misses});}catch(e){}
+    const res=document.getElementById('pcgResult');
+    if(res){res.hidden=false;res.innerHTML=`<b>${fa(PCG.reps)} تکرار</b><span>رکورد امروز: ${fa(p.today.reps)} · بهترین رکورد: ${fa(p.best?p.best.reps:0)} ${pcgMedal(p.today.reps)}</span>`;}
+    toast('رکورد چلنج ثبت شد 🏆 '+fa(PCG.reps)+' تکرار');
+    pcgPaintRecords();
+  }
+  pcgPaintHud();
+}
+function openPushGame(){
+  try{if(typeof closePlayer==='function')closePlayer();}catch(e){}
+  let ov=pcgEl();
+  if(ov){ov.classList.add('on');pcgResize();pcgPaintRecords();pcgRefreshMine();return;}
+  const k=pk();
+  ov=document.createElement('div');ov.id='pcgame';ov.className='pcg on';ov.setAttribute('dir','ltr');
+  ov.innerHTML=
+   '<img class="pcg-bgimg" src="'+AU('assets/game/gym_bg.jpg')+'" alt="">'+
+   '<canvas id="pcgCv"></canvas>'+
+   '<div class="pcg-top glass">'+
+     '<button type="button" class="pcg-x" id="pcgClose" aria-label="بستن">✕</button>'+
+     '<div class="pcg-title">PUSH-UP CHALLENGE<small>چلنج پوش‌آپ</small></div>'+
+     '<div class="pcg-rec" dir="rtl"><span>رکورد من <b id="pcgBest">—</b><small id="pcgBestD"></small></span><span>امروز <b id="pcgToday">۰</b></span><span id="pcgMedal" class="pcg-medal"></span></div>'+
+   '</div>'+
+   '<div class="pcg-hud"><div class="pcg-round">ROUND <b id="pcgRound">۱</b></div><div class="pcg-count num" id="pcgCount">۰</div><div class="pcg-combo" id="pcgCombo"></div></div>'+
+   '<div class="pcg-nextwrap"><div class="pcg-next" id="pcgNext">NEXT: PUSH-UP DOWN</div></div>'+
+   '<div class="pcg-judge" id="pcgJudge"></div>'+
+   '<div class="pcg-charwrap" id="pcgCharWrap" data-pose="up"><img id="pcgChar" src="'+AU('assets/game/char_'+k+'.png')+'" alt=""></div>'+
+   '<div class="pcg-zones">'+
+     '<button type="button" class="pcg-zone" data-lane="left"><b>◀</b>LEFT</button>'+
+     '<button type="button" class="pcg-zone mid" data-lane="center"><b>▼</b>DOWN</button>'+
+     '<button type="button" class="pcg-zone" data-lane="right"><b>▶</b>RIGHT</button>'+
+   '</div>'+
+   '<div class="pcg-bar glass"><button type="button" id="pcgStart" class="pcg-btn gold">START</button><button type="button" id="pcgEnd" class="pcg-btn" disabled>END</button><button type="button" id="pcgSound" class="pcg-btn sm" aria-label="صدا">♪</button></div>'+
+   '<div class="pcg-result" id="pcgResult" hidden></div>';
+  document.body.appendChild(ov);
+  PCG={playing:false,reps:0,combo:0,maxCombo:0,perfects:0,misses:0,round:1,bpm:70,notes:[],nextHitAt:0,nextBeatAt:0,beatIdx:0,raf:0,ac:null,ctx:null,W:0,H:0,holdNote:null,poseUntil:0,saved:false,jT:null};
+  ov.querySelector('#pcgClose').addEventListener('click',()=>{if(PCG&&PCG.playing)pcgEnd(true);ov.classList.remove('on');});
+  ov.querySelector('#pcgStart').addEventListener('click',pcgStart);
+  ov.querySelector('#pcgEnd').addEventListener('click',()=>pcgEnd(true));
+  ov.querySelector('#pcgSound').addEventListener('click',function(){S.data.set.sound=!S.data.set.sound;saveData();try{SYNC.add('settings_save',{sound:S.data.set.sound});}catch(e){}this.classList.toggle('off',!S.data.set.sound);if(!S.data.set.sound)try{speechSynthesis.cancel();}catch(e){}toast(S.data.set.sound?'صدا روشن شد':'صدا خاموش شد');});
+  const snd=ov.querySelector('#pcgSound');if(snd&&!S.data.set.sound)snd.classList.add('off');
+  ov.querySelectorAll('.pcg-zone').forEach(z=>{
+    const lane=z.dataset.lane;
+    z.addEventListener('pointerdown',e=>{e.preventDefault();pcgTap(lane);});
+    z.addEventListener('pointerup',()=>pcgRelease(lane));
+    z.addEventListener('pointerleave',()=>pcgRelease(lane));
+    z.addEventListener('pointercancel',()=>pcgRelease(lane));
+  });
+  document.addEventListener('keydown',pcgKey);
+  pcgResize();pcgPaintRecords();pcgRefreshMine();
+  requestAnimationFrame(()=>{pcgResize();pcgDraw(performance.now());});
+}
+function pcgKey(e){
+  const ov=pcgEl();if(!ov||!ov.classList.contains('on'))return;
+  if(e.key==='ArrowLeft'){pcgTap('left');}
+  else if(e.key==='ArrowRight'){pcgTap('right');}
+  else if(e.key==='ArrowDown'||e.key===' '){e.preventDefault();pcgTap('center');}
+  else if(e.key==='Escape'){const c=document.getElementById('pcgClose');if(c)c.click();}
+}
+function closePushGame(){const ov=pcgEl();if(ov&&PCG&&PCG.playing)pcgEnd(true);if(ov)ov.classList.remove('on');}
+window.__pcgame={
+  open:()=>openPushGame(),
+  pose:(n,ms)=>pcgSetPose(n,ms||900),
+  chart:()=>PCG?PCG.notes.filter(n=>!n.judged).slice(0,6).map(n=>({type:n.type,at:Math.round(n.hitAt-performance.now())})):[] ,
+  teleportHold:()=>{if(!PCG)return false;const n=PCG.notes.find(x=>!x.judged&&x.type==='hold');if(!n)return false;n.hitAt=performance.now()+250;n.spawned=true;return true;},
+  start:()=>pcgStart(),end:()=>pcgEnd(true),tap:lane=>pcgTap(lane,false),
+  state:()=>PCG?{playing:PCG.playing,reps:PCG.reps,combo:PCG.combo,perfects:PCG.perfects,misses:PCG.misses,round:PCG.round,bpm:PCG.bpm,open:!!(pcgEl()&&pcgEl().classList.contains('on'))}:null,
+  debugPerfect:()=>{if(!PCG||!PCG.playing)return false;const now=performance.now();let n=PCG.notes.find(x=>!x.judged&&x.type!=='hold')||PCG.notes.find(x=>!x.judged);if(!n){PCG.nextHitAt=now;pcgEnsureChart(now);n=PCG.notes.find(x=>!x.judged);}
+    if(!n)return false;n.hitAt=now;n.spawned=true;
+    if(n.type==='hold'){pcgSetPose('hold',n.holdMs);pcgCountHit(n,'perfect');}
+    else pcgTap(n.lane,true);
+    return true;}
+};
 </script>
 </body>
 </html>

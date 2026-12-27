@@ -1093,3 +1093,15 @@
  #aaOv2 .ov2-muscap{max-width:calc(100% - 4px);font-size:11px;line-height:1.7;text-align:center;white-space:normal}
 }
 
+
+/* Push-Up Challenge leaderboard table (v3.19.90) */
+#adminApp .aa-chwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#adminApp .aa-chtbl{width:100%;min-width:780px;border-collapse:collapse;font-size:13px}
+#adminApp .aa-chtbl th{text-align:right;color:var(--aa-t2);font-weight:700;font-size:12px;padding:9px 10px;border-bottom:1px solid var(--aa-bd);white-space:nowrap}
+#adminApp .aa-chtbl td{padding:10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle;white-space:nowrap}
+#adminApp .aa-chtbl td small{display:block;font-size:11px;margin-top:2px}
+#adminApp .aa-chtbl tbody tr:hover td{background:rgba(255,255,255,.03)}
+#adminApp .aa-chtbl tr.top1 td{background:rgba(217,168,78,.10)}
+#adminApp .aa-chtbl tr.top2 td{background:rgba(180,190,205,.06)}
+#adminApp .aa-chtbl tr.top3 td{background:rgba(205,127,50,.07)}
+@media print{#adminApp .aa-chtbl{min-width:0}#adminApp .aa-chtbl th,#adminApp .aa-chtbl td{white-space:normal}}
