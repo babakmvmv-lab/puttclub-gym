@@ -2845,7 +2845,7 @@ function intelGlobalHtml(){
  ).join('');
  const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
  return '<div class="aa-card ovx-intel-hero">'
- +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.82</span></div>'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.83</span></div>'
  +'<div class="ovx-intel-kpis">'
  +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
  +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
@@ -3467,8 +3467,17 @@ function ov2DeltaChip(dv){
  if(dv==null)return '<span class="aa-delta flat">—</span>';
  return dv>=0?'<span class="aa-delta up">▲ '+ov2N(dv)+'%</span>':'<span class="aa-delta dn">▼ '+ov2N(Math.abs(dv))+'%</span>';
 }
+const OV2_FIGS={man:['body-front.png','body-back.png'],woman:['body-f-front.png','body-f-back.png'],boy:['body-boy-front.png','body-boy-back.png'],girl:['body-girl-front.png','body-girl-back.png']};
+function ov2FigKind(r){
+ const p=(r&&r.profile)||{};
+ const fem=/زن|خانم|دختر|female/i.test(String(p.gender||''));
+ const ag=ageSafe(p.birth);
+ const kid=ag!=null&&ag<16;
+ return kid?(fem?'girl':'boy'):(fem?'woman':'man');
+}
 function ovDash2(r){
  const D=ov2Data(r),A=D.A,p=r.profile||{},u=r.username||ST.ovUser||'';
+ const figKind=ov2FigKind(r);const figF=ov2au('assets/ov2/'+OV2_FIGS[figKind][0]);const figB=ov2au('assets/ov2/'+OV2_FIGS[figKind][1]);
  const en=ov2Lang()==='en';
  const lang=ov2Lang();
  /* header bits */
@@ -3552,8 +3561,8 @@ function ovDash2(r){
  +'<img class="ov2-bgimg" src="'+ov2au('assets/ov2/bg.webp')+'" alt="" aria-hidden="true">'
  +'<div class="ov2-vignette" aria-hidden="true"></div><div class="ov2-figlight" aria-hidden="true"></div>'
  /* figures */
- +'<figure class="figure figBack" aria-label="'+E(ov2T('نمای پشت بدن','Back view'))+'"><img class="body" src="'+ov2au('assets/ov2/body-back.png')+'" alt=""><canvas class="ov2-glow" data-side="back" data-glow=\''+JSON.stringify(D.glow)+'\'></canvas><div class="figshadow" aria-hidden="true"></div><div class="reflWrap" aria-hidden="true"><img class="refl" src="'+ov2au('assets/ov2/body-back.png')+'" alt=""></div></figure>'
- +'<figure class="figure figFront" aria-label="'+E(ov2T('نمای جلوی بدن','Front view'))+'"><img class="body" src="'+ov2au('assets/ov2/body-front.png')+'" alt=""><canvas class="ov2-glow" data-side="front" data-glow=\''+JSON.stringify(D.glow)+'\'></canvas><div class="figshadow" aria-hidden="true"></div><div class="reflWrap" aria-hidden="true"><img class="refl" src="'+ov2au('assets/ov2/body-front.png')+'" alt=""></div></figure>'
+ +'<figure class="figure figBack" aria-label="'+E(ov2T('نمای پشت بدن','Back view'))+'"><img class="body" src="'+figB+'" alt=""><canvas class="ov2-glow" data-side="back" data-glow=\''+JSON.stringify(D.glow)+'\'></canvas><div class="figshadow" aria-hidden="true"></div><div class="reflWrap" aria-hidden="true"><img class="refl" src="'+figB+'" alt=""></div></figure>'
+ +'<figure class="figure figFront" aria-label="'+E(ov2T('نمای جلوی بدن','Front view'))+'"><img class="body" src="'+figF+'" alt=""><canvas class="ov2-glow" data-side="front" data-glow=\''+JSON.stringify(D.glow)+'\'></canvas><div class="figshadow" aria-hidden="true"></div><div class="reflWrap" aria-hidden="true"><img class="refl" src="'+figF+'" alt=""></div></figure>'
  +(musCap?'<div class="ov2-muscap">'+musCap+'</div>':'')
  +'<div class="figDots" aria-hidden="true"><span class="fdot on" data-aa="ov2fig" data-side="front"></span><span class="fdot" data-aa="ov2fig" data-side="back"></span></div>'
  /* header */
