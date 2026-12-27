@@ -3,7 +3,7 @@
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.91'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.92'};
 /*GEO*/
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -458,7 +458,7 @@ function vSummary(){
   if(can('gym.progress.meas')&&(measAgeDays>14||!hasHeight))sec.push(`
   <div class="sec"><div class="card tap act" data-act="mnew" style="padding:14px 16px">
    <div class="mc" style="font-size:13px;line-height:2"><b>ثبت اندازه‌گیری هفتگی</b><br>${hasHeight?(measAgeDays>900?'هنوز اندازه‌گیری‌ای ثبت نکرده‌ای.':'آخرین اندازه‌گیری '+nf(measAgeDays)+' روز پیش بوده است.'):'قدت هنوز ثبت نشده است؛ یک بار قد و وزن را کامل ثبت کن تا تحلیل‌های بدنی در پنل مربی کامل شوند.'} فقط وزن کافی است و کمتر از یک دقیقه طول می‌کشد.</div>
-   <div style="margin-top:10px"><span class="btn-gold" style="display:inline-block;padding:9px 18px;border-radius:12px;font-weight:800">ثبت اندازه‌گیری ←</span></div>
+   <div style="margin-top:10px"><span class="btn-gold" style="display:inline-flex;width:auto;height:auto;padding:9px 18px;border-radius:999px;font-size:13.5px;line-height:1.4;white-space:nowrap">ثبت اندازه‌گیری ←</span></div>
   </div></div>`);
   const _pu=(typeof pcgLocal==='function')?pcgLocal():null;
   const _puBest=_pu&&_pu.best?+_pu.best.reps:0,_puToday=_pu&&_pu.today?+_pu.today.reps:0;
@@ -471,7 +471,7 @@ function vSummary(){
       <div class="pcg-card-tx"><b>چلنج پوش‌آپ 🏆</b>
        <span>با ریتم و صدای مربی شنا بزن؛ کاراکتر هم‌زمان با تو حرکت می‌کند و رکوردت هر روز ثبت می‌شود.</span>
        <div class="pcg-card-stats"><span>رکورد من <b class="num">${_puBest?nf(_puBest):'—'}</b></span><span>امروز <b class="num">${nf(_puToday)}</b></span><span>${esc((typeof pcgMedal==='function')?pcgMedal(_puToday):'')}</span></div>
-       <span class="pcg-card-btn">شروع بازی ▸</span>
+       <span class="btn-gold pcg-card-btn">شروع بازی ←</span>
       </div>
     </div></div></div>`);
   if(can('gym.summary.metrics'))sec.push(`
