@@ -1929,7 +1929,7 @@ body.ipfull .w2-slotwrap{overflow:visible}
    Auth: Supabase (same accounts as the academy panel — password changes / new users apply automatically).
    Data: dedicated database (schema «gym») through the single server gateway rpc/gym_api; device copy + offline queue.
    Access: «اشتراک‌ها ← ماتریس دسترسی ← باشگاه پات کلاب» per plan, enforced on the server and mirrored in the UI. */
-const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.85'};
+const CFG={url:'https://iultwqtzvrysugfxwshw.supabase.co',key:'sb_publishable_058vN6QjD4sUC9Mam5izUg__vjKt9d0',domain:'members.puttclub.ir',ver:'3.19.86'};
 const GEO={"m":{"c":[0.1715,0.8465],"top":0.1784,"neck":[0.2733,0.4562,0.5425],"chest":[0.3353,0.385,0.615],"waist":[0.4289,0.405,0.5938],"hip":[0.5043,0.3812,0.6162],"biceps":[0.3645,0.32,0.374],"forearm":[0.4396,0.305,0.3575],"thigh":[0.5538,0.505,0.625],"calf":[0.6879,0.5312,0.6075]},"f":{"c":[0.166,0.8438],"top":0.1729,"neck":[0.288,0.465,0.5337],"chest":[0.3397,0.41,0.59],"waist":[0.4155,0.43,0.5687],"hip":[0.4857,0.39,0.6088],"biceps":[0.3664,0.3475,0.4],"forearm":[0.4333,0.3225,0.3675],"thigh":[0.5393,0.505,0.6125],"calf":[0.6821,0.54,0.6075]},"g":{"c":[0.1924,0.8479],"top":0.1993,"neck":[0.2914,0.4637,0.535],"chest":[0.343,0.405,0.595],"waist":[0.4187,0.4188,0.5813],"hip":[0.4888,0.395,0.6025],"biceps":[0.368,0.355,0.4075],"forearm":[0.4373,0.33,0.3725],"thigh":[0.5424,0.5038,0.6062],"calf":[0.6869,0.535,0.6062]},"t":{"c":[0.1931,0.8465],"top":0.2,"neck":[0.2955,0.4662,0.5325],"chest":[0.3548,0.38,0.62],"waist":[0.4444,0.3937,0.605],"hip":[0.5165,0.3912,0.6075],"biceps":[0.3825,0.3325,0.4],"forearm":[0.4545,0.31,0.3663],"thigh":[0.564,0.5012,0.615],"calf":[0.6922,0.525,0.6112]}};
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const fa=v=>String(v).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -2687,7 +2687,7 @@ function finish(){
 /* ---------- offline package: all heavy files (3D player + images) live in IndexedDB.
    Downloaded once via the «بروزرسانی» screen; later only changed files (by hash) are fetched.
    version.json is always read fresh (no cache), so a new release is detected immediately. ---------- */
-const PKG={code:'ee871ddbb5',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_arms_f.webp":["48b0961d3d",80178],"assets/cat_arms_g.webp":["91d4740a81",82918],"assets/cat_arms_m.webp":["55f102d26a",63266],"assets/cat_arms_t.webp":["1e46f36fdc",81464],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_back_f.webp":["a7905e7866",131794],"assets/cat_back_g.webp":["b49818377c",97760],"assets/cat_back_m.webp":["7eedda9928",48740],"assets/cat_back_t.webp":["1fbb7b538c",139886],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_chest_f.webp":["358b698849",122808],"assets/cat_chest_g.webp":["47765b151f",100462],"assets/cat_chest_m.webp":["f3272672fa",49214],"assets/cat_chest_t.webp":["ec98fb7244",97432],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_core_f.webp":["a72b712491",68160],"assets/cat_core_g.webp":["50bc152f69",72382],"assets/cat_core_m.webp":["5e15fdfe18",108148],"assets/cat_core_t.webp":["06da9399d6",82482],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_golf_f.webp":["0e939a2a82",130810],"assets/cat_golf_g.webp":["8bb68586af",85512],"assets/cat_golf_m.webp":["2c54535d96",59480],"assets/cat_golf_t.webp":["59fa8c2211",83182],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_f.webp":["8a7a499154",118686],"assets/cat_lower_body_g.webp":["553d2dd046",98406],"assets/cat_lower_body_m.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_t.webp":["f7e7335a3d",116696],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_neck_f.webp":["ed6d3d92da",75562],"assets/cat_neck_g.webp":["b674ad0d58",85044],"assets/cat_neck_m.webp":["b7e0720f95",66804],"assets/cat_neck_t.webp":["08972b6def",92136],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/cat_shoulders_f.webp":["9779997e46",118886],"assets/cat_shoulders_g.webp":["7de743b516",107290],"assets/cat_shoulders_m.webp":["ad485f98df",64958],"assets/cat_shoulders_t.webp":["dc454223e3",127640],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["5068a8886a",244666],"assets/poster_M10.jpg":["f91aef05fb",293889],"assets/poster_M11.jpg":["dc642aed73",300653],"assets/poster_M12.jpg":["5c87777aca",252605],"assets/poster_M13.jpg":["5701e37e7e",302165],"assets/poster_M14.jpg":["40da4b68c9",236320],"assets/poster_M15.jpg":["5b518878ba",299947],"assets/poster_P01.jpg":["4de816e9d0",204519],"assets/poster_W06.jpg":["d0939a367f",245071],"assets/poster_W07.jpg":["8a6bc0016c",262100],"assets/poster_W08.jpg":["9da015ade7",222122],"assets/poster_W09.jpg":["73b2ea917d",287490],"assets/poster_W10.jpg":["fb55ddd31b",251426],"assets/poster_W11.jpg":["bc3ef5d593",224606],"assets/poster_W12.jpg":["24e7c3788a",247816],"assets/poster_W13.jpg":["654966c062",257367],"assets/poster_W14.jpg":["b7f894bc1a",194883],"assets/poster_W15.jpg":["1da90db2be",189497],"assets/poster_W16.jpg":["58fa7047ac",243654],"assets/poster_W17.jpg":["3817bf9303",249688],"assets/audio/back1.mp3":["2c9e477fbc",17901],"assets/audio/back2.mp3":["dc49b3f755",16461],"assets/audio/back3.mp3":["fc5ad306fe",18189],"assets/audio/chest1.mp3":["da90dd9767",17421],"assets/audio/chest2.mp3":["318f3393cc",20301],"assets/audio/chest3.mp3":["9356261730",17421],"assets/audio/go.mp3":["0c9778eb84",5613],"assets/audio/leg2.mp3":["5ca811b4e0",14061],"assets/audio/leg3.mp3":["1d938fe0c2",16461],"assets/audio/mot1.mp3":["730f38f151",11469],"assets/audio/mot2.mp3":["f19ce804e3",7053],"assets/audio/mot3.mp3":["1084e46104",10989],"assets/audio/mot4.mp3":["5f385442f2",10701],"assets/audio/mot5.mp3":["68f43b4b09",6861],"assets/audio/mot6.mp3":["1da337917b",8109],"assets/audio/n1.mp3":["3ba7447611",5421],"assets/audio/n2.mp3":["66c6c3af53",4461],"assets/audio/n3.mp3":["8716a2b44f",4653],"assets/audio/n4.mp3":["8c3fe83162",6093],"assets/audio/n5.mp3":["1f3e40ea15",6189],"assets/audio/pause1.mp3":["4f2026e2b5",9741],"assets/audio/pause2.mp3":["34a92740c9",5613],"assets/audio/pause3.mp3":["adc68aba11",11853],"assets/audio/pause4.mp3":["4bfdef3d21",10413],"assets/audio/ready.mp3":["02d9998ab3",8781],"assets/audio/twoleft.mp3":["7442b75870",8781],"assets/ov2/bg.webp":["7dcbc1d2a7",207504],"assets/ov2/body-back.png":["ff6c897576",1261650],"assets/ov2/body-boy-back.png":["342d7dc565",1105685],"assets/ov2/body-boy-front.png":["cc4b1c0681",1039164],"assets/ov2/body-f-back.png":["5f5676ace1",1043256],"assets/ov2/body-f-front.png":["2772faaba5",1131256],"assets/ov2/body-front.png":["310c1244aa",1377034],"assets/ov2/body-girl-back.png":["68c3ec6d0a",1034876],"assets/ov2/body-girl-front.png":["e06cf8eaa3",837976],"play/bench-press.html":["8fe9d0738a",18401646]}};   // what THIS build expects: {path:[hash,bytes]}
+const PKG={code:'fe6c8c4b58',files:{"assets/cat_arms.webp":["55f102d26a",63266],"assets/cat_arms_f.webp":["48b0961d3d",80178],"assets/cat_arms_g.webp":["91d4740a81",82918],"assets/cat_arms_m.webp":["55f102d26a",63266],"assets/cat_arms_t.webp":["1e46f36fdc",81464],"assets/cat_back.webp":["7eedda9928",48740],"assets/cat_back_f.webp":["a7905e7866",131794],"assets/cat_back_g.webp":["b49818377c",97760],"assets/cat_back_m.webp":["7eedda9928",48740],"assets/cat_back_t.webp":["1fbb7b538c",139886],"assets/cat_chest.webp":["f3272672fa",49214],"assets/cat_chest_f.webp":["358b698849",122808],"assets/cat_chest_g.webp":["47765b151f",100462],"assets/cat_chest_m.webp":["f3272672fa",49214],"assets/cat_chest_t.webp":["ec98fb7244",97432],"assets/cat_core.webp":["a72b712491",68160],"assets/cat_core_f.webp":["a72b712491",68160],"assets/cat_core_g.webp":["50bc152f69",72382],"assets/cat_core_m.webp":["5e15fdfe18",108148],"assets/cat_core_t.webp":["06da9399d6",82482],"assets/cat_golf.webp":["2c54535d96",59480],"assets/cat_golf_f.webp":["0e939a2a82",130810],"assets/cat_golf_g.webp":["8bb68586af",85512],"assets/cat_golf_m.webp":["2c54535d96",59480],"assets/cat_golf_t.webp":["59fa8c2211",83182],"assets/cat_lower_body.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_f.webp":["8a7a499154",118686],"assets/cat_lower_body_g.webp":["553d2dd046",98406],"assets/cat_lower_body_m.webp":["4d5a48e3bc",69428],"assets/cat_lower_body_t.webp":["f7e7335a3d",116696],"assets/cat_neck.webp":["3bb5a4fb50",13186],"assets/cat_neck_f.webp":["ed6d3d92da",75562],"assets/cat_neck_g.webp":["b674ad0d58",85044],"assets/cat_neck_m.webp":["b7e0720f95",66804],"assets/cat_neck_t.webp":["08972b6def",92136],"assets/cat_shoulders.webp":["ad485f98df",64958],"assets/cat_shoulders_f.webp":["9779997e46",118886],"assets/cat_shoulders_g.webp":["7de743b516",107290],"assets/cat_shoulders_m.webp":["ad485f98df",64958],"assets/cat_shoulders_t.webp":["dc454223e3",127640],"assets/char_f.webp":["326645c006",22984],"assets/char_g.webp":["805bca5502",17514],"assets/char_m.webp":["4170c929e5",22554],"assets/char_t.webp":["4d49a2fa85",17514],"assets/emblem.webp":["29e71430d3",21908],"assets/fig_f.webp":["77586a7673",43538],"assets/fig_g.webp":["530ce1b1e3",44704],"assets/fig_m.webp":["92681f689c",47966],"assets/fig_t.webp":["789adf5f6a",40898],"assets/hero_f.webp":["973480eaff",59702],"assets/hero_g.webp":["9225372574",57616],"assets/hero_m.webp":["d1c71f0c02",65422],"assets/hero_t.webp":["77e9c813c8",56022],"assets/login_bg.webp":["2d8bbd2610",64828],"assets/login_s.webp":["b3f3090d37",16034],"assets/logo_full.webp":["4c4c817c1d",79318],"assets/mus_f.webp":["815df16c5b",68116],"assets/mus_g.webp":["ba58895d1c",66726],"assets/mus_m.webp":["189a5cc465",75928],"assets/mus_t.webp":["ca3d310694",74536],"assets/poster_M09.jpg":["5068a8886a",244666],"assets/poster_M10.jpg":["f91aef05fb",293889],"assets/poster_M11.jpg":["dc642aed73",300653],"assets/poster_M12.jpg":["5c87777aca",252605],"assets/poster_M13.jpg":["5701e37e7e",302165],"assets/poster_M14.jpg":["40da4b68c9",236320],"assets/poster_M15.jpg":["5b518878ba",299947],"assets/poster_P01.jpg":["4de816e9d0",204519],"assets/poster_W06.jpg":["d0939a367f",245071],"assets/poster_W07.jpg":["8a6bc0016c",262100],"assets/poster_W08.jpg":["9da015ade7",222122],"assets/poster_W09.jpg":["73b2ea917d",287490],"assets/poster_W10.jpg":["fb55ddd31b",251426],"assets/poster_W11.jpg":["bc3ef5d593",224606],"assets/poster_W12.jpg":["24e7c3788a",247816],"assets/poster_W13.jpg":["654966c062",257367],"assets/poster_W14.jpg":["b7f894bc1a",194883],"assets/poster_W15.jpg":["1da90db2be",189497],"assets/poster_W16.jpg":["58fa7047ac",243654],"assets/poster_W17.jpg":["3817bf9303",249688],"assets/audio/back1.mp3":["2c9e477fbc",17901],"assets/audio/back2.mp3":["dc49b3f755",16461],"assets/audio/back3.mp3":["fc5ad306fe",18189],"assets/audio/chest1.mp3":["da90dd9767",17421],"assets/audio/chest2.mp3":["318f3393cc",20301],"assets/audio/chest3.mp3":["9356261730",17421],"assets/audio/go.mp3":["0c9778eb84",5613],"assets/audio/leg2.mp3":["5ca811b4e0",14061],"assets/audio/leg3.mp3":["1d938fe0c2",16461],"assets/audio/mot1.mp3":["730f38f151",11469],"assets/audio/mot2.mp3":["f19ce804e3",7053],"assets/audio/mot3.mp3":["1084e46104",10989],"assets/audio/mot4.mp3":["5f385442f2",10701],"assets/audio/mot5.mp3":["68f43b4b09",6861],"assets/audio/mot6.mp3":["1da337917b",8109],"assets/audio/n1.mp3":["3ba7447611",5421],"assets/audio/n2.mp3":["66c6c3af53",4461],"assets/audio/n3.mp3":["8716a2b44f",4653],"assets/audio/n4.mp3":["8c3fe83162",6093],"assets/audio/n5.mp3":["1f3e40ea15",6189],"assets/audio/pause1.mp3":["4f2026e2b5",9741],"assets/audio/pause2.mp3":["34a92740c9",5613],"assets/audio/pause3.mp3":["adc68aba11",11853],"assets/audio/pause4.mp3":["4bfdef3d21",10413],"assets/audio/ready.mp3":["02d9998ab3",8781],"assets/audio/twoleft.mp3":["7442b75870",8781],"assets/ov2/bg.webp":["7dcbc1d2a7",207504],"assets/ov2/body-back.png":["ff6c897576",1261650],"assets/ov2/body-boy-back.png":["342d7dc565",1105685],"assets/ov2/body-boy-front.png":["cc4b1c0681",1039164],"assets/ov2/body-f-back.png":["5f5676ace1",1043256],"assets/ov2/body-f-front.png":["2772faaba5",1131256],"assets/ov2/body-front.png":["310c1244aa",1377034],"assets/ov2/body-girl-back.png":["68c3ec6d0a",1034876],"assets/ov2/body-girl-front.png":["e06cf8eaa3",837976],"play/bench-press.html":["8fe9d0738a",18401646]}};   // what THIS build expects: {path:[hash,bytes]}
 const PK={db:null,urls:{},meta:LS.get('pcgym.pkg')||{},checked:0,busy:false};
 function pkDB(){return PK.db||(PK.db=new Promise((ok,no)=>{const r=indexedDB.open('pcgym-pkg',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);}));}
 async function pkTx(mode,fn){const db=await pkDB();return new Promise((ok,no)=>{const t=db.transaction('f',mode),st=t.objectStore('f');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error);});}
@@ -10336,7 +10336,7 @@ function intelGlobalHtml(){
  ).join('');
  const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
  return '<div class="aa-card ovx-intel-hero">'
- +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.85</span></div>'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.86</span></div>'
  +'<div class="ovx-intel-kpis">'
  +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
  +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
@@ -10738,8 +10738,8 @@ const OV2IC={
 function ov2au(p){try{if(typeof AU==='function')return AU(p);}catch(e){}return p;}
 /* muscle glow spots on the silver figures: [cx%, cy%, radius% of width] */
 const OV2_SPOTS={
- front:{neck:[[50,14.5,5.5,0,1.2]],pec:[[40.5,27,12.5,-10,.72],[59.5,27,12.5,10,.72]],deltA:[[29.5,24,7,0,1.15],[70.5,24,7,0,1.15]],biceps:[[26,34,6.2,6,1.7],[74,34,6.2,-6,1.7],[26,40,5.6,6,1.7],[74,40,5.6,-6,1.7]],forearm:[[22,45.5,5.8,5,1.8],[78,45.5,5.8,-5,1.8]],serratus:[[36.5,33,5.5,18,1.25],[63.5,33,5.5,-18,1.25]],abs:[[50,37.5,10.5,0,1.45]],oblique:[[38.5,42,6.5,14,1.5],[61.5,42,6.5,-14,1.5]],adductor:[[45.8,55,5.8,-16,1.6],[54.2,55,5.8,16,1.6]],quads:[[40.5,54.5,10.5,3,1.85],[59.5,54.5,10.5,-3,1.85],[40.5,64,9.5,2,1.8],[59.5,64,9.5,-2,1.8]],tibialis:[[43,78,6.2,0,1.8],[57,78,6.2,0,1.8]]},
- back:{neck:[[50,14.5,5.5,0,1.2]],traps:[[50,23.5,12.5,0,.68]],deltP:[[29.5,25,7,0,1.15],[70.5,25,7,0,1.15]],cuff:[[35.5,28.5,5.2,24,1.2],[64.5,28.5,5.2,-24,1.2]],triceps:[[26,34,6.4,6,1.75],[74,34,6.4,-6,1.75],[26,40,5.8,6,1.7],[74,40,5.8,-6,1.7]],forearm:[[22.5,46,5.8,5,1.8],[77.5,46,5.8,-5,1.8]],lats:[[40.5,38,11.5,13,1.65],[59.5,38,11.5,-13,1.65]],erector:[[50,40,6.2,0,2.0]],glutes:[[40.5,48.5,9.8,9,1.25],[59.5,48.5,9.8,-9,1.25]],hams:[[40.5,62,9.8,2,1.9],[59.5,62,9.8,-2,1.9]],calves:[[43,75.5,6.6,0,1.55],[57,75.5,6.6,0,1.55]]}
+ front:{neck:[[50,14.5,5.5,0,1.2]],pec:[[40.5,27,13.5,-10,.72],[59.5,27,13.5,10,.72]],deltA:[[29.5,24.5,8,0,1.2],[70.5,24.5,8,0,1.2]],biceps:[[26,32,7.6,6,1.7],[74,32,7.6,-6,1.7],[26,37.5,7.2,6,1.7],[74,37.5,7.2,-6,1.7],[26,42.5,6.8,6,1.6],[74,42.5,6.8,-6,1.6],[26,47,6.2,6,1.6],[74,47,6.2,-6,1.6]],forearm:[[22,45.5,7,5,1.8],[78,45.5,7,-5,1.8],[22,50.5,6.4,5,1.7],[78,50.5,6.4,-5,1.7],[22,55,5.8,5,1.6],[78,55,5.8,-5,1.6]],serratus:[[36.5,33,5.5,18,1.25],[63.5,33,5.5,-18,1.25]],abs:[[50,37.5,10.5,0,1.45]],oblique:[[38.5,42,6.5,14,1.5],[61.5,42,6.5,-14,1.5]],adductor:[[45.8,55,5.8,-16,1.6],[54.2,55,5.8,16,1.6]],quads:[[40.5,54,11,3,1.85],[59.5,54,11,-3,1.85],[40.5,61,10.5,2,1.8],[59.5,61,10.5,-2,1.8],[40.5,67.5,9.5,2,1.7],[59.5,67.5,9.5,-2,1.7]],tibialis:[[43,78,6.2,0,1.8],[57,78,6.2,0,1.8]]},
+ back:{neck:[[50,14.5,5.5,0,1.2]],traps:[[50,23.5,12.5,0,.68]],deltP:[[29.5,25.5,8,0,1.2],[70.5,25.5,8,0,1.2]],cuff:[[35.5,28.5,5.2,24,1.2],[64.5,28.5,5.2,-24,1.2]],triceps:[[26,32,7.8,6,1.75],[74,32,7.8,-6,1.75],[26,37.5,7.4,6,1.7],[74,37.5,7.4,-6,1.7],[26,42.5,7,6,1.6],[74,42.5,7,-6,1.6],[26,47,6.4,6,1.6],[74,47,6.4,-6,1.6]],forearm:[[22.5,45.5,7,5,1.8],[77.5,45.5,7,-5,1.8],[22.5,50.5,6.4,5,1.7],[77.5,50.5,6.4,-5,1.7],[22.5,55,5.8,5,1.6],[77.5,55,5.8,-5,1.6]],lats:[[40.5,38,12.8,13,1.65],[59.5,38,12.8,-13,1.65]],erector:[[50,40,6.2,0,2.0]],glutes:[[40.5,48.5,9.8,9,1.25],[59.5,48.5,9.8,-9,1.25]],hams:[[40.5,61,10.2,2,1.9],[59.5,61,10.2,-2,1.9],[40.5,68,9.4,2,1.8],[59.5,68,9.4,-2,1.8]],calves:[[43,75.5,6.6,0,1.55],[57,75.5,6.6,0,1.55]]}
 };
 function ov2Program(r){
  const code=r&&r.assigned&&r.assigned.code?String(r.assigned.code):'';
@@ -11161,21 +11161,6 @@ function ov2Fit(){
  wrap.style.height=(1086*s)+'px';
 }
 const OV2_REDUCED=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function ov2FlameTongue(o,x,yBase,w,h,t,seed,alpha){
- const sway=Math.sin(t*.004+seed*1.7)*w*.38+Math.sin(t*.011+seed*3.1)*w*.16;
- const tipx=x+sway,tipy=yBase-h*(.84+.16*Math.sin(t*.0075+seed*2.3));
- o.beginPath();
- o.moveTo(x-w/2,yBase);
- o.quadraticCurveTo(x-w*.26,yBase-h*.55,tipx,tipy);
- o.quadraticCurveTo(x+w*.26,yBase-h*.55,x+w/2,yBase);
- o.closePath();
- const g=o.createLinearGradient(0,yBase,0,tipy);
- g.addColorStop(0,'rgba(255,226,130,'+alpha.toFixed(2)+')');
- g.addColorStop(.35,'rgba(255,170,45,'+(alpha*.92).toFixed(2)+')');
- g.addColorStop(.72,'rgba(255,84,10,'+(alpha*.55).toFixed(2)+')');
- g.addColorStop(1,'rgba(255,60,0,0)');
- o.fillStyle=g;o.fill();
-}
 function ov2DrawGlowT(cv,t){
  const W=cv.offsetWidth,H=cv.offsetHeight;if(!W||!H)return;
  const fig=cv.parentElement;const img=fig?fig.querySelector('img.body'):null;
@@ -11194,60 +11179,84 @@ function ov2DrawGlowT(cv,t){
  Object.keys(spots).forEach(code=>{
   const inten=+data[code]||0;if(inten<=0.02)return;
   hot.push([code,inten]);
-  const a=.30+.68*inten;
   spots[code].forEach(sp=>{
    const cx=rx+sp[0]/100*rw,cy=ry+sp[1]/100*rh,r=sp[2]/100*rw;
-   const rot=(sp[3]||0)*Math.PI/180,asp=sp[4]||1;
-   drawList.push({cx:cx,cy:cy,r:r,rot:rot,asp:asp,inten:inten});
-   o.save();o.translate(cx,cy);o.rotate(rot);o.scale(1,asp);
-   const g=o.createRadialGradient(0,0,0,0,0,r);
-   g.addColorStop(0,'rgba(255,64,8,'+Math.min(.97,a).toFixed(2)+')');
-   g.addColorStop(.45,'rgba(255,105,10,'+(a*.85).toFixed(2)+')');
-   g.addColorStop(.75,'rgba(255,160,30,'+(a*.40).toFixed(2)+')');
-   g.addColorStop(1,'rgba(255,150,30,0)');
-   o.fillStyle=g;o.beginPath();o.arc(0,0,r,0,7);o.fill();
-   o.restore();
+   drawList.push({cx:cx,cy:cy,r:r,rot:(sp[3]||0)*Math.PI/180,asp:sp[4]||1,inten:inten});
   });
  });
- /* flame tongues above the heated base (additive so they read as fire) */
- o.globalCompositeOperation='lighter';
+ /* 1) heated muscle color fill — fiery ramp, brighter core at muscle belly */
+ drawList.forEach(d=>{
+  const A=Math.min(.97,.60+.38*d.inten);
+  o.save();o.translate(d.cx,d.cy);o.rotate(d.rot);o.scale(1,d.asp);
+  const g=o.createRadialGradient(0,0,0,0,0,d.r);
+  g.addColorStop(0,'rgba(255,196,84,'+A.toFixed(2)+')');
+  g.addColorStop(.35,'rgba(255,120,18,'+(A*.92).toFixed(2)+')');
+  g.addColorStop(.65,'rgba(235,62,4,'+(A*.78).toFixed(2)+')');
+  g.addColorStop(.88,'rgba(180,32,2,'+(A*.42).toFixed(2)+')');
+  g.addColorStop(1,'rgba(160,30,0,0)');
+  o.fillStyle=g;o.beginPath();o.arc(0,0,d.r,0,7);o.fill();
+  o.restore();
+ });
+ /* 2) muscle fiber texture — fine wavy striations along the muscle, gently shimmering */
  drawList.forEach(d=>{
   o.save();o.translate(d.cx,d.cy);o.rotate(d.rot);o.scale(1,d.asp);
-  const nT=Math.max(2,Math.round((2+d.inten*6)*Math.min(1.7,d.r/24)));
-  const fh=d.r*(.85+1.3*d.inten), fa=Math.min(.95,.38+.58*d.inten);
-  for(let i=0;i<nT;i++){
-   const fx=(i/(nT-1||1)-.5)*d.r*1.2;
-   ov2FlameTongue(o,fx,d.r*.55,d.r*.34,fh*(0.7+0.3*Math.sin(i*2.39+d.cx)),t,d.cx*.13+d.cy*.07+i*1.71,fa);
+  const n=Math.max(6,Math.min(20,Math.round(d.r/3.1)));
+  const ph=d.cx*.37+d.cy*.11;
+  for(let k=-n;k<=n;k++){
+   const fx=k*(d.r*.82/n);
+   const edge=1-Math.abs(k)/n;
+   const bright=(k%2===0);
+   const aBase=(bright?.27:.34)*edge*(.35+.65*d.inten);
+   const shim=OV2_REDUCED?1:(.8+.2*Math.sin(t*.0022+ph+k*1.37));
+   o.strokeStyle=bright?('rgba(255,196,84,'+(aBase*shim).toFixed(3)+')'):('rgba(110,12,0,'+(aBase*shim).toFixed(3)+')');
+   o.lineWidth=bright?1.5:1.1;
+   o.beginPath();
+   const y0=-d.r*.86*Math.sqrt(Math.max(0.05,1-(fx/d.r)*(fx/d.r))),y1=d.r*.86*Math.sqrt(Math.max(0.05,1-(fx/d.r)*(fx/d.r)));
+   for(let yy=y0;yy<=y1;yy+=d.r*.16){
+    const xx=fx+Math.sin(yy*.045+t*.0016+ph+k*1.9)*1.4;
+    if(yy===y0)o.moveTo(xx,yy);else o.lineTo(xx,yy);
+   }
+   o.stroke();
   }
   o.restore();
  });
- o.globalCompositeOperation='source-over';
- /* live embers drifting up from hot muscles */
+ /* 3) molten core pulse (additive, subtle) */
+ o.globalCompositeOperation='lighter';
+ drawList.forEach(d=>{
+  const pulse=OV2_REDUCED?1:(.82+.18*Math.sin(t*.0031+d.cx*.21+d.cy*.13));
+  const A=(.08+.22*d.inten)*pulse;
+  o.save();o.translate(d.cx,d.cy);o.rotate(d.rot);o.scale(1,d.asp*.62);
+  const g=o.createRadialGradient(0,0,0,0,0,d.r*.55);
+  g.addColorStop(0,'rgba(255,216,120,'+A.toFixed(2)+')');
+  g.addColorStop(1,'rgba(255,160,40,0)');
+  o.fillStyle=g;o.beginPath();o.arc(0,0,d.r*.55,0,7);o.fill();
+  o.restore();
+ });
+ /* 4) sparse embers drifting up */
  if(!OV2_REDUCED){
   if(!cv._embers)cv._embers=[];
   const em=cv._embers,dt=Math.min(.05,Math.max(0,(t-(cv._lt||t))/1000));cv._lt=t;
-  const spawnBudget=hot.reduce((acc,h)=>acc+h[1],0)*22*dt + (dt===0?0:Math.random()*2);
-  let guard=spawnBudget>0?Math.ceil(spawnBudget):0;
-  while(guard-->0&&hot.length&&em.length<150){
+  let guard=Math.ceil(hot.reduce((acc,h)=>acc+h[1],0)*13*dt);
+  while(guard-->0&&hot.length&&em.length<110){
    const h=hot[Math.floor(Math.random()*hot.length)];
    const spList=spots[h[0]]||[];const sp=spList[Math.floor(Math.random()*spList.length)];if(!sp)break;
    const cx=rx+sp[0]/100*rw,cy=ry+sp[1]/100*rh,r=sp[2]/100*rw;
-   em.push({x:cx+(Math.random()-.5)*r*1.1,y:cy+r*(Math.random()*.5),vy:-(22+Math.random()*38)*(0.5+h[1]),vx:(Math.random()-.5)*10,life:0,max:.7+Math.random()*1.1,sz:.8+Math.random()*1.7});
+   em.push({x:cx+(Math.random()-.5)*r*1.1,y:cy+r*(Math.random()*.5),vy:-(20+Math.random()*34)*(0.5+h[1]),vx:(Math.random()-.5)*9,life:0,max:.7+Math.random()*1.1,sz:.7+Math.random()*1.4});
   }
-  o.globalCompositeOperation='lighter';
   for(let i=em.length-1;i>=0;i--){
    const e=em[i];e.life+=dt;
    if(e.life>=e.max){em.splice(i,1);continue;}
-   e.x+=e.vx*dt+Math.sin(t*.006+e.y*.05)*14*dt;e.y+=e.vy*dt;
+   e.x+=e.vx*dt+Math.sin(t*.006+e.y*.05)*12*dt;e.y+=e.vy*dt;
    const lf=1-e.life/e.max;
    const g=o.createRadialGradient(e.x,e.y,0,e.x,e.y,e.sz*3);
-   g.addColorStop(0,'rgba(255,214,120,'+(.9*lf).toFixed(2)+')');
-   g.addColorStop(.5,'rgba(255,130,30,'+(.55*lf).toFixed(2)+')');
+   g.addColorStop(0,'rgba(255,214,120,'+(.85*lf).toFixed(2)+')');
+   g.addColorStop(.5,'rgba(255,130,30,'+(.5*lf).toFixed(2)+')');
    g.addColorStop(1,'rgba(255,80,0,0)');
    o.fillStyle=g;o.beginPath();o.arc(e.x,e.y,e.sz*3,0,7);o.fill();
   }
-  o.globalCompositeOperation='source-over';
  }
+ o.globalCompositeOperation='source-over';
+ /* clip everything to the body silhouette — the silver figure shows everywhere else */
  if(img&&img.complete&&img.naturalWidth){
   o.globalCompositeOperation='destination-in';
   o.drawImage(img,rx,ry,rw,rh);

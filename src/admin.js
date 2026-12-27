@@ -2845,7 +2845,7 @@ function intelGlobalHtml(){
  ).join('');
  const inact=G.inactive.length?G.inactive.map(m=>'<button type="button" class="aa-pill intel-chip" data-aa="intelUser" data-u="'+E(m.u)+'">'+E(m.name)+'</button>').join(''):'<span class="aa-muted" style="font-size:11px">همهٔ اعضا در ۲۸ روز اخیر تمرین داشته‌اند.</span>';
  return '<div class="aa-card ovx-intel-hero">'
- +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.85</span></div>'
+ +'<div class="ovx-intel-head"><span class="ovx-logo">'+OVIC.trend+'</span><div class="ovx-brandtx"><b>مرکز هوش تحلیل تمرین باشگاه</b><small>حجم تجویزی برنامه‌های تخصیص‌یافته × سوابق واقعی اعضا — فقط از داده موجود، بدون داده‌سازی</small></div><span class="aa-pill grn">موتور تحلیل v3.19.86</span></div>'
  +'<div class="ovx-intel-kpis">'
  +tile('اعضای سیستم',FN(G.total),'<span class="num">'+FN(G.allowed)+'</span> دارای دسترسی فعال')
  +tile('فعال در ۲۸ روز اخیر',FN(act),'<span class="num">'+FN(G.sumS28)+'</span> جلسهٔ ثبت‌شده')
@@ -3247,8 +3247,8 @@ const OV2IC={
 function ov2au(p){try{if(typeof AU==='function')return AU(p);}catch(e){}return p;}
 /* muscle glow spots on the silver figures: [cx%, cy%, radius% of width] */
 const OV2_SPOTS={
- front:{neck:[[50,14.5,5.5,0,1.2]],pec:[[40.5,27,12.5,-10,.72],[59.5,27,12.5,10,.72]],deltA:[[29.5,24,7,0,1.15],[70.5,24,7,0,1.15]],biceps:[[26,34,6.2,6,1.7],[74,34,6.2,-6,1.7],[26,40,5.6,6,1.7],[74,40,5.6,-6,1.7]],forearm:[[22,45.5,5.8,5,1.8],[78,45.5,5.8,-5,1.8]],serratus:[[36.5,33,5.5,18,1.25],[63.5,33,5.5,-18,1.25]],abs:[[50,37.5,10.5,0,1.45]],oblique:[[38.5,42,6.5,14,1.5],[61.5,42,6.5,-14,1.5]],adductor:[[45.8,55,5.8,-16,1.6],[54.2,55,5.8,16,1.6]],quads:[[40.5,54.5,10.5,3,1.85],[59.5,54.5,10.5,-3,1.85],[40.5,64,9.5,2,1.8],[59.5,64,9.5,-2,1.8]],tibialis:[[43,78,6.2,0,1.8],[57,78,6.2,0,1.8]]},
- back:{neck:[[50,14.5,5.5,0,1.2]],traps:[[50,23.5,12.5,0,.68]],deltP:[[29.5,25,7,0,1.15],[70.5,25,7,0,1.15]],cuff:[[35.5,28.5,5.2,24,1.2],[64.5,28.5,5.2,-24,1.2]],triceps:[[26,34,6.4,6,1.75],[74,34,6.4,-6,1.75],[26,40,5.8,6,1.7],[74,40,5.8,-6,1.7]],forearm:[[22.5,46,5.8,5,1.8],[77.5,46,5.8,-5,1.8]],lats:[[40.5,38,11.5,13,1.65],[59.5,38,11.5,-13,1.65]],erector:[[50,40,6.2,0,2.0]],glutes:[[40.5,48.5,9.8,9,1.25],[59.5,48.5,9.8,-9,1.25]],hams:[[40.5,62,9.8,2,1.9],[59.5,62,9.8,-2,1.9]],calves:[[43,75.5,6.6,0,1.55],[57,75.5,6.6,0,1.55]]}
+ front:{neck:[[50,14.5,5.5,0,1.2]],pec:[[40.5,27,13.5,-10,.72],[59.5,27,13.5,10,.72]],deltA:[[29.5,24.5,8,0,1.2],[70.5,24.5,8,0,1.2]],biceps:[[26,32,7.6,6,1.7],[74,32,7.6,-6,1.7],[26,37.5,7.2,6,1.7],[74,37.5,7.2,-6,1.7],[26,42.5,6.8,6,1.6],[74,42.5,6.8,-6,1.6],[26,47,6.2,6,1.6],[74,47,6.2,-6,1.6]],forearm:[[22,45.5,7,5,1.8],[78,45.5,7,-5,1.8],[22,50.5,6.4,5,1.7],[78,50.5,6.4,-5,1.7],[22,55,5.8,5,1.6],[78,55,5.8,-5,1.6]],serratus:[[36.5,33,5.5,18,1.25],[63.5,33,5.5,-18,1.25]],abs:[[50,37.5,10.5,0,1.45]],oblique:[[38.5,42,6.5,14,1.5],[61.5,42,6.5,-14,1.5]],adductor:[[45.8,55,5.8,-16,1.6],[54.2,55,5.8,16,1.6]],quads:[[40.5,54,11,3,1.85],[59.5,54,11,-3,1.85],[40.5,61,10.5,2,1.8],[59.5,61,10.5,-2,1.8],[40.5,67.5,9.5,2,1.7],[59.5,67.5,9.5,-2,1.7]],tibialis:[[43,78,6.2,0,1.8],[57,78,6.2,0,1.8]]},
+ back:{neck:[[50,14.5,5.5,0,1.2]],traps:[[50,23.5,12.5,0,.68]],deltP:[[29.5,25.5,8,0,1.2],[70.5,25.5,8,0,1.2]],cuff:[[35.5,28.5,5.2,24,1.2],[64.5,28.5,5.2,-24,1.2]],triceps:[[26,32,7.8,6,1.75],[74,32,7.8,-6,1.75],[26,37.5,7.4,6,1.7],[74,37.5,7.4,-6,1.7],[26,42.5,7,6,1.6],[74,42.5,7,-6,1.6],[26,47,6.4,6,1.6],[74,47,6.4,-6,1.6]],forearm:[[22.5,45.5,7,5,1.8],[77.5,45.5,7,-5,1.8],[22.5,50.5,6.4,5,1.7],[77.5,50.5,6.4,-5,1.7],[22.5,55,5.8,5,1.6],[77.5,55,5.8,-5,1.6]],lats:[[40.5,38,12.8,13,1.65],[59.5,38,12.8,-13,1.65]],erector:[[50,40,6.2,0,2.0]],glutes:[[40.5,48.5,9.8,9,1.25],[59.5,48.5,9.8,-9,1.25]],hams:[[40.5,61,10.2,2,1.9],[59.5,61,10.2,-2,1.9],[40.5,68,9.4,2,1.8],[59.5,68,9.4,-2,1.8]],calves:[[43,75.5,6.6,0,1.55],[57,75.5,6.6,0,1.55]]}
 };
 function ov2Program(r){
  const code=r&&r.assigned&&r.assigned.code?String(r.assigned.code):'';
@@ -3670,21 +3670,6 @@ function ov2Fit(){
  wrap.style.height=(1086*s)+'px';
 }
 const OV2_REDUCED=typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function ov2FlameTongue(o,x,yBase,w,h,t,seed,alpha){
- const sway=Math.sin(t*.004+seed*1.7)*w*.38+Math.sin(t*.011+seed*3.1)*w*.16;
- const tipx=x+sway,tipy=yBase-h*(.84+.16*Math.sin(t*.0075+seed*2.3));
- o.beginPath();
- o.moveTo(x-w/2,yBase);
- o.quadraticCurveTo(x-w*.26,yBase-h*.55,tipx,tipy);
- o.quadraticCurveTo(x+w*.26,yBase-h*.55,x+w/2,yBase);
- o.closePath();
- const g=o.createLinearGradient(0,yBase,0,tipy);
- g.addColorStop(0,'rgba(255,226,130,'+alpha.toFixed(2)+')');
- g.addColorStop(.35,'rgba(255,170,45,'+(alpha*.92).toFixed(2)+')');
- g.addColorStop(.72,'rgba(255,84,10,'+(alpha*.55).toFixed(2)+')');
- g.addColorStop(1,'rgba(255,60,0,0)');
- o.fillStyle=g;o.fill();
-}
 function ov2DrawGlowT(cv,t){
  const W=cv.offsetWidth,H=cv.offsetHeight;if(!W||!H)return;
  const fig=cv.parentElement;const img=fig?fig.querySelector('img.body'):null;
@@ -3703,60 +3688,84 @@ function ov2DrawGlowT(cv,t){
  Object.keys(spots).forEach(code=>{
   const inten=+data[code]||0;if(inten<=0.02)return;
   hot.push([code,inten]);
-  const a=.30+.68*inten;
   spots[code].forEach(sp=>{
    const cx=rx+sp[0]/100*rw,cy=ry+sp[1]/100*rh,r=sp[2]/100*rw;
-   const rot=(sp[3]||0)*Math.PI/180,asp=sp[4]||1;
-   drawList.push({cx:cx,cy:cy,r:r,rot:rot,asp:asp,inten:inten});
-   o.save();o.translate(cx,cy);o.rotate(rot);o.scale(1,asp);
-   const g=o.createRadialGradient(0,0,0,0,0,r);
-   g.addColorStop(0,'rgba(255,64,8,'+Math.min(.97,a).toFixed(2)+')');
-   g.addColorStop(.45,'rgba(255,105,10,'+(a*.85).toFixed(2)+')');
-   g.addColorStop(.75,'rgba(255,160,30,'+(a*.40).toFixed(2)+')');
-   g.addColorStop(1,'rgba(255,150,30,0)');
-   o.fillStyle=g;o.beginPath();o.arc(0,0,r,0,7);o.fill();
-   o.restore();
+   drawList.push({cx:cx,cy:cy,r:r,rot:(sp[3]||0)*Math.PI/180,asp:sp[4]||1,inten:inten});
   });
  });
- /* flame tongues above the heated base (additive so they read as fire) */
- o.globalCompositeOperation='lighter';
+ /* 1) heated muscle color fill — fiery ramp, brighter core at muscle belly */
+ drawList.forEach(d=>{
+  const A=Math.min(.97,.60+.38*d.inten);
+  o.save();o.translate(d.cx,d.cy);o.rotate(d.rot);o.scale(1,d.asp);
+  const g=o.createRadialGradient(0,0,0,0,0,d.r);
+  g.addColorStop(0,'rgba(255,196,84,'+A.toFixed(2)+')');
+  g.addColorStop(.35,'rgba(255,120,18,'+(A*.92).toFixed(2)+')');
+  g.addColorStop(.65,'rgba(235,62,4,'+(A*.78).toFixed(2)+')');
+  g.addColorStop(.88,'rgba(180,32,2,'+(A*.42).toFixed(2)+')');
+  g.addColorStop(1,'rgba(160,30,0,0)');
+  o.fillStyle=g;o.beginPath();o.arc(0,0,d.r,0,7);o.fill();
+  o.restore();
+ });
+ /* 2) muscle fiber texture — fine wavy striations along the muscle, gently shimmering */
  drawList.forEach(d=>{
   o.save();o.translate(d.cx,d.cy);o.rotate(d.rot);o.scale(1,d.asp);
-  const nT=Math.max(2,Math.round((2+d.inten*6)*Math.min(1.7,d.r/24)));
-  const fh=d.r*(.85+1.3*d.inten), fa=Math.min(.95,.38+.58*d.inten);
-  for(let i=0;i<nT;i++){
-   const fx=(i/(nT-1||1)-.5)*d.r*1.2;
-   ov2FlameTongue(o,fx,d.r*.55,d.r*.34,fh*(0.7+0.3*Math.sin(i*2.39+d.cx)),t,d.cx*.13+d.cy*.07+i*1.71,fa);
+  const n=Math.max(6,Math.min(20,Math.round(d.r/3.1)));
+  const ph=d.cx*.37+d.cy*.11;
+  for(let k=-n;k<=n;k++){
+   const fx=k*(d.r*.82/n);
+   const edge=1-Math.abs(k)/n;
+   const bright=(k%2===0);
+   const aBase=(bright?.27:.34)*edge*(.35+.65*d.inten);
+   const shim=OV2_REDUCED?1:(.8+.2*Math.sin(t*.0022+ph+k*1.37));
+   o.strokeStyle=bright?('rgba(255,196,84,'+(aBase*shim).toFixed(3)+')'):('rgba(110,12,0,'+(aBase*shim).toFixed(3)+')');
+   o.lineWidth=bright?1.5:1.1;
+   o.beginPath();
+   const y0=-d.r*.86*Math.sqrt(Math.max(0.05,1-(fx/d.r)*(fx/d.r))),y1=d.r*.86*Math.sqrt(Math.max(0.05,1-(fx/d.r)*(fx/d.r)));
+   for(let yy=y0;yy<=y1;yy+=d.r*.16){
+    const xx=fx+Math.sin(yy*.045+t*.0016+ph+k*1.9)*1.4;
+    if(yy===y0)o.moveTo(xx,yy);else o.lineTo(xx,yy);
+   }
+   o.stroke();
   }
   o.restore();
  });
- o.globalCompositeOperation='source-over';
- /* live embers drifting up from hot muscles */
+ /* 3) molten core pulse (additive, subtle) */
+ o.globalCompositeOperation='lighter';
+ drawList.forEach(d=>{
+  const pulse=OV2_REDUCED?1:(.82+.18*Math.sin(t*.0031+d.cx*.21+d.cy*.13));
+  const A=(.08+.22*d.inten)*pulse;
+  o.save();o.translate(d.cx,d.cy);o.rotate(d.rot);o.scale(1,d.asp*.62);
+  const g=o.createRadialGradient(0,0,0,0,0,d.r*.55);
+  g.addColorStop(0,'rgba(255,216,120,'+A.toFixed(2)+')');
+  g.addColorStop(1,'rgba(255,160,40,0)');
+  o.fillStyle=g;o.beginPath();o.arc(0,0,d.r*.55,0,7);o.fill();
+  o.restore();
+ });
+ /* 4) sparse embers drifting up */
  if(!OV2_REDUCED){
   if(!cv._embers)cv._embers=[];
   const em=cv._embers,dt=Math.min(.05,Math.max(0,(t-(cv._lt||t))/1000));cv._lt=t;
-  const spawnBudget=hot.reduce((acc,h)=>acc+h[1],0)*22*dt + (dt===0?0:Math.random()*2);
-  let guard=spawnBudget>0?Math.ceil(spawnBudget):0;
-  while(guard-->0&&hot.length&&em.length<150){
+  let guard=Math.ceil(hot.reduce((acc,h)=>acc+h[1],0)*13*dt);
+  while(guard-->0&&hot.length&&em.length<110){
    const h=hot[Math.floor(Math.random()*hot.length)];
    const spList=spots[h[0]]||[];const sp=spList[Math.floor(Math.random()*spList.length)];if(!sp)break;
    const cx=rx+sp[0]/100*rw,cy=ry+sp[1]/100*rh,r=sp[2]/100*rw;
-   em.push({x:cx+(Math.random()-.5)*r*1.1,y:cy+r*(Math.random()*.5),vy:-(22+Math.random()*38)*(0.5+h[1]),vx:(Math.random()-.5)*10,life:0,max:.7+Math.random()*1.1,sz:.8+Math.random()*1.7});
+   em.push({x:cx+(Math.random()-.5)*r*1.1,y:cy+r*(Math.random()*.5),vy:-(20+Math.random()*34)*(0.5+h[1]),vx:(Math.random()-.5)*9,life:0,max:.7+Math.random()*1.1,sz:.7+Math.random()*1.4});
   }
-  o.globalCompositeOperation='lighter';
   for(let i=em.length-1;i>=0;i--){
    const e=em[i];e.life+=dt;
    if(e.life>=e.max){em.splice(i,1);continue;}
-   e.x+=e.vx*dt+Math.sin(t*.006+e.y*.05)*14*dt;e.y+=e.vy*dt;
+   e.x+=e.vx*dt+Math.sin(t*.006+e.y*.05)*12*dt;e.y+=e.vy*dt;
    const lf=1-e.life/e.max;
    const g=o.createRadialGradient(e.x,e.y,0,e.x,e.y,e.sz*3);
-   g.addColorStop(0,'rgba(255,214,120,'+(.9*lf).toFixed(2)+')');
-   g.addColorStop(.5,'rgba(255,130,30,'+(.55*lf).toFixed(2)+')');
+   g.addColorStop(0,'rgba(255,214,120,'+(.85*lf).toFixed(2)+')');
+   g.addColorStop(.5,'rgba(255,130,30,'+(.5*lf).toFixed(2)+')');
    g.addColorStop(1,'rgba(255,80,0,0)');
    o.fillStyle=g;o.beginPath();o.arc(e.x,e.y,e.sz*3,0,7);o.fill();
   }
-  o.globalCompositeOperation='source-over';
  }
+ o.globalCompositeOperation='source-over';
+ /* clip everything to the body silhouette — the silver figure shows everywhere else */
  if(img&&img.complete&&img.naturalWidth){
   o.globalCompositeOperation='destination-in';
   o.drawImage(img,rx,ry,rw,rh);
